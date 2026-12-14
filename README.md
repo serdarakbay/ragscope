@@ -12,11 +12,13 @@ it abstains instead of guessing.
 
 ## Headline results
 
+<!-- RESULTS:START -->
 | Dataset | BM25 nDCG@10 | Best config | Best nDCG@10 | Δ vs BM25 (95% CI) |
 |---|---|---|---|---|
 | SciFact | TBD | TBD | TBD | TBD |
 | NFCorpus | TBD | TBD | TBD | TBD |
 | FiQA-2018 | TBD | TBD | TBD | TBD |
+<!-- RESULTS:END -->
 
 ## Architecture
 

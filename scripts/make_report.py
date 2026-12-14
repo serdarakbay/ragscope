@@ -1,0 +1,218 @@
+"""Build docs/RESULTS.md, docs/figures/*.png and the README headline table from results/*.json.
+
+    uv run python scripts/make_report.py
+
+Primary metric: nDCG@10. Each dataset's comparisons (every config vs BM25, and each reranker vs
+the hybrid RRF run it reranks) get a paired bootstrap 95% CI on the mean per-query difference,
+a paired randomization-test p-value, and Holm correction across that dataset's comparisons.
+"""
+
+import json
+from pathlib import Path
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt  # noqa: E402
+
+from ragscope.eval.stats import holm, paired_bootstrap_ci, paired_randomization_test  # noqa: E402
+
+ROOT = Path(__file__).resolve().parents[1]
+RESULTS, DOCS = ROOT / "results", ROOT / "docs"
+DATASETS = {"scifact": "SciFact", "nfcorpus": "NFCorpus", "fiqa": "FiQA-2018"}
+ORDER = [
+    "bm25",
+    "dense_bge-small",
+    "dense_e5-base",
+    "dense_bge-base",
+    "hybrid_rrf",
+    "hybrid_weighted",
+    "hybrid_rrf_rerank_minilm-l6",
+    "hybrid_rrf_rerank_bge-reranker-base",
+]
+PRIMARY, N_RESAMPLES, SEED = "nDCG@10", 10_000, 42
+
+
+def load(dataset: str, split: str) -> dict[str, dict]:
+    folder = RESULTS / dataset / split
+    runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+    return {name: runs[name] for name in ORDER if name in runs} | {
+        n: r for n, r in runs.items() if n not in ORDER
+    }
+
+
+def compare(runs: dict[str, dict]) -> list[dict]:
+    pairs = [(name, "bm25") for name in runs if name != "bm25"]
+    pairs += [(n, "hybrid_rrf") for n in runs if n.startswith("hybrid_rrf_rerank")]
+    rows = []
+    for system, baseline in pairs:
+        a_scores = runs[system]["per_query"][PRIMARY]
+        b_scores = runs[baseline]["per_query"][PRIMARY]
+        qids = sorted(b_scores)
+        a = [a_scores[q] for q in qids]
+        b = [b_scores[q] for q in qids]
+        mean, lo, hi = paired_bootstrap_ci(a, b, N_RESAMPLES, SEED)
+        p = paired_randomization_test(a, b, N_RESAMPLES, SEED)
+        rows.append(
+            {
+                "system": system,
+                "baseline": baseline,
+                "delta": mean,
+                "ci_low": lo,
+                "ci_high": hi,
+                "p": p,
+            }
+        )
+    for row, p_holm in zip(rows, holm([r["p"] for r in rows]), strict=True):
+        row["p_holm"] = p_holm
+    return rows
+
+
+def fmt_p(p: float) -> str:
+    return "<0.001" if p < 0.001 else f"{p:.3f}"
+
+
+def dataset_section(dataset: str, runs: dict[str, dict], comparisons: list[dict]) -> list[str]:
+    info = next(iter(runs.values()))["dataset"]
+    lines = [
+        f"## {DATASETS[dataset]}",
+        "",
+        f"Test split: {info['n_queries']} queries, {info['n_docs']} docs.",
+        "",
+        "| Config | nDCG@10 | R@10 | R@100 | MRR@10 | Latency p50 / p95 (ms) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for name, r in runs.items():
+        m, lat = r["metrics"], r["latency_ms"]["total"]
+        lines.append(
+            f"| {name} | {m['nDCG@10']:.4f} | {m['R@10']:.4f} | {m['R@100']:.4f} | "
+            f"{m['MRR@10']:.4f} | {lat['p50']:.1f} / {lat['p95']:.1f} |"
+        )
+    lines += [
+        "",
+        f"Comparisons on {PRIMARY} (paired bootstrap 95% CI, randomization test, "
+        f"{N_RESAMPLES} resamples, Holm over {len(comparisons)} comparisons):",
+        "",
+        "| System | Baseline | Δ nDCG@10 | 95% CI | p | p (Holm) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for c in comparisons:
+        sig = " *" if c["p_holm"] < 0.05 else ""
+        lines.append(
+            f"| {c['system']} | {c['baseline']} | {c['delta']:+.4f}{sig} | "
+            f"[{c['ci_low']:+.4f}, {c['ci_high']:+.4f}] | {fmt_p(c['p'])} | {fmt_p(c['p_holm'])} |"
+        )
+    lines += ["", "`*` = significant at 0.05 after Holm correction.", ""]
+    lines += ["Per-stage latency p50 (ms):", ""]
+    stages = ["bm25", "dense_encode", "dense_search", "fusion", "rerank", "total"]
+    lines += ["| Config | " + " | ".join(stages) + " |", "|---|" + "---|" * len(stages)]
+    for name, r in runs.items():
+        cells = [
+            f"{r['latency_ms'][s]['p50']:.1f}" if s in r["latency_ms"] else "–" for s in stages
+        ]
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    return lines + [""]
+
+
+def dev_section(dataset: str) -> list[str]:
+    runs = load(dataset, "dev")
+    if not runs:
+        return []
+    split = "train" if dataset == "scifact" else "dev"
+    n_queries = next(iter(runs.values()))["dataset"]["n_queries"]
+    lines = [
+        f"**{DATASETS[dataset]}** ({split} split, {n_queries} queries):",
+        "",
+    ]
+    lines += ["| Config | nDCG@10 |", "|---|---|"]
+    lines += [f"| {n} | {r['metrics']['nDCG@10']:.4f} |" for n, r in runs.items()]
+    return lines + [""]
+
+
+def figure(all_comparisons: dict[str, list[dict]]) -> Path:
+    fig, axes = plt.subplots(1, len(all_comparisons), figsize=(5 * len(all_comparisons), 4.5))
+    for ax, (dataset, comps) in zip(axes, all_comparisons.items(), strict=True):
+        comps = [c for c in comps if c["baseline"] == "bm25"]
+        names = [c["system"].replace("hybrid_rrf_rerank_", "rerank ") for c in comps]
+        deltas = [c["delta"] for c in comps]
+        errs = [
+            [c["delta"] - c["ci_low"] for c in comps],
+            [c["ci_high"] - c["delta"] for c in comps],
+        ]
+        colors = [
+            "#3a7d44" if c["ci_low"] > 0 else "#b23a48" if c["ci_high"] < 0 else "#888888"
+            for c in comps
+        ]
+        ax.barh(names, deltas, xerr=errs, color=colors, capsize=3)
+        ax.axvline(0, color="black", linewidth=0.8)
+        ax.invert_yaxis()
+        ax.set_title(DATASETS[dataset])
+        ax.set_xlabel("Δ nDCG@10 vs BM25 (95% CI)")
+    fig.tight_layout()
+    path = DOCS / "figures" / "ndcg_delta_vs_bm25.png"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=150)
+    return path
+
+
+def update_readme(headline: list[str]) -> None:
+    readme = ROOT / "README.md"
+    text = readme.read_text(encoding="utf-8")
+    start, end = "<!-- RESULTS:START -->", "<!-- RESULTS:END -->"
+    before, rest = text.split(start)
+    _, after = rest.split(end)
+    readme.write_text(
+        before + start + "\n" + "\n".join(headline) + "\n" + end + after,
+        encoding="utf-8",
+        newline="\n",
+    )
+
+
+def main() -> None:
+    sections, all_comps, headline = (
+        [],
+        {},
+        [
+            "| Dataset | BM25 nDCG@10 | Best config | Best nDCG@10 | Δ vs BM25 (95% CI) |",
+            "|---|---|---|---|---|",
+        ],
+    )
+    for dataset in DATASETS:
+        runs = load(dataset, "test")
+        if not runs:
+            continue
+        comps = compare(runs)
+        all_comps[dataset] = comps
+        sections += dataset_section(dataset, runs, comps)
+        best = max(runs, key=lambda n: runs[n]["metrics"][PRIMARY])
+        c = next(c for c in comps if c["system"] == best and c["baseline"] == "bm25")
+        headline.append(
+            f"| {DATASETS[dataset]} | {runs['bm25']['metrics'][PRIMARY]:.3f} | {best} | "
+            f"{runs[best]['metrics'][PRIMARY]:.3f} | {c['delta']:+.3f} "
+            f"[{c['ci_low']:+.3f}, {c['ci_high']:+.3f}] |"
+        )
+
+    (RESULTS / "comparisons.json").write_text(json.dumps(all_comps, indent=1), encoding="utf-8")
+    fig = figure(all_comps)
+    dev = [line for ds in DATASETS for line in dev_section(ds)]
+    out = [
+        "# Results",
+        "",
+        "Generated by `scripts/make_report.py` from `results/*.json`. Do not edit by hand.",
+        "",
+        "# M1 — Retrieval ablations on BEIR (test splits)",
+        "",
+        f"![nDCG@10 deltas]({fig.relative_to(DOCS).as_posix()})",
+        "",
+        *sections,
+        "## Tuning on dev splits (used to pick the hybrid dense model and fusion weight)",
+        "",
+        *dev,
+    ]
+    (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
+    update_readme(headline)
+    print("\n".join(headline))
+
+
+if __name__ == "__main__":
+    main()

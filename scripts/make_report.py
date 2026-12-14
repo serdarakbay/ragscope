@@ -8,6 +8,7 @@ a paired randomization-test p-value, and Holm correction across that dataset's c
 """
 
 import json
+import sys
 from pathlib import Path
 
 import matplotlib
@@ -169,6 +170,7 @@ def update_readme(headline: list[str]) -> None:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1254
     sections, all_comps, headline = (
         [],
         {},

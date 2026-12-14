@@ -79,3 +79,131 @@ indirmeden 2 dakikanın altında koşuyor.
 3. *qrels içinde olmayan bir dokümana referans varsa ne olur?*
    — `load_beir_dir` `ValueError` fırlatır. Sessizce atlarsam recall hesabı yanlış olur, çünkü
    bulunması imkansız bir "relevant" doküman paydada kalır.
+
+---
+
+## M1 — Retrieval çekirdeği ve BEIR ablation'ları
+
+### 1. BM25 (sparse retrieval)
+
+**Ne yapıyor:** Sorgudaki kelimeleri dokümanlarda arar. Skor üç şeye bağlı: kelime dokümanda kaç
+kez geçiyor (TF, ama `k1` ile doyuma ulaşıyor), kelime korpusta ne kadar nadir (IDF) ve doküman
+ne kadar uzun (`b` ile uzunluk normalizasyonu). `bm25s` kütüphanesi, İngilizce stopword listesi ve
+Snowball stemmer (PyStemmer) kullanıyoruz; `k1=1.5`, `b=0.75`.
+
+**Neden seçtik:** Klasik, hızlı ve hâlâ güçlü bir baseline. Tüm karşılaştırmalar BM25'e göre yapılıyor.
+Qdrant'tan ayrı tuttuk ki tek başına ölçülebilsin.
+
+**Sayılar:** TBD_M1_BM25
+
+**Mülakat soruları:**
+1. *BM25'te `k1` ve `b` ne işe yarar?*
+   — `k1` terim frekansının doyumunu ayarlar: bir kelimenin 10. tekrarı 1. tekrarı kadar değerli
+   değildir. `b` doküman uzunluğu normalizasyonudur: `b=1` tam normalizasyon, `b=0` hiç yok. Uzun
+   dokümanlar kelimeleri tesadüfen daha çok içerdiği için cezalandırılır.
+2. *BM25 neden FiQA'da zayıf ama SciFact'te güçlü?*
+   — SciFact'te sorgular (bilimsel iddialar) ile dokümanlar aynı teknik terimleri paylaşıyor; tam
+   kelime eşleşmesi işe yarıyor. FiQA'da sorular günlük dille, cevaplar farklı kelimelerle yazılmış
+   (vocabulary mismatch); anlamı yakalamak için dense retrieval gerekiyor.
+3. *Hiç ortak kelime yoksa BM25 ne döndürür?*
+   — Bizim kodda boş liste. `bm25s` skoru 0 olan dokümanları da döndürüyor; onları atıyoruz, yoksa
+   rastgele dokümanlar "sonuç" gibi görünürdü.
+
+### 2. Dense retrieval (embedding + Qdrant)
+
+**Ne yapıyor:** Sorgu ve dokümanlar bir bi-encoder ile vektöre çevrilir (normalize edilmiş, fp16).
+Benzerlik = kosinüs. Doküman vektörleri bir kez hesaplanıp diske cache'lenir ve Qdrant'ta (HNSW
+indeksi) saklanır. Sorgu anında sadece sorgu encode edilir. Üç model karşılaştırdık:
+`bge-small-en-v1.5`, `e5-base-v2`, `bge-base-en-v1.5`. Her modelin kendi prefix'i var
+(BGE sorgularına talimat cümlesi, E5'te `query: ` / `passage: `).
+
+**Neden seçtik:** Kelime eşleşmesi olmadan anlamsal benzerliği yakalar. Küçük ve base modelleri
+karşılaştırarak "model büyüklüğü ne kadar fark ediyor" sorusunu ölçüyoruz.
+
+**Sayılar:** TBD_M1_DENSE
+
+**Mülakat soruları:**
+1. *Bi-encoder ile cross-encoder farkı nedir?*
+   — Bi-encoder sorgu ve dokümanı ayrı ayrı encode eder; doküman vektörleri önceden hesaplanır,
+   arama hızlıdır. Cross-encoder sorgu ve dokümanı birlikte okur; daha isabetli olabilir ama her
+   (sorgu, doküman) çifti için model çalıştırmak gerekir, o yüzden sadece ilk N adayda kullanılır.
+2. *E5 modelinde `query: ` prefix'ini unutursan ne olur?*
+   — Model asimetrik eğitildi: sorgu ve pasaj farklı prefix'le. Prefix'siz kullanmak eğitim
+   dağılımından sapmak demek ve skorlar düşer. Prefix'leri model kartından alıp kodda sabitledik.
+3. *Qdrant'ta HNSW kullanmak sonuçları etkiler mi?*
+   — HNSW yaklaşık (approximate) arama yapar; tam aramaya göre nadiren bazı komşuları kaçırabilir.
+   Ürün de HNSW kullanacağı için ölçümü onunla yaptık; sayılar bu küçük kaybı içeriyor.
+
+### 3. Hybrid fusion (RRF ve ağırlıklı)
+
+**Ne yapıyor:** BM25 ve dense listelerini birleştirir.
+- **RRF:** `skor(d) = Σ 1 / (k + sıra)`, `k=60`. Sadece sıralara bakar, skor ölçeğinden bağımsızdır.
+- **Ağırlıklı:** Her listenin skorları min-max ile 0–1'e çekilir, sonra
+  `(1−w)·BM25 + w·dense`. Listede olmayan doküman o listeden 0 alır.
+
+**Neden seçtik:** İki yöntem farklı hatalar yapar; birleştirmek genelde ikisinden de iyidir. RRF
+ayar gerektirmez; ağırlıklı fusion `w` ister. `w`'yu sadece dev split'te seçtik (0.3 / 0.5 / 0.7),
+test'e hiç bakmadan.
+
+**Sayılar:** Dev'de üç veri setinde de en iyi `w = 0.7` çıktı; bu denediğimiz aralığın üst sınırı
+(gerçek optimum daha yüksek olabilir). TBD_M1_HYBRID
+
+**Mülakat soruları:**
+1. *RRF neden skor normalizasyonu gerektirmez?*
+   — Sadece sıraları kullanır. BM25 skoru 0–30, kosinüs 0–1 aralığında; bunları doğrudan toplamak
+   anlamsız olur. RRF bu sorunu sıralara geçerek çözer.
+2. *Ağırlığı neden test setinde seçmedin?*
+   — Test setinde ayar yapmak test bilgisini modele sızdırır ve sonucu iyimser gösterir. Bu
+   yüzden ayarı dev split'te (SciFact'te train) yaptık, seçim kuralını da test'ten önce sabitledik.
+3. *RRF'deki `k=60` ne işe yarar?*
+   — Üst sıraların ağırlığını yumuşatır. `k` küçükse 1. sıra çok baskın olur; büyükse sıralar
+   arasındaki fark azalır. 60, orijinal makalenin önerdiği ve yaygın kullanılan değer.
+
+### 4. Cross-encoder reranking
+
+**Ne yapıyor:** Hybrid RRF'in ilk 50 adayını cross-encoder ile yeniden sıralar (sorgu + doküman
+birlikte okunur). 51–100. adaylar eski sırasında altta kalır ki Recall@100 bozulmasın. İki model:
+`bge-reranker-base` ve `ms-marco-MiniLM-L6-v2`. Skor olarak ham logit kullanıyoruz.
+
+**Neden seçtik:** Literatürde reranking genelde en büyük kazancı veren adım. Bunu kendi
+veri setlerimizde ölçmek istedik.
+
+**Sayılar:** TBD_M1_RERANK
+
+**Mülakat soruları:**
+1. *Neden sigmoid yerine ham logit kullandın?*
+   — Sigmoid sıralamayı değiştirmez ama çok düşük skorları sıkıştırır. fp16'da bazı skorlar
+   birbirine eşit çıkıyordu (1500 skorun 53'ü) ve eşitlikler doküman ID'sine göre bozuluyordu.
+   Logit kullanınca bu beraberlikler kalkıyor.
+2. *Reranker'ın gecikme maliyeti nedir?*
+   — TBD_M1_RERANK_LATENCY
+3. *Reranker sonucu kötüleştirirse ne yaparsın?*
+   — TBD_M1_RERANK_WHY
+
+### 5. Metrikler ve istatistik
+
+**Ne yapıyor:** `ir_measures` ile sorgu başına nDCG@10, Recall@5/10/100 ve MRR@10 hesaplıyoruz.
+İki sistemi karşılaştırırken aynı sorgulardaki farklara bakıyoruz (paired):
+- **Paired bootstrap:** Sorguları yerine koyarak 10.000 kez yeniden örnekle, ortalama farkın
+  %95 güven aralığını al.
+- **Paired randomization testi:** H0 altında her sorgudaki farkın işareti yazı-tura. 10.000 kez
+  işaretleri rastgele çevir; gözlenen farktan büyük veya eşit çıkma oranı = p-değeri.
+- **Holm düzeltmesi:** Bir veri setinde 9 karşılaştırma var; çoklu test yüzünden tesadüfi
+  "anlamlı" sonuç çıkmasın diye p-değerlerini Holm ile düzeltiyoruz.
+
+**Neden seçtik:** Aynı sorgular üzerinde ölçtüğümüz için paired testler çok daha güçlü.
+Bootstrap ve randomization dağılım varsayımı yapmıyor. Holm, Bonferroni'den daha az tutucu ama
+aynı garantiyi veriyor.
+
+**Sayılar:** TBD_M1_STATS
+
+**Mülakat soruları:**
+1. *Neden ortalama nDCG'ye bakıp "büyük olan kazandı" demiyorsun?*
+   — Fark gürültü olabilir. 300 sorguluk bir sette 0.01'lik fark tesadüfen çıkabilir. CI ve
+   p-değeri farkın sorgu seçimine ne kadar dayanıklı olduğunu gösteriyor.
+2. *Holm nasıl çalışır?*
+   — p-değerlerini küçükten büyüğe sırala; i'ncisini `(m − i + 1)` ile çarp, sırayı monoton tut,
+   1'de kes. En küçük p en sert düzeltilir, sonrakiler giderek daha az.
+3. *Bir sorguda hiç sonuç yoksa ne olur?*
+   — Skor 0 sayılır. `ir_measures` o sorguyu sessizce atlardı ve ortalamayı şişirirdi; bunu
+   kodda düzelttik ve testini yazdık.

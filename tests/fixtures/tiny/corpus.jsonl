@@ -1,0 +1,30 @@
+{"_id": "d01", "title": "BM25 ranking function", "text": "BM25 scores documents by term frequency and inverse document frequency with length normalization."}
+{"_id": "d02", "title": "Okapi BM25 parameters", "text": "The k1 parameter controls term frequency saturation and b controls document length normalization in BM25."}
+{"_id": "d03", "title": "Sparse lexical retrieval", "text": "Sparse retrieval matches exact query terms using an inverted index."}
+{"_id": "d04", "title": "Dense passage retrieval", "text": "Dense retrieval encodes queries and passages into vectors and ranks by inner product similarity."}
+{"_id": "d05", "title": "Sentence embeddings", "text": "Sentence embedding models map text to fixed-size vectors so similar meanings lie close together."}
+{"_id": "d06", "title": "Contrastive training of embedding models", "text": "Embedding models are trained with contrastive loss using in-batch negatives."}
+{"_id": "d07", "title": "Reciprocal rank fusion", "text": "Reciprocal rank fusion combines ranked lists by summing one over k plus rank for each document."}
+{"_id": "d08", "title": "Hybrid search", "text": "Hybrid search merges sparse and dense retrieval results to get both exact matching and semantic matching."}
+{"_id": "d09", "title": "Score normalization for fusion", "text": "Min-max normalization rescales retriever scores to the zero to one range before weighted fusion."}
+{"_id": "d10", "title": "Cross-encoder reranking", "text": "A cross-encoder reads the query and the document together and outputs a relevance score for reranking."}
+{"_id": "d11", "title": "Bi-encoder versus cross-encoder", "text": "Bi-encoders are fast because documents are encoded once, while cross-encoders are slower but more accurate."}
+{"_id": "d12", "title": "Approximate nearest neighbor search", "text": "HNSW graphs give fast approximate nearest neighbor search over millions of vectors."}
+{"_id": "d13", "title": "Vector databases", "text": "A vector database stores embeddings with payloads and supports filtered similarity search."}
+{"_id": "d14", "title": "Normalized discounted cumulative gain", "text": "nDCG at 10 rewards relevant documents near the top of the ranking with a logarithmic discount."}
+{"_id": "d15", "title": "Recall at k", "text": "Recall at k is the fraction of relevant documents that appear in the top k results."}
+{"_id": "d16", "title": "Mean reciprocal rank", "text": "MRR averages one over the rank of the first relevant document across queries."}
+{"_id": "d17", "title": "Bootstrap confidence intervals", "text": "The paired bootstrap resamples queries with replacement to estimate a confidence interval for a metric difference."}
+{"_id": "d18", "title": "Randomization tests", "text": "A paired randomization test flips the sign of per-query differences to build a null distribution."}
+{"_id": "d19", "title": "Multiple comparison correction", "text": "The Holm method adjusts p-values when many system comparisons are made at once."}
+{"_id": "d20", "title": "Query rewriting with language models", "text": "A language model can rewrite an ambiguous user query into a clearer search query."}
+{"_id": "d21", "title": "Hypothetical document embeddings", "text": "HyDE asks a language model to write a hypothetical answer and retrieves with its embedding."}
+{"_id": "d22", "title": "Multi-query retrieval", "text": "Multi-query retrieval generates several query variants and fuses their result lists."}
+{"_id": "d23", "title": "Retrieval-augmented generation", "text": "RAG retrieves documents and gives them to a language model so the answer is grounded in evidence."}
+{"_id": "d24", "title": "Citations in generated answers", "text": "Grounded answers cite the specific documents that support each claim."}
+{"_id": "d25", "title": "Selective prediction and abstention", "text": "A system abstains when its confidence is low, trading coverage for lower risk."}
+{"_id": "d26", "title": "Risk-coverage curves", "text": "A risk-coverage curve plots error rate against the fraction of questions answered; AURC summarizes it."}
+{"_id": "d27", "title": "LLM as a judge", "text": "A language model judge rates answer faithfulness, and its agreement with humans is measured with Cohen's kappa."}
+{"_id": "d28", "title": "Quantized language models", "text": "4-bit AWQ or GPTQ quantization lets a 3 to 4 billion parameter model fit in 8 GB of GPU memory."}
+{"_id": "d29", "title": "Coffee brewing temperature", "text": "Pour-over coffee is usually brewed with water between 90 and 96 degrees Celsius."}
+{"_id": "d30", "title": "Sourdough starter care", "text": "A sourdough starter is fed flour and water daily to keep the wild yeast active."}

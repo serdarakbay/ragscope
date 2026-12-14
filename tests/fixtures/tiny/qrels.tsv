@@ -1,0 +1,17 @@
+query-id	corpus-id	score
+q01	d01	1
+q01	d02	1
+q02	d08	1
+q02	d07	1
+q02	d09	1
+q03	d10	1
+q03	d11	1
+q04	d07	1
+q05	d14	1
+q06	d17	1
+q06	d18	1
+q07	d19	1
+q08	d21	1
+q09	d25	1
+q09	d26	1
+q10	d28	1

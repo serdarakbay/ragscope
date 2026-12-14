@@ -1,0 +1,10 @@
+{"_id": "q01", "text": "how does BM25 normalize document length"}
+{"_id": "q02", "text": "combine sparse and dense retrieval"}
+{"_id": "q03", "text": "rerank candidates with a cross-encoder"}
+{"_id": "q04", "text": "what is reciprocal rank fusion"}
+{"_id": "q05", "text": "evaluation metric nDCG"}
+{"_id": "q06", "text": "confidence interval for difference between two systems"}
+{"_id": "q07", "text": "correct p-values for many comparisons"}
+{"_id": "q08", "text": "hypothetical answer embedding for retrieval"}
+{"_id": "q09", "text": "when should a system refuse to answer"}
+{"_id": "q10", "text": "fit a language model in 8 GB GPU memory"}

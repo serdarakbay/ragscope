@@ -23,7 +23,11 @@ class CrossEncoderReranker:
 
         self.name = model_name
         self.batch_size = batch_size
-        self.model = CrossEncoder(model_name, max_length=max_length)
+        # Raw logits, not sigmoid: same order, but no ties from saturated/fp16-rounded
+        # probabilities (ties would fall back to doc-id order).
+        self.model = CrossEncoder(
+            model_name, max_length=max_length, activation_fn=torch.nn.Identity()
+        )
         if torch.cuda.is_available():
             self.model.half()
 

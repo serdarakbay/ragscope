@@ -86,8 +86,12 @@ def eval_retrieval(config: Path = ConfigOption) -> None:
 
     path = run_config(load_config(config))
     result = json.loads(path.read_text(encoding="utf-8"))
-    metrics = "  ".join(f"{m}={v:.4f}" for m, v in result["metrics"].items())
-    typer.echo(f"{path}\n{metrics}")
+    if "metrics" in result:
+        line = "  ".join(f"{m}={v:.4f}" for m, v in result["metrics"].items())
+    else:
+        total = result["latency_ms"]["total"]
+        line = f"latency total p50={total['p50']:.2f}ms p95={total['p95']:.2f}ms"
+    typer.echo(f"{path}\n{line}")
 
 
 @app.command("eval-answers")

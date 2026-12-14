@@ -65,7 +65,13 @@ def run_config(cfg: PipelineConfig) -> Path:
         run[qid] = ranking
         timings.append(t)
 
-    per_query = evaluate(dataset.qrels, run)
+    judged = {}
+    if dataset.qrels:  # no relevance judgments (arXiv demo corpus) -> latency only
+        per_query = evaluate(dataset.qrels, run)
+        judged = {
+            "metrics": {m: float(np.mean(list(per_query[m].values()))) for m in METRICS},
+            "per_query": per_query,
+        }
     result = {
         "config": cfg.model_dump(mode="json"),
         "dataset": {
@@ -74,8 +80,7 @@ def run_config(cfg: PipelineConfig) -> Path:
             "n_docs": len(dataset.docs),
             "n_queries": len(query_ids),
         },
-        "metrics": {m: float(np.mean(list(per_query[m].values()))) for m in METRICS},
-        "per_query": per_query,
+        **judged,
         "latency_ms": _latency_ms(timings),
         "index_seconds": pipeline.index_seconds,
         "environment": _environment(),

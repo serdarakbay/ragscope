@@ -1,4 +1,5 @@
 import json
+import shutil
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -35,6 +36,29 @@ def test_eval_retrieval_writes_result(tmp_path):
     assert saved["dataset"]["n_queries"] == 10
     assert set(saved["per_query"]["nDCG@10"]) == {f"q{i:02d}" for i in range(1, 11)}
     assert saved["metrics"]["nDCG@10"] > 0.5  # BM25 on hand-written queries with clear matches
+    assert set(saved["latency_ms"]) == {"bm25", "total"}
+
+
+def test_eval_without_qrels_records_latency_only(tmp_path):
+    src = ROOT / "tests" / "fixtures" / "tiny"
+    data = tmp_path / "noqrels"
+    data.mkdir()
+    for name in ["corpus.jsonl", "queries.jsonl"]:
+        shutil.copy(src / name, data / name)
+    (data / "qrels.tsv").write_text("query-id\tcorpus-id\tscore\n")
+    cfg = tmp_path / "noqrels.yaml"
+    cfg.write_text(
+        f"base: {(ROOT / 'configs' / 'fixture.yaml').as_posix()}\n"
+        f"dataset: {data.as_posix()}\n"
+        f"results_dir: {tmp_path.as_posix()}\n"
+    )
+    result = runner.invoke(app, ["eval-retrieval", "--config", str(cfg)])
+    assert result.exit_code == 0, result.output
+    assert "latency total p50=" in result.output
+
+    saved = json.loads((tmp_path / "noqrels" / "test" / "fixture.json").read_text())
+    assert "metrics" not in saved and "per_query" not in saved
+    assert saved["dataset"]["n_queries"] == 10
     assert set(saved["latency_ms"]) == {"bm25", "total"}
 
 

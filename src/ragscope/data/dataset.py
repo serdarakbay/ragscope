@@ -2,7 +2,7 @@
 
 import csv
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -30,6 +30,7 @@ class Dataset:
     docs: dict[str, Doc]
     queries: dict[str, Query]
     qrels: dict[str, dict[str, int]]  # query id -> {doc id: relevance}
+    meta: dict[str, dict] = field(default_factory=dict)  # doc id -> display metadata (arXiv)
 
 
 def load_beir_dir(path: str | Path, name: str) -> Dataset:

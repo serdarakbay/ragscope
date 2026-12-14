@@ -13,6 +13,8 @@ from ragscope.config import load_config
 app = typer.Typer(help="ragscope: a RAG system that measures itself.", no_args_is_help=True)
 
 ConfigOption = typer.Option(..., "--config", "-c", help="Pipeline YAML config.")
+SourceOption = typer.Option(Path("data/raw/archive.zip"), help="arxiv: Kaggle metadata zip.")
+ResultsDirOption = typer.Option(Path("results"), help="arxiv: where ingest.json goes.")
 
 
 def _not_implemented(command: str, milestone: str) -> None:
@@ -21,13 +23,46 @@ def _not_implemented(command: str, milestone: str) -> None:
 
 
 @app.command()
-def ingest(dataset: str = typer.Option(..., help="scifact, nfcorpus or fiqa.")) -> None:
-    """Download a BEIR dataset (test and dev splits) and print its size."""
+def ingest(
+    dataset: str = typer.Option(..., help="scifact, nfcorpus, fiqa or arxiv."),
+    source: Path = SourceOption,
+    results_dir: Path = ResultsDirOption,
+    n_keep: int = typer.Option(200_000, help="arxiv: papers to keep."),
+    n_queries: int = typer.Option(200, help="arxiv: latency queries to sample."),
+) -> None:
+    """Download a BEIR dataset (test and dev splits), or build the arXiv corpus from a zip."""
+    if dataset == "arxiv":
+        _ingest_arxiv(source, results_dir, n_keep, n_queries)
+        return
     from ragscope.data.beir import load_dataset
 
     for split in ["test", "dev"]:
         ds = load_dataset(dataset, split)
         typer.echo(f"{dataset}/{split}: {len(ds.docs)} docs, {len(ds.queries)} judged queries")
+
+
+def _ingest_arxiv(source: Path, results_dir: Path, n_keep: int, n_queries: int) -> None:
+    import hashlib
+    import json
+
+    from ragscope.data import arxiv
+    from ragscope.eval.runner import _environment
+
+    stats = arxiv.ingest_arxiv(source, arxiv.ARXIV_DIR, n_keep=n_keep, n_queries=n_queries)
+    sha = hashlib.sha256()
+    with open(source, "rb") as f:
+        while chunk := f.read(1 << 20):
+            sha.update(chunk)
+    record = {
+        **stats,
+        "zip_sha256": sha.hexdigest(),
+        "source": source.as_posix(),
+        "environment": _environment(),
+    }
+    out = results_dir / "arxiv" / "ingest.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(record, indent=1), encoding="utf-8")
+    typer.echo(f"{out}\n{stats['n_kept']} of {stats['n_matched']} matching papers kept")
 
 
 @app.command()

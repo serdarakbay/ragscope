@@ -107,16 +107,24 @@ def test_ingest_selects_newest_matching(tmp_path):
     assert papers[1]["categories"] == ["math.CO", "cs.LG"]
     assert papers[0]["url"] == "https://arxiv.org/abs/a" and papers[0]["date"] == "2026-03-01"
 
+
 def test_latency_queries_only_from_unselected(tmp_path):
     ingest_arxiv(_zip(tmp_path, RECORDS), tmp_path / "out", n_keep=3, n_queries=2, seed=42)
-    qs = [json.loads(l) for l in (tmp_path / "out" / "latency_queries.jsonl").open(encoding="utf-8")]
+    qs = [
+        json.loads(l) for l in (tmp_path / "out" / "latency_queries.jsonl").open(encoding="utf-8")
+    ]
     assert len(qs) == 2 and [q["_id"] for q in qs] == ["lq000", "lq001"]
     assert {q["text"] for q in qs} <= {"T cs/0101001", "T e", "T f"}
 
-def test_ingest_deterministic(tmp_path): ...  # two runs into two dirs → identical bytes for both files
+
+def test_ingest_deterministic(
+    tmp_path,
+): ...  # two runs into two dirs → identical bytes for both files
+
 
 def test_old_style_id_url():
     assert to_paper(_rec("cs/0101001", "cs.AI", ...))["url"] == "https://arxiv.org/abs/cs/0101001"
+
 
 def test_load_arxiv(tmp_path):
     ingest_arxiv(..., n_keep=3, n_queries=2)
@@ -125,7 +133,9 @@ def test_load_arxiv(tmp_path):
     assert ds.docs["a"].text == "line one line two" and ds.meta["b"]["date"] == "2026-02-01"
     assert len(ds.queries) == 2
 
-def test_cli_ingest_writes_record(tmp_path): ...
+
+def test_cli_ingest_writes_record(tmp_path):
+    ...
     # invoke `ingest --dataset arxiv --source <zip> --results-dir <tmp>` with ARXIV_DIR monkeypatched
     # to tmp; assert ingest.json has zip_sha256 (64 hex chars) and n_kept
 ```
@@ -172,6 +182,7 @@ def test_bm25_cache_roundtrip(tmp_path):
     assert s1 is not None and s2 is None
     assert r1.search("reciprocal rank fusion", 5) == r2.search("reciprocal rank fusion", 5)
 
+
 def test_bm25_cache_rebuilt_when_corpus_changes(tmp_path):
     docs = load_beir_dir(FIXTURE, name="tiny").docs
     load_or_build_bm25(docs, tmp_path)
@@ -179,9 +190,14 @@ def test_bm25_cache_rebuilt_when_corpus_changes(tmp_path):
     r, s = load_or_build_bm25(fewer, tmp_path)
     assert s is not None and set(r.search("fusion", 30)) <= set(fewer)
 
-def test_bm25_no_cache_dir_writes_nothing(tmp_path, monkeypatch): ...  # cache_dir=None; tmp_path stays empty
 
-def test_bm25_cache_flag_defaults_off(): assert RetrievalConfig().bm25_cache is False
+def test_bm25_no_cache_dir_writes_nothing(
+    tmp_path, monkeypatch
+): ...  # cache_dir=None; tmp_path stays empty
+
+
+def test_bm25_cache_flag_defaults_off():
+    assert RetrievalConfig().bm25_cache is False
 ```
 
   In `tests/test_qdrant.py` (marker `qdrant`, skip when down): `ensure(..., payloads=[{"title": "x"}, ...])`
@@ -355,19 +371,37 @@ def test_search_default(client):
     assert len(body["results"]) <= 10 and "bm25" in body["trace"]["stages"]
     assert body["settings"]["retriever"] == "bm25" and "total" in body["timings_ms"]
 
-def test_k_limit(client): assert client.post("/search", json={"query": "x", "k": 101}).status_code == 422
-def test_blank_query(client): assert client.post("/search", json={"query": "   "}).status_code == 422
+
+def test_k_limit(client):
+    assert client.post("/search", json={"query": "x", "k": 101}).status_code == 422
+
+
+def test_blank_query(client):
+    assert client.post("/search", json={"query": "   "}).status_code == 422
+
+
 def test_rewrite_not_yet(client):
     r = client.post("/search", json={"query": "fusion", "rewrite": "hyde"})
     assert r.status_code == 422 and "M3" in r.text
+
+
 def test_unloaded_dense_model(client):
-    r = client.post("/search", json={"query": "fusion", "retriever": "dense", "dense_model": "BAAI/bge-base-en-v1.5"})
+    r = client.post(
+        "/search",
+        json={"query": "fusion", "retriever": "dense", "dense_model": "BAAI/bge-base-en-v1.5"},
+    )
     assert r.status_code == 422
+
+
 def test_stopword_query_empty_results(client):
     r = client.post("/search", json={"query": "the"})
     assert r.status_code == 200 and r.json()["results"] == []
+
+
 def test_trace_depth_zero(client): ...  # stages == {}
-def test_health_and_config(client): ...  # health: bm25 True, qdrant None; config options rewrite == ["none"]
+def test_health_and_config(
+    client,
+): ...  # health: bm25 True, qdrant None; config options rewrite == ["none"]
 ```
 
 - [ ] **Step 2: Run** `uv run pytest tests/test_api.py -v` → FAIL.

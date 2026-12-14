@@ -10,9 +10,9 @@ __pycache__/
 .env
 
 # Local data, caches and indexes (large, reproducible from code)
-data/
-cache/
-qdrant_storage/
+/data/
+/cache/
+/qdrant_storage/
 
 # Editors / OS
 .vscode/

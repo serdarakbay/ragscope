@@ -1,0 +1,41 @@
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from ragscope.config import load_config
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def test_load_fixture_config():
+    cfg = load_config(ROOT / "configs" / "fixture.yaml")
+    assert cfg.name == "fixture"
+    assert cfg.dataset == "fixture"
+    assert cfg.seed == 42
+
+
+def test_base_merge_relative_to_file(tmp_path, monkeypatch):
+    (tmp_path / "base.yaml").write_text("name: base\ndataset: scifact\nseed: 7\n")
+    sub = tmp_path / "ablations"
+    sub.mkdir()
+    (sub / "child.yaml").write_text("base: ../base.yaml\nname: child\n")
+    monkeypatch.chdir(ROOT)  # CWD must not matter
+
+    cfg = load_config(sub / "child.yaml")
+
+    assert cfg.name == "child"  # child wins
+    assert cfg.seed == 7  # inherited from base
+    assert cfg.dataset == "scifact"
+
+
+def test_unknown_key_rejected(tmp_path):
+    path = tmp_path / "typo.yaml"
+    path.write_text("name: x\ndataset: fixture\nretreiver: bm25\n")
+    with pytest.raises(ValidationError, match="retreiver"):
+        load_config(path)
+
+
+def test_missing_file(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        load_config(tmp_path / "nope.yaml")

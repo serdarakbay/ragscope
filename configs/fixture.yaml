@@ -1,0 +1,4 @@
+# Tiny fixture dataset (tests/fixtures/tiny). Used by tests and CI.
+base: base.yaml
+name: fixture
+dataset: fixture

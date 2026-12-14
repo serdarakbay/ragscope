@@ -94,7 +94,7 @@ Snowball stemmer (PyStemmer) kullanıyoruz; `k1=1.5`, `b=0.75`.
 **Neden seçtik:** Klasik, hızlı ve hâlâ güçlü bir baseline. Tüm karşılaştırmalar BM25'e göre yapılıyor.
 Qdrant'tan ayrı tuttuk ki tek başına ölçülebilsin.
 
-**Sayılar:** TBD_M1_BM25
+**Sayılar:** Test nDCG@10: SciFact 0.686, NFCorpus 0.321, FiQA 0.251. Sorgu başına gecikme (p50) 1 ms'nin altında.
 
 **Mülakat soruları:**
 1. *BM25'te `k1` ve `b` ne işe yarar?*
@@ -120,7 +120,7 @@ indeksi) saklanır. Sorgu anında sadece sorgu encode edilir. Üç model karşı
 **Neden seçtik:** Kelime eşleşmesi olmadan anlamsal benzerliği yakalar. Küçük ve base modelleri
 karşılaştırarak "model büyüklüğü ne kadar fark ediyor" sorusunu ölçüyoruz.
 
-**Sayılar:** TBD_M1_DENSE
+**Sayılar:** En iyi tek model bge-base: SciFact 0.740, NFCorpus 0.374, FiQA 0.404. FiQA'da üç model 0.399–0.404 aralığında, aralarında anlamlı fark yok. BM25'e göre en büyük kazanç FiQA'da (+0.15). Sorgu başına gecikme yaklaşık 30–46 ms.
 
 **Mülakat soruları:**
 1. *Bi-encoder ile cross-encoder farkı nedir?*
@@ -146,7 +146,7 @@ ayar gerektirmez; ağırlıklı fusion `w` ister. `w`'yu sadece dev split'te se�
 test'e hiç bakmadan.
 
 **Sayılar:** Dev'de üç veri setinde de en iyi `w = 0.7` çıktı; bu denediğimiz aralığın üst sınırı
-(gerçek optimum daha yüksek olabilir). TBD_M1_HYBRID
+(gerçek optimum daha yüksek olabilir). Test'te ağırlıklı fusion üç veri setinde de en iyi: SciFact 0.761 (BM25'e göre +0.075, %95 CI [+0.047, +0.103]), NFCorpus 0.382 (+0.061), FiQA 0.422 (+0.171). RRF FiQA'da 0.378 ile tek başına dense'in (0.40) altında kaldı: BM25 orada çok zayıf ve RRF iki listeye eşit ağırlık veriyor.
 
 **Mülakat soruları:**
 1. *RRF neden skor normalizasyonu gerektirmez?*
@@ -168,7 +168,7 @@ birlikte okunur). 51–100. adaylar eski sırasında altta kalır ki Recall@100 
 **Neden seçtik:** Literatürde reranking genelde en büyük kazancı veren adım. Bunu kendi
 veri setlerimizde ölçmek istedik.
 
-**Sayılar:** TBD_M1_RERANK
+**Sayılar:** **Negatif sonuç:** hybrid RRF'e göre her veri setinde nDCG@10'u düşürdü. Holm sonrası anlamlı olanlar: MiniLM-L6 SciFact'te −0.045; bge-reranker-base NFCorpus'ta −0.042 ve FiQA'da −0.030. Diğer üç düşüş anlamlı değil. fp16 ya da sigmoid kaynaklı bir hata olmadığını ayrıca doğruladık.
 
 **Mülakat soruları:**
 1. *Neden sigmoid yerine ham logit kullandın?*
@@ -176,9 +176,9 @@ veri setlerimizde ölçmek istedik.
    birbirine eşit çıkıyordu (1500 skorun 53'ü) ve eşitlikler doküman ID'sine göre bozuluyordu.
    Logit kullanınca bu beraberlikler kalkıyor.
 2. *Reranker'ın gecikme maliyeti nedir?*
-   — TBD_M1_RERANK_LATENCY
+   — 50 aday için ek gecikme (p50): MiniLM-L6 yaklaşık 60 ms, bge-reranker-base yaklaşık 220 ms. bge-reranker sorgu başına süreyi hybrid'e göre yaklaşık 6–10 kat artırıyor ve bu veri setlerinde kalite de getirmiyor.
 3. *Reranker sonucu kötüleştirirse ne yaparsın?*
-   — TBD_M1_RERANK_WHY
+   — Önce bunun bir hata olmadığını doğrularım: fp16 ile fp32'yi karşılaştırırım, skor beraberliklerine ve sıralama mantığına bakarım. Sonra bir hipotez kurarım: reranker'lar MS MARCO web sorgularıyla eğitilmiş, bizim veriler ise bilimsel, tıbbi ve finansal; yani domain kayması var. Üstelik ilk aşama zaten güçlü. Bunu test etmenin yolu, literatürle kıyaslanabilir standart ayarda (BM25 top-100) tekrar ölçmek ya da domain'e yakın bir reranker denemek. Sonucu gizlemem, RESULTS.md'de negatif sonuç olarak raporlarım.
 
 ### 5. Metrikler ve istatistik
 
@@ -195,7 +195,7 @@ veri setlerimizde ölçmek istedik.
 Bootstrap ve randomization dağılım varsayımı yapmıyor. Holm, Bonferroni'den daha az tutucu ama
 aynı garantiyi veriyor.
 
-**Sayılar:** TBD_M1_STATS
+**Sayılar:** Her veri setinde 9 karşılaştırma ve 10.000 resample var. Holm'un neden önemli olduğuna dair bir örnek: SciFact'te dense_e5-base BM25'e göre +0.033; ham p=0.048, ama Holm sonrası p=0.192, yani anlamlı değil. Holm olmasaydı yanlışlıkla "anlamlı" derdik.
 
 **Mülakat soruları:**
 1. *Neden ortalama nDCG'ye bakıp "büyük olan kazandı" demiyorsun?*

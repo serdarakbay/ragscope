@@ -197,6 +197,10 @@ def main() -> None:
     (RESULTS / "comparisons.json").write_text(json.dumps(all_comps, indent=1), encoding="utf-8")
     fig = figure(all_comps)
     dev = [line for ds in DATASETS for line in dev_section(ds)]
+    notes_path = DOCS / "RESULTS_NOTES.md"  # hand-written interpretation, included verbatim
+    notes = (
+        notes_path.read_text(encoding="utf-8").splitlines() + [""] if notes_path.exists() else []
+    )
     out = [
         "# Results",
         "",
@@ -206,6 +210,10 @@ def main() -> None:
         "",
         f"![nDCG@10 deltas]({fig.relative_to(DOCS).as_posix()})",
         "",
+        "Bars: green = 95% CI excludes 0, grey = includes 0. Colors are not Holm-corrected; "
+        "the `*` in the tables is.",
+        "",
+        *notes,
         *sections,
         "## Tuning on dev splits (used to pick the hybrid dense model and fusion weight)",
         "",

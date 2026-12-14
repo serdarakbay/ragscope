@@ -56,3 +56,20 @@ A short log of non-obvious choices and why. Newest last.
 - **Statistics:** primary metric nDCG@10. Comparisons = every config vs BM25, plus each reranker vs
   the hybrid RRF run it reranks. Paired bootstrap (10,000 resamples) for the 95% CI, paired
   sign-flip randomization test (10,000) for p, Holm across all comparisons within a dataset.
+- **Reranker scores are raw logits** (`activation_fn=Identity`), not sigmoid probabilities. With
+  sigmoid in fp16, 53 of 1,500 bge-reranker scores on 30 FiQA queries were tied and ties fell back to
+  doc-id order. Re-running all six reranker configs with logits changed no metric (the ties were
+  all low-scored tail docs), so the reranker results are not a scoring artifact.
+- **Latency was re-measured on an idle GPU.** The first pass of the 18 non-reranker test configs
+  overlapped with ad-hoc GPU checks; they were re-run with nothing else on the GPU. Metrics were
+  identical; only latency changed.
+
+## M2 — Demo corpus data (prepared 2026-12-14)
+
+- **Source: Kaggle `Cornell-University/arxiv`, Version 316**, downloaded manually from the browser
+  (no API token) on 2026-12-14. `archive.zip` is 1,832.8 MB, SHA-256
+  `c601dfcb53835899959006fc7ccd783bac8a7102926e24388451ebef4a07985f`, and holds one file,
+  `arxiv-metadata-oai-snapshot.json` (5,799,438,572 bytes). It is read straight from the zip, never
+  extracted. Chosen over the Hugging Face mirror `librarian-bots/arxiv-metadata-snapshot` (not
+  official, no provenance on its card, last updated 2026-10-27) and over OAI-PMH harvesting (official
+  but slow under its rate limit).

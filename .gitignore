@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+
+# Secrets
+.env
+
+# Local data, caches and indexes (large, reproducible from code)
+data/
+cache/
+qdrant_storage/
+
+# Editors / OS
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store

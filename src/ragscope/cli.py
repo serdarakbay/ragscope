@@ -1,6 +1,6 @@
 """Command-line entry point: `ragscope <command>`.
 
-In M0 every command only validates its config and then exits with code 1,
+Commands of later milestones only validate their config and then exit with code 1,
 so a script can never mistake a stub for a real run.
 """
 
@@ -21,23 +21,38 @@ def _not_implemented(command: str, milestone: str) -> None:
 
 
 @app.command()
-def ingest(dataset: str = typer.Option(..., help="Dataset name, e.g. scifact.")) -> None:
-    """Download and prepare a dataset."""
-    _not_implemented("ingest", "M1")
+def ingest(dataset: str = typer.Option(..., help="scifact, nfcorpus or fiqa.")) -> None:
+    """Download a BEIR dataset (test and dev splits) and print its size."""
+    from ragscope.data.beir import load_dataset
+
+    for split in ["test", "dev"]:
+        ds = load_dataset(dataset, split)
+        typer.echo(f"{dataset}/{split}: {len(ds.docs)} docs, {len(ds.queries)} judged queries")
 
 
 @app.command()
 def index(config: Path = ConfigOption) -> None:
-    """Build the sparse/dense indexes a config needs."""
-    load_config(config)
-    _not_implemented("index", "M1")
+    """Build the BM25 index and/or encode the corpus and fill Qdrant (cached)."""
+    from ragscope.data.beir import load_dataset
+    from ragscope.pipeline import Pipeline
+
+    cfg = load_config(config)
+    pipeline = Pipeline(cfg, load_dataset(cfg.dataset, cfg.split))
+    for stage, seconds in pipeline.index_seconds.items():
+        typer.echo(f"{stage}: " + ("reused cache" if seconds is None else f"{seconds:.1f} s"))
 
 
 @app.command("eval-retrieval")
 def eval_retrieval(config: Path = ConfigOption) -> None:
-    """Run a retrieval config on its dataset and save per-query metrics."""
-    load_config(config)
-    _not_implemented("eval-retrieval", "M1")
+    """Run a retrieval config on its dataset and save per-query metrics to results/."""
+    import json
+
+    from ragscope.eval.runner import run_config
+
+    path = run_config(load_config(config))
+    result = json.loads(path.read_text(encoding="utf-8"))
+    metrics = "  ".join(f"{m}={v:.4f}" for m, v in result["metrics"].items())
+    typer.echo(f"{path}\n{metrics}")
 
 
 @app.command("eval-answers")

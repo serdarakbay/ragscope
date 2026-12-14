@@ -12,6 +12,11 @@ class Doc:
     title: str
     text: str
 
+    @property
+    def full_text(self) -> str:
+        """What retrievers and rerankers see: title and body."""
+        return f"{self.title} {self.text}".strip()
+
 
 @dataclass(frozen=True)
 class Query:

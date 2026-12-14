@@ -11,7 +11,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_load_fixture_config():
     cfg = load_config(ROOT / "configs" / "fixture.yaml")
     assert cfg.name == "fixture"
-    assert cfg.dataset == "fixture"
+    assert cfg.dataset == "tests/fixtures/tiny"
+    assert cfg.retrieval.method == "bm25"
     assert cfg.seed == 42
 
 
@@ -39,3 +40,10 @@ def test_unknown_key_rejected(tmp_path):
 def test_missing_file(tmp_path):
     with pytest.raises(FileNotFoundError):
         load_config(tmp_path / "nope.yaml")
+
+
+def test_dense_without_model_rejected(tmp_path):
+    path = tmp_path / "dense.yaml"
+    path.write_text("name: x\ndataset: scifact\nretrieval:\n  method: dense\n")
+    with pytest.raises(ValidationError, match="dense_model"):
+        load_config(path)

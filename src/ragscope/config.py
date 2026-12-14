@@ -6,20 +6,49 @@ Unknown keys are an error, so a typo never silently falls back to a default.
 """
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+
+class RetrievalConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    method: Literal["bm25", "dense", "hybrid"] = "bm25"
+    dense_model: str | None = None
+    fusion: Literal["rrf", "weighted"] = "rrf"
+    rrf_k: int = 60
+    dense_weight: float = Field(0.5, ge=0.0, le=1.0)  # weighted fusion; BM25 gets 1 - this
+    candidates: int = 100  # docs taken from each retriever before fusion/rerank
+
+    @model_validator(mode="after")
+    def _dense_needs_model(self):
+        if self.method != "bm25" and self.dense_model is None:
+            raise ValueError(f"method={self.method!r} needs dense_model")
+        return self
+
+
+class RerankConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    model: str | None = None  # None = no reranking
+    top_n: int = 50
 
 
 class PipelineConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str
-    dataset: str
+    dataset: str  # BEIR name (scifact, nfcorpus, fiqa) or a folder in BEIR format
+    split: Literal["test", "dev"] = "test"
     seed: int = 42
+    k: int = 100  # depth of the final ranking that gets evaluated
     qdrant_url: str = "http://localhost:6333"
     results_dir: Path = Path("results")
+    cache_dir: Path = Path("cache")
+    retrieval: RetrievalConfig = RetrievalConfig()
+    rerank: RerankConfig = RerankConfig()
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:

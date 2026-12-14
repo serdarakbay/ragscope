@@ -1,0 +1,71 @@
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+from ragscope.data.dataset import Doc, load_beir_dir
+from ragscope.rerank.cross_encoder import merge_reranked
+from ragscope.retrieve.bm25 import BM25Retriever
+from ragscope.retrieve.dense import DenseEncoder, encode_corpus_cached
+
+FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
+
+
+@pytest.fixture(scope="module")
+def bm25():
+    return BM25Retriever(load_beir_dir(FIXTURE, name="tiny").docs)
+
+
+def test_bm25_finds_obvious_doc(bm25):
+    ranking = bm25.search("what is reciprocal rank fusion", k=5)
+    assert next(iter(ranking)) == "d07"
+    assert list(ranking.values()) == sorted(ranking.values(), reverse=True)
+
+
+def test_bm25_no_matching_terms_returns_empty(bm25):
+    assert bm25.search("xyzzy", k=5) == {}
+    assert bm25.search("the", k=5) == {}  # stopword only
+
+
+def test_merge_reranked_head_then_tail():
+    ranking = {"a": 9.0, "b": 8.0, "c": 7.0, "d": 6.0}
+    merged = merge_reranked(ranking, ["a", "b"], [0.1, 0.9])
+    assert list(merged) == ["b", "a", "c", "d"]
+    assert merged["c"] < merged["a"]  # tail strictly below the reranked head
+
+
+def test_unknown_dense_model_rejected():
+    with pytest.raises(ValueError, match="prefixes"):
+        DenseEncoder("some/unknown-model")
+
+
+class _FakeEncoder:
+    name = "fake/model"
+
+    def __init__(self):
+        self.calls = 0
+
+    def encode_passages(self, texts):
+        self.calls += 1
+        return np.arange(len(texts) * 2, dtype=np.float32).reshape(len(texts), 2)
+
+
+def test_corpus_embeddings_cached(tmp_path):
+    docs = {"a": Doc("a", "", "x"), "b": Doc("b", "", "y")}
+    enc = _FakeEncoder()
+    ids1, emb1, secs1 = encode_corpus_cached(enc, docs, tmp_path)
+    ids2, emb2, secs2 = encode_corpus_cached(enc, docs, tmp_path)
+    assert enc.calls == 1
+    assert secs1 is not None and secs2 is None
+    assert ids1 == ids2 == ["a", "b"]
+    assert np.array_equal(emb1, emb2)
+
+
+def test_cache_ignored_when_corpus_changes(tmp_path):
+    enc = _FakeEncoder()
+    encode_corpus_cached(enc, {"a": Doc("a", "", "x")}, tmp_path)
+    ids, emb, _ = encode_corpus_cached(
+        enc, {"a": Doc("a", "", "x"), "b": Doc("b", "", "y")}, tmp_path
+    )
+    assert enc.calls == 2
+    assert ids == ["a", "b"] and emb.shape == (2, 2)

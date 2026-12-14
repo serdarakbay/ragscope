@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from ragscope.config import load_config
+from ragscope.config import RetrievalConfig, load_config
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -47,3 +47,7 @@ def test_dense_without_model_rejected(tmp_path):
     path.write_text("name: x\ndataset: scifact\nretrieval:\n  method: dense\n")
     with pytest.raises(ValidationError, match="dense_model"):
         load_config(path)
+
+
+def test_bm25_cache_flag_defaults_off():
+    assert RetrievalConfig().bm25_cache is False

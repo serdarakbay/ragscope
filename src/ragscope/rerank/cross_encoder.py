@@ -2,6 +2,8 @@
 
 from ragscope.data.dataset import Doc
 
+RERANK_MODELS = ["BAAI/bge-reranker-base", "cross-encoder/ms-marco-MiniLM-L6-v2"]
+
 
 def merge_reranked(ranking: dict[str, float], top_ids: list[str], scores: list[float]):
     """Put the reranked top docs first (by cross-encoder score), then the rest in original order.

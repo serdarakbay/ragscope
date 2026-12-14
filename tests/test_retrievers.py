@@ -5,7 +5,7 @@ import pytest
 
 from ragscope.data.dataset import Doc, load_beir_dir
 from ragscope.rerank.cross_encoder import merge_reranked
-from ragscope.retrieve.bm25 import BM25Retriever
+from ragscope.retrieve.bm25 import BM25Retriever, load_or_build_bm25
 from ragscope.retrieve.dense import DenseEncoder, encode_corpus_cached
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
@@ -69,3 +69,27 @@ def test_cache_ignored_when_corpus_changes(tmp_path):
     )
     assert enc.calls == 2
     assert ids == ["a", "b"] and emb.shape == (2, 2)
+
+
+def test_bm25_cache_roundtrip(tmp_path):
+    docs = load_beir_dir(FIXTURE, name="tiny").docs
+    r1, s1 = load_or_build_bm25(docs, tmp_path)
+    r2, s2 = load_or_build_bm25(docs, tmp_path)
+    assert s1 is not None and s2 is None
+    assert r1.search("reciprocal rank fusion", 5) == r2.search("reciprocal rank fusion", 5)
+
+
+def test_bm25_cache_rebuilt_when_corpus_changes(tmp_path):
+    docs = load_beir_dir(FIXTURE, name="tiny").docs
+    load_or_build_bm25(docs, tmp_path)
+    fewer = dict(list(docs.items())[:5])
+    r, s = load_or_build_bm25(fewer, tmp_path)
+    assert s is not None and set(r.search("fusion", 30)) <= set(fewer)
+
+
+def test_bm25_no_cache_dir_writes_nothing(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    docs = load_beir_dir(FIXTURE, name="tiny").docs
+    r, s = load_or_build_bm25(docs, None)
+    assert s is not None and r.search("fusion", 3)
+    assert list(tmp_path.iterdir()) == []

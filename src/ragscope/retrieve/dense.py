@@ -16,6 +16,7 @@ PREFIXES = {
     "BAAI/bge-base-en-v1.5": (_BGE_QUERY, ""),
     "intfloat/e5-base-v2": ("query: ", "passage: "),
 }
+DENSE_MODELS = list(PREFIXES)
 
 
 def model_slug(model_name: str) -> str:
@@ -85,9 +86,12 @@ class QdrantIndex:
         self.client = QdrantClient(url=url, timeout=60)
         self.collection = collection
 
-    def ensure(self, ids: list[str], vectors: np.ndarray) -> float | None:
+    def ensure(
+        self, ids: list[str], vectors: np.ndarray, payloads: list[dict] | None = None
+    ) -> float | None:
         """Create and fill the collection unless it already holds exactly these docs.
 
+        Each point's payload is {"doc_id": id} plus payloads[i] if given.
         Returns upload seconds, or None if the existing collection was reused.
         """
         from qdrant_client import models
@@ -109,7 +113,10 @@ class QdrantIndex:
             self.collection,
             vectors=vectors,
             ids=list(range(len(ids))),
-            payload=[{"doc_id": doc_id} for doc_id in ids],
+            payload=[
+                {"doc_id": doc_id} | (payloads[i] if payloads else {})
+                for i, doc_id in enumerate(ids)
+            ],
             batch_size=256,
             wait=True,
         )

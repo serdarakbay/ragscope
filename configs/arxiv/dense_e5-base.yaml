@@ -1,0 +1,7 @@
+# Hand-written. Hybrid settings (bge-base-en-v1.5, dense weight 0.7) are transferred from M1
+# dev tuning because arXiv has no dev set.
+base: base.yaml
+name: dense_e5-base
+retrieval:
+  method: dense
+  dense_model: intfloat/e5-base-v2

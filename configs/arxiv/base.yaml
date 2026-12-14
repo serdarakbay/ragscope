@@ -1,0 +1,5 @@
+# Shared by the arXiv demo-corpus configs. Eval configs set only what differs.
+base: ../base.yaml
+dataset: arxiv
+retrieval:
+  bm25_cache: true

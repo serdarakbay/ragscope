@@ -1,0 +1,141 @@
+"""Google Gemini REST client with sliding-window RPM/TPM limits, retries, quota and budget stops."""
+
+import time
+from collections import deque
+from collections.abc import Callable
+
+from ragscope.config import LLMConfig
+from ragscope.llm.base import LLMResult
+from ragscope.llm.http import LLMHTTPError, post_json
+
+# Verified against Google AI Studio limits on 2026-12-15: (requests/min, tokens/min).
+GEMINI_LIMITS: dict[str, tuple[int, int]] = {
+    "gemma-4-31b-it": (30, 16_000),
+    "gemini-3.5-flash-lite": (15, 250_000),
+    "gemini-3.8-flash": (5, 250_000),
+}
+_RETRY_WAITS = (2, 4, 8, 16, 32)
+_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
+
+
+class QuotaExhausted(RuntimeError):
+    """Raised when Gemini reports a daily quota exhaustion (429 per-day)."""
+
+    def __init__(self, model: str) -> None:
+        self.model = model
+        super().__init__(
+            f"Daily Gemini quota exhausted for {model!r}; rerun later to resume from cache"
+        )
+
+
+class BudgetExceeded(RuntimeError):
+    """Raised before a call whose token estimate would exceed `budget_tokens`."""
+
+
+def _is_daily_quota(body: str) -> bool:
+    low = body.lower()
+    return "perday" in low or "per_day" in low or "per day" in low or "daily" in low
+
+
+class GeminiClient:
+    """Calls Gemini `:generateContent` with sliding 60 s RPM/TPM throttling and backoff retries."""
+
+    def __init__(
+        self,
+        cfg: LLMConfig,
+        api_key: str,
+        clock: Callable[[], float] = time.monotonic,
+        sleep: Callable[[float], None] = time.sleep,
+    ) -> None:
+        self.cfg = cfg
+        self.backend = "gemini"
+        self.model = cfg.model
+        self.temperature = cfg.temperature
+        self.max_tokens = cfg.max_tokens
+        self.seed = cfg.seed
+        self._api_key = api_key
+        self._clock = clock
+        self._sleep = sleep
+        self._window: deque[tuple[float, int]] = deque()
+        self.tokens_used = 0
+        self.url = f"{_BASE_URL}/{self.model}:generateContent"
+
+    def _evict_expired(self, now: float) -> None:
+        cutoff = now - 60.0
+        while self._window and self._window[0][0] <= cutoff:
+            self._window.popleft()
+
+    def _throttle(self, est_tokens: int) -> None:
+        limits = GEMINI_LIMITS.get(self.model)
+        if limits is None:
+            return
+        rpm, tpm = limits
+        now = self._clock()
+        self._evict_expired(now)
+        while len(self._window) >= rpm or (
+            self._window and sum(tok for _, tok in self._window) + est_tokens > tpm
+        ):
+            wait = (self._window[0][0] + 60.0) - now
+            if wait > 0:
+                self._sleep(wait)
+            after = self._clock()
+            now = after if after > now else now + max(wait, 0.0)
+            self._evict_expired(now)
+        self._window.append((now, est_tokens))
+
+    def generate(self, prompt: str, *, system: str | None = None) -> LLMResult:
+        is_gemma = self.model.startswith("gemma-")
+        user_text = f"{system}\n\n{prompt}" if (system and is_gemma) else prompt
+        est_tokens = len(user_text) // 4 + self.max_tokens
+        if (
+            self.cfg.budget_tokens is not None
+            and self.tokens_used + est_tokens > self.cfg.budget_tokens
+        ):
+            raise BudgetExceeded(
+                f"Estimated {est_tokens} tokens would exceed "
+                f"budget_tokens={self.cfg.budget_tokens} (used {self.tokens_used})"
+            )
+
+        payload: dict = {
+            "contents": [{"role": "user", "parts": [{"text": user_text}]}],
+            "generationConfig": {
+                "temperature": self.temperature,
+                "maxOutputTokens": self.max_tokens,
+                "seed": self.seed,
+            },
+        }
+        if system and not is_gemma:
+            payload["systemInstruction"] = {"parts": [{"text": system}]}
+
+        headers = {"x-goog-api-key": self._api_key}
+        start = self._clock()
+        for attempt in range(len(_RETRY_WAITS) + 1):
+            self._throttle(est_tokens)
+            try:
+                data = post_json(self.url, payload, headers, self.cfg.timeout)
+                break
+            except LLMHTTPError as exc:
+                if exc.status == 429 and _is_daily_quota(exc.body):
+                    raise QuotaExhausted(self.model) from exc
+                if exc.status != 429 and not (500 <= exc.status < 600):
+                    raise
+                if attempt >= len(_RETRY_WAITS):
+                    raise
+                self._sleep(_RETRY_WAITS[attempt])
+        elapsed = max(self._clock() - start, 0.0)
+
+        parts = data["candidates"][0]["content"]["parts"]
+        text = "".join(part.get("text", "") for part in parts)
+        usage = data.get("usageMetadata") or {}
+        in_tok = int(usage.get("promptTokenCount") or 0)
+        out_tok = int(usage.get("candidatesTokenCount") or 0)
+        self.tokens_used += in_tok + out_tok
+        return LLMResult(
+            text=text,
+            input_tokens=in_tok,
+            output_tokens=out_tok,
+            seconds=elapsed,
+            backend=self.backend,
+            model=self.model,
+            cached=False,
+        )

@@ -1,0 +1,5 @@
+backend: gemini
+model: gemini-3.8-flash
+api_key_env: GEMINI_PAID_API_KEY
+# Set in Task 13 from current balance and token price before running cross-check.
+budget_tokens: 0

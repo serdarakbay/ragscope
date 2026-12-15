@@ -1,0 +1,173 @@
+"""Unit tests for the Gemini backend: request shape, throttling, retries, quota and budget."""
+
+import pytest
+
+from ragscope.config import LLMConfig
+from ragscope.llm import make_client
+from ragscope.llm.env import read_env_key
+from ragscope.llm.gemini import BudgetExceeded, GeminiClient, QuotaExhausted
+from ragscope.llm.http import LLMHTTPError
+
+
+def _ok_resp(text="ok", in_tok=10, out_tok=5):
+    return {
+        "candidates": [{"content": {"parts": [{"text": text}]}}],
+        "usageMetadata": {"promptTokenCount": in_tok, "candidatesTokenCount": out_tok},
+    }
+
+
+def test_request_shape_and_parse(monkeypatch):
+    seen = {}
+
+    def fake_post(url, payload, headers, timeout):
+        seen["url"] = url
+        seen["payload"] = payload
+        seen["headers"] = headers
+        return {
+            "candidates": [{"content": {"parts": [{"text": "part1"}, {"text": " part2"}]}}],
+            "usageMetadata": {"promptTokenCount": 21, "candidatesTokenCount": 7},
+        }
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fake_post)
+    cfg = LLMConfig(backend="gemini", model="gemini-3.5-flash-lite", max_tokens=256)
+    res = GeminiClient(cfg, "secret-key").generate("hello", system="be precise")
+
+    assert seen["url"] == (
+        "https://generativelanguage.googleapis.com/v1beta/models/"
+        "gemini-3.5-flash-lite:generateContent"
+    )
+    assert seen["headers"]["x-goog-api-key"] == "secret-key"
+    assert seen["payload"]["systemInstruction"] == {"parts": [{"text": "be precise"}]}
+    assert seen["payload"]["contents"] == [{"role": "user", "parts": [{"text": "hello"}]}]
+    assert seen["payload"]["generationConfig"] == {
+        "temperature": 0.0,
+        "maxOutputTokens": 256,
+        "seed": 42,
+    }
+    assert res.text == "part1 part2"
+    assert res.input_tokens == 21 and res.output_tokens == 7
+    assert res.backend == "gemini" and res.model == "gemini-3.5-flash-lite"
+
+
+def test_gemma_gets_system_in_prompt(monkeypatch):
+    seen = {}
+
+    def fake_post(url, payload, headers, timeout):
+        seen["payload"] = payload
+        return _ok_resp("yes")
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fake_post)
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it")
+    GeminiClient(cfg, "k").generate("the question", system="system rules")
+
+    assert "systemInstruction" not in seen["payload"]
+    text = seen["payload"]["contents"][0]["parts"][0]["text"]
+    assert "system rules" in text and "the question" in text
+
+
+def test_waits_when_rpm_reached(monkeypatch):
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", lambda *a: _ok_resp())
+    now = {"t": 100.0}
+    sleeps = []
+
+    def fake_sleep(dt):
+        sleeps.append(dt)
+        now["t"] += dt
+
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it", max_tokens=10)
+    client = GeminiClient(cfg, "k", clock=lambda: now["t"], sleep=fake_sleep)
+    for i in range(30):
+        client.generate(f"q{i}")
+    assert sleeps == []
+
+    client.generate("q30")
+    assert sleeps == [pytest.approx(60.0)]
+
+
+def test_waits_when_tpm_reached(monkeypatch):
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", lambda *a: _ok_resp())
+    now = {"t": 10.0}
+    sleeps = []
+
+    def fake_sleep(dt):
+        sleeps.append(dt)
+        now["t"] += dt
+
+    # gemma-4-31b-it TPM = 16_000; 32,000 chars -> ~8,000 est tokens each (+100 max_tokens)
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it", max_tokens=100)
+    client = GeminiClient(cfg, "k", clock=lambda: now["t"], sleep=fake_sleep)
+    big_prompt = "x" * 32_000
+    client.generate(big_prompt)
+    assert sleeps == []
+
+    client.generate(big_prompt)  # 8100 + 8100 > 16000 -> must wait for window to expire
+    assert sleeps == [pytest.approx(60.0)]
+
+
+def test_retries_minute_429_then_succeeds(monkeypatch):
+    calls = {"n": 0}
+    sleeps = []
+
+    def fake_post(url, payload, headers, timeout):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            raise LLMHTTPError(429, "Rate limit exceeded per minute", url)
+        return _ok_resp("finally")
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fake_post)
+    cfg = LLMConfig(backend="gemini", model="gemini-3.5-flash-lite")
+    res = GeminiClient(cfg, "k", sleep=sleeps.append).generate("hi")
+    assert res.text == "finally"
+    assert calls["n"] == 3
+    assert sleeps == [2, 4]
+
+
+def test_daily_quota_raises_quota_exhausted(monkeypatch):
+    sleeps = []
+
+    def fake_post(url, payload, headers, timeout):
+        raise LLMHTTPError(
+            429,
+            '{"error": {"message": "Quota exceeded for GenerateRequestsPerDayPerProjectPerModel"}}',
+            url,
+        )
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fake_post)
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it")
+    with pytest.raises(QuotaExhausted, match="gemma-4-31b-it"):
+        GeminiClient(cfg, "k", sleep=sleeps.append).generate("hi")
+    assert sleeps == []
+
+
+def test_budget_exceeded_before_call(monkeypatch):
+    calls = {"n": 0}
+
+    def fake_post(url, payload, headers, timeout):
+        calls["n"] += 1
+        return _ok_resp("ok", in_tok=60, out_tok=40)
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fake_post)
+    cfg = LLMConfig(backend="gemini", model="gemini-3.8-flash", max_tokens=50, budget_tokens=140)
+    client = GeminiClient(cfg, "k")
+    client.generate("abcd")  # used becomes 100
+    assert calls["n"] == 1
+    with pytest.raises(BudgetExceeded):
+        client.generate("x" * 200)  # est 100 + used 100 > 140 -> rejected before POST
+    assert calls["n"] == 1
+
+
+def test_missing_key_names_env_var(monkeypatch, tmp_path):
+    monkeypatch.delenv("GEMINI_MISSING_TEST_KEY", raising=False)
+    monkeypatch.chdir(tmp_path)
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it", api_key_env="GEMINI_MISSING_TEST_KEY")
+    with pytest.raises(ValueError, match="GEMINI_MISSING_TEST_KEY"):
+        make_client(cfg, None)
+
+
+def test_read_env_key_from_file(monkeypatch, tmp_path):
+    monkeypatch.delenv("TEST_ENV_KEY", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text('# comment\nOTHER=1\nTEST_ENV_KEY="abc-123"\n', encoding="utf-8")
+    assert read_env_key("TEST_ENV_KEY", env_file) == "abc-123"
+    monkeypatch.setenv("TEST_ENV_KEY", "from-os-env")
+    assert read_env_key("TEST_ENV_KEY", env_file) == "from-os-env"

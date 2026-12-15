@@ -77,8 +77,10 @@ def test_later_milestone_stub_exits_1(tmp_path):
 def test_serve_help_lists_options():
     result = runner.invoke(app, ["serve", "--help"])
     assert result.exit_code == 0
+    # On CI (GITHUB_ACTIONS set) Typer forces colour; the escape codes split "-" from "-config".
+    text = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
     for option in ["--config", "--host", "--port"]:
-        assert option in result.output
+        assert option in text
 
 
 def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):

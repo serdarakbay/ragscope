@@ -1,0 +1,5 @@
+{
+ "what": "nvidia-smi memory.used while ragscope serve -c configs/arxiv/serve.yaml was idle after 3 queries (all 3 dense + 2 rerankers preloaded); includes Windows desktop usage",
+ "memory_used_mib": 2067,
+ "memory_total_mib": 8188
+}

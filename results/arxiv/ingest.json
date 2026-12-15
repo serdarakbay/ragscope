@@ -1,0 +1,23 @@
+{
+ "n_scanned": 3294281,
+ "n_matched": 511787,
+ "n_kept": 200000,
+ "date_min": "2025-01-03",
+ "date_max": "2026-12-10",
+ "n_queries": 200,
+ "seed": 42,
+ "seconds": 124.9,
+ "zip_sha256": "c601dfcb53835899959006fc7ccd783bac8a7102926e24388451ebef4a07985f",
+ "source": "data/raw/archive.zip",
+ "environment": {
+  "python": "3.11.9",
+  "torch": "2.15.0+cu134",
+  "sentence-transformers": "6.3.0",
+  "bm25s": "0.3.17",
+  "qdrant-client": "1.20.1",
+  "ir-measures": "0.4.3",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "git_commit": "6d380e6",
+  "git_dirty": true
+ }
+}

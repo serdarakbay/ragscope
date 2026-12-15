@@ -1,0 +1,61 @@
+{
+ "config": {
+  "name": "dense_e5-base",
+  "dataset": "arxiv",
+  "split": "test",
+  "seed": 42,
+  "k": 100,
+  "qdrant_url": "http://localhost:6333",
+  "results_dir": "results",
+  "cache_dir": "cache",
+  "retrieval": {
+   "method": "dense",
+   "dense_model": "intfloat/e5-base-v2",
+   "fusion": "rrf",
+   "rrf_k": 60,
+   "dense_weight": 0.5,
+   "candidates": 100,
+   "bm25_cache": true
+  },
+  "rerank": {
+   "model": null,
+   "top_n": 50
+  }
+ },
+ "dataset": {
+  "name": "arxiv",
+  "split": "test",
+  "n_docs": 200000,
+  "n_queries": 200
+ },
+ "latency_ms": {
+  "dense_encode": {
+   "p50": 18.387599993729964,
+   "p95": 23.621900004218332
+  },
+  "dense_search": {
+   "p50": 29.363049994572066,
+   "p95": 49.28530498582404
+  },
+  "total": {
+   "p50": 48.20849999669008,
+   "p95": 70.0559750170214
+  }
+ },
+ "index_seconds": {
+  "corpus_encode": null,
+  "qdrant_upload": null
+ },
+ "environment": {
+  "python": "3.11.9",
+  "torch": "2.15.0+cu134",
+  "sentence-transformers": "6.3.0",
+  "bm25s": "0.3.17",
+  "qdrant-client": "1.20.1",
+  "ir-measures": "0.4.3",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "git_commit": "a312241",
+  "git_dirty": false
+ },
+ "finished_at": "2026-12-15T16:23:59+00:00"
+}

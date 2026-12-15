@@ -1,0 +1,43 @@
+{
+ "config": {
+  "name": "dense_bge-small",
+  "dataset": "arxiv",
+  "split": "test",
+  "seed": 42,
+  "k": 100,
+  "qdrant_url": "http://localhost:6333",
+  "results_dir": "results",
+  "cache_dir": "cache",
+  "retrieval": {
+   "method": "dense",
+   "dense_model": "BAAI/bge-small-en-v1.5",
+   "fusion": "rrf",
+   "rrf_k": 60,
+   "dense_weight": 0.5,
+   "candidates": 100,
+   "bm25_cache": true
+  },
+  "rerank": {
+   "model": null,
+   "top_n": 50
+  }
+ },
+ "n_docs": 200000,
+ "fingerprint": "6c4be439b9c82a88b44f217d6fff17f91af0a4df3b008c771bd90b180c8344e2",
+ "index_seconds": {
+  "corpus_encode": 375.86930970000685,
+  "qdrant_upload": 124.57757639998454
+ },
+ "environment": {
+  "python": "3.11.9",
+  "torch": "2.15.0+cu134",
+  "sentence-transformers": "6.3.0",
+  "bm25s": "0.3.17",
+  "qdrant-client": "1.20.1",
+  "ir-measures": "0.4.3",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "git_commit": "ecdd046",
+  "git_dirty": false
+ },
+ "finished_at": "2026-12-15T15:43:48+00:00"
+}

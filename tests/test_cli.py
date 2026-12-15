@@ -69,9 +69,16 @@ def test_bad_config_path_fails():
 
 
 def test_later_milestone_stub_exits_1(tmp_path):
-    result = runner.invoke(app, ["serve", "--config", str(_fixture_config(tmp_path))])
+    result = runner.invoke(app, ["eval-answers", "--config", str(_fixture_config(tmp_path))])
     assert result.exit_code == 1
     assert "not implemented" in result.output
+
+
+def test_serve_help_lists_options():
+    result = runner.invoke(app, ["serve", "--help"])
+    assert result.exit_code == 0
+    for option in ["--config", "--host", "--port"]:
+        assert option in result.output
 
 
 def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):

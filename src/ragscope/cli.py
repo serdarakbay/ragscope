@@ -111,7 +111,18 @@ def eval_answers(config: Path = ConfigOption) -> None:
 
 
 @app.command()
-def serve(config: Path = ConfigOption) -> None:
-    """Start the FastAPI server."""
-    load_config(config)
-    _not_implemented("serve", "M2")
+def serve(
+    config: Path = ConfigOption,
+    host: str = typer.Option("127.0.0.1", help="Address to listen on."),
+    port: int = typer.Option(8000, help="Port to listen on."),
+) -> None:
+    """Serve POST /search, GET /health and GET /config with every model preloaded."""
+    import uvicorn
+
+    from ragscope.api.app import create_app
+    from ragscope.data.beir import load_dataset
+    from ragscope.pipeline import Pipeline
+
+    cfg = load_config(config)
+    pipeline = Pipeline(cfg, load_dataset(cfg.dataset, cfg.split), preload_all=True)
+    uvicorn.run(create_app(pipeline, cfg), host=host, port=port)

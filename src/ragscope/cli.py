@@ -46,9 +46,16 @@ def _ingest_arxiv(source: Path, results_dir: Path, n_keep: int, n_queries: int) 
     import json
 
     from ragscope.data import arxiv
-    from ragscope.eval.runner import _environment
+    from ragscope.environment import environment
 
-    stats = arxiv.ingest_arxiv(source, arxiv.ARXIV_DIR, n_keep=n_keep, n_queries=n_queries)
+    if not source.is_file():
+        typer.echo(f"arXiv zip not found: {source} (download it first, see docs/DECISIONS.md)")
+        raise typer.Exit(code=1)
+    try:
+        stats = arxiv.ingest_arxiv(source, arxiv.ARXIV_DIR, n_keep=n_keep, n_queries=n_queries)
+    except ValueError as exc:
+        typer.echo(f"ingest failed: {exc}")
+        raise typer.Exit(code=1) from exc
     sha = hashlib.sha256()
     with open(source, "rb") as f:
         while chunk := f.read(1 << 20):
@@ -57,7 +64,7 @@ def _ingest_arxiv(source: Path, results_dir: Path, n_keep: int, n_queries: int) 
         **stats,
         "zip_sha256": sha.hexdigest(),
         "source": source.as_posix(),
-        "environment": _environment(),
+        "environment": environment(),
     }
     out = results_dir / "arxiv" / "ingest.json"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -67,13 +74,15 @@ def _ingest_arxiv(source: Path, results_dir: Path, n_keep: int, n_queries: int) 
 
 @app.command()
 def index(config: Path = ConfigOption) -> None:
-    """Build the BM25 index and/or encode the corpus and fill Qdrant (cached)."""
-    from ragscope.data.beir import load_dataset
-    from ragscope.pipeline import Pipeline
+    """Build the BM25 index and/or encode the corpus and fill Qdrant (cached); save the times."""
+    import json
 
-    cfg = load_config(config)
-    pipeline = Pipeline(cfg, load_dataset(cfg.dataset, cfg.split))
-    for stage, seconds in pipeline.index_seconds.items():
+    from ragscope.eval.runner import run_index
+
+    path = run_index(load_config(config))
+    record = json.loads(path.read_text(encoding="utf-8"))
+    typer.echo(str(path))
+    for stage, seconds in record["index_seconds"].items():
         typer.echo(f"{stage}: " + ("reused cache" if seconds is None else f"{seconds:.1f} s"))
 
 

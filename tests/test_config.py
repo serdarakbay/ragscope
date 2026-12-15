@@ -4,6 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from ragscope.config import RetrievalConfig, load_config
+from ragscope.eval import CONFIG_ORDER
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -53,23 +54,12 @@ def test_bm25_cache_flag_defaults_off():
     assert RetrievalConfig().bm25_cache is False
 
 
-def _make_report_order():
-    import importlib.util
-
-    spec = importlib.util.spec_from_file_location(
-        "make_report", ROOT / "scripts" / "make_report.py"
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module.ORDER
-
-
 def test_arxiv_configs_load():
     paths = sorted(p for p in (ROOT / "configs" / "arxiv").glob("*.yaml") if p.stem != "base")
     cfgs = {p.stem: load_config(p) for p in paths}
 
     assert {c.name for c in cfgs.values()} == set(cfgs)  # names equal file stems
-    assert set(cfgs) == set(_make_report_order()) | {"serve"}
+    assert set(cfgs) == set(CONFIG_ORDER) | {"serve"}
     for cfg in cfgs.values():
         assert cfg.dataset == "arxiv"
         assert cfg.retrieval.bm25_cache is True

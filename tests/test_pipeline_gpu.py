@@ -1,6 +1,6 @@
 """End-to-end hybrid + rerank on the fixture with real models (downloads ~220 MB once).
 
-Needs Qdrant running; excluded from CI by the `qdrant` marker.
+Needs Qdrant running and fails if it is not. Marked `gpu` too, so CI (CPU only) leaves it out.
 """
 
 from pathlib import Path
@@ -12,7 +12,7 @@ from ragscope.data.dataset import load_beir_dir
 from ragscope.eval.metrics import evaluate
 from ragscope.pipeline import Pipeline
 
-pytestmark = pytest.mark.qdrant
+pytestmark = [pytest.mark.qdrant, pytest.mark.gpu]
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
 
 
@@ -26,10 +26,7 @@ def test_hybrid_rerank_on_fixture(tmp_path):
         rerank={"model": "cross-encoder/ms-marco-MiniLM-L6-v2", "top_n": 10},
     )
     ds = load_beir_dir(FIXTURE, name="tiny")
-    try:
-        pipeline = Pipeline(cfg, ds)
-    except Exception as exc:  # Qdrant down
-        pytest.skip(f"pipeline could not start: {exc}")
+    pipeline = Pipeline(cfg, ds)
 
     run = {}
     for qid, q in ds.queries.items():

@@ -98,3 +98,43 @@ def test_cli_ingest_writes_record(tmp_path, monkeypatch):
     rec = json.loads((tmp_path / "arxiv" / "ingest.json").read_text(encoding="utf-8"))
     assert len(rec["zip_sha256"]) == 64 and rec["n_kept"] == 3
     assert (tmp_path / "processed" / "corpus.jsonl").exists()
+
+
+def test_v1_date_used_not_latest_version():
+    rec = _rec("x", "cs.CL", "Mon, 1 Jan 2018 10:00:00 GMT")
+    rec["versions"].append({"version": "v2", "created": "Fri, 1 May 2026 10:00:00 GMT"})
+    assert to_paper(rec)["date"] == "2018-01-01"
+
+
+def test_v1_date_without_zone_is_utc():
+    rec = _rec("x", "cs.CL", "Mon, 1 Jan 2018 23:30:00 -0000")  # RFC 2822 "unknown zone"
+    assert arxiv.v1_date(rec).utcoffset().total_seconds() == 0
+    assert to_paper(rec)["date"] == "2018-01-01"
+
+
+def test_load_dataset_dispatches_arxiv(tmp_path, monkeypatch):
+    from ragscope.data.beir import load_dataset
+
+    ingest_arxiv(_zip(tmp_path, RECORDS), tmp_path / "out", n_keep=3, n_queries=2, seed=42)
+    monkeypatch.setattr(arxiv, "ARXIV_DIR", tmp_path / "out")
+    ds = load_dataset("arxiv", "test")
+    assert ds.name == "arxiv" and list(ds.docs) == ["a", "b", "d"]
+
+
+def test_load_arxiv_missing_corpus_says_what_to_run(tmp_path):
+    with pytest.raises(FileNotFoundError, match="ragscope ingest --dataset arxiv"):
+        load_arxiv(tmp_path)
+
+
+def test_cli_ingest_missing_source_exits_1(tmp_path):
+    args = ["ingest", "--dataset", "arxiv", "--source", str(tmp_path / "nope.zip")]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1 and "not found" in result.output
+
+
+def test_cli_ingest_too_many_queries_exits_1(tmp_path, monkeypatch):
+    monkeypatch.setattr(arxiv, "ARXIV_DIR", tmp_path / "processed")
+    args = ["ingest", "--dataset", "arxiv", "--source", str(_zip(tmp_path, RECORDS))]
+    args += ["--results-dir", str(tmp_path), "--n-keep", "3", "--n-queries", "50"]
+    result = CliRunner().invoke(app, args)
+    assert result.exit_code == 1 and "ingest failed" in result.output

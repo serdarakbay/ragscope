@@ -89,3 +89,112 @@ def test_stopword_query_hybrid_ok(pipeline):
         res = pipeline.run("the", hybrid, NO_RERANK, k=5, trace_depth=5)
         assert res.stages["bm25"] == [] and res.stages["dense"] == []
         assert res.stages["fused"] == [] and res.ranking == {}
+
+
+def test_reranked_trace_stops_at_top_n(pipeline):
+    """Docs below top_n carry placeholder scores, not cross-encoder scores: keep them out."""
+    pipeline.rerankers["stub"] = StubReranker()
+    res = pipeline.run("retrieval", BM25, RerankConfig(model="stub", top_n=3), k=6, trace_depth=6)
+    assert len(res.stages["bm25"]) == 6 and len(res.stages["reranked"]) == 3
+
+
+# --- Loading (preload_all, cache dirs, payloads) with every heavy component stubbed out. ---
+
+
+class _LoadStubs:
+    def __init__(self, monkeypatch, collection_ready=False):
+        import ragscope.pipeline as pl
+
+        self.encoded, self.ensured, self.rerankers = [], [], []
+        stubs = self
+
+        class Encoder:
+            def __init__(self, name):
+                self.name = name
+
+        class Index:
+            def __init__(self, url, collection):
+                self.collection = collection
+
+            def matches(self, fingerprint, n_docs):
+                return collection_ready
+
+            def wait_until_indexed(self, confirmations=3):
+                pass
+
+            def ensure(self, ids, emb, fingerprint, payloads=None):
+                stubs.ensured.append((self.collection, fingerprint, payloads))
+                return 1.5
+
+        def encode(encoder, docs, cache_dir, fingerprint=None):
+            stubs.encoded.append((encoder.name, cache_dir))
+            return list(docs), np.zeros((len(docs), 2)), 2.5
+
+        class Reranker:
+            def __init__(self, name):
+                stubs.rerankers.append(name)
+
+        monkeypatch.setattr(pl, "DenseEncoder", Encoder)
+        monkeypatch.setattr(pl, "QdrantIndex", Index)
+        monkeypatch.setattr(pl, "encode_corpus_cached", encode)
+        monkeypatch.setattr(pl, "CrossEncoderReranker", Reranker)
+
+
+def _fixture_with_meta():
+    ds = load_beir_dir(FIXTURE, name="tiny")
+    ds.meta = {i: {"url": f"u/{i}"} for i in ds.docs}
+    return ds
+
+
+def test_preload_all_loads_every_model(tmp_path, monkeypatch):
+    from ragscope.rerank.cross_encoder import RERANK_MODELS
+    from ragscope.retrieve.dense import DENSE_MODELS, model_slug
+
+    stubs = _LoadStubs(monkeypatch)
+    cfg = PipelineConfig(name="p", dataset=str(FIXTURE), cache_dir=tmp_path)
+    ds = _fixture_with_meta()
+    p = Pipeline(cfg, ds, preload_all=True)
+
+    assert p.bm25 is not None and list(p.encoders) == DENSE_MODELS
+    assert stubs.rerankers == RERANK_MODELS
+    for model in DENSE_MODELS:  # several models: one key per model
+        assert p.index_seconds[f"corpus_encode[{model_slug(model)}]"] == 2.5
+        assert p.index_seconds[f"qdrant_upload[{model_slug(model)}]"] == 1.5
+    collection, fingerprint, payloads = stubs.ensured[0]
+    assert collection == f"tiny__{model_slug(DENSE_MODELS[0])}"
+    assert fingerprint == p.fingerprint
+    assert payloads[0] == ds.meta[next(iter(ds.docs))]  # metadata payloads, in corpus order
+    assert stubs.encoded[0][1] == tmp_path / "embeddings" / "tiny"
+
+
+def test_preload_all_keeps_config_models(tmp_path, monkeypatch):
+    stubs = _LoadStubs(monkeypatch)
+    cfg = PipelineConfig(
+        name="p", dataset=str(FIXTURE), cache_dir=tmp_path, rerank={"model": "my/reranker"}
+    )
+    Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny"), preload_all=True)
+    assert stubs.rerankers[-1] == "my/reranker"
+
+
+def test_ready_collection_skips_embeddings(tmp_path, monkeypatch):
+    stubs = _LoadStubs(monkeypatch, collection_ready=True)
+    cfg = PipelineConfig(
+        name="p",
+        dataset=str(FIXTURE),
+        cache_dir=tmp_path,
+        retrieval={"method": "dense", "dense_model": "BAAI/bge-small-en-v1.5"},
+    )
+    p = Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny"))
+    assert stubs.encoded == [] and stubs.ensured == []  # cached embeddings never read
+    assert p.index_seconds == {"corpus_encode": None, "qdrant_upload": None}  # M1 key names
+
+
+def test_bm25_cache_dir_used_when_enabled(tmp_path):
+    cfg = PipelineConfig(
+        name="p", dataset=str(FIXTURE), cache_dir=tmp_path, retrieval={"bm25_cache": True}
+    )
+    first = Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny"))
+    second = Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny"))
+    assert (tmp_path / "bm25" / "tiny" / "fingerprint").exists()
+    assert first.index_seconds["bm25_index"] is not None
+    assert second.index_seconds["bm25_index"] is None

@@ -9,7 +9,7 @@ import random
 import re
 import time
 import zipfile
-from datetime import datetime
+from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from pathlib import Path
 
@@ -26,7 +26,10 @@ def clean(text: str) -> str:
 
 
 def v1_date(record: dict) -> datetime:
-    return parsedate_to_datetime(record["versions"][0]["created"])
+    """Date of the first version (v1), in UTC. arXiv writes GMT; a date without a zone
+    is read as UTC too, so the order never depends on the machine's time zone."""
+    date = parsedate_to_datetime(record["versions"][0]["created"])
+    return date.replace(tzinfo=UTC) if date.tzinfo is None else date.astimezone(UTC)
 
 
 def to_paper(record: dict) -> dict:
@@ -108,6 +111,11 @@ def ingest_arxiv(
 
 def load_arxiv(processed_dir: Path) -> Dataset:
     """Load the processed corpus; no qrels, so only latency can be measured on it."""
+    if not (processed_dir / "corpus.jsonl").is_file():
+        raise FileNotFoundError(
+            f"{processed_dir / 'corpus.jsonl'} not found: run `ragscope ingest --dataset arxiv` "
+            "from the repository root first"
+        )
     docs, meta = {}, {}
     with open(processed_dir / "corpus.jsonl", encoding="utf-8") as f:
         for line in f:

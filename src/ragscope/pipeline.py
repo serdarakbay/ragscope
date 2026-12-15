@@ -12,7 +12,7 @@ from dataclasses import dataclass, field
 
 from ragscope.config import PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.beir import dataset_name
-from ragscope.data.dataset import Dataset
+from ragscope.data.dataset import Dataset, corpus_fingerprint
 from ragscope.rerank.cross_encoder import RERANK_MODELS, CrossEncoderReranker
 from ragscope.retrieve.bm25 import BM25Retriever, load_or_build_bm25
 from ragscope.retrieve.dense import (
@@ -44,37 +44,45 @@ class Pipeline:
         self.indexes: dict[str, QdrantIndex] = {}
         self.rerankers: dict[str, CrossEncoderReranker] = {}
         r, name = cfg.retrieval, dataset_name(cfg.dataset)
+        # Caches and Qdrant collections are keyed on the exact corpus (hashed once here).
+        self.fingerprint = corpus_fingerprint(dataset.docs)
 
         if preload_all or r.method in ("bm25", "hybrid"):
             bm25_dir = cfg.cache_dir / "bm25" / name if r.bm25_cache else None
-            self.bm25, self.index_seconds["bm25_index"] = load_or_build_bm25(dataset.docs, bm25_dir)
+            self.bm25, self.index_seconds["bm25_index"] = load_or_build_bm25(
+                dataset.docs, bm25_dir, self.fingerprint
+            )
 
+        # The config's own models always load; preload_all adds every known one.
+        dense_models = [r.dense_model] if r.method in ("dense", "hybrid") else []
+        rerank_models = [cfg.rerank.model] if cfg.rerank.model else []
         if preload_all:
-            dense_models = DENSE_MODELS
-        else:
-            dense_models = [r.dense_model] if r.method in ("dense", "hybrid") else []
+            dense_models = list(dict.fromkeys(DENSE_MODELS + dense_models))
+            rerank_models = list(dict.fromkeys(RERANK_MODELS + rerank_models))
         for model in dense_models:
             self._load_dense(model, dataset, name, several=len(dense_models) > 1)
-
-        if preload_all:
-            rerank_models = RERANK_MODELS
-        else:
-            rerank_models = [cfg.rerank.model] if cfg.rerank.model else []
         for model in rerank_models:
             self.rerankers[model] = CrossEncoderReranker(model)
 
     def _load_dense(self, model: str, dataset: Dataset, name: str, several: bool) -> None:
-        """Encode the corpus (cached on disk) and fill its Qdrant collection (reused if full)."""
+        """Load the encoder; encode the corpus and fill Qdrant only if the collection was not
+        already built from this exact corpus (then the cached embeddings are not even read)."""
         suffix = f"[{model_slug(model)}]" if several else ""  # one model: M1 key names
         encoder = DenseEncoder(model)
-        ids, emb, enc_s = encode_corpus_cached(
-            encoder, dataset.docs, self.cfg.cache_dir / "embeddings" / name
-        )
-        self.index_seconds["corpus_encode" + suffix] = enc_s
         index = QdrantIndex(self.cfg.qdrant_url, f"{name}__{model_slug(model)}")
-        payloads = [dataset.meta[i] for i in ids] if dataset.meta else None
-        self.index_seconds["qdrant_upload" + suffix] = index.ensure(ids, emb, payloads)
-        self.encoders[model], self.indexes[model] = encoder, index
+        if index.matches(self.fingerprint, len(dataset.docs)):
+            index.wait_until_indexed(confirmations=1)
+            enc_s = upload_s = None
+        else:
+            ids, emb, enc_s = encode_corpus_cached(
+                encoder, dataset.docs, self.cfg.cache_dir / "embeddings" / name, self.fingerprint
+            )
+            payloads = [dataset.meta[i] for i in ids] if dataset.meta else None
+            upload_s = index.ensure(ids, emb, self.fingerprint, payloads)
+        self.index_seconds["corpus_encode" + suffix] = enc_s
+        self.index_seconds["qdrant_upload" + suffix] = upload_s
+        self.encoders[model] = encoder
+        self.indexes[model] = index
 
     def _check_loaded(self, r: RetrievalConfig, rerank: RerankConfig) -> None:
         if r.method != "dense" and self.bm25 is None:
@@ -98,11 +106,15 @@ class Pipeline:
     ) -> SearchResult:
         """Run one query. `stages` holds the top `trace_depth` docs of each stage that ran."""
         self._check_loaded(retrieval, rerank)
-        r, timings, stages = retrieval, {}, {}
+        r = retrieval
+        timings: dict[str, float] = {}
+        stages: dict[str, list[tuple[str, float]]] = {}
+        bm25_ranking: dict[str, float] = {}
+        dense_ranking: dict[str, float] = {}
 
-        def trace(stage: str, ranking: dict[str, float]) -> None:
-            if trace_depth > 0:
-                stages[stage] = list(ranking.items())[:trace_depth]
+        def trace(stage: str, ranking: dict[str, float], depth: int = trace_depth) -> None:
+            if depth > 0:
+                stages[stage] = list(ranking.items())[:depth]
 
         if r.method != "dense":
             start = time.perf_counter()
@@ -138,7 +150,8 @@ class Pipeline:
             start = time.perf_counter()
             ranking = self.rerankers[rerank.model].rerank(query, ranking, self.docs, rerank.top_n)
             timings["rerank"] = time.perf_counter() - start
-            trace("reranked", ranking)
+            # Only the top_n carry cross-encoder scores; the tail below has placeholder scores.
+            trace("reranked", ranking, depth=min(trace_depth, rerank.top_n))
 
         timings["total"] = sum(timings.values())
         top = dict(list(ranking.items())[:k])

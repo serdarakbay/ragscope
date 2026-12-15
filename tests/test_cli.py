@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -54,7 +55,7 @@ def test_eval_without_qrels_records_latency_only(tmp_path):
     )
     result = runner.invoke(app, ["eval-retrieval", "--config", str(cfg)])
     assert result.exit_code == 0, result.output
-    assert "latency total p50=" in result.output
+    assert re.search(r"latency total p50=\d+\.\d{2}ms p95=\d+\.\d{2}ms", result.output)
 
     saved = json.loads((tmp_path / "noqrels" / "test" / "fixture.json").read_text())
     assert "metrics" not in saved and "per_query" not in saved
@@ -71,3 +72,19 @@ def test_later_milestone_stub_exits_1(tmp_path):
     result = runner.invoke(app, ["serve", "--config", str(_fixture_config(tmp_path))])
     assert result.exit_code == 1
     assert "not implemented" in result.output
+
+
+def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):
+    cfg = _fixture_config(tmp_path)
+    cfg.write_text(
+        cfg.read_text() + f"cache_dir: {tmp_path.as_posix()}\nretrieval:\n  bm25_cache: true\n"
+    )
+    record = tmp_path / "tiny" / "index" / "fixture.json"
+
+    assert runner.invoke(app, ["index", "--config", str(cfg)]).exit_code == 0
+    built = json.loads(record.read_text())["index_seconds"]["bm25_index"]
+    assert built is not None  # measured while building
+
+    result = runner.invoke(app, ["index", "--config", str(cfg)])  # now a cache hit
+    assert result.exit_code == 0
+    assert json.loads(record.read_text())["index_seconds"]["bm25_index"] == built

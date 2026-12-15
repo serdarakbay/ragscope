@@ -16,21 +16,13 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from ragscope.eval import CONFIG_ORDER  # noqa: E402
 from ragscope.eval.stats import holm, paired_bootstrap_ci, paired_randomization_test  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS, DOCS = ROOT / "results", ROOT / "docs"
 DATASETS = {"scifact": "SciFact", "nfcorpus": "NFCorpus", "fiqa": "FiQA-2018"}
-ORDER = [
-    "bm25",
-    "dense_bge-small",
-    "dense_e5-base",
-    "dense_bge-base",
-    "hybrid_rrf",
-    "hybrid_weighted",
-    "hybrid_rrf_rerank_minilm-l6",
-    "hybrid_rrf_rerank_bge-reranker-base",
-]
+ORDER = CONFIG_ORDER
 PRIMARY, N_RESAMPLES, SEED = "nDCG@10", 10_000, 42
 
 

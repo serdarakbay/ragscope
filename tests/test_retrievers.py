@@ -76,7 +76,8 @@ def test_bm25_cache_roundtrip(tmp_path):
     r1, s1 = load_or_build_bm25(docs, tmp_path)
     r2, s2 = load_or_build_bm25(docs, tmp_path)
     assert s1 is not None and s2 is None
-    assert r1.search("reciprocal rank fusion", 5) == r2.search("reciprocal rank fusion", 5)
+    hits = r1.search("reciprocal rank fusion", 5)
+    assert hits and hits == r2.search("reciprocal rank fusion", 5)
 
 
 def test_bm25_cache_rebuilt_when_corpus_changes(tmp_path):
@@ -93,3 +94,41 @@ def test_bm25_no_cache_dir_writes_nothing(tmp_path, monkeypatch):
     r, s = load_or_build_bm25(docs, None)
     assert s is not None and r.search("fusion", 3)
     assert list(tmp_path.iterdir()) == []
+
+
+def test_bm25_cache_rebuilt_when_text_changes(tmp_path):
+    docs = load_beir_dir(FIXTURE, name="tiny").docs
+    load_or_build_bm25(docs, tmp_path)
+    edited = dict(docs)
+    edited["d01"] = Doc("d01", "zebra", "zebra zebra")  # same ids, different text
+    r, s = load_or_build_bm25(edited, tmp_path)
+    assert s is not None and next(iter(r.search("zebra", 3))) == "d01"
+
+
+def test_bm25_damaged_cache_rebuilt(tmp_path):
+    docs = load_beir_dir(FIXTURE, name="tiny").docs
+    load_or_build_bm25(docs, tmp_path)
+    for f in tmp_path.glob("*.npy"):
+        f.write_bytes(b"garbage")
+    r, s = load_or_build_bm25(docs, tmp_path)
+    assert s is not None and r.search("reciprocal rank fusion", 3)
+    _, s2 = load_or_build_bm25(docs, tmp_path)  # the rebuilt cache is valid again
+    assert s2 is None
+
+
+def test_embedding_cache_ignored_when_text_changes(tmp_path):
+    enc = _FakeEncoder()
+    encode_corpus_cached(enc, {"a": Doc("a", "", "x")}, tmp_path)
+    _, _, secs = encode_corpus_cached(enc, {"a": Doc("a", "", "changed")}, tmp_path)
+    assert enc.calls == 2 and secs is not None
+
+
+def test_embedding_cache_accepts_m1_ids_only_cache(tmp_path):
+    """M1 caches have .ids.json and no fingerprint; a matching id list is trusted once."""
+    docs = {"a": Doc("a", "", "x"), "b": Doc("b", "", "y")}
+    np.save(tmp_path / "fake__model.npy", np.zeros((2, 2), dtype=np.float32))
+    (tmp_path / "fake__model.ids.json").write_text('["a", "b"]', encoding="utf-8")
+    enc = _FakeEncoder()
+    _, _, secs = encode_corpus_cached(enc, docs, tmp_path)
+    assert enc.calls == 0 and secs is None
+    assert (tmp_path / "fake__model.fingerprint").exists()

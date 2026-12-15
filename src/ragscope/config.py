@@ -11,6 +11,8 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+RewriteMode = Literal["none", "rewrite", "multi_query", "hyde"]
+
 
 class RetrievalConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")

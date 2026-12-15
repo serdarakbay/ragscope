@@ -65,4 +65,5 @@ testpaths = ["tests"]
 markers = [
     "gpu: needs a CUDA GPU",
     "qdrant: needs a running Qdrant server",
+    "models: downloads real Hugging Face models (left out of CI)",
 ]

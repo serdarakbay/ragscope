@@ -22,15 +22,14 @@ from ragscope.eval.stats import holm, paired_bootstrap_ci, paired_randomization_
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS, DOCS = ROOT / "results", ROOT / "docs"
 DATASETS = {"scifact": "SciFact", "nfcorpus": "NFCorpus", "fiqa": "FiQA-2018"}
-ORDER = CONFIG_ORDER
 PRIMARY, N_RESAMPLES, SEED = "nDCG@10", 10_000, 42
 
 
 def load(dataset: str, split: str) -> dict[str, dict]:
     folder = RESULTS / dataset / split
     runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
-    return {name: runs[name] for name in ORDER if name in runs} | {
-        n: r for n, r in runs.items() if n not in ORDER
+    return {name: runs[name] for name in CONFIG_ORDER if name in runs} | {
+        n: r for n, r in runs.items() if n not in CONFIG_ORDER
     }
 
 

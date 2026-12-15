@@ -132,3 +132,85 @@ def test_embedding_cache_accepts_m1_ids_only_cache(tmp_path):
     _, _, secs = encode_corpus_cached(enc, docs, tmp_path)
     assert enc.calls == 0 and secs is None
     assert (tmp_path / "fake__model.fingerprint").exists()
+
+
+def test_embedding_cache_damaged_file_reencoded(tmp_path):
+    enc = _FakeEncoder()
+    docs = {"a": Doc("a", "", "x")}
+    encode_corpus_cached(enc, docs, tmp_path)
+    (tmp_path / "fake__model.npy").write_bytes(b"garbage")
+    _, emb, secs = encode_corpus_cached(enc, docs, tmp_path)
+    assert enc.calls == 2 and secs is not None and emb.shape == (1, 2)
+
+
+class _StatusClient:
+    """Stands in for QdrantClient: returns the given statuses one per get_collection call."""
+
+    def __init__(self, statuses):
+        self.statuses, self.optimizer_kicks = list(statuses), 0
+
+    def get_collection(self, name):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(status=self.statuses.pop(0))
+
+    def update_collection(self, name, optimizers_config):
+        self.optimizer_kicks += 1
+
+
+def _index_with(statuses):
+    from ragscope.retrieve.dense import QdrantIndex
+
+    index = QdrantIndex.__new__(QdrantIndex)
+    index.collection, index.client = "c", _StatusClient(statuses)
+    return index
+
+
+def test_wait_until_indexed_needs_three_greens_in_a_row():
+    from qdrant_client.models import CollectionStatus as S
+
+    index = _index_with([S.YELLOW, S.GREEN, S.GREY, S.GREEN, S.GREEN, S.GREEN])
+    index.wait_until_indexed(poll=0)
+    assert index.client.statuses == []  # every status consumed: the streak restarted twice
+    assert index.client.optimizer_kicks == 1  # grey (pending) triggers the optimizer
+
+
+def test_wait_until_indexed_one_green_for_reuse():
+    from qdrant_client.models import CollectionStatus as S
+
+    index = _index_with([S.GREEN, S.YELLOW])
+    index.wait_until_indexed(confirmations=1, poll=0)
+    assert index.client.statuses == [S.YELLOW]
+
+
+def test_wait_until_indexed_red_raises():
+    from qdrant_client.models import CollectionStatus as S
+
+    with pytest.raises(RuntimeError, match="red"):
+        _index_with([S.YELLOW, S.RED]).wait_until_indexed(poll=0)
+
+
+def test_wait_until_indexed_times_out():
+    from qdrant_client.models import CollectionStatus as S
+
+    with pytest.raises(TimeoutError, match="not indexed"):
+        _index_with([S.YELLOW] * 5).wait_until_indexed(timeout=-1, poll=0)
+
+
+def test_load_local_first_falls_back_only_when_not_cached():
+    from ragscope.hf import load_local_first
+
+    calls = []
+
+    class Model:
+        def __init__(self, name, local_files_only=False, fail_with=None):
+            calls.append(local_files_only)
+            if local_files_only and fail_with:
+                raise fail_with
+
+    load_local_first(Model, "m", fail_with=OSError("not cached"))
+    assert calls == [True, False]  # local attempt, then a normal load
+    calls.clear()
+    with pytest.raises(RuntimeError):  # a real error is not retried
+        load_local_first(Model, "m", fail_with=RuntimeError("CUDA out of memory"))
+    assert calls == [True]

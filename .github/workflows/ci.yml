@@ -29,5 +29,5 @@ jobs:
         run: |
           for i in $(seq 1 30); do curl -sf http://localhost:6333/readyz && exit 0; sleep 2; done
           exit 1
-      - name: Tests (everything except GPU tests)
-        run: uv run pytest -m "not gpu" -v
+      - name: Tests (everything except GPU and model-download tests)
+        run: uv run pytest -m "not gpu and not models" -v

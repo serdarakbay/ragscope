@@ -60,11 +60,13 @@ def _cache_is_current(emb_path: Path, ids: list[str], fingerprint: str) -> bool:
         return False
     if fp_path.exists():
         return fp_path.read_text(encoding="utf-8") == fingerprint
-    # M1 caches predate fingerprints and only stored ids. BEIR corpora never change, so a
-    # matching id list is trusted once and the fingerprint is written next to it.
+    # Caches written before fingerprints existed (all of M1) stored only the id list. Those
+    # corpora were never edited, so a matching id list is trusted once: the fingerprint is
+    # written and the old id file removed, so this upgrade can never fire a second time.
     ids_path = emb_path.with_suffix(".ids.json")
     if ids_path.exists() and json.loads(ids_path.read_text(encoding="utf-8")) == ids:
         fp_path.write_text(fingerprint, encoding="utf-8")
+        ids_path.unlink()
         return True
     return False
 
@@ -81,7 +83,10 @@ def encode_corpus_cached(
     fingerprint = fingerprint or corpus_fingerprint(docs)
     emb_path = cache_dir / f"{model_slug(encoder.name)}.npy"
     if _cache_is_current(emb_path, ids, fingerprint):
-        return ids, np.load(emb_path), None
+        try:
+            return ids, np.load(emb_path), None
+        except (OSError, ValueError):  # damaged file: encode again and overwrite it
+            pass
 
     start = time.perf_counter()
     emb = encoder.encode_passages([d.full_text for d in docs.values()])
@@ -89,6 +94,7 @@ def encode_corpus_cached(
     cache_dir.mkdir(parents=True, exist_ok=True)
     fp_path = emb_path.with_suffix(".fingerprint")
     fp_path.unlink(missing_ok=True)  # written last: a crash mid-save leaves no valid cache
+    emb_path.with_suffix(".ids.json").unlink(missing_ok=True)  # pre-fingerprint format
     np.save(emb_path, emb)
     fp_path.write_text(fingerprint, encoding="utf-8")
     return ids, emb, seconds

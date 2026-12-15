@@ -1,6 +1,6 @@
 """End-to-end hybrid + rerank on the fixture with real models (downloads ~220 MB once).
 
-Needs Qdrant running and fails if it is not. Marked `gpu` too, so CI (CPU only) leaves it out.
+Needs Qdrant running and fails if it is not. Marked `models` so CI leaves the download out.
 """
 
 from pathlib import Path
@@ -12,7 +12,7 @@ from ragscope.data.dataset import load_beir_dir
 from ragscope.eval.metrics import evaluate
 from ragscope.pipeline import Pipeline
 
-pytestmark = [pytest.mark.qdrant, pytest.mark.gpu]
+pytestmark = [pytest.mark.qdrant, pytest.mark.models]
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
 
 

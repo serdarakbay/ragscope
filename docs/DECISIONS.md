@@ -75,7 +75,7 @@ A short log of non-obvious choices and why. Newest last.
   but slow under its rate limit).
 - **Two-pass streaming ingest.** Pass 1 reads every record once and keeps only the id, v1 date and
   a match flag, which is enough to pick the newest 200,000 papers. Pass 2 re-reads the zip and
-  writes only the chosen papers. The 5.8 GB file is never held in memory and never extracted.
+  writes only the chosen papers. The 5.8 GB file (5,799,438,572 bytes uncompressed, `results/arxiv/manual_checks.json`) is never held in memory and never extracted.
 - **Any-category filter.** A paper matches if any of its categories is cs.CL, cs.LG, cs.AI or
   cs.IR, not only the primary one.
 - **Recency = the v1 date** (`versions[0]["created"]`), newest first, ties broken by arXiv id
@@ -121,16 +121,22 @@ A short log of non-obvious choices and why. Newest last.
   One paper in the v316 snapshot lists 60,660 characters of authors.
 - **Latency is reported from the warm second pass** (`results/arxiv/test/`). The first pass right
   after indexing is kept in `results/arxiv/cold/` and shown in the report (cold Qdrant and OS
-  cache). For `dense_bge-base`, total p50 / p95 was 24.6 / 36.0 ms warm and 40.7 / 125.6 ms cold.
+  cache). The first pass is likely slower because Qdrant and OS caches are cold; this was not
+  isolated. It shows mainly in `dense_search` of the dense-only configs: `dense_bge-base` total
+  p50 / p95 was 24.6 / 36.0 ms warm and 40.7 / 125.6 ms cold (`dense_search` 15.4 / 25.7 warm,
+  29.7 / 115.7 cold). Some hybrid and rerank configs show no cold penalty (`hybrid_rrf` total p50
+  30.3 warm, 29.6 cold; `hybrid_rrf_rerank_bge-reranker-base` 251.5 warm, 249.2 cold).
 - **Qdrant `indexed_vectors_count` was 198,912 of 200,000** for bge-small and bge-base right after
   indexing, and 200,000 for e5-base. The remainder sits in a small segment below Qdrant's indexing
-  threshold and is searched exactly; collection status was green.
-- **Encode time vs the scratch extrapolation.** A scratch measurement on 2026-12-15 (first 5,000
-  docs: 657 / 276 / 273 docs/s) predicted 5.1 / 12.1 / 12.2 min for bge-small / bge-base / e5-base.
-  The measured corpus encode took 6.3 / 15.1 / 15.7 min, i.e. 1.23x / 1.25x / 1.29x. bge-small
-  partly overlapped a short CI reproduction; the ratio is as consistent as the other two, so no
-  visible effect. Ratios are computed from `results/arxiv/index/*.json`.
+  threshold and is searched exactly; collection status was green. Source:
+  `results/arxiv/manual_checks.json` (collection status read by hand, not a ragscope output).
+- **Encode time vs the scratch extrapolation.** A scratch measurement on the first 5,000 docs
+  (657 / 276 / 273 docs/s) predicted 5.1 / 12.1 / 12.2 min for bge-small / bge-base / e5-base
+  (source: `results/arxiv/manual_checks.json`, copied by hand). The measured corpus encode
+  (`results/arxiv/index/*.json`) took 6.3 / 15.1 / 15.7 min, i.e. 1.23x / 1.25x / 1.29x. The cause
+  of the extra time was not measured.
 - **`ragscope serve` warms up before listening:** one throwaway query goes through every loaded
-  dense model and reranker (`Pipeline.warm_up`). A manual check saw the first request take 417 ms
-  for dense_encode and 686 ms for the first rerank (cold CUDA kernels). The warm-up is not timed
-  and not saved as a result.
+  dense model and reranker (`Pipeline.warm_up`). A manual check saw the first two requests take
+  417 ms for dense_encode and 686 ms for the first rerank (source:
+  `results/arxiv/manual_checks.json`). The warm-up warms the model kernels; the Qdrant search may
+  still be cold on the first request. It is not timed and not saved as a result.

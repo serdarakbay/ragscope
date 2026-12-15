@@ -76,9 +76,11 @@ uv run python scripts/make_report.py
 uv run ragscope serve -c configs\arxiv\serve.yaml
 ```
 
-`serve` loads every model before it listens (2067 MiB of 8188 MiB used on the whole GPU, Windows desktop included, with all 3 dense models and both rerankers loaded; `results/arxiv/serve_vram.json`). Defaults: hybrid,
-weighted fusion, bge-base, dense weight 0.7, no reranker, k=10. Any field can be overridden per
-request; `trace_depth` sets how many docs each stage lists in the trace.
+`serve` loads every model before it listens (2067 MiB of 8188 MiB used on the whole GPU, Windows
+desktop included, with all 3 dense models and both rerankers loaded;
+`results/arxiv/serve_vram.json`). Defaults: hybrid, weighted fusion, bge-base, dense weight 0.7, no
+reranker, k=10. Any field can be overridden per request; `trace_depth` sets how many docs each stage
+lists in the trace.
 
 ```powershell
 $body = '{"query": "retrieval augmented generation evaluation", "k": 5, "rerank_model": "BAAI/bge-reranker-base", "trace_depth": 10}'

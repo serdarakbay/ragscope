@@ -100,7 +100,8 @@ class Pipeline:
     def warm_up(self) -> None:
         """Run one throwaway query through every loaded encoder and reranker (cold CUDA kernels).
 
-        Nothing is timed or saved: it only makes the first real request as fast as later ones.
+        Nothing is timed or saved. It warms the model kernels only;
+        the Qdrant search may still be cold.
         """
         for encoder in self.encoders.values():
             encoder.encode_queries(["warm up"])

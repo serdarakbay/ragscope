@@ -1,0 +1,3 @@
+# Model id filled after the local model bake-off (Task 13).
+backend: ollama
+model: TBD-after-bakeoff

@@ -1,0 +1,123 @@
+"""Unit tests for the LLM client core, OpenAI-compatible backend, and disk cache."""
+
+import pytest
+from pydantic import ValidationError
+
+from ragscope.config import LLMConfig, load_llm_config
+from ragscope.llm import make_client
+from ragscope.llm.cache import CachedClient
+from ragscope.llm.fake import FakeLLM
+from ragscope.llm.http import LLMHTTPError, LLMUnavailable
+from ragscope.llm.openai_compat import OpenAICompatClient
+
+
+def test_openai_compat_request_and_parse(monkeypatch):
+    seen = {}
+
+    def fake_post(url, payload, headers, timeout):
+        seen["url"] = url
+        seen["payload"] = payload
+        seen["timeout"] = timeout
+        return {
+            "choices": [{"message": {"content": "hello world"}}],
+            "usage": {"prompt_tokens": 11, "completion_tokens": 4},
+        }
+
+    monkeypatch.setattr("ragscope.llm.openai_compat.post_json", fake_post)
+    cfg = LLMConfig(backend="ollama", model="qwen3:4b")
+    res = OpenAICompatClient(cfg).generate("hi", system="be brief")
+
+    assert seen["url"] == "http://localhost:11434/v1/chat/completions"
+    assert seen["payload"]["temperature"] == 0.0
+    assert seen["payload"]["seed"] == 42
+    assert seen["payload"]["messages"] == [
+        {"role": "system", "content": "be brief"},
+        {"role": "user", "content": "hi"},
+    ]
+    assert res.text == "hello world"
+    assert res.input_tokens == 11 and res.output_tokens == 4
+    assert res.backend == "ollama" and res.model == "qwen3:4b"
+    assert res.cached is False
+
+
+def test_cache_hit_returns_original_seconds_and_cached_flag(tmp_path):
+    inner = FakeLLM(lambda prompt, system: f"ans:{prompt}", seconds=0.42)
+    cached = CachedClient(inner, tmp_path)
+
+    first = cached.generate("q1", system="sys")
+    second = cached.generate("q1", system="sys")
+
+    assert inner.calls == 1
+    assert first.cached is False and first.seconds == pytest.approx(0.42)
+    assert second.cached is True and second.seconds == pytest.approx(0.42)
+    assert second.text == first.text == "ans:q1"
+
+
+def test_cache_key_changes_with_prompt_model_and_params(tmp_path):
+    a = FakeLLM(lambda p, s: f"a:{p}", model="m1", temperature=0.0, max_tokens=100, seed=42)
+    b = FakeLLM(lambda p, s: f"b:{p}", model="m2", temperature=0.0, max_tokens=100, seed=42)
+    c = FakeLLM(lambda p, s: f"c:{p}", model="m1", temperature=0.5, max_tokens=100, seed=42)
+    d = FakeLLM(lambda p, s: f"d:{p}", model="m1", temperature=0.0, max_tokens=100, seed=7)
+
+    ca, cb, cc, cd = (CachedClient(x, tmp_path) for x in (a, b, c, d))
+    assert ca.generate("p1").text == "a:p1"
+    assert ca.generate("p2").text == "a:p2"
+    assert ca.generate("p1", system="s").text == "a:p1"
+    assert cb.generate("p1").text == "b:p1"
+    assert cc.generate("p1").text == "c:p1"
+    assert cd.generate("p1").text == "d:p1"
+    assert (a.calls, b.calls, c.calls, d.calls) == (3, 1, 1, 1)
+
+
+def test_backend_down_names_url(monkeypatch):
+    def fake_post(url, payload, headers, timeout):
+        raise LLMUnavailable(url)
+
+    monkeypatch.setattr("ragscope.llm.openai_compat.post_json", fake_post)
+    cfg = LLMConfig(backend="vllm", model="m", base_url="http://localhost:8000/v1")
+    with pytest.raises(LLMUnavailable, match=r"http://localhost:8000/v1/chat/completions"):
+        OpenAICompatClient(cfg).generate("hi")
+
+
+def test_http_error_carries_status_and_url():
+    err = LLMHTTPError(503, "overloaded", "http://localhost:8000/v1/chat/completions")
+    assert err.status == 503 and "http://localhost:8000/v1/chat/completions" in str(err)
+
+
+def test_rerun_continues_from_cache(tmp_path):
+    attempt = {"n": 0}
+
+    def flaky(prompt, system):
+        attempt["n"] += 1
+        if attempt["n"] == 3:
+            raise LLMUnavailable("http://localhost:11434/v1/chat/completions")
+        return f"ok:{prompt}"
+
+    inner1 = FakeLLM(flaky)
+    c1 = CachedClient(inner1, tmp_path)
+    prompts = ["p1", "p2", "p3", "p4", "p5"]
+    for p in prompts[:2]:
+        assert c1.generate(p).text == f"ok:{p}"
+    with pytest.raises(LLMUnavailable):
+        c1.generate(prompts[2])
+
+    inner2 = FakeLLM(lambda prompt, system: f"ok:{prompt}")
+    c2 = CachedClient(inner2, tmp_path)
+    results = [c2.generate(p) for p in prompts]
+
+    assert inner2.calls == 3
+    assert [r.cached for r in results] == [True, True, False, False, False]
+    assert [r.text for r in results] == [f"ok:{p}" for p in prompts]
+
+
+def test_llm_config_rejects_unknown_key(tmp_path):
+    bad = tmp_path / "bad.yaml"
+    bad.write_text("backend: ollama\nmodel: qwen3:4b\ntypo_key: 1\n", encoding="utf-8")
+    with pytest.raises(ValidationError):
+        load_llm_config(bad)
+
+
+def test_make_client_wraps_cache_when_dir_given(tmp_path):
+    cfg = LLMConfig(backend="ollama", model="qwen3:4b")
+    assert isinstance(make_client(cfg, None), OpenAICompatClient)
+    assert isinstance(make_client(cfg, tmp_path), CachedClient)

@@ -37,6 +37,32 @@ class RerankConfig(BaseModel):
     top_n: int = 50
 
 
+_DEFAULT_LLM_URLS = {
+    "ollama": "http://localhost:11434/v1",
+    "vllm": "http://localhost:8000/v1",
+}
+
+
+class LLMConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    backend: Literal["ollama", "vllm", "gemini"]
+    model: str
+    base_url: str | None = None
+    temperature: float = 0.0
+    max_tokens: int = 512
+    seed: int = 42
+    timeout: float = 120.0
+    api_key_env: str = "GEMINI_API_KEY"
+    budget_tokens: int | None = None
+
+    @model_validator(mode="after")
+    def _default_base_url(self):
+        if self.base_url is None and self.backend in _DEFAULT_LLM_URLS:
+            self.base_url = _DEFAULT_LLM_URLS[self.backend]
+        return self
+
+
 class PipelineConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -75,3 +101,10 @@ def load_config(path: str | Path) -> PipelineConfig:
     if not path.is_file():
         raise FileNotFoundError(f"Config file not found: {path}")
     return PipelineConfig(**_read_yaml(path))
+
+
+def load_llm_config(path: str | Path) -> LLMConfig:
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"LLM config file not found: {path}")
+    return LLMConfig(**_read_yaml(path))

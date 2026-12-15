@@ -1,0 +1,33 @@
+"""LLM client factory and shared types."""
+
+from pathlib import Path
+
+from ragscope.config import LLMConfig
+from ragscope.llm.base import LLMClient, LLMResult
+from ragscope.llm.cache import CachedClient
+from ragscope.llm.fake import FakeLLM
+from ragscope.llm.http import LLMHTTPError, LLMUnavailable
+from ragscope.llm.openai_compat import OpenAICompatClient
+
+
+def make_client(cfg: LLMConfig, cache_dir: Path | None = None) -> LLMClient:
+    """Build an LLM client from config, wrapped in `CachedClient` when `cache_dir` is set."""
+    if cfg.backend in ("ollama", "vllm"):
+        client: LLMClient = OpenAICompatClient(cfg)
+    elif cfg.backend == "gemini":
+        raise NotImplementedError("Gemini backend arrives in Task 2")
+    else:
+        raise ValueError(f"Unknown LLM backend: {cfg.backend!r}")
+    return CachedClient(client, cache_dir) if cache_dir is not None else client
+
+
+__all__ = [
+    "CachedClient",
+    "FakeLLM",
+    "LLMClient",
+    "LLMHTTPError",
+    "LLMResult",
+    "LLMUnavailable",
+    "OpenAICompatClient",
+    "make_client",
+]

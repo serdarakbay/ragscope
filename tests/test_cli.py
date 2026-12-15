@@ -81,6 +81,40 @@ def test_serve_help_lists_options():
         assert option in result.output
 
 
+def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
+    import uvicorn
+
+    import ragscope.api.app
+    import ragscope.data.beir
+    import ragscope.pipeline
+
+    calls = {}
+
+    class StubPipeline:
+        def __init__(self, cfg, ds, *, preload_all=False):
+            calls["pipeline"] = (self, cfg, ds, preload_all)
+
+    def stub_create_app(pipeline, defaults):
+        calls["create_app"] = (pipeline, defaults)
+        return "app"
+
+    monkeypatch.setattr(ragscope.data.beir, "load_dataset", lambda name, split: ("ds", name))
+    monkeypatch.setattr(ragscope.pipeline, "Pipeline", StubPipeline)
+    monkeypatch.setattr(ragscope.api.app, "create_app", stub_create_app)
+    monkeypatch.setattr(uvicorn, "run", lambda app, host, port: calls.update(run=(app, host, port)))
+
+    cfg_path = _fixture_config(tmp_path)
+    result = runner.invoke(
+        app, ["serve", "-c", str(cfg_path), "--host", "0.0.0.0", "--port", "9001"]
+    )
+    assert result.exit_code == 0, result.output
+
+    pipeline, cfg, ds, preload_all = calls["pipeline"]
+    assert preload_all is True and ds == ("ds", cfg.dataset) and cfg.name == "fixture"
+    assert calls["create_app"] == (pipeline, cfg)
+    assert calls["run"] == ("app", "0.0.0.0", 9001)
+
+
 def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):
     cfg = _fixture_config(tmp_path)
     cfg.write_text(

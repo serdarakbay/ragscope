@@ -84,7 +84,8 @@ class Pipeline:
         self.encoders[model] = encoder
         self.indexes[model] = index
 
-    def _check_loaded(self, r: RetrievalConfig, rerank: RerankConfig) -> None:
+    def check_loaded(self, r: RetrievalConfig, rerank: RerankConfig) -> None:
+        """Raise ValueError, naming what is loaded, if the settings need a missing component."""
         if r.method != "dense" and self.bm25 is None:
             raise ValueError(f"BM25 not loaded; loaded dense models: {list(self.encoders)}")
         if r.method != "bm25" and r.dense_model not in self.encoders:
@@ -105,7 +106,7 @@ class Pipeline:
         trace_depth: int = 0,
     ) -> SearchResult:
         """Run one query. `stages` holds the top `trace_depth` docs of each stage that ran."""
-        self._check_loaded(retrieval, rerank)
+        self.check_loaded(retrieval, rerank)
         r = retrieval
         timings: dict[str, float] = {}
         stages: dict[str, list[tuple[str, float]]] = {}

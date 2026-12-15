@@ -1,10 +1,14 @@
 """The HTTP API: one preloaded `Pipeline` behind POST /search, GET /health and GET /config.
 
 Each /search request may override the server's default settings (any field left out, or null,
-takes the default). The response carries the ranking with display metadata, a trace of each
-stage's top docs, per-stage milliseconds and the settings that were actually used.
+takes the default; only an explicit `"rerank_model": null` means "no reranking"). The response
+carries the ranking with display metadata, a trace of each stage's top docs, per-stage
+milliseconds and the settings that were actually used.
+A 422 `detail` is FastAPI's validation list for a malformed body, and `{"message", "options"}`
+for settings the server cannot run.
 """
 
+import threading
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, HTTPException
@@ -22,6 +26,8 @@ from ragscope.pipeline import Pipeline
 
 K_MAX = 100
 AUTHORS_MAX = 300  # one arXiv paper in the v316 snapshot lists 60,660 characters of authors
+# One query at a time on the GPU: per-stage timings stay honest and VRAM use stays bounded.
+_RUN_LOCK = threading.Lock()
 
 
 class SearchRequest(BaseModel):
@@ -63,7 +69,7 @@ def _override(base: BaseModel, **values) -> dict:
 def _settings(r: RetrievalConfig, rerank: RerankConfig, k: int, rewrite: str) -> dict:
     return {
         "retriever": r.method,
-        "dense_model": r.dense_model,
+        "dense_model": r.dense_model if r.method != "bm25" else None,  # BM25 uses no model
         "fusion": r.fusion,
         "rrf_k": r.rrf_k,
         "dense_weight": r.dense_weight,
@@ -104,16 +110,24 @@ def create_app(pipeline: Pipeline, defaults: PipelineConfig) -> FastAPI:
                     dense_weight=req.dense_weight,
                 )
             )
+            # Omitted rerank_model takes the default; an explicit null turns reranking off.
+            explicit = "rerank_model" in req.model_fields_set
             rerank = RerankConfig(
-                **_override(defaults.rerank, model=req.rerank_model, top_n=req.rerank_top_n)
+                **_override(defaults.rerank, top_n=req.rerank_top_n)
+                | {"model": req.rerank_model if explicit else defaults.rerank.model}
             )
         except ValidationError as exc:
             raise reject("; ".join(e["msg"] for e in exc.errors())) from exc
-        k = req.k if req.k is not None else defaults.k
-        try:  # Pipeline.run raises ValueError, naming what is loaded, for a missing component
-            res = pipeline.run(req.query, retrieval, rerank, k, trace_depth=req.trace_depth)
+        if req.dense_model is not None and req.dense_model not in pipeline.encoders:
+            # check_loaded only looks at the dense model when the retriever uses one.
+            raise reject(f"dense model {req.dense_model!r} not loaded")
+        try:
+            pipeline.check_loaded(retrieval, rerank)
         except ValueError as exc:
             raise reject(str(exc)) from exc
+        k = req.k if req.k is not None else defaults.k
+        with _RUN_LOCK:
+            res = pipeline.run(req.query, retrieval, rerank, k, trace_depth=req.trace_depth)
 
         results = []
         for rank, (doc_id, score) in enumerate(res.ranking.items(), start=1):

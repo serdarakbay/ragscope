@@ -2,13 +2,15 @@
 
 from pathlib import Path
 
+import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
 from ragscope.api.app import create_app, cut_authors
-from ragscope.config import PipelineConfig
+from ragscope.config import PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.dataset import load_beir_dir
 from ragscope.pipeline import Pipeline
+from ragscope.rerank.cross_encoder import merge_reranked
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
 
@@ -89,6 +91,11 @@ def test_dense_without_model_rejected(client):
     assert r.status_code == 422 and "needs dense_model" in r.json()["detail"]["message"]
 
 
+def test_unloaded_dense_model_rejected_for_bm25(client):
+    r = client.post("/search", json={"query": "fusion", "retriever": "bm25", "dense_model": "junk"})
+    assert r.status_code == 422 and "junk" in r.json()["detail"]["message"]
+
+
 def test_unloaded_reranker(client):
     r = client.post("/search", json={"query": "fusion", "rerank_model": "no/such-reranker"})
     assert r.status_code == 422 and "no/such-reranker" in r.json()["detail"]["message"]
@@ -132,3 +139,55 @@ def test_cut_authors():
     assert cut.removesuffix(" et al.") == long[: long.rfind(", ", 0, 300)]
     assert not cut.removesuffix(" et al.").endswith(",")
     assert cut_authors("x" * 400) == "x" * 300 + " et al."  # no ", " before 300
+
+
+# --- Settings that need a reranker or a dense model: stubs injected into a fresh pipeline. ---
+
+
+class StubReranker:  # reverses the top_n
+    def rerank(self, query, ranking, docs, top_n):
+        top = list(ranking)[:top_n]
+        return merge_reranked(ranking, top, [float(i) for i in range(len(top))])
+
+
+class StubEncoder:
+    def encode_queries(self, texts):
+        return np.zeros((len(texts), 2))
+
+
+class StubIndex:
+    def search(self, vector, k):
+        return {}
+
+
+def _stub_client(tmp_path, **defaults) -> TestClient:
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
+    pipeline = Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny"))
+    pipeline.rerankers["stub"] = StubReranker()
+    pipeline.encoders["stub"] = StubEncoder()
+    pipeline.indexes["stub"] = StubIndex()
+    return TestClient(create_app(pipeline, cfg.model_copy(update=defaults)))
+
+
+def test_explicit_null_reranker_turns_reranking_off(tmp_path):
+    client = _stub_client(tmp_path, rerank=RerankConfig(model="stub", top_n=3))
+    query = {"query": "retrieval"}
+
+    default = client.post("/search", json=query).json()  # omitted: the default reranker runs
+    assert default["settings"]["rerank_model"] == "stub"
+    assert "reranked" in default["trace"]["stages"] and default["trace"]["rerank_moves"]
+
+    off = client.post("/search", json=query | {"rerank_model": None}).json()
+    assert off["settings"]["rerank_model"] is None
+    assert "reranked" not in off["trace"]["stages"] and off["trace"]["rerank_moves"] == []
+
+
+def test_settings_dense_model_null_for_bm25(tmp_path):
+    hybrid = RetrievalConfig(method="hybrid", dense_model="stub")
+    client = _stub_client(tmp_path, retrieval=hybrid)
+    assert client.post("/search", json={"query": "fusion"}).json()["settings"]["dense_model"] == (
+        "stub"
+    )
+    for body in ({"retriever": "bm25"}, {"retriever": "bm25", "dense_model": "stub"}):
+        r = client.post("/search", json={"query": "fusion"} | body)
+        assert r.status_code == 200 and r.json()["settings"]["dense_model"] is None

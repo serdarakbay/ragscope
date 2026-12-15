@@ -207,3 +207,153 @@ aynı garantiyi veriyor.
 3. *Bir sorguda hiç sonuç yoksa ne olur?*
    — Skor 0 sayılır. `ir_measures` o sorguyu sessizce atlardı ve ortalamayı şişirirdi; bunu
    kodda düzelttik ve testini yazdık.
+
+---
+
+## M2 — arXiv demo corpusu, API ve trace
+
+Sayıların hepsi `results/arxiv/` içindeki dosyalardan gelir (ingest.json, index/, test/, cold/,
+serve_vram.json).
+
+### 1. İki geçişli streaming ingest
+
+**Ne yapıyor:** Kaggle zip'indeki 5,8 GB'lık JSON satırlarını açmadan, zip'ten akıtarak okur.
+1. geçişte her kayıttan sadece id, v1 tarihi ve "kategori eşleşti mi" bilgisini tutar; 2. geçişte
+yalnızca seçilen 200.000 makaleyi yazar. Kategori filtresi: cs.CL, cs.LG, cs.AI, cs.IR'den
+herhangi biri. Yenilik ölçütü v1 tarihi, eşitlikte arXiv id küçük olan önce.
+
+**Neden:** Tüm dosyayı belleğe almadan "en yeni 200k"yı seçmek için önce hepsini görmek gerekir;
+ilk geçiş hafif (id + tarih), ikinci geçiş sadece seçilenleri yazar. Zip'i açmak 5,8 GB disk ister
+ve gereksizdir. v1 tarihi kullanılır, çünkü sonraki sürümler eski makaleyi öne taşırdı.
+
+**Sayılar:** 3.294.281 kayıt tarandı, 511.787 eşleşti, 200.000 tutuldu; tarih aralığı 2025-01-03
+ile 2026-12-10; ingest 124,9 sn. Latency sorguları: tutulmayan eşleşen makalelerin 200 başlığı
+(`random.Random(42)`).
+
+**Mülakat soruları:**
+1. *Neden iki geçiş?*
+   — "En yeni 200k" global bir sıralama ister; ilk geçişte sadece (id, tarih) tutarak belleği
+   küçük tutarım, ikinci geçişte sadece seçilenlerin tam kaydını yazarım.
+2. *Neden v1 tarihi, son güncelleme değil?*
+   — Son güncelleme eski bir makaleyi "yeni" gösterir. v1 tarihi makalenin ilk yayın zamanıdır ve
+   değişmez, bu yüzden sıralama tekrarlanabilir.
+3. *Latency sorguları neden tutulmayan makalelerden?*
+   — Gerçek sorgulara benzerler ama kendi dokümanlarını corpus'ta bulamazlar; yani "başlığı
+   aynen eşleştirme" kolaylığı olmaz. Qrel olmadığı için kalite değil sadece latency ölçülür.
+
+### 2. BM25 cache ve corpus fingerprint
+
+**Ne yapıyor:** BM25 indeksi diske kaydedilir (`retrieval.bm25_cache`, sadece arXiv için açık).
+Corpus'un id'lerinden hesaplanan bir hash (fingerprint) cache'e, embedding `.npy` dosyalarına ve
+Qdrant koleksiyonuna karşı kontrol edilir; hash farklıysa cache yok sayılır ve yeniden kurulur.
+Fingerprint en son yazılır: yarım kalmış bir kayıt asla güvenilmez.
+
+**Neden:** M1'deki "nokta sayısı aynıysa koleksiyonu kullan" kontrolü, aynı boyutta ama farklı
+içerikli bir corpus'u yakalayamazdı. Fingerprint bunu kapatır. BEIR cache'leri bir kez
+yükseltildi, metrikler değişmedi.
+
+**Sayılar:** BM25 kurulumu 200k makalede 26,4 sn (`index/bm25.json`).
+
+**Mülakat soruları:**
+1. *Cache'in bayat kalmasını nasıl önlüyorsun?*
+   — Corpus hash'i cache ile birlikte saklanır; açarken hash eşleşmezse cache atılır.
+2. *Fingerprint'i neden en son yazıyorsun?*
+   — Kayıt sırasında çökersem fingerprint dosyası yoktur, yarım cache kullanılmaz.
+3. *Neden BM25 cache'i sadece arXiv'de açık?*
+   — BEIR corpusları küçük, kurulum saniyeler sürüyor; 200k'da 26 sn değer. M1 sonuçlarının
+   davranışını da değiştirmemek istedim.
+
+### 3. Qdrant payload'ları, HNSW ve "green" bekleme
+
+**Ne yapıyor:** Qdrant'ta payload olarak sadece `doc_id` tutulur; başlık, yazar, tarih, URL bellekteki
+corpus'tan gelir. `qdrant_upload` süresi artık HNSW kurulumunu ve koleksiyonun "green" olmasını
+beklemeyi de içerir (M1'deki sadece-yükleme sayısıyla karşılaştırılamaz).
+
+**Neden:** Küçük payload = küçük cevaplar ve küçük indeks. Upload'ı HNSW dahil ölçmek, kullanıcının
+gerçekten beklediği "arama yapılabilir hale gelme" süresini verir.
+
+**Sayılar (corpus encode / upload + HNSW, sn):** bge-small 375,9 / 124,6; bge-base 904,8 / 190,1;
+e5-base 943,9 / 210,5. `indexed_vectors_count` bge-small ve bge-base için 198.912 / 200.000,
+e5-base için 200.000; kalan kısım Qdrant'ın indeksleme eşiğinin altındaki küçük bir segmentte
+tam (exact) aranır, durum green. Encode süreleri 5.000 dokümanlık tahminin 1,23–1,29 katı çıktı.
+
+**Mülakat soruları:**
+1. *198.912 / 200.000 indekslenmiş vektör bir sorun mu?*
+   — Hayır. Kalan vektörler eşik altındaki küçük bir segmentte ve tam arama ile bulunur; sonuç
+   eksik olmaz, sadece o kısım HNSW'siz taranır. Durum green.
+2. *Neden payload'a başlık koymadın?*
+   — Qdrant'tan sadece id lazım; metin bellekte zaten var. Payload küçük kalınca indeks ve cevap
+   küçük kalır.
+3. *Encode süresi tahminin neden 1,25 katı?*
+   — 5.000 dokümanlık ölçüm hızlı bir başlangıç tahminiydi; uzun metinler, uzun çalışma ve
+   termal etkiler süreyi uzatır. Üç modelde oran tutarlı (1,23–1,29), yani tek bir olayla
+   açıklanmaz.
+
+### 4. Cold ve warm latency
+
+**Ne yapıyor:** Her config iki kez ölçüldü. İlk geçiş indekslemeden hemen sonra (cold Qdrant/OS
+cache) `results/arxiv/cold/`, ikinci geçiş `results/arxiv/test/`. Rapor ikincisini ana tablo olarak
+gösterir, ilkini şeffaflık için ekler. Tek sorgu, bir seferde bir sorgu.
+
+**Neden:** Cold sayı, cache ısınmadan önceki gerçek ilk kullanıcıyı gösterir; warm sayı kararlı
+durumu. İkisini saklamak hangisini seçtiğimi gizlememe yarar.
+
+**Sayılar (toplam p50 / p95, ms, warm):** bm25 1,4 / 8,2; dense_bge-base 24,6 / 36,0;
+hybrid_rrf 30,3 / 40,3; hybrid_rrf + MiniLM 90,7 / 109,6; hybrid_rrf + bge-reranker 251,5 / 279,6.
+dense_bge-base cold: 40,7 / 125,6. `serve` açılışta her modeli bir kez ısıtır (warm-up); elle
+bakınca ilk istek dense_encode 417 ms, ilk rerank 686 ms çıkmıştı (soğuk CUDA kernel'leri).
+
+**Mülakat soruları:**
+1. *Neden iki geçiş raporluyorsun?*
+   — Cold kuyruk (p95 125,6 ms) ile warm (36,0 ms) çok farklı; sadece güzel olanı göstermek
+   yanıltıcı olurdu.
+2. *p95 neden p50'den önemli bazen?*
+   — Kullanıcı en kötü deneyimleri hatırlar; p95 sorguların %5'inin bundan yavaş olduğunu söyler.
+3. *Warm-up neden sayılara girmiyor?*
+   — Sunucu açılışında bir kere yapılır, süre ölçülmez ve kaydedilmez; amacı ilk gerçek isteğin
+   soğuk kernel yüzünden yavaş olmaması.
+
+### 5. Trace
+
+**Ne yapıyor:** `Pipeline.run` tek sorguyu per-call ayarlarla çalıştırır ve her aşamanın (bm25,
+dense, fused, reranked) ilk `trace_depth` dokümanını, aşama sürelerini ve rerank'ın sıra
+değişimlerini (`before` / `after`) döndürür. M1'in `search()`'ü bunun ince bir sarmalayıcısıdır,
+yani M1 sonuçları değişmedi.
+
+**Neden:** "Sistem neden bu sonucu verdi?" sorusuna cevap vermek; her bileşenin katkısını tek
+istekte görmek.
+
+**Sayılar:** Aşama süreleri yukarıdaki tabloda (örn. hybrid_rrf'te dense_encode ~9 ms).
+
+**Mülakat soruları:**
+1. *Trace maliyeti ne?*
+   — `trace_depth=0` ise hiç aşama listesi tutulmaz; sadece dilimleme yapılır, ihmal edilebilir.
+2. *Rerank hareketlerini neden gösteriyorsun?*
+   — Cross-encoder'ın sıralamayı nerede değiştirdiğini görürsün; "rerank işe yarıyor mu" sorusunun
+   tek sorgu düzeyindeki kanıtı.
+3. *M1 sonuçları neden bozulmadı?*
+   — `search()` aynı `run`'ı config'in kendi ayarlarıyla çağırıyor; M1 testleri ve metrikleri aynı.
+
+### 6. FastAPI `/search`, kilit ve 422 tasarımı
+
+**Ne yapıyor:** `POST /search` önceden yüklenmiş tek bir `Pipeline`'ı sarar. İstek alanları
+verilmezse sunucu varsayılanı kullanılır (hybrid, weighted, bge-base, w=0,7, reranker yok, k=10);
+sadece açıkça `"rerank_model": null` rerank'ı kapatır. Yüklenmemiş bir model istenirse 422 ve izinli
+değerlerin listesi döner, asla 500 değil. Bir seferde tek istek GPU'da çalışır (kilit). Yazar listesi
+300 karakterde kesilir; `rewrite` M3'e kadar sadece `none`.
+
+**Neden:** Her istekte model yüklemek yavaş, hepsini baştan yüklemek hızlı. Kilit, aşama
+sürelerini dürüst ve VRAM'i sınırlı tutar. 422 kullanıcıya ne seçebileceğini söyler.
+
+**Sayılar:** Hepsi yüklüyken (3 dense + 2 reranker) sunucu boştayken tüm GPU'da 2067 MiB / 8188
+MiB kullanım (Windows masaüstü dahil; `serve_vram.json`).
+
+**Mülakat soruları:**
+1. *Neden hepsini baştan yüklüyorsun?*
+   — İlk istek model yükleme maliyeti ödemesin; 8 GB GPU'da hepsi 2067 MiB'a sığıyor.
+2. *Kilit throughput'u düşürmez mi?*
+   — Evet; bilinçli. Amaç latency'yi dürüst ölçmek ve VRAM'i sınırlamak, yük testi M2'nin
+   kapsamında değil.
+3. *`rerank_model` verilmemesi ile `null` farkı ne?*
+   — Verilmemiş: sunucu varsayılanı. Açık `null`: rerank kapalı. Pydantic'te ikisini ayırmak için
+   alanın gönderilip gönderilmediğine bakılır.

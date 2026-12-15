@@ -87,8 +87,9 @@ A short log of non-obvious choices and why. Newest last.
 - **Hybrid settings transferred from M1:** bge-base-en-v1.5 and dense weight 0.7, with no tuning on
   arXiv (there are no judgments to tune on).
 - **Server preloads everything at start** (BM25, all dense models, both rerankers), so a request
-  never pays a model-load cost. VRAM use while serving: TODO(T7 numbers) (measured with
-  `nvidia-smi`).
+  never pays a model-load cost. With all 3 dense models and both rerankers loaded and the
+  server idle after 3 queries, `nvidia-smi` showed 2067 MiB of 8188 MiB used on the whole GPU
+  (Windows desktop included; `results/arxiv/serve_vram.json`).
 - **BM25 cache is opt-in and used for arXiv only** (`retrieval.bm25_cache`). Building BM25 over
   200k papers is slow enough to cache; the BEIR corpora are small. A cache is ignored and rebuilt
   when the corpus ids differ.
@@ -118,3 +119,18 @@ A short log of non-obvious choices and why. Newest last.
   and VRAM use stays bounded. Concurrent throughput is not measured.
 - **Authors are cut at 300 characters** in responses, at the last ", ", followed by " et al.".
   One paper in the v316 snapshot lists 60,660 characters of authors.
+- **Latency is reported from the warm second pass** (`results/arxiv/test/`). The first pass right
+  after indexing is kept in `results/arxiv/cold/` and shown in the report (cold Qdrant and OS
+  cache). For `dense_bge-base`, total p50 / p95 was 24.6 / 36.0 ms warm and 40.7 / 125.6 ms cold.
+- **Qdrant `indexed_vectors_count` was 198,912 of 200,000** for bge-small and bge-base right after
+  indexing, and 200,000 for e5-base. The remainder sits in a small segment below Qdrant's indexing
+  threshold and is searched exactly; collection status was green.
+- **Encode time vs the scratch extrapolation.** A scratch measurement on 2026-12-15 (first 5,000
+  docs: 657 / 276 / 273 docs/s) predicted 5.1 / 12.1 / 12.2 min for bge-small / bge-base / e5-base.
+  The measured corpus encode took 6.3 / 15.1 / 15.7 min, i.e. 1.23x / 1.25x / 1.29x. bge-small
+  partly overlapped a short CI reproduction; the ratio is as consistent as the other two, so no
+  visible effect. Ratios are computed from `results/arxiv/index/*.json`.
+- **`ragscope serve` warms up before listening:** one throwaway query goes through every loaded
+  dense model and reranker (`Pipeline.warm_up`). A manual check saw the first request take 417 ms
+  for dense_encode and 686 ms for the first rerank (cold CUDA kernels). The warm-up is not timed
+  and not saved as a result.

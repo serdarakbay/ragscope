@@ -198,3 +198,22 @@ def test_bm25_cache_dir_used_when_enabled(tmp_path):
     assert (tmp_path / "bm25" / "tiny" / "fingerprint").exists()
     assert first.index_seconds["bm25_index"] is not None
     assert second.index_seconds["bm25_index"] is None
+
+
+def test_warm_up_calls_every_encoder_and_reranker_once(pipeline):
+    calls = []
+
+    class CountingEncoder(StubEncoder):
+        def encode_queries(self, texts):
+            calls.append("encoder")
+            return super().encode_queries(texts)
+
+    class CountingReranker(StubReranker):
+        def rerank(self, query, ranking, docs, top_n):
+            calls.append("reranker")
+            return super().rerank(query, ranking, docs, top_n)
+
+    pipeline.encoders = {"a": CountingEncoder(), "b": CountingEncoder()}
+    pipeline.rerankers = {"r": CountingReranker()}
+    pipeline.warm_up()
+    assert sorted(calls) == ["encoder", "encoder", "reranker"]

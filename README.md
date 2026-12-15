@@ -65,8 +65,10 @@ uv run python scripts/make_report.py
 
 M2 arXiv demo corpus. Needs the Kaggle `Cornell-University/arxiv` zip (version 316, see
 `docs/DECISIONS.md`) at `data/raw/archive.zip`; it is read from the zip and never extracted.
+Qdrant must be running before `index`, `eval-retrieval` and `serve`.
 
 ```powershell
+docker compose up -d qdrant
 uv run ragscope ingest --dataset arxiv
 Get-ChildItem configs\arxiv\*.yaml -Exclude base.yaml,serve.yaml | ForEach-Object { uv run ragscope index -c $_.FullName }
 Get-ChildItem configs\arxiv\*.yaml -Exclude base.yaml,serve.yaml | ForEach-Object { uv run ragscope eval-retrieval -c $_.FullName }
@@ -74,7 +76,7 @@ uv run python scripts/make_report.py
 uv run ragscope serve -c configs\arxiv\serve.yaml
 ```
 
-`serve` loads every model before it listens (VRAM use: TODO(T7 numbers)). Defaults: hybrid,
+`serve` loads every model before it listens (2067 MiB of 8188 MiB used on the whole GPU, Windows desktop included, with all 3 dense models and both rerankers loaded; `results/arxiv/serve_vram.json`). Defaults: hybrid,
 weighted fusion, bge-base, dense weight 0.7, no reranker, k=10. Any field can be overridden per
 request; `trace_depth` sets how many docs each stage lists in the trace.
 

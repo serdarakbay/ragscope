@@ -202,3 +202,50 @@ Per-stage latency p50 (ms):
 | hybrid_weighted_w0.3 | 0.3363 |
 | hybrid_weighted_w0.5 | 0.4154 |
 | hybrid_weighted_w0.7 | 0.4486 |
+
+# M2 — arXiv demo corpus
+
+| | |
+|---|---|
+| Records scanned | 3294281 |
+| Matching papers (cs.CL, cs.LG, cs.AI, cs.IR) | 511787 |
+| Papers kept | 200000 |
+| Date range (v1) | 2025-01-03 to 2026-12-10 |
+| Latency queries | 200 |
+
+## Indexing time (seconds)
+
+`cached` = the stage was reused, so no time was measured.
+
+| Config | BM25 build | Encode corpus | Upload + HNSW |
+|---|---|---|---|
+| bm25 | 26.4 | – | – |
+| dense_bge-small | – | 375.9 | 124.6 |
+| dense_e5-base | – | 943.9 | 210.5 |
+| dense_bge-base | – | 904.8 | 190.1 |
+
+## Query latency, p50 / p95 (ms)
+
+| Config | bm25 | dense_encode | dense_search | fusion | rerank | total |
+|---|---|---|---|---|---|---|
+| bm25 | 1.4 / 8.2 | – | – | – | – | 1.4 / 8.2 |
+| dense_bge-small | – | 8.4 / 10.6 | 22.9 / 28.1 | – | – | 31.5 / 40.8 |
+| dense_e5-base | – | 8.5 / 11.3 | 21.0 / 34.4 | – | – | 29.8 / 44.2 |
+| dense_bge-base | – | 9.5 / 11.7 | 15.4 / 25.7 | – | – | 24.6 / 36.0 |
+| hybrid_rrf | 1.7 / 7.6 | 9.3 / 11.8 | 18.5 / 26.2 | 0.1 / 0.2 | – | 30.3 / 40.3 |
+| hybrid_weighted | 1.8 / 7.8 | 9.5 / 12.8 | 15.7 / 26.1 | 0.1 / 0.3 | – | 27.9 / 42.1 |
+| hybrid_rrf_rerank_minilm-l6 | 2.3 / 10.7 | 15.8 / 21.2 | 20.5 / 29.8 | 0.2 / 0.3 | 52.1 / 64.2 | 90.7 / 109.6 |
+| hybrid_rrf_rerank_bge-reranker-base | 1.8 / 8.8 | 10.1 / 23.5 | 18.4 / 29.9 | 0.1 / 0.3 | 219.9 / 235.1 | 251.5 / 279.6 |
+
+Same table for the first pass right after indexing (cold Qdrant/OS cache). The table above is the second, warm pass:
+
+| Config | bm25 | dense_encode | dense_search | fusion | rerank | total |
+|---|---|---|---|---|---|---|
+| bm25 | 1.2 / 7.0 | – | – | – | – | 1.2 / 7.0 |
+| dense_bge-small | – | 8.5 / 10.0 | 27.0 / 65.4 | – | – | 35.5 / 77.0 |
+| dense_e5-base | – | 18.4 / 23.6 | 29.4 / 49.3 | – | – | 48.2 / 70.1 |
+| dense_bge-base | – | 9.3 / 14.4 | 29.7 / 115.7 | – | – | 40.7 / 125.6 |
+| hybrid_rrf | 1.7 / 7.2 | 8.6 / 10.5 | 18.1 / 26.8 | 0.1 / 0.2 | – | 29.6 / 38.6 |
+| hybrid_weighted | 1.8 / 8.2 | 9.6 / 22.4 | 17.0 / 29.6 | 0.1 / 0.2 | – | 29.6 / 46.5 |
+| hybrid_rrf_rerank_minilm-l6 | 2.7 / 11.4 | 16.9 / 26.7 | 19.8 / 30.8 | 0.2 / 0.3 | 54.6 / 65.3 | 96.5 / 117.2 |
+| hybrid_rrf_rerank_bge-reranker-base | 1.8 / 8.7 | 9.6 / 18.3 | 18.0 / 27.9 | 0.1 / 0.3 | 219.9 / 228.3 | 249.2 / 272.7 |

@@ -75,3 +75,18 @@ def test_configs_follow_config_order(tmp_path):
         if line.startswith(("| bm25 | ", "| hybrid_rrf | ")) and " / " not in line
     ]
     assert index_rows == ["| bm25", "| hybrid_rrf"]
+
+
+def test_missing_ingest_skips_corpus_table(tmp_path):
+    write(tmp_path / "arxiv" / "test" / "bm25.json", {"latency_ms": STAGES})
+    text = "\n".join(report.arxiv_section(tmp_path))
+    assert "Papers kept" not in text and "| bm25 | 4.0 / 6.0" in text
+
+
+def test_cold_pass_table_only_when_present(tmp_path):
+    root = fake_results(tmp_path)
+    assert "cold" not in "\n".join(report.arxiv_section(root))
+    cold = {"latency_ms": {"total": {"p50": 7.0, "p95": 8.0}}}
+    write(root / "arxiv" / "cold" / "bm25.json", cold)
+    text = "\n".join(report.arxiv_section(root))
+    assert "cold Qdrant/OS cache" in text and "| bm25 | – | – | – | – | – | 7.0 / 8.0 |" in text

@@ -97,6 +97,17 @@ class Pipeline:
                 f"reranker {rerank.model!r} not loaded; loaded: {list(self.rerankers)}"
             )
 
+    def warm_up(self) -> None:
+        """Run one throwaway query through every loaded encoder and reranker (cold CUDA kernels).
+
+        Nothing is timed or saved: it only makes the first real request as fast as later ones.
+        """
+        for encoder in self.encoders.values():
+            encoder.encode_queries(["warm up"])
+        ranking = {doc_id: 0.0 for doc_id in list(self.docs)[:2]}
+        for reranker in self.rerankers.values():
+            reranker.rerank("warm up", ranking, self.docs, top_n=len(ranking))
+
     def run(
         self,
         query: str,

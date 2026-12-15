@@ -125,4 +125,5 @@ def serve(
 
     cfg = load_config(config)
     pipeline = Pipeline(cfg, load_dataset(cfg.dataset, cfg.split), preload_all=True)
+    pipeline.warm_up()  # the first real request should not pay for cold CUDA kernels
     uvicorn.run(create_app(pipeline, cfg), host=host, port=port)

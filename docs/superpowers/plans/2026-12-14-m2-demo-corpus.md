@@ -27,7 +27,10 @@ preloaded `Pipeline`. The M1 runner and report script gain a no-qrels (latency-o
 - Server defaults: hybrid, weighted, bge-base, w=0.7, no reranker, k=10. API `k` max 100.
 - Never extract the zip. Never write a number into docs that is not in `results/`.
 - Ask Serdar before any GPU job over ~20 min, with a measured estimate first.
-- CI runs `pytest -m "not gpu and not qdrant"` on CPU with no downloads; new tests must too.
+- Tests never skip (a skip fails, see `tests/conftest.py`); locally run the full `uv run pytest`
+  with Qdrant up (start Docker Desktop if needed). CI runs `pytest -m "not gpu and not models"`
+  with a Qdrant service container; new tests must pass there (no GPU, no model downloads).
+  (Updated 2026-12-15 after the Task 1–5 audit.)
 - Commit messages: no Claude/AI attribution lines (project rule).
 - `ruff check .` and `ruff format --check .` pass before each commit.
 
@@ -161,7 +164,8 @@ def test_cli_ingest_writes_record(tmp_path):
 **Interfaces:**
 - Produces:
   - `load_or_build_bm25(docs: dict[str, Doc], cache_dir: Path | None) -> tuple[BM25Retriever, float | None]`
-    — seconds spent building, or `None` when loaded from `cache_dir` (holds bm25s files + `ids.json`).
+    — seconds spent building, or `None` when loaded from `cache_dir` (holds bm25s files + `fingerprint`;
+    since the audit fix the cache is keyed on `corpus_fingerprint`, not on `ids.json`).
     `cache_dir=None` always builds and never writes.
   - `BM25Retriever.__init__(docs)` unchanged; add a private constructor path used for loading
     (`bm25s.BM25.load(cache_dir)`, ids from `ids.json`); save with
@@ -349,8 +353,11 @@ def test_stopword_query_hybrid_ok(...): ...  # stub dense component returning {}
     categories, url}], "trace": {"stages": {stage: [{"rank", "doc_id", "score"}]}, "rerank_moves": [...]},
     "timings_ms": {...}, "settings": {"retriever", "dense_model", "fusion", "rrf_k", "dense_weight",
     "rerank_model", "rerank_top_n", "k", "rewrite"}}`. Metadata fields come from `pipeline.meta`;
-    missing → `null` (BEIR fixture has none). A model not loaded, or a setting combination
-    `RetrievalConfig` rejects → 422 with the allowed values.
+    missing → `null` (BEIR fixture has none). `authors` longer than 300 characters is cut at the
+    last ", " before 300 and gets " et al." (one v316 paper has a 60,660-character author list).
+    The `reranked` trace stage is already cut to `min(trace_depth, rerank_top_n)` by `Pipeline.run`.
+    A model not loaded, or a setting combination `RetrievalConfig` rejects → 422 with the allowed
+    values.
   - `GET /health` → `{"status": "ok", "n_docs", "bm25": bool, "dense_models": [...],
     "rerank_models": [...], "qdrant": bool | null}` (`null` when no dense model is loaded; else
     `client.get_collections()` succeeds).
@@ -407,7 +414,7 @@ def test_health_and_config(
 - [ ] **Step 2: Run** `uv run pytest tests/test_api.py -v` → FAIL.
 - [ ] **Step 3: Implement** `app.py` and the `serve` command; check the FastAPI docs (Context7) for
   the pinned version's request-validation and `TestClient` usage before writing them.
-- [ ] **Step 4: Run** `uv run pytest -m "not gpu and not qdrant" -v` and `uv run ruff check .`,
+- [ ] **Step 4: Run** `uv run pytest -v` (Qdrant up, 0 skipped) and `uv run ruff check .`,
   `uv run ruff format --check .` → PASS.
 - [ ] **Step 5: Commit** `feat: FastAPI /search with retrieval trace, /health, /config; ragscope serve`.
 
@@ -419,17 +426,21 @@ No new code. Every command in PowerShell from the repo root, Qdrant up (`docker 
   has exactly 200,000 lines; `results/arxiv/ingest.json` exists with the SHA-256 from DECISIONS.md.
 - [ ] **Step 2: Measure encode speed.** For each dense model, encode the first 5,000 docs of the
   corpus with `DenseEncoder.encode_passages` (one throwaway script in the scratchpad), print docs/s,
-  extrapolate to 200,000. **Stop and ask Serdar** with the total estimate if it exceeds ~20 minutes.
-- [ ] **Step 3: Index** (after OK): `uv run ragscope index -c configs/arxiv/<cfg>.yaml` for `bm25`,
-  `dense_bge-small`, `dense_bge-base`, `dense_e5-base`. Check each Qdrant collection holds 200,000
-  points (`GET http://localhost:6333/collections/arxiv__<slug>`).
+  extrapolate to 200,000, and tell Serdar the estimate. (2026-12-15: Serdar asked not to be waited
+  for, so the run continues after reporting the estimate.)
+- [ ] **Step 3: Index:** `uv run ragscope index -c configs/arxiv/<cfg>.yaml` for `bm25`,
+  `dense_bge-small`, `dense_bge-base`, `dense_e5-base`. Each run writes its stage times to
+  `results/arxiv/index/<cfg>.json` (kept on later cache hits). `ensure` waits until the collection
+  is green (HNSW built). Check each collection: 200,000 points, status green, `indexed_vectors_count`
+  close to 200,000 (`GET http://localhost:6333/collections/arxiv__<slug>`).
 - [ ] **Step 4: Latency runs**, GPU otherwise idle: `uv run ragscope eval-retrieval -c` for all
   8 eval configs → 8 files in `results/arxiv/test/`.
 - [ ] **Step 5: Manual API check.** `uv run ragscope serve -c configs/arxiv/serve.yaml`, then 3 real
   queries via `Invoke RestMethod` covering: default settings; `retriever=bm25`;
   `hybrid` + `rrf` + `rerank_model=BAAI/bge-reranker-base`; plus `/health` and `/config`. Save the
   outputs to the scratchpad and show Serdar the top-3 titles and `timings_ms` of each.
-- [ ] **Step 6: Commit** `results/arxiv/` with message `M2: arXiv ingest record and latency results`.
+- [ ] **Step 6: Commit** `results/arxiv/` (ingest, index records, latency) with message
+  `M2: arXiv ingest record, index times and latency results`.
 
 ### Task 8: Report and docs
 
@@ -440,8 +451,9 @@ No new code. Every command in PowerShell from the repo root, Qdrant up (`docker 
 **Interfaces:**
 - Produces: `arxiv_section() -> list[str]` in `make_report.py`, appended after the M1 sections as
   `# M2 — arXiv demo corpus`: corpus table from `ingest.json` (scanned, matched, kept, date range,
-  query count), indexing-time table (`index_seconds` per config, "cached" when `null`), per-stage
-  latency p50/p95 table for the 8 configs in `ORDER`. Returns `[]` when `results/arxiv` is missing.
+  query count), indexing-time table from `results/arxiv/index/*.json` (BM25 build, encode and
+  upload+HNSW per model), per-stage latency p50/p95 table for the 8 configs in `CONFIG_ORDER`.
+  Returns `[]` when `results/arxiv` is missing.
 
 - [ ] **Step 1:** implement `arxiv_section`, run `uv run python scripts/make_report.py`, check that
   `docs/RESULTS.md`'s M1 part is unchanged (`git diff docs/RESULTS.md` shows only the new section)
@@ -450,11 +462,15 @@ No new code. Every command in PowerShell from the repo root, Qdrant up (`docker 
   as recency; latency queries from unselected older titles; hybrid settings transferred from M1;
   all components preloaded at server start (VRAM use measured with `nvidia-smi` while serving);
   BM25 cache opt-in for arXiv only; results path `results/arxiv/test/`; `rewrite` accepted only as
-  `none` until M3.
+  `none` until M3. From the audit: corpus fingerprint keys every cache and collection (M1 caches
+  upgraded once; BEIR collections re-uploaded once, metrics unaffected); `qdrant_upload` now
+  includes the HNSW build and the green-status wait (not comparable with M1's upload-only number);
+  Qdrant search returns only `doc_id`; `ragscope index` saves times; models load from the local
+  HF cache first; tests never skip, CI runs Qdrant as a service, `models` marker.
 - [ ] **Step 3:** README: status line (M2 done), reproduce steps for M2 (ingest, index, eval, serve),
   a `/search` example request, limitations (no quality metric on arXiv yet; latency one query at a time).
 - [ ] **Step 4:** OGRENME_NOTLARI.md, Turkish M2 section: ingest, BM25 cache, Qdrant payloads,
   trace, FastAPI; for each: what, why, numbers (from `results/arxiv/`), 3 interview Q&A.
-- [ ] **Step 5:** `uv run pytest -m "not gpu and not qdrant"`, ruff → PASS. Commit
+- [ ] **Step 5:** `uv run pytest` (0 skipped), ruff → PASS. Commit
   `docs: M2 report section, decisions, README, learning notes`. Push the branch; CI green.
 - [ ] **Step 6:** Turkish milestone summary to Serdar (built, key numbers, what to study, next: M3).

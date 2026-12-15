@@ -73,3 +73,48 @@ A short log of non-obvious choices and why. Newest last.
   extracted. Chosen over the Hugging Face mirror `librarian-bots/arxiv-metadata-snapshot` (not
   official, no provenance on its card, last updated 2026-10-27) and over OAI-PMH harvesting (official
   but slow under its rate limit).
+- **Two-pass streaming ingest.** Pass 1 reads every record once and keeps only the id, v1 date and
+  a match flag, which is enough to pick the newest 200,000 papers. Pass 2 re-reads the zip and
+  writes only the chosen papers. The 5.8 GB file is never held in memory and never extracted.
+- **Any-category filter.** A paper matches if any of its categories is cs.CL, cs.LG, cs.AI or
+  cs.IR, not only the primary one.
+- **Recency = the v1 date** (`versions[0]["created"]`), newest first, ties broken by arXiv id
+  ascending. Later versions would move old papers to the front.
+- **Latency queries are titles of older, unselected papers:** 200 titles, `random.Random(42)`,
+  drawn only from matching papers that were not kept. They resemble real queries but cannot match
+  their own document in the corpus. They have no relevance judgments, so arXiv runs report
+  latency only.
+- **Hybrid settings transferred from M1:** bge-base-en-v1.5 and dense weight 0.7, with no tuning on
+  arXiv (there are no judgments to tune on).
+- **Server preloads everything at start** (BM25, all dense models, both rerankers), so a request
+  never pays a model-load cost. VRAM use while serving: TODO(T7 numbers) (measured with
+  `nvidia-smi`).
+- **BM25 cache is opt-in and used for arXiv only** (`retrieval.bm25_cache`). Building BM25 over
+  200k papers is slow enough to cache; the BEIR corpora are small. A cache is ignored and rebuilt
+  when the corpus ids differ.
+- **Results path `results/arxiv/test/`.** arXiv has no real split; `test` keeps the path layout
+  the report already reads.
+- **`rewrite` is accepted only as `none` until M3.** Any other value is a 422.
+- **Corpus fingerprint keys every cache and collection.** The BM25 cache, the embedding `.npy`
+  files and the Qdrant collection are checked against a hash of the corpus, so an edited corpus of equal
+  size can no longer reuse stale data (the M1 count check could not catch that). The M1 caches were
+  upgraded once and the BEIR collections re-uploaded once; the metrics did not change.
+- **`qdrant_upload` now includes the HNSW build and the wait for green status.** M1 recorded the
+  upload only, so the two numbers are not comparable. The report labels the column "Upload +
+  HNSW".
+- **Qdrant payload is `doc_id` only.** Search returns ids; the title, authors, date, categories
+  and URL come from the in-memory corpus. Keeps responses small and the 200k-point payload minimal.
+- **`ragscope index` saves its times** to `results/<dataset>/index/<config>.json`. A stage reused
+  from cache is recorded as `null` and keeps the seconds measured when it was built; the report
+  prints `cached` only if no time was ever measured.
+- **Models load from the local Hugging Face cache first,** and go to the network only if they are
+  missing. Runs and tests work offline once the models are downloaded.
+- **Tests never skip.** A skip fails (`tests/conftest.py`), so a missing Qdrant cannot hide as a
+  pass. CI runs Qdrant as a service container and runs `pytest -m "not gpu and not models"`; the
+  `models` marker covers tests that download or load real models.
+- **`rerank_model: null` in a request switches reranking off.** Leaving the field out uses the
+  server default. Only an explicit null means "no reranker".
+- **One search at a time on the GPU** (a lock around each request). Per-stage timings stay honest
+  and VRAM use stays bounded. Concurrent throughput is not measured.
+- **Authors are cut at 300 characters** in responses, at the last ", ", followed by " et al.".
+  One paper in the v316 snapshot lists 60,660 characters of authors.

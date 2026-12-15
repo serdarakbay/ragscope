@@ -121,6 +121,63 @@ def dev_section(dataset: str) -> list[str]:
     return lines + [""]
 
 
+def seconds(index_seconds: dict, prefix: str) -> str:
+    """Seconds spent in a stage (summed over models). `cached` = reused, never timed."""
+    values = [v for key, v in index_seconds.items() if key.split("[")[0] == prefix]
+    if not values:
+        return "–"
+    return "cached" if None in values else f"{sum(values):.1f}"
+
+
+def arxiv_section(root: Path = RESULTS) -> list[str]:
+    """M2 tables from results/arxiv: corpus, indexing time, per-stage latency. [] if missing."""
+    folder = root / "arxiv"
+    if not folder.is_dir():
+        return []
+    ingest = json.loads((folder / "ingest.json").read_text(encoding="utf-8"))
+    lines = [
+        "# M2 — arXiv demo corpus",
+        "",
+        "| | |",
+        "|---|---|",
+        f"| Records scanned | {ingest['n_scanned']} |",
+        f"| Matching papers (cs.CL, cs.LG, cs.AI, cs.IR) | {ingest['n_matched']} |",
+        f"| Papers kept | {ingest['n_kept']} |",
+        f"| Date range (v1) | {ingest['date_min']} to {ingest['date_max']} |",
+        f"| Latency queries | {ingest['n_queries']} |",
+        "",
+        "## Indexing time (seconds)",
+        "",
+        "`cached` = the stage was reused, so no time was measured.",
+        "",
+        "| Config | BM25 build | Encode corpus | Upload + HNSW |",
+        "|---|---|---|---|",
+    ]
+    for name, r in arxiv_runs(folder / "index").items():
+        t = r["index_seconds"]
+        cells = [seconds(t, s) for s in ("bm25_index", "corpus_encode", "qdrant_upload")]
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    stages = ["bm25", "dense_encode", "dense_search", "fusion", "rerank", "total"]
+    lines += [
+        "",
+        "## Query latency, p50 / p95 (ms)",
+        "",
+        "| Config | " + " | ".join(stages) + " |",
+        "|---|" + "---|" * len(stages),
+    ]
+    for name, r in arxiv_runs(folder / "test").items():
+        lat = r["latency_ms"]
+        cells = [f"{lat[s]['p50']:.1f} / {lat[s]['p95']:.1f}" if s in lat else "–" for s in stages]
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    return lines + [""]
+
+
+def arxiv_runs(folder: Path) -> dict[str, dict]:
+    """Result files in a folder, in CONFIG_ORDER."""
+    runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+    return {name: runs[name] for name in CONFIG_ORDER if name in runs}
+
+
 def figure(all_comparisons: dict[str, list[dict]]) -> Path:
     fig, axes = plt.subplots(1, len(all_comparisons), figsize=(5 * len(all_comparisons), 4.5))
     for ax, (dataset, comps) in zip(axes, all_comparisons.items(), strict=True):
@@ -209,6 +266,7 @@ def main() -> None:
         "## Tuning on dev splits (used to pick the hybrid dense model and fusion weight)",
         "",
         *dev,
+        *arxiv_section(),
     ]
     (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
     update_readme(headline)

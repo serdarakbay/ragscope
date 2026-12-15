@@ -68,6 +68,10 @@ def test_blank_query(client):
     assert client.post("/search", json={"query": "   "}).status_code == 422
 
 
+def test_query_too_long(client):
+    assert client.post("/search", json={"query": "a" * 1001}).status_code == 422
+
+
 def test_unknown_field(client):
     assert client.post("/search", json={"query": "x", "top_k": 5}).status_code == 422
 

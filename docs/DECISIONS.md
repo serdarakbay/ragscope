@@ -92,7 +92,7 @@ A short log of non-obvious choices and why. Newest last.
   (Windows desktop included; `results/arxiv/serve_vram.json`).
 - **BM25 cache is opt-in and used for arXiv only** (`retrieval.bm25_cache`). Building BM25 over
   200k papers is slow enough to cache; the BEIR corpora are small. A cache is ignored and rebuilt
-  when the corpus ids differ.
+  when the corpus fingerprint differs.
 - **Results path `results/arxiv/test/`.** arXiv has no real split; `test` keeps the path layout
   the report already reads.
 - **`rewrite` is accepted only as `none` until M3.** Any other value is a 422.
@@ -103,8 +103,10 @@ A short log of non-obvious choices and why. Newest last.
 - **`qdrant_upload` now includes the HNSW build and the wait for green status.** M1 recorded the
   upload only, so the two numbers are not comparable. The report labels the column "Upload +
   HNSW".
-- **Qdrant payload is `doc_id` only.** Search returns ids; the title, authors, date, categories
-  and URL come from the in-memory corpus. Keeps responses small and the 200k-point payload minimal.
+- **Qdrant points carry `doc_id` plus display metadata, while search fetches `doc_id` only.**
+  `QdrantIndex.ensure` stores `{"doc_id"} | meta` on each point, and `search()` requests
+  `with_payload=["doc_id"]` alone. The title, authors, date, categories and URL come from the
+  in-memory corpus, keeping per-query Qdrant responses small.
 - **`ragscope index` saves its times** to `results/<dataset>/index/<config>.json`. A stage reused
   from cache is recorded as `null` and keeps the seconds measured when it was built; the report
   prints `cached` only if no time was ever measured.
@@ -118,7 +120,8 @@ A short log of non-obvious choices and why. Newest last.
 - **One search at a time on the GPU** (a lock around each request). Per-stage timings stay honest
   and VRAM use stays bounded. Concurrent throughput is not measured.
 - **Authors are cut at 300 characters** in responses, at the last ", ", followed by " et al.".
-  One paper in the v316 snapshot lists 60,660 characters of authors.
+  One paper in the kept corpus (`2507.06261`) lists 60,660 characters of authors (source:
+  `results/arxiv/manual_checks.json`).
 - **Latency is reported from the warm second pass** (`results/arxiv/test/`). The first pass right
   after indexing is kept in `results/arxiv/cold/` and shown in the report (cold Qdrant and OS
   cache). The first pass is likely slower because Qdrant and OS caches are cold; this was not

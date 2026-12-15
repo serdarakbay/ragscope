@@ -87,5 +87,10 @@
     }
    }
   }
+ },
+ "longest_authors_chars": {
+  "value": 60660,
+  "id": "2507.06261",
+  "source": "data/processed/arxiv/corpus.jsonl"
  }
 }

@@ -70,11 +70,15 @@ Qdrant must be running before `index`, `eval-retrieval` and `serve`.
 ```powershell
 docker compose up -d qdrant
 uv run ragscope ingest --dataset arxiv
-Get-ChildItem configs\arxiv\*.yaml -Exclude base.yaml,serve.yaml | ForEach-Object { uv run ragscope index -c $_.FullName }
+Get-ChildItem configs\arxiv\bm25.yaml,configs\arxiv\dense_*.yaml | ForEach-Object { uv run ragscope index -c $_.FullName }
+Get-ChildItem configs\arxiv\*.yaml -Exclude base.yaml,serve.yaml | ForEach-Object { uv run ragscope eval-retrieval -c $_.FullName }
+Move-Item results\arxiv\test results\arxiv\cold
 Get-ChildItem configs\arxiv\*.yaml -Exclude base.yaml,serve.yaml | ForEach-Object { uv run ragscope eval-retrieval -c $_.FullName }
 uv run python scripts/make_report.py
 uv run ragscope serve -c configs\arxiv\serve.yaml
 ```
+
+The first `eval-retrieval` pass right after indexing captures the cold-cache numbers (`results\arxiv\cold`), and the second pass writes the warm steady-state numbers (`results\arxiv\test`).
 
 `serve` loads every model before it listens (2067 MiB of 8188 MiB used on the whole GPU, Windows
 desktop included, with all 3 dense models and both rerankers loaded;

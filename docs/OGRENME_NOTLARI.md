@@ -266,12 +266,15 @@ yükseltildi, metrikler değişmedi.
 
 ### 3. Qdrant payload'ları, HNSW ve "green" bekleme
 
-**Ne yapıyor:** Qdrant'ta payload olarak sadece `doc_id` tutulur; başlık, yazar, tarih, URL bellekteki
-corpus'tan gelir. `qdrant_upload` süresi artık HNSW kurulumunu ve koleksiyonun "green" olmasını
-beklemeyi de içerir (M1'deki sadece-yükleme sayısıyla karşılaştırılamaz).
+**Ne yapıyor:** Qdrant noktalarında `doc_id` ile birlikte görüntüleme metadata'sı (yazar, tarih,
+kategoriler, URL) saklanır; ancak `search()` aşaması Qdrant'tan `with_payload=["doc_id"]` ile
+yalnızca `doc_id` ister. Başlık, yazar, tarih, kategoriler ve URL API tarafında bellekteki corpus'tan
+gelir. `qdrant_upload` süresi artık HNSW kurulumunu ve koleksiyonun "green" olmasını beklemeyi de
+içerir (M1'deki sadece-yükleme sayısıyla karşılaştırılamaz).
 
-**Neden:** Küçük payload = küçük cevaplar ve küçük indeks. Upload'ı HNSW dahil ölçmek, kullanıcının
-gerçekten beklediği "arama yapılabilir hale gelme" süresini verir.
+**Neden:** Aramada sadece `doc_id` istemek Qdrant ağ/serileştirme cevabını küçük tutar; noktaların
+kendi payload'ında ise koleksiyon dışından incelendiğinde bile metadata hazır bulunur. Upload'ı HNSW
+dahil ölçmek, kullanıcının gerçekten beklediği "arama yapılabilir hale gelme" süresini verir.
 
 **Sayılar (corpus encode / upload + HNSW, sn):** bge-small 375,9 / 124,6; bge-base 904,8 / 190,1;
 e5-base 943,9 / 210,5. `indexed_vectors_count` bge-small ve bge-base için 198.912 / 200.000,
@@ -282,9 +285,9 @@ tam (exact) aranır, durum green. Encode süreleri 5.000 dokümanlık tahminin 1
 1. *198.912 / 200.000 indekslenmiş vektör bir sorun mu?*
    — Hayır. Kalan vektörler eşik altındaki küçük bir segmentte ve tam arama ile bulunur; sonuç
    eksik olmaz, sadece o kısım HNSW'siz taranır. Durum green.
-2. *Neden payload'a başlık koymadın?*
-   — Qdrant'tan sadece id lazım; metin bellekte zaten var. Payload küçük kalınca indeks ve cevap
-   küçük kalır.
+2. *Payload'da metadata var ama aramada neden sadece `doc_id` istiyorsun?*
+   — API açılışta 200k makaleyi bellekte tutuyor ve başlık/özet/yazar gibi alanları buradan okuyor.
+   Aramada Qdrant'tan yalnızca `doc_id` çekmek her sorgudaki payload aktarımını küçültür.
 3. *Encode süresi tahminin neden 1,25 katı?*
    — Nedeni ölçmedim. Hipotez (doğrulanmadı): 5.000 dokümanlık örnek tüm corpus'u temsil etmiyor
    olabilir, uzun çalışmada GPU ısınması da etkili olabilir. Üç modelde oran tutarlı

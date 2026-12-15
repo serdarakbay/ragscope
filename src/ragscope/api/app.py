@@ -25,7 +25,8 @@ from ragscope.config import PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.pipeline import Pipeline
 
 K_MAX = 100
-AUTHORS_MAX = 300  # one arXiv paper in the v316 snapshot lists 60,660 characters of authors
+QUERY_MAX = 1000
+AUTHORS_MAX = 300  # one kept arXiv paper (2507.06261) lists 60,660 characters of authors
 # One query at a time on the GPU: per-stage timings stay honest and VRAM use stays bounded.
 _RUN_LOCK = threading.Lock()
 
@@ -33,7 +34,9 @@ _RUN_LOCK = threading.Lock()
 class SearchRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    query: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1)]
+    query: Annotated[
+        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=QUERY_MAX)
+    ]
     retriever: Literal["bm25", "dense", "hybrid"] | None = None
     dense_model: str | None = None
     fusion: Literal["rrf", "weighted"] | None = None

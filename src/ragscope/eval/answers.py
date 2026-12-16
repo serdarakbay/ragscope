@@ -49,12 +49,8 @@ def _metrics(rows: list[dict]) -> dict:
     }
 
 
-def run_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> Path:
-    if generator not in cfg.generators:
-        raise ValueError(f"unknown generator {generator!r}; choose one of {sorted(cfg.generators)}")
-    pipe_cfg = load_config(cfg.pipeline_config)
-    set_seed(pipe_cfg.seed)
-
+def load_items(cfg: AnswerEvalConfig, split: str) -> tuple[list[dict], list[dict]]:
+    """Answer set items of `split`, and the ones the runner uses (parsed, under max_jaccard)."""
     items = [
         json.loads(line)
         for line in (arxiv.ARXIV_DIR / "answer_set.jsonl").read_text("utf-8").splitlines()
@@ -64,7 +60,16 @@ def run_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> P
     usable = [i for i in in_split if not i["fallback"]]  # a fallback item has no question
     if cfg.max_jaccard is not None:
         usable = [i for i in usable if i["jaccard"] <= cfg.max_jaccard]
+    return in_split, usable
 
+
+def run_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> Path:
+    if generator not in cfg.generators:
+        raise ValueError(f"unknown generator {generator!r}; choose one of {sorted(cfg.generators)}")
+    pipe_cfg = load_config(cfg.pipeline_config)
+    set_seed(pipe_cfg.seed)
+
+    in_split, usable = load_items(cfg, split)
     dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
     pipeline = Pipeline(pipe_cfg, dataset)
     llm_cfg = load_llm_config(cfg.generators[generator])

@@ -145,6 +145,7 @@ class AnswerEvalConfig(BaseModel):
     n_label_questions: int = 50
     n_label_claims: int = 150
     cross_check_n: int = 100
+    nli_model: str | None = None  # None: judge-answers skips the NLI check
     seed: int = 42
 
 

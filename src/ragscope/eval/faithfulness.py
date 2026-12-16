@@ -1,0 +1,339 @@
+"""Claim-level faithfulness: split each answer into claims, judge every claim blind, NLI check.
+
+`judge-answers` reads `<generator>__<split>.json` from the answer runner and writes
+`<generator>__<split>__faithfulness.json` next to it. Abstaining and empty answers are left out
+(they are reported as the abstention rate). Each claim is judged against the text of the sources
+it cites (title + abstract); a claim with no valid citation counts as unsupported without a call.
+The judge never sees which system wrote the answer, and the claims of all answers are judged in
+one seeded random order. Unparseable verdicts are stored as `None`, counted, and left out of
+faithfulness (supported claims / judged claims, per answer).
+
+The NLI signal (optional, `nli_model`) is the entailment probability of a cross-encoder with the
+cited source as premise and the claim as hypothesis; a claim counts as entailed at >= 0.5.
+
+`cross-check` re-judges a seeded sample of judged claims with a second judge and stops cleanly
+when its token budget runs out; `tokens_used` is that model's spend so far (from its budget file).
+"""
+
+import datetime as dt
+import json
+import random
+import re
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+from ragscope.config import AnswerEvalConfig, PipelineConfig, load_config, load_llm_config
+from ragscope.data.beir import dataset_name, load_dataset
+from ragscope.data.dataset import Dataset
+from ragscope.eval.stats import bootstrap_ci, kappa_ci
+from ragscope.generate.answer import parse_citations
+from ragscope.hf import load_local_first
+from ragscope.llm import BudgetExceeded, make_client
+from ragscope.llm.base import LLMBadResponse, LLMClient
+
+PROMPT_VERSION = "m3-v1"
+NLI_THRESHOLD = 0.5
+
+_SYSTEM = "You check scientific text carefully. Follow the output format exactly."
+CLAIMS_PROMPT = (
+    "Split the answer below into short, self-contained factual claims. For each claim, keep the "
+    "source numbers in square brackets that the answer gives for it. Return only a JSON list "
+    'like [{{"claim": "...", "citations": [1]}}], with an empty citations list for a claim that '
+    "has no source number.\n\n"
+    "Answer:\n{answer}"
+)
+JUDGE_PROMPT = (
+    "Does the source below support the claim? Say yes only if the source states or directly "
+    "implies everything in the claim. Reply with yes or no only.\n\n"
+    "Claim: {claim}\n\n"
+    "Source:\n{source}"
+)
+
+_SENTENCE_RE = re.compile(r"(?<=[.!?])\s+")
+_WORD_RE = re.compile(r"[a-z]+")
+
+
+@dataclass(frozen=True)
+class Claim:
+    text: str
+    citations: list[int]
+
+
+def _parse_claims(text: str) -> list[Claim] | None:
+    """The JSON claim list in `text` (code fences and preamble allowed), or None if broken."""
+    start, end = text.find("["), text.rfind("]")
+    if start == -1 or end < start:
+        return None
+    try:
+        data = json.loads(text[start : end + 1])
+    except ValueError:
+        return None
+    if not isinstance(data, list) or not data:
+        return None
+    claims = []
+    for entry in data:
+        if not isinstance(entry, dict):
+            return None
+        claim, citations = entry.get("claim"), entry.get("citations")
+        if not isinstance(claim, str) or not claim.strip() or not isinstance(citations, list):
+            return None
+        if not all(type(n) is int for n in citations):
+            return None
+        claims.append(Claim(claim.strip(), citations))
+    return claims
+
+
+def _sentence_claims(answer_text: str) -> list[Claim]:
+    """Fallback: one claim per sentence, with the [n] numbers found in that sentence."""
+    claims = []
+    for sentence in _SENTENCE_RE.split(answer_text.strip()):
+        if sentence.strip():
+            # Every number is kept here; numbers out of range are sorted out when judging.
+            numbers, _ = parse_citations(sentence, sys.maxsize)
+            claims.append(Claim(sentence.strip(), numbers))
+    return claims
+
+
+def split_claims(llm: LLMClient, answer_text: str) -> tuple[list[Claim], bool]:
+    """Return (claims, fallback). Broken or blocked LLM output falls back to sentence split."""
+    try:
+        reply = llm.generate(CLAIMS_PROMPT.format(answer=answer_text), system=_SYSTEM).text
+    except LLMBadResponse:
+        return _sentence_claims(answer_text), True
+    claims = _parse_claims(reply)
+    if claims is None:
+        return _sentence_claims(answer_text), True
+    return claims, False
+
+
+def _parse_verdict(reply: str) -> bool | None:
+    words = _WORD_RE.findall(reply.lower())
+    first = words[0] if words else ""
+    return {"yes": True, "no": False}.get(first)
+
+
+def judge_claim(llm: LLMClient, claim: str, source_text: str | None) -> bool | None:
+    """True/False from the judge, None if its reply is not yes/no. No source: False, no call."""
+    if not source_text:
+        return False
+    prompt = JUDGE_PROMPT.format(claim=claim, source=source_text)
+    try:
+        reply = llm.generate(prompt, system=_SYSTEM).text
+    except LLMBadResponse:
+        return None
+    return _parse_verdict(reply)
+
+
+def judge_claims(llm: LLMClient, items: list[dict], seed: int) -> list[bool | None]:
+    """Judge `{claim, source_text}` items in a seeded random order; labels in input order."""
+    order = list(range(len(items)))
+    random.Random(seed).shuffle(order)
+    labels: list[bool | None] = [None] * len(items)
+    for i in order:
+        labels[i] = judge_claim(llm, items[i]["claim"], items[i]["source_text"])
+    return labels
+
+
+def faithfulness(answer_claim_labels: list[bool]) -> float:
+    """Supported claims / all claims of one answer (unparseable verdicts dropped by the caller)."""
+    return sum(answer_claim_labels) / len(answer_claim_labels)
+
+
+def nli_entailment(model_name: str, pairs: list[tuple[str, str]]) -> list[float]:
+    """Entailment probability for each (premise, hypothesis) pair from an NLI cross-encoder."""
+    if not pairs:
+        return []
+    from sentence_transformers import CrossEncoder
+
+    model = load_local_first(CrossEncoder, model_name)
+    columns = {label.lower(): i for i, label in model.config.id2label.items()}
+    if "entailment" not in columns:
+        raise ValueError(f"{model_name} has no entailment label: {model.config.id2label}")
+    probs = model.predict(pairs, apply_softmax=True, show_progress_bar=False)
+    return [float(p[columns["entailment"]]) for p in probs]
+
+
+def cited_source_text(dataset: Dataset, doc_ids: list[str]) -> str | None:
+    """Title and abstract of each cited doc, as the judge sees them; None when nothing is cited."""
+    if not doc_ids:
+        return None
+    return "\n\n".join(f"{dataset.docs[d].title}\n{dataset.docs[d].text}" for d in doc_ids)
+
+
+def kappa_summary(pairs: list[tuple[bool, bool]], seed: int) -> dict | None:
+    """Cohen's kappa with bootstrap 95% CI over (rater a, rater b) pairs; None if no pairs."""
+    if not pairs:
+        return None
+    kappa, lo, hi = kappa_ci([a for a, _ in pairs], [b for _, b in pairs], seed=seed)
+    return {"kappa": kappa, "ci_low": lo, "ci_high": hi, "n": len(pairs)}
+
+
+def _mean_ci(values: list[float], seed: int) -> dict | None:
+    if not values:
+        return None
+    mean, lo, hi = bootstrap_ci(values, seed=seed)
+    return {"mean": mean, "ci_low": lo, "ci_high": hi, "n": len(values)}
+
+
+def answers_dir(pipe_cfg: PipelineConfig) -> Path:
+    return pipe_cfg.results_dir / dataset_name(pipe_cfg.dataset) / "answers"
+
+
+def _answer_claims(row: dict, claims: list[Claim]) -> list[dict]:
+    n_sources = len(row["context"])
+    out = []
+    for index, claim in enumerate(claims):
+        numbers = list(dict.fromkeys(claim.citations))  # without repeats, in order
+        valid = [n for n in numbers if 1 <= n <= n_sources]
+        out.append(
+            {
+                "qid": row["qid"],
+                "claim_index": index,
+                "text": claim.text,
+                "citations": claim.citations,
+                "cited_doc_ids": [row["context"][n - 1] for n in valid],
+                "invalid_citations": [n for n in numbers if not 1 <= n <= n_sources],
+            }
+        )
+    return out
+
+
+def judge_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> Path:
+    """Split, judge (and NLI-score) the claims of one generator's answers; write the result."""
+    if generator not in cfg.generators:
+        raise ValueError(f"unknown generator {generator!r}; choose one of {sorted(cfg.generators)}")
+    pipe_cfg = load_config(cfg.pipeline_config)
+    answers_path = answers_dir(pipe_cfg) / f"{generator}__{split}.json"
+    if not answers_path.is_file():
+        raise FileNotFoundError(f"answers not found: {answers_path}; run eval-answers first")
+    record = json.loads(answers_path.read_text(encoding="utf-8"))
+    dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
+    judge = make_client(load_llm_config(cfg.judge_llm), pipe_cfg.cache_dir)
+
+    answers, claims = [], []
+    for row in record["per_question"]:
+        if row["abstained"] or not row["answer"].strip():
+            continue
+        row_claims, fallback = split_claims(judge, row["answer"])
+        answers.append({"qid": row["qid"], "type": row["type"], "fallback": fallback})
+        claims.extend(_answer_claims(row, row_claims))
+
+    sources = [cited_source_text(dataset, c["cited_doc_ids"]) for c in claims]
+    items = [{"claim": c["text"], "source_text": s} for c, s in zip(claims, sources, strict=True)]
+    verdicts = judge_claims(judge, items, cfg.seed)
+    nli: list[float | None] = [None] * len(claims)
+    if cfg.nli_model:
+        with_source = [i for i, s in enumerate(sources) if s]
+        pairs = [(sources[i], claims[i]["text"]) for i in with_source]
+        for i, score in zip(with_source, nli_entailment(cfg.nli_model, pairs), strict=True):
+            nli[i] = score
+    for claim, verdict, score in zip(claims, verdicts, nli, strict=True):
+        claim["judge"] = verdict
+        claim["nli"] = score
+
+    for answer in answers:
+        labels = [c["judge"] for c in claims if c["qid"] == answer["qid"]]
+        known = [v for v in labels if v is not None]
+        answer["n_claims"] = len(labels)
+        answer["n_unparseable"] = len(labels) - len(known)
+        answer["faithfulness"] = faithfulness(known) if known else None
+
+    scored = [a for a in answers if a["faithfulness"] is not None]
+    types = sorted({a["type"] for a in scored})
+    agreement = None
+    if cfg.nli_model:
+        pairs = [
+            (c["judge"], c["nli"] >= NLI_THRESHOLD)
+            for c in claims
+            if c["judge"] is not None and c["nli"] is not None
+        ]
+        agreement = kappa_summary(pairs, cfg.seed)
+    result = {
+        "generator": record["generator"],
+        "judge": {"backend": judge.backend, "model": judge.model},
+        "prompt_version": PROMPT_VERSION,
+        "split": split,
+        "nli_model": cfg.nli_model,
+        "nli_threshold": NLI_THRESHOLD,
+        "n_answers": len(answers),
+        "n_excluded": len(record["per_question"]) - len(answers),  # abstained or empty
+        "n_claims": len(claims),
+        "n_fallback_answers": sum(a["fallback"] for a in answers),
+        "n_unparseable": sum(v is None for v in verdicts),
+        "faithfulness": {
+            "all": _mean_ci([a["faithfulness"] for a in scored], cfg.seed),
+            **{
+                t: _mean_ci([a["faithfulness"] for a in scored if a["type"] == t], cfg.seed)
+                for t in types
+            },
+        },
+        "judge_nli_agreement": agreement,
+        "per_answer": answers,
+        "claims": claims,
+        "finished_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+    }
+    path = answers_dir(pipe_cfg) / f"{generator}__{split}__faithfulness.json"
+    path.write_text(json.dumps(result, indent=1), encoding="utf-8")
+    return path
+
+
+def load_judged_claims(cfg: AnswerEvalConfig, split: str = "test") -> list[dict]:
+    """Judged claims of every configured generator, each tagged with its generator name."""
+    pipe_cfg = load_config(cfg.pipeline_config)
+    claims = []
+    for generator in sorted(cfg.generators):
+        path = answers_dir(pipe_cfg) / f"{generator}__{split}__faithfulness.json"
+        if not path.is_file():
+            raise FileNotFoundError(
+                f"judged answers not found: {path}; run judge-answers --generator {generator}"
+            )
+        for claim in json.loads(path.read_text(encoding="utf-8"))["claims"]:
+            claims.append({"generator": generator, **claim})
+    return claims
+
+
+def cross_check(cfg: AnswerEvalConfig) -> Path:
+    """Re-judge a seeded sample of judged claims with `cross_check_llm`; stop at its budget."""
+    pipe_cfg = load_config(cfg.pipeline_config)
+    pool = [c for c in load_judged_claims(cfg) if c["cited_doc_ids"] and c["judge"] is not None]
+    sample = random.Random(cfg.seed).sample(pool, min(cfg.cross_check_n, len(pool)))
+    dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
+    llm = make_client(load_llm_config(cfg.cross_check_llm), pipe_cfg.cache_dir)
+
+    items, stopped = [], False
+    for claim in sample:  # the sample is already in random order
+        source = cited_source_text(dataset, claim["cited_doc_ids"])
+        try:
+            verdict = judge_claim(llm, claim["text"], source)
+        except BudgetExceeded:
+            stopped = True
+            break
+        items.append(
+            {
+                "generator": claim["generator"],
+                "qid": claim["qid"],
+                "claim_index": claim["claim_index"],
+                "judge": claim["judge"],
+                "cross_check": verdict,
+            }
+        )
+
+    both = [(i["judge"], i["cross_check"]) for i in items if i["cross_check"] is not None]
+    result = {
+        "judge_model": load_llm_config(cfg.judge_llm).model,
+        "cross_check_model": llm.model,
+        "prompt_version": PROMPT_VERSION,
+        "n_sampled": len(sample),
+        "n_judged": len(items),
+        "n_unparseable": len(items) - len(both),
+        "stopped_at_budget": stopped,
+        "tokens_used": getattr(getattr(llm, "inner", llm), "tokens_used", None),
+        "agreement": kappa_summary(both, cfg.seed),
+        "items": items,
+        "finished_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+    }
+    path = pipe_cfg.results_dir / dataset_name(pipe_cfg.dataset) / "cross_check.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=1), encoding="utf-8")
+    return path

@@ -1,4 +1,4 @@
-"""Paired significance statistics over per-query scores of two systems on the same queries."""
+"""Paired significance statistics over per-query scores, bootstrap CIs and Cohen's kappa."""
 
 from collections.abc import Sequence
 
@@ -20,12 +20,19 @@ def paired_bootstrap_ci(
     alpha: float = 0.05,
 ) -> tuple[float, float, float]:
     """Mean of (a - b) and its percentile bootstrap (1 - alpha) CI, resampling queries."""
-    d = _diff(a, b)
+    return bootstrap_ci(_diff(a, b), n_resamples, seed, alpha)
+
+
+def bootstrap_ci(
+    values: Sequence[float], n_resamples: int = 10_000, seed: int = 42, alpha: float = 0.05
+) -> tuple[float, float, float]:
+    """Mean of `values` and its percentile bootstrap (1 - alpha) CI."""
+    v = np.asarray(values, dtype=float)
     rng = np.random.default_rng(seed)
-    idx = rng.integers(0, len(d), size=(n_resamples, len(d)))
-    means = d[idx].mean(axis=1)
+    idx = rng.integers(0, len(v), size=(n_resamples, len(v)))
+    means = v[idx].mean(axis=1)
     lo, hi = np.percentile(means, [100 * alpha / 2, 100 * (1 - alpha / 2)])
-    return float(d.mean()), float(lo), float(hi)
+    return float(v.mean()), float(lo), float(hi)
 
 
 def paired_randomization_test(
@@ -50,3 +57,44 @@ def holm(p_values: Sequence[float]) -> list[float]:
     adjusted = np.empty(m)
     adjusted[order] = np.minimum(adjusted_sorted, 1.0)
     return adjusted.tolist()
+
+
+def _kappa_rows(a: np.ndarray, b: np.ndarray) -> np.ndarray:
+    """Cohen's kappa for each row of two 2-D boolean arrays (one rater per array)."""
+    po = (a == b).mean(axis=1)
+    pa, pb = a.mean(axis=1), b.mean(axis=1)
+    pe = pa * pb + (1 - pa) * (1 - pb)
+    # pe = 1 only when both raters give every item the same single label: perfect agreement.
+    safe = np.where(pe < 1, 1 - pe, 1.0)
+    return np.where(pe < 1, (po - pe) / safe, 1.0)
+
+
+def _paired_bools(a: Sequence[bool], b: Sequence[bool]) -> tuple[np.ndarray, np.ndarray]:
+    a, b = np.asarray(a, dtype=bool), np.asarray(b, dtype=bool)
+    if a.shape != b.shape:
+        raise ValueError(f"paired labels differ in shape: {a.shape} vs {b.shape}")
+    if a.size == 0:
+        raise ValueError("kappa needs at least one labelled item")
+    return a, b
+
+
+def cohen_kappa(a: Sequence[bool], b: Sequence[bool]) -> float:
+    """Cohen's kappa of two raters' yes/no labels on the same items: (po - pe) / (1 - pe)."""
+    a, b = _paired_bools(a, b)
+    return float(_kappa_rows(a[None, :], b[None, :])[0])
+
+
+def kappa_ci(
+    a: Sequence[bool],
+    b: Sequence[bool],
+    n_resamples: int = 10_000,
+    seed: int = 42,
+    alpha: float = 0.05,
+) -> tuple[float, float, float]:
+    """Cohen's kappa and its percentile bootstrap (1 - alpha) CI, resampling items."""
+    a, b = _paired_bools(a, b)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(a), size=(n_resamples, len(a)))
+    kappas = _kappa_rows(a[idx], b[idx])
+    lo, hi = np.percentile(kappas, [100 * alpha / 2, 100 * (1 - alpha / 2)])
+    return cohen_kappa(a, b), float(lo), float(hi)

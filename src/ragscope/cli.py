@@ -24,6 +24,9 @@ GeneratorConfigOption = typer.Option(
 )
 LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
 ResultsDirOption = typer.Option(Path("results"), help="arxiv: where ingest.json goes.")
+LabelsDirOption = typer.Option(Path("labels"), help="Where labels.csv and key.json go.")
+LabelsCsvArgument = typer.Argument(..., help="The filled labels.csv.")
+LabelsKeyOption = typer.Option(None, help="Key file; default: key.json next to the CSV.")
 
 
 @app.command()
@@ -190,6 +193,106 @@ def eval_answers(
     typer.echo(
         f"{path}\nhit_rate={metrics['hit_rate']} citation_recall={metrics['citation_recall']} "
         f"citation_precision={metrics['citation_precision']}"
+    )
+
+
+def _llm_errors() -> tuple[type[Exception], ...]:
+    """Errors a judging command reports as a one-line message and exit code 1."""
+    from ragscope.llm import BudgetExceeded, LLMHTTPError, LLMUnavailable, QuotaExhausted
+
+    return (
+        FileNotFoundError,
+        ValueError,
+        LLMUnavailable,
+        LLMHTTPError,
+        QuotaExhausted,
+        BudgetExceeded,
+    )
+
+
+@app.command("judge-answers")
+def judge_answers_command(
+    config: Path = ConfigOption,
+    generator: str = typer.Option(..., help="Generator name from the config's `generators`."),
+    split: str = typer.Option("test", help="Answer set split: dev or test."),
+) -> None:
+    """Split answers into claims, judge each claim blind, and score NLI; resumable via LLM cache."""
+    import json
+
+    from ragscope.config import load_answer_eval_config
+    from ragscope.eval import faithfulness
+
+    try:
+        path = faithfulness.judge_answers(load_answer_eval_config(config), generator, split)
+    except _llm_errors() as exc:
+        typer.echo(f"judge-answers failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    typer.echo(
+        f"{path}\nfaithfulness={saved['faithfulness']['all']} claims={saved['n_claims']} "
+        f"unparseable={saved['n_unparseable']} fallback_answers={saved['n_fallback_answers']}"
+    )
+
+
+@app.command("export-labels")
+def export_labels_command(
+    config: Path = ConfigOption,
+    out_dir: Path = LabelsDirOption,
+) -> None:
+    """Write the blind owner-label CSV (sampled questions and judged claims) and its key."""
+    from ragscope.config import load_answer_eval_config
+    from ragscope.eval import labels
+
+    try:
+        csv_path, key_path = labels.export_labels(load_answer_eval_config(config), out_dir)
+    except _llm_errors() as exc:
+        typer.echo(f"export-labels failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    typer.echo(f"{csv_path}\n{key_path} (keep it hidden until the labels are filled in)")
+
+
+@app.command("import-labels")
+def import_labels_command(
+    csv_path: Path = LabelsCsvArgument,
+    config: Path = ConfigOption,
+    key: Path = LabelsKeyOption,
+) -> None:
+    """Score the owner's labels: question quality, judge-vs-owner and NLI-vs-owner kappa."""
+    import json
+
+    from ragscope.config import load_answer_eval_config
+    from ragscope.eval import labels
+
+    key_path = key if key is not None else csv_path.parent / "key.json"
+    try:
+        path = labels.import_labels(load_answer_eval_config(config), csv_path, key_path)
+    except _llm_errors() as exc:
+        typer.echo(f"import-labels failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    typer.echo(
+        f"{path}\njudge_vs_owner={saved['judge_vs_owner']} blank={saved['n_blank']} "
+        f"unrecognised={saved['n_unrecognised']}"
+    )
+
+
+@app.command("cross-check")
+def cross_check_command(config: Path = ConfigOption) -> None:
+    """Re-judge a sample of judged claims with the cross-check LLM (stops at its budget)."""
+    import json
+
+    from ragscope.config import load_answer_eval_config
+    from ragscope.eval import faithfulness
+
+    try:
+        path = faithfulness.cross_check(load_answer_eval_config(config))
+    except _llm_errors() as exc:
+        typer.echo(f"cross-check failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    saved = json.loads(path.read_text(encoding="utf-8"))
+    typer.echo(
+        f"{path}\njudged {saved['n_judged']} of {saved['n_sampled']} "
+        f"stopped_at_budget={saved['stopped_at_budget']} agreement={saved['agreement']}"
     )
 
 

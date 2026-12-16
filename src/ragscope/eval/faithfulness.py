@@ -8,11 +8,16 @@ The judge never sees which system wrote the answer, and the claims of all answer
 one seeded random order. Unparseable verdicts are stored as `None`, counted, and left out of
 faithfulness (supported claims / judged claims, per answer).
 
-The NLI signal (optional, `nli_model`) is the entailment probability of a cross-encoder with the
-cited source as premise and the claim as hypothesis; a claim counts as entailed at >= 0.5.
+A claim's citations are limited to the [n] numbers the answer itself wrote, so the splitter
+cannot turn an uncited sentence into a cited claim.
+
+The NLI signal (optional, `nli_model`) is the entailment probability of a cross-encoder with a
+cited source as premise and the claim as hypothesis, scored per cited source (so truncation
+cannot drop a source) and maxed over them; a claim counts as entailed at >= 0.5.
 
 `cross-check` re-judges a seeded sample of judged claims with a second judge and stops cleanly
-when its token budget runs out; `tokens_used` is that model's spend so far (from its budget file).
+when its token budget runs out. It records the tokens spent in this run (0 on a fully cached
+rerun) and the model's total spend from its budget file.
 """
 
 import datetime as dt
@@ -154,19 +159,34 @@ def nli_entailment(model_name: str, pairs: list[tuple[str, str]]) -> list[float]
     return [float(p[columns["entailment"]]) for p in probs]
 
 
+def _doc_text(dataset: Dataset, doc_id: str) -> str:
+    return f"{dataset.docs[doc_id].title}\n{dataset.docs[doc_id].text}"
+
+
 def cited_source_text(dataset: Dataset, doc_ids: list[str]) -> str | None:
     """Title and abstract of each cited doc, as the judge sees them; None when nothing is cited."""
     if not doc_ids:
         return None
-    return "\n\n".join(f"{dataset.docs[d].title}\n{dataset.docs[d].text}" for d in doc_ids)
+    return "\n\n".join(_doc_text(dataset, d) for d in doc_ids)
 
 
-def kappa_summary(pairs: list[tuple[bool, bool]], seed: int) -> dict | None:
-    """Cohen's kappa with bootstrap 95% CI over (rater a, rater b) pairs; None if no pairs."""
+def kappa_summary(pairs: list[tuple[bool, bool]], seed: int, names: tuple[str, str]) -> dict | None:
+    """Cohen's kappa with bootstrap 95% CI over (rater a, rater b) pairs; None if no pairs.
+
+    `prevalence` is each rater's share of True labels, so a kappa driven by one rater giving
+    (almost) a single label is visible next to it.
+    """
     if not pairs:
         return None
-    kappa, lo, hi = kappa_ci([a for a, _ in pairs], [b for _, b in pairs], seed=seed)
-    return {"kappa": kappa, "ci_low": lo, "ci_high": hi, "n": len(pairs)}
+    a, b = [x for x, _ in pairs], [y for _, y in pairs]
+    kappa, lo, hi = kappa_ci(a, b, seed=seed)
+    return {
+        "kappa": kappa,
+        "ci_low": lo,
+        "ci_high": hi,
+        "n": len(pairs),
+        "prevalence": {names[0]: sum(a) / len(a), names[1]: sum(b) / len(b)},
+    }
 
 
 def _mean_ci(values: list[float], seed: int) -> dict | None:
@@ -182,9 +202,12 @@ def answers_dir(pipe_cfg: PipelineConfig) -> Path:
 
 def _answer_claims(row: dict, claims: list[Claim]) -> list[dict]:
     n_sources = len(row["context"])
+    valid_written, invalid_written = parse_citations(row["answer"], n_sources)
+    written = set(valid_written) | set(invalid_written)
     out = []
     for index, claim in enumerate(claims):
-        numbers = list(dict.fromkeys(claim.citations))  # without repeats, in order
+        # Without repeats, in order, and only numbers the answer itself wrote.
+        numbers = [n for n in dict.fromkeys(claim.citations) if n in written]
         valid = [n for n in numbers if 1 <= n <= n_sources]
         out.append(
             {
@@ -224,10 +247,14 @@ def judge_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") ->
     verdicts = judge_claims(judge, items, cfg.seed)
     nli: list[float | None] = [None] * len(claims)
     if cfg.nli_model:
-        with_source = [i for i, s in enumerate(sources) if s]
-        pairs = [(sources[i], claims[i]["text"]) for i in with_source]
-        for i, score in zip(with_source, nli_entailment(cfg.nli_model, pairs), strict=True):
-            nli[i] = score
+        # One pair per (claim, cited source); a claim's score is its best-supporting source.
+        owners, pairs = [], []
+        for i, claim in enumerate(claims):
+            for doc_id in claim["cited_doc_ids"]:
+                owners.append(i)
+                pairs.append((_doc_text(dataset, doc_id), claim["text"]))
+        for i, score in zip(owners, nli_entailment(cfg.nli_model, pairs), strict=True):
+            nli[i] = score if nli[i] is None else max(nli[i], score)
     for claim, verdict, score in zip(claims, verdicts, nli, strict=True):
         claim["judge"] = verdict
         claim["nli"] = score
@@ -248,7 +275,7 @@ def judge_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") ->
             for c in claims
             if c["judge"] is not None and c["nli"] is not None
         ]
-        agreement = kappa_summary(pairs, cfg.seed)
+        agreement = kappa_summary(pairs, cfg.seed, ("judge", "nli"))
     result = {
         "generator": record["generator"],
         "judge": {"backend": judge.backend, "model": judge.model},
@@ -261,6 +288,10 @@ def judge_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") ->
         "n_claims": len(claims),
         "n_fallback_answers": sum(a["fallback"] for a in answers),
         "n_unparseable": sum(v is None for v in verdicts),
+        "order_note": (
+            "claims are judged in one seeded random order within this generator's run; "
+            "generators are judged in separate runs"
+        ),
         "faithfulness": {
             "all": _mean_ci([a["faithfulness"] for a in scored], cfg.seed),
             **{
@@ -299,7 +330,10 @@ def cross_check(cfg: AnswerEvalConfig) -> Path:
     pool = [c for c in load_judged_claims(cfg) if c["cited_doc_ids"] and c["judge"] is not None]
     sample = random.Random(cfg.seed).sample(pool, min(cfg.cross_check_n, len(pool)))
     dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
-    llm = make_client(load_llm_config(cfg.cross_check_llm), pipe_cfg.cache_dir)
+    llm_cfg = load_llm_config(cfg.cross_check_llm)
+    llm = make_client(llm_cfg, pipe_cfg.cache_dir)
+    inner = getattr(llm, "inner", llm)  # CachedClient wraps the budgeted client
+    tokens_before = getattr(inner, "tokens_used", None)
 
     items, stopped = [], False
     for claim in sample:  # the sample is already in random order
@@ -320,6 +354,7 @@ def cross_check(cfg: AnswerEvalConfig) -> Path:
         )
 
     both = [(i["judge"], i["cross_check"]) for i in items if i["cross_check"] is not None]
+    tokens_after = getattr(inner, "tokens_used", None)
     result = {
         "judge_model": load_llm_config(cfg.judge_llm).model,
         "cross_check_model": llm.model,
@@ -328,8 +363,10 @@ def cross_check(cfg: AnswerEvalConfig) -> Path:
         "n_judged": len(items),
         "n_unparseable": len(items) - len(both),
         "stopped_at_budget": stopped,
-        "tokens_used": getattr(getattr(llm, "inner", llm), "tokens_used", None),
-        "agreement": kappa_summary(both, cfg.seed),
+        "tokens_spent_this_run": (None if tokens_before is None else tokens_after - tokens_before),
+        "tokens_used_total": tokens_after,  # the model's budget file, all runs
+        "budget_tokens": llm_cfg.budget_tokens,
+        "agreement": kappa_summary(both, cfg.seed, ("judge", "cross_check")),
         "items": items,
         "finished_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
     }

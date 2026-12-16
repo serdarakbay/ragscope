@@ -12,7 +12,7 @@ from ragscope.config import load_answer_eval_config
 from ragscope.data import arxiv
 from ragscope.eval import faithfulness, labels
 from ragscope.eval.stats import cohen_kappa, kappa_ci
-from ragscope.llm import BudgetExceeded, FakeLLM
+from ragscope.llm import BudgetExceeded, CachedClient, FakeLLM
 from ragscope.llm.base import LLMResult
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -67,7 +67,9 @@ def _judged_env(tmp_path, monkeypatch, extra_cfg="", cross=None):
     judge_yaml = tmp_path / "judge.yaml"
     judge_yaml.write_text("backend: ollama\nmodel: judge-model\n", encoding="utf-8")
     cross_yaml = tmp_path / "cross.yaml"
-    cross_yaml.write_text("backend: ollama\nmodel: cross-model\n", encoding="utf-8")
+    cross_yaml.write_text(
+        "backend: ollama\nmodel: cross-model\nbudget_tokens: 200\n", encoding="utf-8"
+    )
     pipe = tmp_path / "pipe.yaml"
     pipe.write_text(
         f"base: {(ROOT / 'configs' / 'fixture.yaml').as_posix()}\n"
@@ -178,6 +180,10 @@ def test_export_hides_judge_labels(tmp_path, monkeypatch):
     claim_keys = [v for v in key["rows"].values() if v["kind"] == "claim"]
     assert {k["generator"] for k in claim_keys} <= {"ga", "gb"}
     assert all("judge" in k and "claim_index" in k for k in claim_keys)
+    question_keys = [v for v in key["rows"].values() if v["kind"] == "question"]
+    assert sorted(k["type"] for k in question_keys) == ["answerable", "trap"]
+    assert "trap" not in text  # the question type stays in the key only
+    assert not any(v in ("answerable", "trap", "unindexed") for r in rows for v in r.values())
 
     # Seeded: a second export writes the same file.
     first = csv_path.read_text(encoding="utf-8-sig")
@@ -219,10 +225,15 @@ def test_import_computes_kappa(tmp_path, monkeypatch):
     assert result.exit_code == 0, result.output
     saved = json.loads((tmp_path / "results" / "tiny" / "labels.json").read_text("utf-8"))
 
-    q = saved["questions"]
-    assert q["sensible"] == {"n": 2, "n_yes": 2, "yes_rate": 1.0}
-    assert q["answerable_from_gold"] == {"n": 2, "n_yes": 1, "yes_rate": 0.5}
-    assert q["gold_correct"] == {"n": 0, "n_yes": 0, "yes_rate": None}
+    # Rates per question type: "no" on a trap's answerable_from_gold is the intended answer.
+    q = saved["questions_by_type"]
+    assert set(q) == {"answerable", "trap"}
+    assert q["answerable"]["sensible"] == {"n": 1, "n_yes": 1, "yes_rate": 1.0}
+    assert q["answerable"]["answerable_from_gold"] == {"n": 1, "n_yes": 0, "yes_rate": 0.0}
+    assert q["answerable"]["gold_correct"] == {"n": 0, "n_yes": 0, "yes_rate": None}
+    assert q["trap"]["sensible"] == {"n": 1, "n_yes": 1, "yes_rate": 1.0}
+    assert q["trap"]["answerable_from_gold"] == {"n": 1, "n_yes": 1, "yes_rate": 1.0}
+    assert q["trap"]["gold_correct"] == {"n": 0, "n_yes": 0, "yes_rate": None}
     assert saved["n_blank"] == 1
     assert saved["n_unrecognised"] == 1
     # Judge T T F F vs owner T T F T: po = 3/4, pe = 0.5 * 0.75 + 0.5 * 0.25 = 0.5, kappa = 0.5.
@@ -230,6 +241,8 @@ def test_import_computes_kappa(tmp_path, monkeypatch):
     assert judge["n"] == 4
     assert judge["kappa"] == pytest.approx(0.5)
     assert judge["ci_low"] <= judge["kappa"] <= judge["ci_high"]
+    assert judge["prevalence"] == {"judge": 0.5, "owner": 0.75}
+    assert saved["nli_vs_owner"]["prevalence"] == {"nli": 1.0, "owner": 0.75}
     # NLI all T vs owner T T F T: po = 3/4, pe = 1 * 0.75 = 0.75, kappa = 0.
     assert saved["nli_vs_owner"]["kappa"] == pytest.approx(0.0)
     assert saved["nli_vs_owner"]["n"] == 4
@@ -254,7 +267,8 @@ class BudgetedFake:
 
 
 def test_cross_check_stops_at_budget(tmp_path, monkeypatch):
-    cross = BudgetedFake()
+    budgeted = BudgetedFake()
+    cross = CachedClient(budgeted, tmp_path / "cache")  # as make_client builds it
     cfg_path = _judged_env(tmp_path, monkeypatch, "cross_check_n: 4\n", cross=cross)
     result = cli.invoke(app, ["cross-check", "-c", str(cfg_path)])
     assert result.exit_code == 0, result.output
@@ -264,8 +278,19 @@ def test_cross_check_stops_at_budget(tmp_path, monkeypatch):
     assert saved["stopped_at_budget"] is True
     assert saved["n_sampled"] == 4
     assert saved["n_judged"] == 2
-    assert saved["tokens_used"] == 200
+    assert saved["tokens_spent_this_run"] == 200
+    assert saved["tokens_used_total"] == 200
+    assert saved["budget_tokens"] == 200
     assert saved["cross_check_model"] == "cross-model"
     assert len(saved["items"]) == 2
     assert all(i["cross_check"] is True for i in saved["items"])
     assert saved["agreement"]["n"] == 2
+    assert set(saved["agreement"]["prevalence"]) == {"judge", "cross_check"}
+
+    # A rerun answers the judged claims from the cache: nothing spent this run.
+    result = cli.invoke(app, ["cross-check", "-c", str(cfg_path)])
+    assert result.exit_code == 0, result.output
+    saved = json.loads((tmp_path / "results" / "tiny" / "cross_check.json").read_text("utf-8"))
+    assert saved["n_judged"] == 2
+    assert saved["tokens_spent_this_run"] == 0
+    assert saved["tokens_used_total"] == 200

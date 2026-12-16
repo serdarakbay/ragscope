@@ -205,12 +205,13 @@ def test_unparseable_verdict_counted(tmp_path, monkeypatch):
         FakeLLM(_judge_reply({answer: claims}, verdicts)),
         extra_cfg="nli_model: stub-nli\n",
     )
-    # NLI says A entailed, B entailed, C not: agrees with the judge on A only (C has no verdict).
+    # NLI per cited source, max over sources: A 0.9, B 0.8, C max(0.1, 0.3) = 0.3.
     nli_calls = []
+    by_claim = {"A holds.": [0.9], "B holds.": [0.8], "C holds.": [0.1, 0.3]}
 
     def fake_nli(model_name, pairs):
         nli_calls.append((model_name, pairs))
-        return [0.9, 0.8, 0.1]
+        return [by_claim[h].pop(0) for _, h in pairs]
 
     monkeypatch.setattr(faithfulness, "nli_entailment", fake_nli)
     path = faithfulness.judge_answers(load_answer_eval_config(cfg_path), "local")
@@ -222,15 +223,18 @@ def test_unparseable_verdict_counted(tmp_path, monkeypatch):
     assert saved["per_answer"][0]["n_unparseable"] == 1
     assert saved["faithfulness"]["all"]["mean"] == 0.5
     assert saved["claims"][2]["judge"] is None
-    assert [c["nli"] for c in saved["claims"]] == [0.9, 0.8, 0.1]
-    # Source text = title + abstract of each cited doc (d01, d02 for claim C).
+    assert [c["nli"] for c in saved["claims"]] == [0.9, 0.8, 0.3]
+    # One NLI pair per cited source (title + abstract), so truncation cannot drop a source.
     assert nli_calls[0][0] == "stub-nli"
-    premise, hypothesis = nli_calls[0][1][2]
-    assert hypothesis == "C holds."
-    assert premise.startswith("BM25 ranking function\n") and "Okapi BM25 parameters\n" in premise
+    c_pairs = [p for p in nli_calls[0][1] if p[1] == "C holds."]
+    assert len(c_pairs) == 2
+    assert c_pairs[0][0].startswith("BM25 ranking function\n")
+    assert c_pairs[1][0].startswith("Okapi BM25 parameters\n")
     # Judge vs NLI on A (yes/yes) and B (no/yes): po = 1/2, pe = 1/2 * 1 + 1/2 * 0 = 1/2, kappa 0.
     assert saved["judge_nli_agreement"]["n"] == 2
     assert saved["judge_nli_agreement"]["kappa"] == pytest.approx(0.0)
+    assert saved["judge_nli_agreement"]["prevalence"] == {"judge": 0.5, "nli": 1.0}
+    assert "order_note" in saved
 
 
 def test_nli_entailment_uses_entailment_column(monkeypatch):
@@ -278,3 +282,20 @@ def test_cli_judge_answers_writes_file_without_nli(tmp_path, monkeypatch):
     missing = cli.invoke(app, ["judge-answers", "-c", str(cfg_path), "--generator", "other"])
     assert missing.exit_code == 1
     assert "Traceback" not in missing.output
+
+
+def test_splitter_citations_limited_to_written_numbers(tmp_path, monkeypatch):
+    # The answer writes only [1]; the splitter attaches [2] to the uncited sentence.
+    answer = "Alpha holds [1]. Beta holds."
+    reply = _judge_reply(
+        {answer: [("Alpha holds.", [1]), ("Beta holds.", [2])]},
+        {"Alpha holds.": "yes", "Beta holds.": "yes"},
+    )
+    judge = FakeLLM(reply)
+    cfg_path, _ = _env(tmp_path, monkeypatch, {"local": [_row("a1", answer)]}, judge)
+    path = faithfulness.judge_answers(load_answer_eval_config(cfg_path), "local")
+    saved = json.loads(path.read_text(encoding="utf-8"))
+
+    assert [c["cited_doc_ids"] for c in saved["claims"]] == [["d01"], []]
+    assert [c["judge"] for c in saved["claims"]] == [True, False]
+    assert judge.calls == 2  # split + one judge call; Beta is unsupported without a call

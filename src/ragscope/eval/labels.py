@@ -7,9 +7,10 @@
 Cells take `yes` or `no`. The CSV holds no judge labels, generator or model names; the hidden
 `key.json` maps each opaque row id back to its item and holds the judge and NLI labels.
 
-`import_labels` reports yes-rates for the question columns, and Cohen's kappa with a bootstrap CI
-for judge vs owner and NLI vs owner on the claims. Blank or unrecognised cells are skipped and
-counted.
+`import_labels` reports yes-rates for the question columns per question type (for traps and
+unindexed questions "no" on `answerable_from_gold` is the intended answer), and Cohen's kappa
+with a bootstrap CI for judge vs owner and NLI vs owner on the claims. Blank or unrecognised
+cells are skipped and counted.
 """
 
 import csv
@@ -54,7 +55,7 @@ def export_labels(cfg: AnswerEvalConfig, out_dir: Path = Path("labels")) -> tupl
         entries.append(
             (
                 {"kind": "question", "question": q["question"], "source_text": q["source_text"]},
-                {"kind": "question", "qid": q["qid"]},
+                {"kind": "question", "qid": q["qid"], "type": q["type"]},
             )
         )
     for c in rng.sample(claims, min(cfg.n_label_claims, len(claims))):
@@ -113,17 +114,18 @@ def import_labels(cfg: AnswerEvalConfig, csv_path: Path, key_path: Path) -> Path
         counts["blank" if not value else "unrecognised"] += 1
         return None
 
-    questions: dict[str, list[bool]] = {column: [] for column in QUESTION_COLUMNS}
+    questions: dict[str, dict[str, list[bool]]] = {}  # type -> column -> labels
     judge_pairs, nli_pairs = [], []
     for row in rows:
         entry = key.get(row["row_id"])
         if entry is None:
             raise ValueError(f"row {row['row_id']!r} is not in {key_path}")
         if entry["kind"] == "question":
+            by_column = questions.setdefault(entry["type"], {c: [] for c in QUESTION_COLUMNS})
             for column in QUESTION_COLUMNS:
                 label = parse(row[column])
                 if label is not None:
-                    questions[column].append(label)
+                    by_column[column].append(label)
             continue
         owner = parse(row["supported"])
         if owner is None:
@@ -134,11 +136,14 @@ def import_labels(cfg: AnswerEvalConfig, csv_path: Path, key_path: Path) -> Path
             nli_pairs.append((entry["nli"] >= NLI_THRESHOLD, owner))
 
     result = {
-        "questions": {column: _yes_rate(values) for column, values in questions.items()},
+        "questions_by_type": {
+            type_: {column: _yes_rate(values) for column, values in by_column.items()}
+            for type_, by_column in sorted(questions.items())
+        },
         "n_blank": counts["blank"],
         "n_unrecognised": counts["unrecognised"],
-        "judge_vs_owner": kappa_summary(judge_pairs, cfg.seed),
-        "nli_vs_owner": kappa_summary(nli_pairs, cfg.seed),
+        "judge_vs_owner": kappa_summary(judge_pairs, cfg.seed, ("judge", "owner")),
+        "nli_vs_owner": kappa_summary(nli_pairs, cfg.seed, ("nli", "owner")),
         "nli_threshold": NLI_THRESHOLD,
         "finished_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
     }

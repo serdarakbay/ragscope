@@ -15,6 +15,17 @@ app = typer.Typer(help="ragscope: a RAG system that measures itself.", no_args_i
 ConfigOption = typer.Option(..., "--config", "-c", help="Pipeline YAML config.")
 SourceOption = typer.Option(Path("data/raw/archive.zip"), help="arxiv: Kaggle metadata zip.")
 RewriteOption = typer.Option(None, help="Query rewrite mode: rewrite, multi_query or hyde.")
+DEFAULT_GENERATOR_CONFIGS = [
+    Path("configs/llm/ollama.yaml"),
+    Path("configs/llm/vllm.yaml"),
+    Path("configs/llm/gemini-flash-lite.yaml"),
+]
+ServeLLMConfigOption = typer.Option(
+    Path("configs/llm/ollama.yaml"), help="LLM YAML config for query rewriting."
+)
+GeneratorConfigOption = typer.Option(
+    DEFAULT_GENERATOR_CONFIGS, help="LLM YAML config for /ask; repeat for several."
+)
 LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
 ResultsDirOption = typer.Option(Path("results"), help="arxiv: where ingest.json goes.")
 
@@ -130,20 +141,39 @@ def eval_answers(config: Path = ConfigOption) -> None:
     _not_implemented("eval-answers", "M3")
 
 
+def _load_llm_config_or_none(path: Path, load):
+    """Load an LLM config; a missing file means "not configured", not a crash."""
+    try:
+        return load(path)
+    except FileNotFoundError:
+        typer.echo(f"LLM config {path} not found; skipping it")
+        return None
+
+
 @app.command()
 def serve(
     config: Path = ConfigOption,
     host: str = typer.Option("127.0.0.1", help="Address to listen on."),
     port: int = typer.Option(8000, help="Port to listen on."),
+    llm_config: Path = ServeLLMConfigOption,
+    generator_config: list[Path] = GeneratorConfigOption,
 ) -> None:
-    """Serve POST /search, GET /health and GET /config with every model preloaded."""
+    """Serve POST /search, POST /ask, GET /health and GET /config with every model preloaded."""
     import uvicorn
 
     from ragscope.api.app import create_app
+    from ragscope.config import load_llm_config
     from ragscope.data.beir import load_dataset
     from ragscope.pipeline import Pipeline
 
     cfg = load_config(config)
     pipeline = Pipeline(cfg, load_dataset(cfg.dataset, cfg.split), preload_all=True)
     pipeline.warm_up()  # the first real request should not pay for cold CUDA kernels
-    uvicorn.run(create_app(pipeline, cfg), host=host, port=port)
+    rewrite_config = _load_llm_config_or_none(llm_config, load_llm_config)
+    generators = {}
+    for path in generator_config:
+        llm = _load_llm_config_or_none(path, load_llm_config)
+        if llm is not None:
+            generators[f"{llm.backend}:{llm.model}"] = llm
+    app = create_app(pipeline, cfg, llm_configs=generators, rewrite_config=rewrite_config)
+    uvicorn.run(app, host=host, port=port)

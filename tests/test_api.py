@@ -7,8 +7,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 from ragscope.api.app import create_app, cut_authors
-from ragscope.config import PipelineConfig, RerankConfig, RetrievalConfig
+from ragscope.config import LLMConfig, PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.dataset import load_beir_dir
+from ragscope.llm import FakeLLM, LLMUnavailable
 from ragscope.pipeline import Pipeline
 from ragscope.rerank.cross_encoder import merge_reranked
 
@@ -76,9 +77,15 @@ def test_unknown_field(client):
     assert client.post("/search", json={"query": "x", "top_k": 5}).status_code == 422
 
 
-def test_rewrite_not_yet(client):
+def test_search_rewrite_without_llm_422(client):
     r = client.post("/search", json={"query": "fusion", "rewrite": "hyde"})
-    assert r.status_code == 422 and "M3" in r.text
+    detail = r.json()["detail"]
+    assert r.status_code == 422 and "rewrite" in detail["message"]
+    assert detail["options"]["rewrite"] == ["none"]
+
+
+def test_search_unknown_rewrite_mode_422(client):
+    assert client.post("/search", json={"query": "x", "rewrite": "magic"}).status_code == 422
 
 
 def test_unloaded_dense_model(client):
@@ -195,3 +202,112 @@ def test_settings_dense_model_null_for_bm25(tmp_path):
     for body in ({"retriever": "bm25"}, {"retriever": "bm25", "dense_model": "stub"}):
         r = client.post("/search", json={"query": "fusion"} | body)
         assert r.status_code == 200 and r.json()["settings"]["dense_model"] is None
+
+
+# --- /ask and rewrite in /search: FakeLLM through client_factory, no network ---
+
+OLLAMA = LLMConfig(backend="ollama", model="local-m")
+GEMINI = LLMConfig(backend="gemini", model="flash-lite")
+VARIANTS = "1. fusion of rankings\n2. rrf method\n3. merge ranked lists"
+
+
+def llm_app(tmp_path, monkeypatch, reply, *, gemini_key=False, reachable=True, rewrite=OLLAMA):
+    """An app with an Ollama + a Gemini generator, all clients FakeLLM, nothing real reachable."""
+    monkeypatch.chdir(tmp_path)  # a real .env in the repo must not leak a Gemini key
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    if gemini_key:
+        monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    monkeypatch.setattr("ragscope.api.app.backend_reachable", lambda base_url: reachable)
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
+    pipeline = Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny"))
+    llms = {}
+
+    def factory(llm_cfg):
+        return llms.setdefault(llm_cfg.model, FakeLLM(reply, model=llm_cfg.model))
+
+    app = create_app(
+        pipeline,
+        cfg,
+        llm_configs={"ollama:local-m": OLLAMA, "gemini:flash-lite": GEMINI},
+        rewrite_config=rewrite,
+        client_factory=factory,
+    )
+    return TestClient(app), llms
+
+
+def answer_reply(prompt, system):
+    if "Question:" in prompt:
+        return "RRF merges ranked lists [1]."
+    return VARIANTS
+
+
+def test_ask_returns_answer_with_citations(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply)
+    r = c.post("/ask", json={"query": "reciprocal rank fusion", "k_context": 3})
+    assert r.status_code == 200
+    body = r.json()
+    top = body["results"][0]["doc_id"]
+    assert body["answer"] == "RRF merges ranked lists [1]."
+    assert body["citations"] == [
+        {"n": 1, "doc_id": top, "title": body["results"][0]["title"], "url": None}
+    ]
+    assert len(body["results"]) == 3 and body["invalid_citations"] == []
+    assert body["abstained"] is False and body["uncited"] is False
+    assert {"bm25", "generation", "total"} <= set(body["timings_ms"])
+    assert body["settings"]["generator"] == "ollama:local-m" and body["settings"]["k_context"] == 3
+
+
+def test_ask_unknown_generator_422_lists_options(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply)
+    r = c.post("/ask", json={"query": "fusion", "generator": "ollama:nope"})
+    detail = r.json()["detail"]
+    assert r.status_code == 422 and "ollama:nope" in detail["message"]
+    assert detail["options"]["generator"] == ["ollama:local-m"]
+
+
+def test_ask_gemini_hidden_without_key(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply)
+    assert c.get("/config").json()["options"]["generator"] == ["ollama:local-m"]
+    r = c.post("/ask", json={"query": "fusion", "generator": "gemini:flash-lite"})
+    assert r.status_code == 422
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply, gemini_key=True)
+    assert "gemini:flash-lite" in c.get("/config").json()["options"]["generator"]
+
+
+def test_ask_abstention_flag(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, lambda p, s: "Not enough evidence in the corpus.")
+    body = c.post("/ask", json={"query": "fusion"}).json()
+    assert body["abstained"] is True and body["uncited"] is False and body["citations"] == []
+
+
+def test_ask_backend_down_422_not_500(tmp_path, monkeypatch):
+    def down(prompt, system):
+        raise LLMUnavailable("http://localhost:11434/v1", "refused")
+
+    c, _ = llm_app(tmp_path, monkeypatch, down)
+    r = c.post("/ask", json={"query": "fusion"})
+    assert r.status_code == 422 and "localhost:11434" in r.json()["detail"]["message"]
+    assert "options" in r.json()["detail"]
+
+
+def test_search_rewrite_backend_down_422(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply, reachable=False)
+    r = c.post("/search", json={"query": "fusion", "rewrite": "rewrite"})
+    assert r.status_code == 422 and "rewrite" in r.json()["detail"]["message"]
+
+
+def test_search_multi_query_trace_has_queries(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply)
+    body = c.post("/search", json={"query": "fusion", "rewrite": "multi_query"}).json()
+    assert body["trace"]["queries"][0] == "fusion" and len(body["trace"]["queries"]) == 4
+    assert "rewrite_fused" in body["trace"]["stages"] and "rewrite" in body["timings_ms"]
+    assert body["settings"]["rewrite"] == "multi_query"
+
+
+def test_config_lists_generators_and_rewrite_modes(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply, gemini_key=True)
+    options = c.get("/config").json()["options"]
+    assert options["rewrite"] == ["none", "rewrite", "multi_query", "hyde"]
+    assert options["generator"] == ["ollama:local-m", "gemini:flash-lite"]
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply, reachable=False)
+    assert c.get("/config").json()["options"]["generator"] == []

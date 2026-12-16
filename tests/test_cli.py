@@ -99,8 +99,9 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
         def warm_up(self):
             calls["order"] = ["warm_up"]
 
-    def stub_create_app(pipeline, defaults):
+    def stub_create_app(pipeline, defaults, **llm):
         calls["create_app"] = (pipeline, defaults)
+        calls["llm"] = llm
         return "app"
 
     monkeypatch.setattr(ragscope.data.beir, "load_dataset", lambda name, split: ("ds", name))
@@ -113,10 +114,17 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
     )
 
     cfg_path = _fixture_config(tmp_path)
+    gen = tmp_path / "gen.yaml"
+    gen.write_text("backend: ollama\nmodel: m1\n", encoding="utf-8")
     result = runner.invoke(
-        app, ["serve", "-c", str(cfg_path), "--host", "0.0.0.0", "--port", "9001"]
+        app,
+        ["serve", "-c", str(cfg_path), "--host", "0.0.0.0", "--port", "9001"]
+        + ["--llm-config", str(gen), "--generator-config", str(gen)]
+        + ["--generator-config", str(tmp_path / "missing.yaml")],  # a missing file is skipped
     )
     assert result.exit_code == 0, result.output
+    assert calls["llm"]["rewrite_config"].model == "m1"
+    assert list(calls["llm"]["llm_configs"]) == ["ollama:m1"]
 
     pipeline, cfg, ds, preload_all = calls["pipeline"]
     assert preload_all is True and ds == ("ds", cfg.dataset) and cfg.name == "fixture"

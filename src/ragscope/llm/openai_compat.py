@@ -3,7 +3,7 @@
 import time
 
 from ragscope.config import LLMConfig
-from ragscope.llm.base import LLMResult
+from ragscope.llm.base import LLMBadResponse, LLMResult
 from ragscope.llm.http import post_json
 
 
@@ -34,7 +34,10 @@ class OpenAICompatClient:
         start = time.perf_counter()
         data = post_json(self.url, payload, {}, self.cfg.timeout)
         elapsed = time.perf_counter() - start
-        text = data["choices"][0]["message"]["content"] or ""
+        try:
+            text = data["choices"][0]["message"]["content"] or ""
+        except (KeyError, IndexError, TypeError) as exc:
+            raise LLMBadResponse(f"{self.model} at {self.url} returned no message content") from exc
         usage = data.get("usage") or {}
         return LLMResult(
             text=text,

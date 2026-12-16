@@ -109,7 +109,7 @@ def backend_reachable(base_url: str) -> bool:
     try:
         get_json(f"{base_url.rstrip('/')}/models", timeout=1.0)
         return True
-    except (LLMUnavailable, LLMHTTPError):
+    except (LLMUnavailable, LLMHTTPError, ValueError):  # ValueError: a 200 that is not JSON
         return False
 
 
@@ -170,8 +170,9 @@ def create_app(
     def llm_failure(what: str, exc: Exception) -> HTTPException:
         return reject(f"{what} failed: {exc}")
 
-    def run_search(req: SearchRequest):
-        """Validate the request, rewrite the query if asked, run the pipeline."""
+    def run_search(req: SearchRequest, min_k: int = 0):
+        """Validate the request, rewrite the query if asked, run the pipeline. The caller holds
+        `_RUN_LOCK`. Retrieves max(k, min_k) docs; the returned k is the requested one."""
         try:
             retrieval = RetrievalConfig(
                 **_override(
@@ -203,8 +204,6 @@ def create_app(
         if req.rewrite != "none":
             if rewrite_config is None:
                 raise reject(f"rewrite {req.rewrite!r} needs a rewrite LLM; none is configured")
-            if not _usable(rewrite_config):
-                raise reject(f"rewrite LLM {rewrite_config.model!r} is not reachable")
             try:
                 llm = client_for("rewrite", rewrite_config)
                 rewrite = rewrite_query(llm, req.query, req.rewrite)
@@ -216,10 +215,14 @@ def create_app(
                 ValueError,
             ) as exc:
                 raise llm_failure("rewrite", exc) from exc
-        with _RUN_LOCK:
-            res = pipeline.run(
-                req.query, retrieval, rerank, k, trace_depth=req.trace_depth, rewrite=rewrite
-            )
+        res = pipeline.run(
+            req.query,
+            retrieval,
+            rerank,
+            max(k, min_k),
+            trace_depth=req.trace_depth,
+            rewrite=rewrite,
+        )
         return res, retrieval, rerank, k
 
     def doc_fields(rank: int, doc_id: str, score: float) -> dict:
@@ -251,7 +254,8 @@ def create_app(
 
     @app.post("/search")
     def search(req: SearchRequest) -> dict:
-        res, retrieval, rerank, k = run_search(req)
+        with _RUN_LOCK:
+            res, retrieval, rerank, k = run_search(req)
         results = [
             doc_fields(rank, doc_id, score)
             for rank, (doc_id, score) in enumerate(res.ranking.items(), start=1)
@@ -265,29 +269,41 @@ def create_app(
 
     @app.post("/ask")
     def ask(req: AskRequest) -> dict:
-        available = available_generators()
-        name = req.generator if req.generator is not None else (available[:1] or [None])[0]
-        if name is None:
-            raise reject("no generator is available")
-        if name not in available:
-            raise reject(f"generator {name!r} is not available")
-        res, retrieval, rerank, k = run_search(req)
-        sources = [
-            doc_fields(rank, doc_id, score)
-            for rank, (doc_id, score) in enumerate(list(res.ranking.items())[: req.k_context], 1)
-        ]
-        try:
-            llm = client_for(name, llm_configs[name])
-            answer = answer_question(
-                llm,
-                req.query,
-                [
-                    {"doc_id": s["doc_id"], "title": s["title"], "text": s["abstract"]}
-                    for s in sources
-                ],
-            )
-        except (LLMUnavailable, LLMHTTPError, QuotaExhausted, BudgetExceeded, ValueError) as exc:
-            raise llm_failure(f"generation with {name!r}", exc) from exc
+        if req.generator is not None:
+            name = req.generator
+            if name not in llm_configs or not _usable(llm_configs[name]):
+                raise reject(f"generator {name!r} is not available")
+        else:
+            available = available_generators()
+            if not available:
+                raise reject("no generator is available")
+            name = available[0]
+        with _RUN_LOCK:
+            res, retrieval, rerank, k = run_search(req, min_k=req.k_context)
+            sources = [
+                doc_fields(rank, doc_id, score)
+                for rank, (doc_id, score) in enumerate(
+                    list(res.ranking.items())[: req.k_context], 1
+                )
+            ]
+            try:
+                llm = client_for(name, llm_configs[name])
+                answer = answer_question(
+                    llm,
+                    req.query,
+                    [
+                        {"doc_id": s["doc_id"], "title": s["title"], "text": s["abstract"]}
+                        for s in sources
+                    ],
+                )
+            except (
+                LLMUnavailable,
+                LLMHTTPError,
+                QuotaExhausted,
+                BudgetExceeded,
+                ValueError,
+            ) as exc:
+                raise llm_failure(f"generation with {name!r}", exc) from exc
         by_id = {s["doc_id"]: (n, s) for n, s in enumerate(sources, start=1)}
         citations = [
             {

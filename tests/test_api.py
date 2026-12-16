@@ -291,7 +291,10 @@ def test_ask_backend_down_422_not_500(tmp_path, monkeypatch):
 
 
 def test_search_rewrite_backend_down_422(tmp_path, monkeypatch):
-    c, _ = llm_app(tmp_path, monkeypatch, answer_reply, reachable=False)
+    def down(prompt, system):
+        raise LLMUnavailable("http://localhost:11434/v1", "refused")
+
+    c, _ = llm_app(tmp_path, monkeypatch, down)
     r = c.post("/search", json={"query": "fusion", "rewrite": "rewrite"})
     assert r.status_code == 422 and "rewrite" in r.json()["detail"]["message"]
 
@@ -311,3 +314,38 @@ def test_config_lists_generators_and_rewrite_modes(tmp_path, monkeypatch):
     assert options["generator"] == ["ollama:local-m", "gemini:flash-lite"]
     c, _ = llm_app(tmp_path, monkeypatch, answer_reply, reachable=False)
     assert c.get("/config").json()["options"]["generator"] == []
+
+
+def test_probe_with_non_json_body_is_unreachable_not_500(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply)
+
+    def bad_json(url, timeout):
+        raise ValueError("Expecting value")
+
+    monkeypatch.undo()  # drop llm_app's patches; set up the ones this test needs
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr("ragscope.api.app.get_json", bad_json)
+    assert c.get("/config").json()["options"]["generator"] == []
+    r = c.post("/ask", json={"query": "fusion", "generator": "ollama:local-m"})
+    assert r.status_code == 422
+
+
+def test_ask_and_search_hold_run_lock(tmp_path, monkeypatch):
+    from ragscope.api.app import _RUN_LOCK
+
+    seen = []
+
+    def reply(prompt, system):
+        seen.append(_RUN_LOCK.locked())
+        return answer_reply(prompt, system)
+
+    c, _ = llm_app(tmp_path, monkeypatch, reply)
+    assert c.post("/ask", json={"query": "fusion", "rewrite": "rewrite"}).status_code == 200
+    assert seen == [True, True] and not _RUN_LOCK.locked()
+
+
+def test_ask_context_when_k_below_k_context(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "k": 1, "k_context": 3}).json()
+    assert len(body["results"]) == 3 and body["settings"]["k"] == 1

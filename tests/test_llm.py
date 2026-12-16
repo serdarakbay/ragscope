@@ -43,6 +43,18 @@ def test_openai_compat_request_and_parse(monkeypatch):
     assert res.cached is False
 
 
+@pytest.mark.parametrize(
+    "data", [{}, {"choices": []}, {"choices": [{}]}, {"choices": [{"message": {}}]}]
+)
+def test_openai_compat_malformed_200_is_bad_response(monkeypatch, data):
+    from ragscope.llm import LLMBadResponse
+
+    monkeypatch.setattr("ragscope.llm.openai_compat.post_json", lambda *a: data)
+    client = OpenAICompatClient(LLMConfig(backend="ollama", model="m1"))
+    with pytest.raises(LLMBadResponse, match="m1"):
+        client.generate("hi")
+
+
 def test_cache_hit_returns_original_seconds_and_cached_flag(tmp_path):
     inner = FakeLLM(lambda prompt, system: f"ans:{prompt}", seconds=0.42)
     cached = CachedClient(inner, tmp_path)

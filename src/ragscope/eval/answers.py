@@ -1,0 +1,125 @@
+"""Answer eval runner: retrieve, generate a cited answer for every question, score the answers.
+
+Retrieval is the serve pipeline config with rewrite `none`; the top `k_context` docs are the
+sources, as in /ask. Metrics (None when nothing can be measured):
+  hit_rate            answerable: gold doc is among the sources
+  citation_recall     answerable: 1 if gold is cited, else 0 (an abstaining answer counts as 0)
+  citation_precision  answerable answers with a valid citation: share of cited docs that are gold
+  abstention_rate     share of answers that abstain, per question type
+  uncited_rate        share of all answers that neither abstain nor cite
+"""
+
+import datetime as dt
+import json
+from pathlib import Path
+
+from ragscope.config import AnswerEvalConfig, load_config, load_llm_config
+from ragscope.data import arxiv
+from ragscope.data.beir import dataset_name, load_dataset
+from ragscope.eval.runner import _latency_ms
+from ragscope.generate.answer import PROMPT_VERSION, answer_question
+from ragscope.llm import make_client
+from ragscope.pipeline import Pipeline
+from ragscope.seed import set_seed
+
+
+def _mean(values: list[float]) -> float | None:
+    return sum(values) / len(values) if values else None
+
+
+def _metrics(rows: list[dict]) -> dict:
+    answerable = [r for r in rows if r["type"] == "answerable"]
+    cited = [r for r in answerable if r["cited_doc_ids"]]
+    types = sorted({r["type"] for r in rows})
+    return {
+        "hit_rate": _mean([r["gold"] in r["context"] for r in answerable]),
+        "citation_recall": _mean(
+            [r["gold"] in r["cited_doc_ids"] and not r["abstained"] for r in answerable]
+        ),
+        "citation_precision": _mean(
+            [
+                sum(d == r["gold"] for d in r["cited_doc_ids"]) / len(r["cited_doc_ids"])
+                for r in cited
+            ]
+        ),
+        "abstention_rate": {
+            t: _mean([r["abstained"] for r in rows if r["type"] == t]) for t in types
+        },
+        "uncited_rate": _mean([r["uncited"] for r in rows]),
+    }
+
+
+def run_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> Path:
+    if generator not in cfg.generators:
+        raise ValueError(f"unknown generator {generator!r}; choose one of {sorted(cfg.generators)}")
+    pipe_cfg = load_config(cfg.pipeline_config)
+    set_seed(pipe_cfg.seed)
+
+    items = [
+        json.loads(line)
+        for line in (arxiv.ARXIV_DIR / "answer_set.jsonl").read_text("utf-8").splitlines()
+        if line.strip()
+    ]
+    in_split = [i for i in items if i["split"] == split]
+    usable = [i for i in in_split if not i["fallback"]]  # a fallback item has no question
+    if cfg.max_jaccard is not None:
+        usable = [i for i in usable if i["jaccard"] <= cfg.max_jaccard]
+
+    dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
+    pipeline = Pipeline(pipe_cfg, dataset)
+    llm_cfg = load_llm_config(cfg.generators[generator])
+    llm = make_client(llm_cfg, pipe_cfg.cache_dir)
+
+    rows, timings = [], []
+    for item in usable:
+        res = pipeline.run(
+            item["question"],
+            pipe_cfg.retrieval,
+            pipe_cfg.rerank,
+            max(pipe_cfg.k, cfg.k_context),
+        )
+        context = list(res.ranking)[: cfg.k_context]
+        sources = [
+            {"doc_id": d, "title": dataset.docs[d].title, "text": dataset.docs[d].text}
+            for d in context
+        ]
+        answer = answer_question(llm, item["question"], sources)
+        stage_seconds = dict(res.timings)
+        stage_seconds["generation"] = answer.seconds
+        stage_seconds["total"] += answer.seconds
+        timings.append(stage_seconds)
+        rows.append(
+            {
+                "qid": item["qid"],
+                "type": item["type"],
+                "gold": item["gold"],
+                "question": item["question"],
+                "context": context,
+                "answer": answer.text,
+                "cited_doc_ids": answer.cited_doc_ids,
+                "invalid_citations": answer.invalid_citations,
+                "abstained": answer.abstained,
+                "uncited": answer.uncited,
+                "cached": answer.cached,
+                "timings_ms": {s: round(t * 1000, 3) for s, t in stage_seconds.items()},
+            }
+        )
+
+    metrics = _metrics(rows)
+    metrics["latency_ms"] = _latency_ms(timings) if timings else {}
+    result = {
+        "generator": {"name": generator, "backend": llm_cfg.backend, "model": llm_cfg.model},
+        "prompt_version": PROMPT_VERSION,
+        "split": split,
+        "max_jaccard": cfg.max_jaccard,
+        "k_context": cfg.k_context,
+        "n_excluded_fallback": sum(i["fallback"] for i in in_split),
+        "metrics": metrics,
+        "per_question": rows,
+        "finished_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+    }
+    out_dir = pipe_cfg.results_dir / dataset_name(pipe_cfg.dataset) / "answers"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    path = out_dir / f"{generator}__{split}.json"
+    path.write_text(json.dumps(result, indent=1), encoding="utf-8")
+    return path

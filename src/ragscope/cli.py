@@ -1,8 +1,4 @@
-"""Command-line entry point: `ragscope <command>`.
-
-Commands of later milestones only validate their config and then exit with code 1,
-so a script can never mistake a stub for a real run.
-"""
+"""Command-line entry point: `ragscope <command>`."""
 
 from pathlib import Path
 
@@ -28,11 +24,6 @@ GeneratorConfigOption = typer.Option(
 )
 LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
 ResultsDirOption = typer.Option(Path("results"), help="arxiv: where ingest.json goes.")
-
-
-def _not_implemented(command: str, milestone: str) -> None:
-    typer.echo(f"`{command}` is not implemented yet (planned for {milestone}).")
-    raise typer.Exit(code=1)
 
 
 @app.command()
@@ -177,10 +168,29 @@ def build_answer_set_command(
 
 
 @app.command("eval-answers")
-def eval_answers(config: Path = ConfigOption) -> None:
-    """Evaluate generated answers (citations, faithfulness, abstention)."""
-    load_config(config)
-    _not_implemented("eval-answers", "M3")
+def eval_answers(
+    config: Path = ConfigOption,
+    generator: str = typer.Option(..., help="Generator name from the config's `generators`."),
+    split: str = typer.Option("test", help="Answer set split: dev or test."),
+) -> None:
+    """Generate cited answers for the arXiv answer set and score them; resumable via LLM cache."""
+    import json
+
+    from ragscope.config import load_answer_eval_config
+    from ragscope.eval import answers
+    from ragscope.llm import BudgetExceeded, LLMHTTPError, LLMUnavailable, QuotaExhausted
+
+    cfg = load_answer_eval_config(config)
+    try:
+        path = answers.run_answers(cfg, generator, split)
+    except (LLMUnavailable, LLMHTTPError, QuotaExhausted, BudgetExceeded, ValueError) as exc:
+        typer.echo(f"eval-answers failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    metrics = json.loads(path.read_text(encoding="utf-8"))["metrics"]
+    typer.echo(
+        f"{path}\nhit_rate={metrics['hit_rate']} citation_recall={metrics['citation_recall']} "
+        f"citation_precision={metrics['citation_precision']}"
+    )
 
 
 def _load_llm_config_or_none(path: Path, load):

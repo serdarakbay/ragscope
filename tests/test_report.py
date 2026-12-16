@@ -203,3 +203,274 @@ def test_m1_sections_unchanged(tmp_path, monkeypatch):
     after = report.load("scifact", "test")
     assert list(after) == list(before) == ["bm25", "hybrid_rrf"]
     assert report.compare(after) == report.compare(before)
+
+
+# --- M3 answer evaluation & LLM benchmarks section ---
+
+
+def fake_answers_tree(tmp_path: Path, *, with_labels: bool = True) -> Path:
+    arxiv = tmp_path / "arxiv"
+    write(
+        arxiv / "answer_set_stats.json",
+        {
+            "n_items": 300,
+            "by_type": {"answerable": 240, "trap": 20, "unindexed": 40},
+            "by_split": {"dev": 50, "test": 250},
+            "jaccard": {"min": 0.05, "p25": 0.14, "median": 0.21, "p75": 0.29, "max": 0.52},
+            "flagged": 3,
+            "fallbacks": 1,
+            "prompt_version": "m3-v1",
+            "question_model": "gemma-4-31b-it",
+            "judge_model": "gemma-4-31b-it",
+        },
+    )
+    for name, backend, model, hit, prec, rec, p50 in (
+        ("local", "ollama", "qwen3.5:4b", 0.85, 0.82, 0.76, 410.0),
+        ("gemini", "gemini", "gemini-3.5-flash-lite", 0.85, 0.90, 0.83, 620.0),
+    ):
+        write(
+            arxiv / "answers" / f"{name}__test.json",
+            {
+                "generator": {"name": name, "backend": backend, "model": model},
+                "prompt_version": "m3-v1",
+                "split": "test",
+                "max_jaccard": 0.45,
+                "k_context": 5,
+                "n_excluded_fallback": 1,
+                "metrics": {
+                    "hit_rate": hit,
+                    "citation_precision": prec,
+                    "citation_recall": rec,
+                    "abstention_rate": {"answerable": 0.05, "trap": 0.55, "unindexed": 0.80},
+                    "uncited_rate": 0.02,
+                    "latency_ms": {
+                        "generation": {"p50": p50, "p95": p50 * 2},
+                        "total": {"p50": p50 + 25.0, "p95": p50 * 2 + 40.0},
+                    },
+                },
+                "per_question": [],
+            },
+        )
+    local_scores = [1.0, 0.5, 0.5, 1.0, 0.0, 0.5]
+    gemini_scores = [1.0, 1.0, 0.5, 1.0, 0.5, 1.0]
+    for name, backend, model, scores, nli_kappa in (
+        ("local", "ollama", "qwen3.5:4b", local_scores, 0.58),
+        ("gemini", "gemini", "gemini-3.5-flash-lite", gemini_scores, 0.64),
+    ):
+        mean, lo, hi = report.paired_bootstrap_ci(
+            scores, [0.0] * len(scores), report.N_RESAMPLES, report.SEED
+        )
+        write(
+            arxiv / "answers" / f"{name}__test__faithfulness.json",
+            {
+                "generator": {"name": name, "backend": backend, "model": model},
+                "judge": {"backend": "gemini", "model": "gemma-4-31b-it"},
+                "prompt_version": "m3-v1",
+                "split": "test",
+                "nli_model": "cross-encoder/nli-deberta-v3-small",
+                "nli_threshold": 0.5,
+                "n_answers": len(scores),
+                "n_excluded": 2,
+                "n_claims": 14,
+                "n_fallback_answers": 1,
+                "n_unparseable": 0,
+                "faithfulness": {
+                    "all": {"mean": mean, "ci_low": lo, "ci_high": hi, "n": len(scores)}
+                },
+                "judge_nli_agreement": {
+                    "kappa": nli_kappa,
+                    "ci_low": nli_kappa - 0.10,
+                    "ci_high": nli_kappa + 0.10,
+                    "n": 14,
+                    "prevalence": {"judge": 0.79, "nli": 0.71},
+                },
+                "per_answer": [
+                    {
+                        "qid": f"answerable-{i}",
+                        "type": "answerable",
+                        "fallback": False,
+                        "n_claims": 2,
+                        "n_unparseable": 0,
+                        "faithfulness": s,
+                    }
+                    for i, s in enumerate(scores)
+                ],
+                "claims": [],
+            },
+        )
+    if with_labels:
+        write(
+            arxiv / "labels.json",
+            {
+                "questions_by_type": {
+                    "answerable": {
+                        "sensible": {"n": 30, "n_yes": 29, "yes_rate": 29 / 30},
+                        "answerable_from_gold": {"n": 30, "n_yes": 28, "yes_rate": 28 / 30},
+                        "gold_correct": {"n": 30, "n_yes": 30, "yes_rate": 1.0},
+                    }
+                },
+                "n_blank": 0,
+                "n_unrecognised": 0,
+                "judge_vs_owner": {
+                    "kappa": 0.74,
+                    "ci_low": 0.62,
+                    "ci_high": 0.84,
+                    "n": 150,
+                    "prevalence": {"judge": 0.82, "owner": 0.78},
+                },
+                "nli_vs_owner": {
+                    "kappa": 0.52,
+                    "ci_low": 0.39,
+                    "ci_high": 0.64,
+                    "n": 150,
+                    "prevalence": {"nli": 0.75, "owner": 0.78},
+                },
+                "nli_threshold": 0.5,
+            },
+        )
+    write(
+        arxiv / "cross_check.json",
+        {
+            "judge_model": "gemma-4-31b-it",
+            "cross_check_model": "gemini-3.8-flash",
+            "prompt_version": "m3-v1",
+            "n_sampled": 100,
+            "n_judged": 100,
+            "n_unparseable": 0,
+            "stopped_at_budget": False,
+            "tokens_spent_this_run": 41200,
+            "tokens_used_total": 41200,
+            "budget_tokens": 200000,
+            "agreement": {
+                "kappa": 0.79,
+                "ci_low": 0.68,
+                "ci_high": 0.88,
+                "n": 100,
+                "prevalence": {"judge": 0.83, "cross_check": 0.80},
+            },
+            "items": [],
+        },
+    )
+    write(
+        tmp_path / "llm" / "bakeoff.json",
+        {
+            "seed": 42,
+            "candidates": [
+                {
+                    "config": "configs/llm/candidates/qwen3.5-4b.yaml",
+                    "backend": "ollama",
+                    "model": "qwen3.5:4b",
+                    "compliance": {"rewrite": 1.0, "multi_query": 0.9667, "hyde": 1.0},
+                    "answers": {
+                        "n": 30,
+                        "valid_citation_rate": 0.92,
+                        "abstention_rate": {"answerable": 0.04, "trap": 0.50, "unindexed": 0.75},
+                        "faithfulness": 0.89,
+                        "n_scored": 24,
+                    },
+                    "tokens_per_s": 48.5,
+                    "n_cached": 0,
+                    "peak_vram_mib": 5120,
+                }
+            ],
+        },
+    )
+    write(
+        tmp_path / "llm" / "serving_bench.json",
+        {
+            "n_prompts": 50,
+            "concurrency": [1, 8],
+            "backends": [
+                {
+                    "config": "configs/llm/ollama.yaml",
+                    "backend": "ollama",
+                    "model": "qwen3.5:4b",
+                    "by_concurrency": {
+                        "1": {
+                            "n": 50,
+                            "wall_seconds": 42.0,
+                            "output_tokens": 2100,
+                            "throughput_tok_s": 50.0,
+                            "latency_ms": {"p50": 810.0, "p95": 1090.0},
+                            "peak_vram_mib": 4900,
+                        },
+                        "8": {
+                            "n": 50,
+                            "wall_seconds": 35.0,
+                            "output_tokens": 2100,
+                            "throughput_tok_s": 60.0,
+                            "latency_ms": {"p50": 3900.0, "p95": 5200.0},
+                            "peak_vram_mib": 5300,
+                        },
+                    },
+                },
+                {
+                    "config": "configs/llm/vllm.yaml",
+                    "backend": "vllm",
+                    "model": "Qwen/Qwen3.5-4B-AWQ",
+                    "by_concurrency": {
+                        "1": {
+                            "n": 50,
+                            "wall_seconds": 30.0,
+                            "output_tokens": 2100,
+                            "throughput_tok_s": 70.0,
+                            "latency_ms": {"p50": 580.0, "p95": 760.0},
+                            "peak_vram_mib": 6100,
+                        },
+                        "8": {
+                            "n": 50,
+                            "wall_seconds": 9.5,
+                            "output_tokens": 2100,
+                            "throughput_tok_s": 221.05,
+                            "latency_ms": {"p50": 1450.0, "p95": 1890.0},
+                            "peak_vram_mib": 6400,
+                        },
+                    },
+                },
+            ],
+            "exact_agreement": 0.94,
+        },
+    )
+    return tmp_path
+
+
+def test_empty_tree_gives_no_answers_section(tmp_path):
+    assert report.answers_section(tmp_path) == []
+
+
+def test_faithfulness_hidden_without_kappa(tmp_path):
+    root = fake_answers_tree(tmp_path, with_labels=False)
+    text = "\n".join(report.answers_section(root))
+    assert "qwen3.5:4b" in text and "gemini-3.5-flash-lite" in text
+    assert "0.8200" in text and "0.9000" in text  # citation precision still reported
+    assert "faithfulness" not in text.lower()
+
+
+def test_answers_section_full_tables(tmp_path):
+    root = fake_answers_tree(tmp_path, with_labels=True)
+    text = "\n".join(report.answers_section(root))
+    # Answer set stats
+    assert "| Total items | 300 |" in text
+    assert "0.0500 / 0.1400 / 0.2100 / 0.2900 / 0.5200" in text
+    # Cited answers table (local vs Gemini)
+    assert "| local | ollama:qwen3.5:4b | 0.8500 | 0.8200 | 0.7600 |" in text
+    assert "| gemini | gemini:gemini-3.5-flash-lite | 0.8500 | 0.9000 | 0.8300 |" in text
+    # Faithfulness + paired bootstrap CI (local vs gemini)
+    delta, lo, hi = report.paired_bootstrap_ci(
+        [1.0, 0.5, 0.5, 1.0, 0.0, 0.5],
+        [1.0, 1.0, 0.5, 1.0, 0.5, 1.0],
+        report.N_RESAMPLES,
+        report.SEED,
+    )
+    assert f"{delta:+.4f}" in text and f"[{lo:+.4f}, {hi:+.4f}]" in text
+    # Judge agreement (owner kappa, NLI agreement, cross-check kappa)
+    assert "| judge vs owner | 0.7400 | [0.6200, 0.8400] | 150 |" in text
+    assert "| NLI vs owner | 0.5200 | [0.3900, 0.6400] | 150 |" in text
+    assert "| judge vs NLI (local) | 0.5800 |" in text
+    assert "| judge vs gemini-3.8-flash | 0.7900 | [0.6800, 0.8800] | 100 |" in text
+    # Bake-off & serving benchmark tables
+    assert (
+        "| qwen3.5:4b | ollama | 1.0000 | 0.9667 | 1.0000 | 0.9200 | 0.8900 | 48.5 | 5120 |" in text
+    )
+    assert "| vllm | Qwen/Qwen3.5-4B-AWQ | 8 | 221.05 | 1450.0 / 1890.0 | 6400 |" in text
+    assert "0.9400" in text

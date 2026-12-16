@@ -14,6 +14,8 @@ app = typer.Typer(help="ragscope: a RAG system that measures itself.", no_args_i
 
 ConfigOption = typer.Option(..., "--config", "-c", help="Pipeline YAML config.")
 SourceOption = typer.Option(Path("data/raw/archive.zip"), help="arxiv: Kaggle metadata zip.")
+RewriteOption = typer.Option(None, help="Query rewrite mode: rewrite, multi_query or hyde.")
+LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
 ResultsDirOption = typer.Option(Path("results"), help="arxiv: where ingest.json goes.")
 
 
@@ -87,13 +89,31 @@ def index(config: Path = ConfigOption) -> None:
 
 
 @app.command("eval-retrieval")
-def eval_retrieval(config: Path = ConfigOption) -> None:
+def eval_retrieval(
+    config: Path = ConfigOption,
+    rewrite: str = RewriteOption,
+    llm_config: Path = LLMConfigOption,
+) -> None:
     """Run a retrieval config on its dataset and save per-query metrics to results/."""
     import json
 
+    from ragscope.config import RewriteConfig, load_llm_config
     from ragscope.eval.runner import run_config
+    from ragscope.rewrite import REWRITE_MODES
 
-    path = run_config(load_config(config))
+    cfg = load_config(config)
+    if rewrite is not None and rewrite != "none":
+        if rewrite not in REWRITE_MODES:
+            typer.echo(f"Unknown --rewrite mode {rewrite!r}; choose one of {list(REWRITE_MODES)}")
+            raise typer.Exit(code=1)
+        if llm_config is not None:
+            cfg.llm = load_llm_config(llm_config)
+        if cfg.llm is None:
+            typer.echo(f"--rewrite {rewrite} needs an LLM: pass --llm-config PATH")
+            raise typer.Exit(code=1)
+        cfg.rewrite = RewriteConfig(mode=rewrite)
+        cfg.name = f"{cfg.name}__{rewrite}"
+    path = run_config(cfg)
     result = json.loads(path.read_text(encoding="utf-8"))
     if "metrics" in result:
         line = "  ".join(f"{m}={v:.4f}" for m, v in result["metrics"].items())

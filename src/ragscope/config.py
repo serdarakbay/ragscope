@@ -65,6 +65,13 @@ class LLMConfig(BaseModel):
         return self
 
 
+class RewriteConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    mode: RewriteMode = "none"
+    n_variants: int = 3  # multi_query: variants besides the original query
+
+
 class PipelineConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -78,6 +85,14 @@ class PipelineConfig(BaseModel):
     cache_dir: Path = Path("cache")
     retrieval: RetrievalConfig = RetrievalConfig()
     rerank: RerankConfig = RerankConfig()
+    rewrite: RewriteConfig = RewriteConfig()
+    llm: LLMConfig | None = None
+
+    @model_validator(mode="after")
+    def _rewrite_needs_llm(self):
+        if self.rewrite.mode != "none" and self.llm is None:
+            raise ValueError(f"rewrite.mode={self.rewrite.mode!r} needs an llm block")
+        return self
 
 
 def _deep_merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:

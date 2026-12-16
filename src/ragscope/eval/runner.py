@@ -10,7 +10,9 @@ from ragscope.config import PipelineConfig
 from ragscope.data.beir import dataset_name, load_dataset
 from ragscope.environment import environment
 from ragscope.eval.metrics import METRICS, evaluate
+from ragscope.llm import make_client
 from ragscope.pipeline import Pipeline
+from ragscope.rewrite import PROMPT_VERSION, rewrite_query
 from ragscope.seed import set_seed
 
 
@@ -68,11 +70,28 @@ def run_config(cfg: PipelineConfig) -> Path:
     query_ids = sorted(dataset.queries)
     pipeline.search(dataset.queries[query_ids[0]].text)  # warm-up (CUDA init), not timed
 
+    rewrites = {}
+    if cfg.rewrite.mode != "none":
+        # Phase 1: every rewrite, so LLM time never mixes into retrieval timing. The disk cache
+        # makes a rerun (or a rerun after a crash) skip the calls that already finished.
+        llm = make_client(cfg.llm, cfg.cache_dir)
+        for qid in query_ids:
+            rewrites[qid] = rewrite_query(
+                llm, dataset.queries[qid].text, cfg.rewrite.mode, cfg.rewrite.n_variants
+            )
+
+    # Phase 2: timed retrieval.
     run, timings = {}, []
     for qid in query_ids:
-        ranking, t = pipeline.search(dataset.queries[qid].text)
-        run[qid] = ranking
-        timings.append(t)
+        res = pipeline.run(
+            dataset.queries[qid].text,
+            cfg.retrieval,
+            cfg.rerank,
+            cfg.k,
+            rewrite=rewrites.get(qid),
+        )
+        run[qid] = res.ranking
+        timings.append(res.timings)
 
     judged = {}
     if dataset.qrels:  # a corpus without relevance judgments gets latency only
@@ -80,6 +99,17 @@ def run_config(cfg: PipelineConfig) -> Path:
         judged = {
             "metrics": {m: float(np.mean(list(per_query[m].values()))) for m in METRICS},
             "per_query": per_query,
+        }
+    rewrite_block = {}
+    if rewrites:
+        rewrite_block = {
+            "rewrite": {
+                "mode": cfg.rewrite.mode,
+                "n_variants": cfg.rewrite.n_variants,
+                "prompt_version": PROMPT_VERSION,
+                "n_fallback": sum(r.fallback for r in rewrites.values()),
+                "llm": {"backend": cfg.llm.backend, "model": cfg.llm.model},
+            }
         }
     result = {
         "config": cfg.model_dump(mode="json"),
@@ -90,6 +120,7 @@ def run_config(cfg: PipelineConfig) -> Path:
             "n_queries": len(query_ids),
         },
         **judged,
+        **rewrite_block,
         "latency_ms": _latency_ms(timings),
         "index_seconds": pipeline.index_seconds,
         "environment": environment(),

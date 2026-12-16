@@ -18,16 +18,24 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 from ragscope.eval import CONFIG_ORDER  # noqa: E402
 from ragscope.eval.stats import holm, paired_bootstrap_ci, paired_randomization_test  # noqa: E402
+from ragscope.rewrite.rewrite import REWRITE_MODES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS, DOCS = ROOT / "results", ROOT / "docs"
 DATASETS = {"scifact": "SciFact", "nfcorpus": "NFCorpus", "fiqa": "FiQA-2018"}
 PRIMARY, N_RESAMPLES, SEED = "nDCG@10", 10_000, 42
+# Pre-registered primary rewrite analysis: these configs x the three rewrite modes (9 comparisons).
+PRIMARY_REWRITE_CONFIGS = ("bm25", "dense_bge-base", "hybrid_weighted")
 
 
 def load(dataset: str, split: str) -> dict[str, dict]:
     folder = RESULTS / dataset / split
-    runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+    # `<cfg>__<mode>.json` are rewrite runs; they get their own section, not a baseline row.
+    runs = {
+        p.stem: json.loads(p.read_text(encoding="utf-8"))
+        for p in folder.glob("*.json")
+        if "__" not in p.stem
+    }
     return {name: runs[name] for name in CONFIG_ORDER if name in runs} | {
         n: r for n, r in runs.items() if n not in CONFIG_ORDER
     }
@@ -188,6 +196,109 @@ def arxiv_section(root: Path = RESULTS) -> list[str]:
     return lines
 
 
+def rewrite_comparisons(folder: Path) -> list[dict]:
+    """Each present `<cfg>__<mode>.json` against `<cfg>.json` on nDCG@10, with its raw p-value."""
+    rows = []
+    for cfg in CONFIG_ORDER:
+        base_path = folder / f"{cfg}.json"
+        if not base_path.exists():
+            continue
+        base = json.loads(base_path.read_text(encoding="utf-8"))
+        for mode in REWRITE_MODES[1:]:  # "none" is the baseline itself
+            path = folder / f"{cfg}__{mode}.json"
+            if not path.exists():
+                continue
+            run = json.loads(path.read_text(encoding="utf-8"))
+            b_scores = base["per_query"][PRIMARY]
+            qids = sorted(b_scores)
+            a = [run["per_query"][PRIMARY][q] for q in qids]
+            b = [b_scores[q] for q in qids]
+            mean, lo, hi = paired_bootstrap_ci(a, b, N_RESAMPLES, SEED)
+            rows.append(
+                {
+                    "config": cfg,
+                    "mode": mode,
+                    "primary": cfg in PRIMARY_REWRITE_CONFIGS,
+                    "delta": mean,
+                    "ci_low": lo,
+                    "ci_high": hi,
+                    "p": paired_randomization_test(a, b, N_RESAMPLES, SEED),
+                    "latency": run["latency_ms"]["rewrite"],
+                    "n_fallback": run["rewrite"]["n_fallback"],
+                    "n_queries": len(qids),
+                }
+            )
+    return rows
+
+
+def rewrite_table(rows: list[dict]) -> list[str]:
+    lines = [
+        "| Config | Mode | Δ nDCG@10 | 95% CI | p | p (Holm) |",
+        "|---|---|---|---|---|---|",
+    ]
+    for r in rows:
+        sig = " *" if r["p_holm"] < 0.05 else ""
+        lines.append(
+            f"| {r['config']} | {r['mode']} | {r['delta']:+.4f}{sig} | "
+            f"[{r['ci_low']:+.4f}, {r['ci_high']:+.4f}] | {fmt_p(r['p'])} | {fmt_p(r['p_holm'])} |"
+        )
+    return lines + [""]
+
+
+def rewrite_section(dataset: str, root: Path = RESULTS) -> list[str]:
+    """M3 rewrite-ablation tables for one dataset's test split. [] if no rewrite results."""
+    rows = rewrite_comparisons(root / dataset / "test")
+    if not rows:
+        return []
+    primary = [r for r in rows if r["primary"]]
+    # Holm families are fixed by the pre-registration (9 primary, 24 in all); with missing runs
+    # we correct over the comparisons that exist and say so in the caption.
+    for r, p_holm in zip(primary, holm([r["p"] for r in primary]), strict=True):
+        r["p_holm"] = p_holm
+    for r, p_holm in zip(rows, holm([r["p"] for r in rows]), strict=True):
+        if not r["primary"]:
+            r["p_holm"] = p_holm
+    exploratory = [r for r in rows if not r["primary"]]
+    lines = [
+        f"## {DATASETS[dataset]}: query rewriting",
+        "",
+        f"Primary (pre-registered): {', '.join(PRIMARY_REWRITE_CONFIGS)} x "
+        f"{', '.join(REWRITE_MODES[1:])}, paired against the same config without rewriting on "
+        f"{PRIMARY} (bootstrap 95% CI, randomization test, {N_RESAMPLES} resamples, "
+        f"Holm over {len(primary)} comparisons):",
+        "",
+        *rewrite_table(primary),
+    ]
+    if exploratory:
+        lines += [
+            f"Exploratory (other configs; Holm over all {len(rows)} comparisons, "
+            "primary and exploratory together):",
+            "",
+            *rewrite_table(exploratory),
+        ]
+    lines += [
+        "`*` = significant at 0.05 after Holm correction.",
+        "",
+        "Rewrite latency and fallbacks:",
+        "",
+        "| Config | Mode | Rewrite p50 / p95 (ms) | Fallbacks |",
+        "|---|---|---|---|",
+    ]
+    for r in rows:
+        lat = r["latency"]
+        lines.append(
+            f"| {r['config']} | {r['mode']} | {lat['p50']:.1f} / {lat['p95']:.1f} | "
+            f"{r['n_fallback']} / {r['n_queries']} |"
+        )
+    lines += [
+        "",
+        "These latencies are cache-read time when the run was served from the LLM disk cache; "
+        "only a cold run measures LLM latency.",
+        "",
+    ]
+    return lines
+
+
 def figure(all_comparisons: dict[str, list[dict]]) -> Path:
     fig, axes = plt.subplots(1, len(all_comparisons), figsize=(5 * len(all_comparisons), 4.5))
     for ax, (dataset, comps) in zip(axes, all_comparisons.items(), strict=True):
@@ -278,6 +389,9 @@ def main() -> None:
         *dev,
         *arxiv_section(),
     ]
+    rewrite = [line for ds in DATASETS for line in rewrite_section(ds)]
+    if rewrite:
+        out += ["# M3 — Query rewriting ablation (test splits)", "", *rewrite]
     (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
     update_readme(headline)
     print("\n".join(headline))

@@ -125,3 +125,31 @@ def load_llm_config(path: str | Path) -> LLMConfig:
     if not path.is_file():
         raise FileNotFoundError(f"LLM config file not found: {path}")
     return LLMConfig(**_read_yaml(path))
+
+
+class AnswerEvalConfig(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    pipeline_config: Path = Path("configs/arxiv/serve.yaml")
+    question_llm: Path
+    judge_llm: Path
+    generators: dict[str, Path]
+    cross_check_llm: Path
+    n_answerable: int = 240
+    n_unindexed: int = 40
+    n_traps: int = 20
+    n_dev: int = 50
+    max_jaccard: float | None = None  # applied by the runner after it is fixed on the dev slice
+    k_context: int = 5
+    screen_top: int = 3
+    n_label_questions: int = 50
+    n_label_claims: int = 150
+    cross_check_n: int = 100
+    seed: int = 42
+
+
+def load_answer_eval_config(path: str | Path) -> AnswerEvalConfig:
+    path = Path(path)
+    if not path.is_file():
+        raise FileNotFoundError(f"Answer eval config file not found: {path}")
+    return AnswerEvalConfig(**_read_yaml(path))

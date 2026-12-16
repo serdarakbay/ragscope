@@ -51,6 +51,28 @@ def _records(zip_path: Path):
                 yield json.loads(line)
 
 
+def _matches_categories(rec: dict) -> bool:
+    return bool(CATEGORIES & set(rec["categories"].split()))
+
+
+def sample_unindexed(zip_path: Path, indexed_ids: set[str], n: int, seed: int) -> list[dict]:
+    """Reservoir-sample `n` matching papers that are not indexed, in one streaming pass.
+
+    Returns paper dicts (as `to_paper`) sorted by id; the same seed gives the same sample."""
+    rng = random.Random(seed)
+    reservoir: list[dict] = []
+    seen = 0
+    for rec in _records(zip_path):
+        if rec["id"] in indexed_ids or not _matches_categories(rec):
+            continue
+        seen += 1
+        if len(reservoir) < n:
+            reservoir.append(to_paper(rec))
+        elif (j := rng.randrange(seen)) < n:
+            reservoir[j] = to_paper(rec)
+    return sorted(reservoir, key=lambda p: p["id"])
+
+
 def _write_jsonl(path: Path, rows: list[dict]) -> None:
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         for row in rows:
@@ -70,7 +92,7 @@ def ingest_arxiv(
     matched: list[tuple[datetime, str]] = []
     for rec in _records(zip_path):
         n_scanned += 1
-        if CATEGORIES & set(rec["categories"].split()):
+        if _matches_categories(rec):
             matched.append((v1_date(rec), rec["id"]))
     matched.sort(key=lambda m: (-m[0].timestamp(), m[1]))
     kept = matched[:n_keep]

@@ -134,6 +134,48 @@ def eval_retrieval(
     typer.echo(f"{path}\n{line}")
 
 
+@app.command("build-answer-set")
+def build_answer_set_command(
+    config: Path = ConfigOption,
+    source: Path = SourceOption,
+    results_dir: Path = ResultsDirOption,
+) -> None:
+    """Build the arXiv answer eval set (questions, traps, screening); resumable via LLM cache."""
+    import json
+
+    from ragscope.config import load_answer_eval_config, load_llm_config
+    from ragscope.data import arxiv
+    from ragscope.data.beir import load_dataset
+    from ragscope.eval import answer_set
+    from ragscope.llm import make_client
+    from ragscope.pipeline import Pipeline
+
+    if not source.is_file():
+        typer.echo(f"arXiv zip not found: {source}")
+        raise typer.Exit(code=1)
+    cfg = load_answer_eval_config(config)
+    pipe_cfg = load_config(cfg.pipeline_config)
+    dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
+    pipeline = Pipeline(pipe_cfg, dataset)
+    unindexed = arxiv.sample_unindexed(source, set(dataset.docs), cfg.n_unindexed, cfg.seed)
+    question_llm = make_client(load_llm_config(cfg.question_llm), pipe_cfg.cache_dir)
+    judge_llm = make_client(load_llm_config(cfg.judge_llm), pipe_cfg.cache_dir)
+    screen = answer_set.make_screen(pipeline, pipe_cfg, dataset, judge_llm, cfg.screen_top)
+    items = answer_set.build_answer_set(cfg, dataset, unindexed, question_llm, screen)
+
+    set_path = arxiv.ARXIV_DIR / "answer_set.jsonl"
+    set_path.parent.mkdir(parents=True, exist_ok=True)
+    arxiv._write_jsonl(set_path, items)
+    stats = answer_set.answer_set_stats(items, question_llm, judge_llm)
+    stats_path = results_dir / "arxiv" / "answer_set_stats.json"
+    stats_path.parent.mkdir(parents=True, exist_ok=True)
+    stats_path.write_text(json.dumps(stats, indent=1), encoding="utf-8")
+    typer.echo(
+        f"{set_path}\n{stats_path}\n{stats['by_type']} flagged={stats['flagged']} "
+        f"fallbacks={stats['fallbacks']}"
+    )
+
+
 @app.command("eval-answers")
 def eval_answers(config: Path = ConfigOption) -> None:
     """Evaluate generated answers (citations, faithfulness, abstention)."""

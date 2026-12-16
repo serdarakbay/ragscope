@@ -70,8 +70,11 @@ class GeminiClient:
             return 0
         try:
             return int(json.loads(self.budget_file.read_text(encoding="utf-8"))["tokens_used"])
-        except (OSError, ValueError, KeyError, TypeError):
-            return 0
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            raise RuntimeError(
+                f"Cannot read Gemini budget file {self.budget_file}: {exc}. "
+                "Fix the file or delete it to reset the recorded spend."
+            ) from exc
 
     def _save_spent(self) -> None:
         if self.budget_file is None:
@@ -163,7 +166,10 @@ class GeminiClient:
         out_tok = int(usage.get("candidatesTokenCount") or 0) + int(
             usage.get("thoughtsTokenCount") or 0
         )
-        self.tokens_used += in_tok + out_tok
+        if data.get("usageMetadata"):
+            self.tokens_used += in_tok + out_tok
+        else:
+            self.tokens_used += est_tokens  # no usage reported: charge the estimate
         self._save_spent()
         text = self._extract_text(data)
         return LLMResult(

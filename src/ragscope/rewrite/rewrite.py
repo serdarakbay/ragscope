@@ -1,11 +1,12 @@
 """LLM-based query rewriting (rewrite, multi-query, HyDE) with safe parse fallbacks."""
 
 import re
+import time
 from dataclasses import dataclass
 from typing import get_args
 
 from ragscope.config import RewriteMode
-from ragscope.llm.base import LLMClient
+from ragscope.llm.base import LLMBadResponse, LLMClient
 
 REWRITE_MODES: tuple[str, ...] = get_args(RewriteMode)
 PROMPT_VERSION = "m3-v1"
@@ -96,6 +97,12 @@ def _parse_hyde(text: str) -> str:
     return cleaned
 
 
+def _fallback(mode: str, query: str, seconds: float) -> Rewrite:
+    return Rewrite(
+        mode=mode, queries=[query], as_passage=False, seconds=seconds, cached=False, fallback=True
+    )
+
+
 def rewrite_query(llm: LLMClient | None, query: str, mode: str, n_variants: int = 3) -> Rewrite:
     """Turn `query` into one or more search texts according to `mode`, falling back cleanly."""
     if mode not in REWRITE_MODES:
@@ -113,7 +120,20 @@ def rewrite_query(llm: LLMClient | None, query: str, mode: str, n_variants: int 
         raise ValueError(f"An LLM client is required for rewrite mode {mode!r}")
 
     if mode == "rewrite":
-        res = llm.generate(_REWRITE_PROMPT.format(query=query), system=_SYSTEM)
+        prompt = _REWRITE_PROMPT.format(query=query)
+    elif mode == "multi_query":
+        prompt = _MULTI_QUERY_PROMPT.format(query=query, n_variants=n_variants)
+    else:
+        prompt = _HYDE_PROMPT.format(query=query)
+
+    started = time.perf_counter()
+    try:
+        res = llm.generate(prompt, system=_SYSTEM)
+    except LLMBadResponse:
+        # Safety block or empty reply: use the original query. Transport errors still propagate.
+        return _fallback(mode, query, time.perf_counter() - started)
+
+    if mode == "rewrite":
         rewritten = _parse_rewrite(res.text)
         queries = [rewritten] if rewritten else [query]
         return Rewrite(
@@ -126,9 +146,6 @@ def rewrite_query(llm: LLMClient | None, query: str, mode: str, n_variants: int 
         )
 
     if mode == "multi_query":
-        res = llm.generate(
-            _MULTI_QUERY_PROMPT.format(query=query, n_variants=n_variants), system=_SYSTEM
-        )
         variants = _parse_multi_query(res.text, query, n_variants)
         queries = [query, *variants] if variants else [query]
         return Rewrite(
@@ -141,7 +158,6 @@ def rewrite_query(llm: LLMClient | None, query: str, mode: str, n_variants: int 
         )
 
     # mode == "hyde"
-    res = llm.generate(_HYDE_PROMPT.format(query=query), system=_SYSTEM)
     passage = _parse_hyde(res.text)
     queries = [passage] if passage else [query]
     return Rewrite(

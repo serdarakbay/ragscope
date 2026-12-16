@@ -2,6 +2,7 @@
 
 import pytest
 
+from ragscope.llm.base import LLMBadResponse
 from ragscope.llm.fake import FakeLLM
 from ragscope.rewrite import PROMPT_VERSION, REWRITE_MODES, Rewrite, rewrite_query
 
@@ -112,3 +113,14 @@ def test_multi_query_drops_numbered_preamble_item():
     llm = FakeLLM(lambda p, s: "1. Here are the variants:\n2. a")
     res = rewrite_query(llm, "orig", "multi_query")
     assert res.queries == ["orig", "a"]
+
+
+@pytest.mark.parametrize("mode", ["rewrite", "multi_query", "hyde"])
+def test_bad_llm_response_falls_back(mode):
+    def blocked(prompt, system):
+        raise LLMBadResponse("blocked by safety filter")
+
+    res = rewrite_query(FakeLLM(blocked), "original query", mode)
+    assert res.queries == ["original query"]
+    assert res.as_passage is False
+    assert res.fallback is True

@@ -220,3 +220,20 @@ def test_response_without_text_raises_bad_response(monkeypatch, resp, reason):
     cfg = LLMConfig(backend="gemini", model="gemini-3.8-flash")
     with pytest.raises(LLMBadResponse, match=f"gemini-3.8-flash.*{reason}"):
         GeminiClient(cfg, "k").generate("hi")
+
+
+def test_missing_usage_metadata_adds_estimate(monkeypatch):
+    resp = {"candidates": [{"content": {"parts": [{"text": "ok"}]}}]}
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", lambda *a: resp)
+    cfg = LLMConfig(backend="gemini", model="gemini-3.8-flash", max_tokens=50)
+    client = GeminiClient(cfg, "k")
+    client.generate("abcdefgh")  # est = 8 // 4 + 50
+    assert client.tokens_used == 52
+
+
+def test_corrupt_budget_file_raises(tmp_path):
+    budget_file = tmp_path / "budget.json"
+    budget_file.write_text("{not json", encoding="utf-8")
+    cfg = LLMConfig(backend="gemini", model="gemini-3.8-flash")
+    with pytest.raises(RuntimeError, match=r"budget\.json.*delete"):
+        GeminiClient(cfg, "k", budget_file=budget_file)

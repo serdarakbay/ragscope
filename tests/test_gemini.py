@@ -9,7 +9,7 @@ from ragscope.llm import make_client
 from ragscope.llm.base import LLMBadResponse
 from ragscope.llm.env import read_env_key
 from ragscope.llm.gemini import BudgetExceeded, GeminiClient, QuotaExhausted
-from ragscope.llm.http import LLMHTTPError
+from ragscope.llm.http import LLMHTTPError, LLMUnavailable
 
 
 def _ok_resp(text="ok", in_tok=10, out_tok=5):
@@ -237,3 +237,76 @@ def test_corrupt_budget_file_raises(tmp_path):
     cfg = LLMConfig(backend="gemini", model="gemini-3.8-flash")
     with pytest.raises(RuntimeError, match=r"budget\.json.*delete"):
         GeminiClient(cfg, "k", budget_file=budget_file)
+
+
+def test_thought_parts_are_skipped(monkeypatch):
+    resp = _ok_resp()
+    resp["candidates"][0]["content"]["parts"] = [
+        {"text": "*   Task: write one question ...", "thought": True},
+        {"text": "What does BM25 saturate?"},
+    ]
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", lambda *a: resp)
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it")
+    assert GeminiClient(cfg, "k").generate("hi").text == "What does BM25 saturate?"
+
+
+def test_only_thought_parts_raises_bad_response(monkeypatch):
+    resp = {
+        "candidates": [
+            {
+                "finishReason": "MAX_TOKENS",
+                "content": {"parts": [{"text": "*   Constraint 1 ...", "thought": True}]},
+            }
+        ]
+    }
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", lambda *a: resp)
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it")
+    with pytest.raises(LLMBadResponse, match="MAX_TOKENS"):
+        GeminiClient(cfg, "k").generate("hi")
+
+
+@pytest.mark.parametrize(
+    ("model", "expected"),
+    [("gemma-4-31b-it", {"thinkingLevel": "minimal"}), ("gemini-3.5-flash-lite", None)],
+)
+def test_thinking_turned_off_for_gemma_only(monkeypatch, model, expected):
+    seen = {}
+
+    def fake_post(url, payload, headers, timeout):
+        seen["payload"] = payload
+        return _ok_resp()
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fake_post)
+    GeminiClient(LLMConfig(backend="gemini", model=model), "k").generate("hi")
+    assert seen["payload"]["generationConfig"].get("thinkingConfig") == expected
+
+
+def test_retries_dropped_connection_then_succeeds(monkeypatch):
+    calls = {"n": 0}
+    sleeps = []
+
+    def fake_post(url, payload, headers, timeout):
+        calls["n"] += 1
+        if calls["n"] <= 2:
+            raise LLMUnavailable(url, "RemoteDisconnected")
+        return _ok_resp("back")
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fake_post)
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it")
+    res = GeminiClient(cfg, "k", sleep=sleeps.append).generate("hi")
+    assert res.text == "back"
+    assert calls["n"] == 3
+    assert sleeps == [2, 4]
+
+
+def test_dropped_connection_raises_after_all_retries(monkeypatch):
+    sleeps = []
+
+    def fake_post(url, payload, headers, timeout):
+        raise LLMUnavailable(url, "RemoteDisconnected")
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fake_post)
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it")
+    with pytest.raises(LLMUnavailable, match="generativelanguage"):
+        GeminiClient(cfg, "k", sleep=sleeps.append).generate("hi")
+    assert sleeps == [2, 4, 8, 16, 32]

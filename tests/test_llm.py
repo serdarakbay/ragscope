@@ -43,6 +43,31 @@ def test_openai_compat_request_and_parse(monkeypatch):
     assert res.cached is False
 
 
+@pytest.mark.parametrize(("backend", "expected"), [("ollama", "none"), ("vllm", None)])
+def test_openai_compat_turns_off_thinking_on_ollama_only(monkeypatch, backend, expected):
+    seen = {}
+
+    def fake_post(url, payload, headers, timeout):
+        seen["payload"] = payload
+        return {"choices": [{"message": {"content": "q?"}}], "usage": {}}
+
+    monkeypatch.setattr("ragscope.llm.openai_compat.post_json", fake_post)
+    res = OpenAICompatClient(LLMConfig(backend=backend, model="qwen3.5:4b")).generate("hi")
+    assert seen["payload"].get("reasoning_effort") == expected
+    assert res.text == "q?"
+
+
+def test_openai_compat_ignores_reasoning_field(monkeypatch):
+    message = {"content": "Final answer.", "reasoning": "Thinking Process: ..."}
+    data = {
+        "choices": [{"message": message}],
+        "usage": {"prompt_tokens": 3, "completion_tokens": 9},
+    }
+    monkeypatch.setattr("ragscope.llm.openai_compat.post_json", lambda *a: data)
+    res = OpenAICompatClient(LLMConfig(backend="ollama", model="qwen3.5:9b")).generate("hi")
+    assert res.text == "Final answer."
+
+
 @pytest.mark.parametrize(
     "data", [{}, {"choices": []}, {"choices": [{}]}, {"choices": [{"message": {}}]}]
 )

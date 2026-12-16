@@ -9,7 +9,7 @@ from pathlib import Path
 
 from ragscope.config import LLMConfig
 from ragscope.llm.base import LLMBadResponse, LLMResult
-from ragscope.llm.http import LLMHTTPError, post_json
+from ragscope.llm.http import LLMHTTPError, LLMUnavailable, post_json
 
 # Verified against Google AI Studio limits on 2026-12-15: (requests/min, tokens/min).
 GEMINI_LIMITS: dict[str, tuple[int, int]] = {
@@ -110,7 +110,8 @@ class GeminiClient:
     def _extract_text(self, data: dict) -> str:
         candidates = data.get("candidates") or []
         parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
-        text = "".join(part.get("text", "") for part in parts)
+        # Thinking models (e.g. gemma-4) return their reasoning as parts marked "thought": true.
+        text = "".join(part.get("text", "") for part in parts if not part.get("thought"))
         if text:
             return text
         reason = (
@@ -141,6 +142,10 @@ class GeminiClient:
                 "seed": self.seed,
             },
         }
+        if is_gemma:
+            # Gemma 4 thinks by default and the reasoning eats max_tokens; "minimal" turns it off
+            # (thinkingBudget is rejected for Gemma). Checked with a real call on 2026-12-16.
+            payload["generationConfig"]["thinkingConfig"] = {"thinkingLevel": "minimal"}
         if system and not is_gemma:
             payload["systemInstruction"] = {"parts": [{"text": system}]}
 
@@ -156,6 +161,11 @@ class GeminiClient:
                     raise QuotaExhausted(self.model) from exc
                 if exc.status != 429 and not (500 <= exc.status < 600):
                     raise
+                if attempt >= len(_RETRY_WAITS):
+                    raise
+                self._sleep(_RETRY_WAITS[attempt])
+            except LLMUnavailable:
+                # Dropped connection / timeout (e.g. RemoteDisconnected): same backoff as 5xx.
                 if attempt >= len(_RETRY_WAITS):
                     raise
                 self._sleep(_RETRY_WAITS[attempt])

@@ -31,6 +31,11 @@ class OpenAICompatClient:
             "max_tokens": self.max_tokens,
             "seed": self.seed,
         }
+        if self.backend == "ollama":
+            # qwen3.5 thinks by default and the reasoning eats max_tokens (content stays empty).
+            # Ollama's OpenAI endpoint turns thinking off with reasoning_effort "none"
+            # (checked with a real call to qwen3.5:4b on 2026-12-16).
+            payload["reasoning_effort"] = "none"
         start = time.perf_counter()
         data = post_json(self.url, payload, {}, self.cfg.timeout)
         elapsed = time.perf_counter() - start

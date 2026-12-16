@@ -48,8 +48,3 @@ def _request_json(
 def post_json(url: str, payload: dict, headers: dict[str, str], timeout: float) -> dict:
     """POST JSON to `url` and decode the JSON response."""
     return _request_json(url, "POST", headers=headers, payload=payload, timeout=timeout)
-
-
-def get_json(url: str, headers: dict[str, str] | None = None, timeout: float = 1.0) -> dict:
-    """GET JSON from `url` and decode the JSON response."""
-    return _request_json(url, "GET", headers=headers, timeout=timeout)

@@ -27,11 +27,9 @@ class FakeLLM:
         self.seed = seed
         self.seconds = seconds
         self.calls = 0
-        self.history: list[tuple[str, str | None]] = []
 
     def generate(self, prompt: str, *, system: str | None = None) -> LLMResult:
         self.calls += 1
-        self.history.append((prompt, system))
         text = self._reply(prompt, system) if callable(self._reply) else self._reply[prompt]
         return LLMResult(
             text=text,

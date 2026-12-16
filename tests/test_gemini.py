@@ -1,9 +1,12 @@
 """Unit tests for the Gemini backend: request shape, throttling, retries, quota and budget."""
 
+import json
+
 import pytest
 
 from ragscope.config import LLMConfig
 from ragscope.llm import make_client
+from ragscope.llm.base import LLMBadResponse
 from ragscope.llm.env import read_env_key
 from ragscope.llm.gemini import BudgetExceeded, GeminiClient, QuotaExhausted
 from ragscope.llm.http import LLMHTTPError
@@ -171,3 +174,49 @@ def test_read_env_key_from_file(monkeypatch, tmp_path):
     assert read_env_key("TEST_ENV_KEY", env_file) == "abc-123"
     monkeypatch.setenv("TEST_ENV_KEY", "from-os-env")
     assert read_env_key("TEST_ENV_KEY", env_file) == "from-os-env"
+
+
+def test_budget_persists_across_clients(monkeypatch, tmp_path):
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", lambda *a: _ok_resp(in_tok=60, out_tok=40))
+    cfg = LLMConfig(backend="gemini", model="gemini-3.8-flash", max_tokens=50, budget_tokens=140)
+    budget_file = tmp_path / "budget" / "gemini-3.8-flash.json"
+    GeminiClient(cfg, "k", budget_file=budget_file).generate("abcd")
+    assert json.loads(budget_file.read_text(encoding="utf-8"))["tokens_used"] == 100
+
+    second = GeminiClient(cfg, "k", budget_file=budget_file)
+    assert second.tokens_used == 100
+    with pytest.raises(BudgetExceeded):
+        second.generate("x" * 200)
+
+
+def test_make_client_sets_budget_file(monkeypatch, tmp_path):
+    monkeypatch.setenv("GEMINI_BUDGET_TEST_KEY", "k")
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it", api_key_env="GEMINI_BUDGET_TEST_KEY")
+    client = make_client(cfg, tmp_path)
+    assert client.inner.budget_file == tmp_path / "llm" / "budget" / "gemma-4-31b-it.json"
+
+
+def test_thoughts_tokens_counted(monkeypatch):
+    resp = _ok_resp(in_tok=10, out_tok=5)
+    resp["usageMetadata"]["thoughtsTokenCount"] = 30
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", lambda *a: resp)
+    cfg = LLMConfig(backend="gemini", model="gemini-3.8-flash")
+    client = GeminiClient(cfg, "k")
+    res = client.generate("hi")
+    assert res.output_tokens == 35
+    assert client.tokens_used == 45
+
+
+@pytest.mark.parametrize(
+    "resp, reason",
+    [
+        ({"promptFeedback": {"blockReason": "SAFETY"}}, "SAFETY"),
+        ({"candidates": [{"finishReason": "MAX_TOKENS"}]}, "MAX_TOKENS"),
+        ({"candidates": [{"finishReason": "STOP", "content": {"role": "model"}}]}, "STOP"),
+    ],
+)
+def test_response_without_text_raises_bad_response(monkeypatch, resp, reason):
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", lambda *a: resp)
+    cfg = LLMConfig(backend="gemini", model="gemini-3.8-flash")
+    with pytest.raises(LLMBadResponse, match=f"gemini-3.8-flash.*{reason}"):
+        GeminiClient(cfg, "k").generate("hi")

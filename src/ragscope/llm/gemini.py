@@ -1,11 +1,14 @@
 """Google Gemini REST client with sliding-window RPM/TPM limits, retries, quota and budget stops."""
 
+import json
+import os
 import time
 from collections import deque
 from collections.abc import Callable
+from pathlib import Path
 
 from ragscope.config import LLMConfig
-from ragscope.llm.base import LLMResult
+from ragscope.llm.base import LLMBadResponse, LLMResult
 from ragscope.llm.http import LLMHTTPError, post_json
 
 # Verified against Google AI Studio limits on 2026-12-15: (requests/min, tokens/min).
@@ -46,6 +49,7 @@ class GeminiClient:
         api_key: str,
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
+        budget_file: Path | None = None,
     ) -> None:
         self.cfg = cfg
         self.backend = "gemini"
@@ -57,8 +61,25 @@ class GeminiClient:
         self._clock = clock
         self._sleep = sleep
         self._window: deque[tuple[float, int]] = deque()
-        self.tokens_used = 0
+        self.budget_file = budget_file
+        self.tokens_used = self._load_spent()
         self.url = f"{_BASE_URL}/{self.model}:generateContent"
+
+    def _load_spent(self) -> int:
+        if self.budget_file is None or not self.budget_file.is_file():
+            return 0
+        try:
+            return int(json.loads(self.budget_file.read_text(encoding="utf-8"))["tokens_used"])
+        except (OSError, ValueError, KeyError, TypeError):
+            return 0
+
+    def _save_spent(self) -> None:
+        if self.budget_file is None:
+            return
+        self.budget_file.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.budget_file.with_suffix(f".tmp.{os.getpid()}")
+        tmp.write_text(json.dumps({"tokens_used": self.tokens_used}), encoding="utf-8")
+        os.replace(tmp, self.budget_file)
 
     def _evict_expired(self, now: float) -> None:
         cutoff = now - 60.0
@@ -82,6 +103,19 @@ class GeminiClient:
             now = after if after > now else now + max(wait, 0.0)
             self._evict_expired(now)
         self._window.append((now, est_tokens))
+
+    def _extract_text(self, data: dict) -> str:
+        candidates = data.get("candidates") or []
+        parts = ((candidates[0].get("content") or {}).get("parts") or []) if candidates else []
+        text = "".join(part.get("text", "") for part in parts)
+        if text:
+            return text
+        reason = (
+            (data.get("promptFeedback") or {}).get("blockReason")
+            or (candidates[0].get("finishReason") if candidates else None)
+            or "no candidates"
+        )
+        raise LLMBadResponse(f"Gemini model {self.model!r} returned no text: {reason}")
 
     def generate(self, prompt: str, *, system: str | None = None) -> LLMResult:
         is_gemma = self.model.startswith("gemma-")
@@ -124,12 +158,14 @@ class GeminiClient:
                 self._sleep(_RETRY_WAITS[attempt])
         elapsed = max(self._clock() - start, 0.0)
 
-        parts = data["candidates"][0]["content"]["parts"]
-        text = "".join(part.get("text", "") for part in parts)
         usage = data.get("usageMetadata") or {}
         in_tok = int(usage.get("promptTokenCount") or 0)
-        out_tok = int(usage.get("candidatesTokenCount") or 0)
+        out_tok = int(usage.get("candidatesTokenCount") or 0) + int(
+            usage.get("thoughtsTokenCount") or 0
+        )
         self.tokens_used += in_tok + out_tok
+        self._save_spent()
+        text = self._extract_text(data)
         return LLMResult(
             text=text,
             input_tokens=in_tok,

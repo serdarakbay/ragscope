@@ -31,6 +31,9 @@ _HYDE_PROMPT = (
 _LABEL_RE = re.compile(
     r"^(?:rewritten(?:\s+query)?|search\s+query|query)\s*:\s*", flags=re.IGNORECASE
 )
+_PREAMBLE_RE = re.compile(
+    r"^(?:sure|certainly|okay|ok|of course|here(?:'s|\s+is|\s+are))\b", flags=re.IGNORECASE
+)
 _LIST_ITEM_RE = re.compile(r"^\s*(?:\d+[.)]|[-*\u2022])\s+(.+?)\s*$")
 
 
@@ -52,10 +55,14 @@ def _clean_line(text: str) -> str:
     return _LABEL_RE.sub("", line).strip()
 
 
+def _is_preamble(line: str) -> bool:
+    return line.endswith(":") or bool(_PREAMBLE_RE.match(line))
+
+
 def _parse_rewrite(text: str) -> str:
     for raw in text.splitlines():
         cleaned = _clean_line(raw)
-        if cleaned:
+        if cleaned and not _is_preamble(cleaned):
             return cleaned
     return ""
 
@@ -68,7 +75,7 @@ def _parse_multi_query(text: str, original: str, n_variants: int) -> list[str]:
         if not match:
             continue
         cleaned = _clean_line(match.group(1))
-        if not cleaned:
+        if not cleaned or _is_preamble(cleaned):
             continue
         key = cleaned.casefold()
         if key in seen:

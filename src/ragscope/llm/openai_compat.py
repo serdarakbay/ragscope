@@ -6,11 +6,6 @@ from ragscope.config import LLMConfig
 from ragscope.llm.base import LLMResult
 from ragscope.llm.http import post_json
 
-_DEFAULT_BASE_URLS = {
-    "ollama": "http://localhost:11434/v1",
-    "vllm": "http://localhost:8000/v1",
-}
-
 
 class OpenAICompatClient:
     """Calls `/chat/completions` on Ollama or vLLM with deterministic decoding defaults."""
@@ -22,10 +17,7 @@ class OpenAICompatClient:
         self.temperature = cfg.temperature
         self.max_tokens = cfg.max_tokens
         self.seed = cfg.seed
-        base = cfg.base_url or _DEFAULT_BASE_URLS.get(cfg.backend, "")
-        if not base:
-            raise ValueError(f"base_url is required for backend={cfg.backend!r}")
-        self.url = f"{base.rstrip('/')}/chat/completions"
+        self.url = f"{cfg.base_url.rstrip('/')}/chat/completions"
 
     def generate(self, prompt: str, *, system: str | None = None) -> LLMResult:
         messages = []

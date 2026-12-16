@@ -15,6 +15,10 @@ class LLMResult:
     cached: bool = False
 
 
+class LLMBadResponse(Exception):
+    """The backend answered but returned no usable text (safety block, empty candidate)."""
+
+
 class LLMClient(Protocol):
     backend: str
     model: str

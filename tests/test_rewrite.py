@@ -75,3 +75,40 @@ def test_unknown_mode_raises():
 def test_llm_required_for_non_none(mode):
     with pytest.raises(ValueError, match="LLM"):
         rewrite_query(None, "q", mode)
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Here is the rewritten query:\n\nfoo bar",
+        "Sure! Here is the rewritten query:\nfoo bar",
+        "Sure, here's a better query\nfoo bar",
+    ],
+)
+def test_rewrite_drops_preamble_lines(reply):
+    res = rewrite_query(FakeLLM(lambda p, s: reply), "orig", "rewrite")
+    assert res.queries == ["foo bar"] and res.fallback is False
+
+
+def test_rewrite_preamble_only_falls_back():
+    llm = FakeLLM(lambda p, s: "Here is the rewritten query:")
+    res = rewrite_query(llm, "orig", "rewrite")
+    assert res.queries == ["orig"] and res.fallback is True
+
+
+def test_multi_query_drops_preamble_lines():
+    llm = FakeLLM(lambda p, s: "Sure, here are 3 variants:\n\n1. a\n2. b\n3. c")
+    res = rewrite_query(llm, "orig", "multi_query")
+    assert res.queries == ["orig", "a", "b", "c"] and res.fallback is False
+
+
+def test_multi_query_preamble_only_falls_back():
+    llm = FakeLLM(lambda p, s: "Sure, here are 3 variants:")
+    res = rewrite_query(llm, "orig", "multi_query")
+    assert res.queries == ["orig"] and res.fallback is True
+
+
+def test_multi_query_drops_numbered_preamble_item():
+    llm = FakeLLM(lambda p, s: "1. Here are the variants:\n2. a")
+    res = rewrite_query(llm, "orig", "multi_query")
+    assert res.queries == ["orig", "a"]

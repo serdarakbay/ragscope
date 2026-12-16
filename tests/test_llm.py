@@ -1,5 +1,8 @@
 """Unit tests for the LLM client core, OpenAI-compatible backend, and disk cache."""
 
+import io
+import urllib.error
+
 import pytest
 from pydantic import ValidationError
 
@@ -7,7 +10,7 @@ from ragscope.config import LLMConfig, load_llm_config
 from ragscope.llm import make_client
 from ragscope.llm.cache import CachedClient
 from ragscope.llm.fake import FakeLLM
-from ragscope.llm.http import LLMHTTPError, LLMUnavailable
+from ragscope.llm.http import LLMHTTPError, LLMUnavailable, post_json
 from ragscope.llm.openai_compat import OpenAICompatClient
 
 
@@ -69,6 +72,19 @@ def test_cache_key_changes_with_prompt_model_and_params(tmp_path):
     assert (a.calls, b.calls, c.calls, d.calls) == (3, 1, 1, 1)
 
 
+def test_cache_key_changes_with_max_tokens_and_backend(tmp_path):
+    a = FakeLLM(lambda p, s: f"a:{p}", max_tokens=100)
+    b = FakeLLM(lambda p, s: f"b:{p}", max_tokens=200)
+    c = FakeLLM(lambda p, s: f"c:{p}", max_tokens=100)
+    c.backend = "other"
+
+    ca, cb, cc = (CachedClient(x, tmp_path) for x in (a, b, c))
+    assert ca.generate("p").text == "a:p"
+    assert cb.generate("p").text == "b:p"
+    assert cc.generate("p").text == "c:p"
+    assert (a.calls, b.calls, c.calls) == (1, 1, 1)
+
+
 def test_backend_down_names_url(monkeypatch):
     def fake_post(url, payload, headers, timeout):
         raise LLMUnavailable(url)
@@ -77,6 +93,30 @@ def test_backend_down_names_url(monkeypatch):
     cfg = LLMConfig(backend="vllm", model="m", base_url="http://localhost:8000/v1")
     with pytest.raises(LLMUnavailable, match=r"http://localhost:8000/v1/chat/completions"):
         OpenAICompatClient(cfg).generate("hi")
+
+
+def test_post_json_maps_urlerror_to_unavailable(monkeypatch):
+    def boom(req, timeout):
+        raise urllib.error.URLError("refused")
+
+    monkeypatch.setattr("urllib.request.urlopen", boom)
+    with pytest.raises(LLMUnavailable, match="http://x.test/v1") as info:
+        post_json("http://x.test/v1", {"a": 1}, {}, 1.0)
+    assert info.value.url == "http://x.test/v1"
+
+
+def test_post_json_maps_httperror_to_llmhttperror(monkeypatch):
+    def boom(req, timeout):
+        raise urllib.error.HTTPError(
+            "http://x.test/v1", 503, "Service Unavailable", {}, io.BytesIO(b"overloaded")
+        )
+
+    monkeypatch.setattr("urllib.request.urlopen", boom)
+    with pytest.raises(LLMHTTPError) as info:
+        post_json("http://x.test/v1", {"a": 1}, {}, 1.0)
+    assert info.value.status == 503
+    assert info.value.body == "overloaded"
+    assert info.value.url == "http://x.test/v1"
 
 
 def test_http_error_carries_status_and_url():

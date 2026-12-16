@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from ragscope.config import LLMConfig
-from ragscope.llm.base import LLMClient, LLMResult
+from ragscope.llm.base import LLMBadResponse, LLMClient, LLMResult
 from ragscope.llm.cache import CachedClient
 from ragscope.llm.env import read_env_key
 from ragscope.llm.fake import FakeLLM
@@ -22,7 +22,8 @@ def make_client(cfg: LLMConfig, cache_dir: Path | None = None) -> LLMClient:
             raise ValueError(
                 f"Gemini API key not found; set {cfg.api_key_env} in the environment or .env"
             )
-        client = GeminiClient(cfg, key)
+        budget_file = cache_dir / "llm" / "budget" / f"{cfg.model}.json" if cache_dir else None
+        client = GeminiClient(cfg, key, budget_file=budget_file)
     else:
         raise ValueError(f"Unknown LLM backend: {cfg.backend!r}")
     return CachedClient(client, cache_dir) if cache_dir is not None else client
@@ -34,6 +35,7 @@ __all__ = [
     "FakeLLM",
     "GEMINI_LIMITS",
     "GeminiClient",
+    "LLMBadResponse",
     "LLMClient",
     "LLMHTTPError",
     "LLMResult",

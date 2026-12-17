@@ -138,6 +138,27 @@ owner does not see the row's type.
 |---|---|
 | `supported` | the source text shown states or directly implies the claim; partial support or support that needs outside knowledge is `no` |
 
+### Edge cases
+
+Decide by these rules so the labels stay consistent across the 200 rows.
+
+Question rows:
+- **Vague reference** ("this research", "the proposed method"): `sensible` = `yes` if the
+  question is still clear without the paper's title; add `deictic` in `notes`.
+- **Generic question** that many papers could answer: `gold_correct` = `no`.
+- **Partly answered** by the abstract: `answerable_from_gold` = `no`.
+- **Trap** (a detail looks changed): `gold_correct` = `yes` if it is clearly about the paper
+  shown; `answerable_from_gold` = `no` if the changed detail makes the abstract not answer it.
+
+Claim rows:
+- **Two facts, one supported**: `no`.
+- **Stronger than the source** ("proves" where the source says "suggests", "always" where it
+  says "often"): `no`.
+- **Rounded numbers** (91.3% → "about 91%"): `yes`. A different number: `no`.
+- **True from general knowledge** but not in the source text shown: `no`.
+- **Several cited sources**: `yes` if the shown sources together state or directly imply it.
+- **About the paper itself** ("the authors propose X"): judge whether the source says X.
+
 ### What is computed
 
 - Question columns: yes-rate per question type.

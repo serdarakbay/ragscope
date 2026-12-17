@@ -18,8 +18,9 @@ GEMINI_LIMITS: dict[str, tuple[int, int]] = {
     "gemini-3.5-flash-lite": (15, 250_000),
     "gemini-3.8-flash": (5, 250_000),
 }
-# ~5 min in all: Gemma 503 "high demand" spikes outlast 1 min, and a crash costs a restart.
-_RETRY_WAITS = (2, 4, 8, 16, 32, 60, 60, 60, 60)
+# ~15 min in all: Gemma 503 "high demand" spikes outlasted 5 min three times in one hour
+# (2026-12-17, 12 workers), and each crash costs a restart plus the calls in flight.
+_RETRY_WAITS = (2, 4, 8, 16, 32, *([60] * 14))
 _BASE_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 
 

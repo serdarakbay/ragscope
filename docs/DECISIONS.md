@@ -191,3 +191,35 @@ A short log of non-obvious choices and why. Newest last.
   unindexed question `flagged` when the judge says one of the top-3 indexed hits answers it. For
   those, abstaining is not clearly right, so their abstention rate is `unindexed_flagged`, not
   part of `unindexed`. They stay in the set and in every other metric.
+- **Serving order: Ollama first, vLLM for the measured runs** (owner's choice over vLLM first).
+  Development started at once on the installed Ollama, so the WSL2/CUDA/vLLM install was never
+  on the critical path. vLLM adds continuous batching for the rewrite calls, and Ollama vs vLLM
+  on the same model is measured (throughput, latency p50/p95, peak VRAM at concurrency 1 and 8).
+  Only one LLM server holds VRAM at a time.
+- **Rewrite ablation: full grid run, primary analysis pre-registered** (owner's choice over a
+  72-comparison Holm or a 3-config subset). Fixed before any result: configs `bm25`,
+  `dense_bge-base`, `hybrid_weighted` × {rewrite, multi_query, hyde} vs `none`, nDCG@10, paired
+  bootstrap 95% CI and randomization test (10,000 resamples), Holm over these 9 per dataset. The
+  other 5 configs are exploratory (Holm over all 24 per dataset, labelled so). Prompts are tuned
+  on BEIR dev only; test splits are run once.
+- **The reranker scores against the original query**, on the candidate pool after rewrite (for
+  `multi_query`, after RRF of the variant rankings, k = 60). `multi_query` retrieves 3 variants
+  plus the original. HyDE's hypothetical abstract is the query for both legs of hybrid: dense
+  embeds it with the passage prefix, BM25 gets it as query text.
+- **Answer eval retrieval (pre-registered): the arXiv server default** (`configs/arxiv/serve.yaml`,
+  hybrid weighted, bge-base, w = 0.7, no reranker), rewrite `none`, top 5 as sources. Rewrite is
+  not a factor in the answer eval; its effect is measured on BEIR only.
+- **Faithfulness = supported claims / judged claims, per answer.** A claim without a valid
+  citation is unsupported. Abstaining answers are left out of faithfulness and reported as the
+  abstention rate. Answerable questions enter the paired CIs (hit rate, citation P/R,
+  faithfulness); unanswerable ones give only the abstention rate (correct-abstention analysis is
+  M4).
+- **Abstention = the fixed phrase.** The prompt tells the model to reply exactly "Not enough
+  evidence in the corpus." when the sources do not answer; detection ignores case, spacing and
+  punctuation. A refusal in other words is not counted as abstention.
+- **Free-tier plan for Gemini calls.** Question generation, screening, claim splitting and judging
+  use Gemma 4 31B, and the Gemini generator arm uses Gemini 3.5 Flash Lite, both on the free tier
+  in a billing-free project. A multi-day wall clock is accepted because every call is cached and
+  resumable. The paid project is used only for the judge cross-check (cap above). Gemma judges
+  answers written by other models, never its own; the 3.8 Flash cross-check and the NLI check
+  guard against a single-family judge.

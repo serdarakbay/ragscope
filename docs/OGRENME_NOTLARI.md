@@ -518,3 +518,85 @@ yanında verilir. Çapraz kontrol ücretli anahtarla yapılır ve kodda bir toke
 3. *LLM hakemine neden güveniyorsun?*
    — Tek başına güvenmiyorum: insan etiketi, LLM'siz bir NLI kontrolü ve daha güçlü bir modelle
    uyumunu ölçüp raporluyorum.
+
+### 7. Faithfulness ve abstention
+
+**Ne yapıyor:** Bir cevabın faithfulness değeri = desteklenen iddia sayısı / hakemin karar
+verebildiği iddia sayısı. Geçerli atfı olmayan iddia, hakeme sorulmadan "desteklenmiyor" sayılır.
+Model kaynaklar yetmediğinde tam olarak "Not enough evidence in the corpus." yazmalıdır; bu cümle
+(büyük/küçük harf, boşluk ve noktalama farkı gözetilmeden) geçiyorsa cevap abstention sayılır.
+Abstain eden cevaplar faithfulness'a girmez, ayrı bir oran olarak raporlanır. Retrieval taramasının
+"indeksteki bir makale bunu cevaplıyor olabilir" dediği (flagged) unindexed soruların abstention
+oranı ayrı yazılır.
+
+**Neden:** "Bilmiyorum" diyen cevap yanlış iddia içermez; faithfulness'a 1,0 diye girseydi, çok
+abstain eden model daha sadık görünürdü. Sabit cümle, abstention'ı LLM'e sormadan ve tekrar
+üretilebilir şekilde ölçmeyi sağlar; bedeli, başka kelimelerle reddi kaçırmasıdır. Flagged
+sorularda abstain etmek açıkça doğru değildir, o yüzden karışmaları "unindexed" oranını bozardı.
+
+**Sayılar:** eval-answers ve judge-answers çalıştıktan sonra.
+
+**Mülakat soruları:**
+1. *Faithfulness ile doğruluk (correctness) farkı?*
+   — Faithfulness, cevabın kaynaklara dayanıp dayanmadığını ölçer; kaynak yanlışsa sadık bir
+   cevap da yanlış olabilir. Doğruluk için altın cevap gerekir, bizde altın doküman var.
+2. *Atıfsız iddiayı neden desteklenmiyor sayıyorsun?*
+   — Kullanıcı neye dayandığını kontrol edemez; ayrıca hakemi hangi kaynağa karşı soracağımı
+   bilemem. Kural modelleri atıf yapmaya zorlar.
+3. *Abstention'ı neden LLM hakemine sormuyorsun?*
+   — Sabit cümle ucuz, deterministik ve tekrar üretilebilir. Hakem gürültüsünü bir metriğe daha
+   taşımak istemedim. Bedeli: başka kelimelerle yapılan red abstention sayılmaz, bu bir sınırlama.
+
+### 8. Pre-registration ve Holm düzeltmesi
+
+**Ne yapıyor:** Rewrite ablation'ında ana analiz sonuçlardan önce yazıldı: 3 config (bm25,
+dense_bge-base, hybrid_weighted) × 3 mod, `none`'a karşı, nDCG@10, veri seti başına 9
+karşılaştırma. Her biri için paired bootstrap %95 CI ve randomization testi (10.000 tekrar).
+p-değerleri Holm ile düzeltilir: p'ler küçükten büyüğe sıralanır, i'nci p (m − i + 1) ile
+çarpılır, sonuç önceki düzeltilmiş p'den küçük olamaz. Kalan 5 config "exploratory" diye ayrı
+raporlanır (veri seti başına 24 karşılaştırma üzerinden Holm).
+
+**Neden:** 72 karşılaştırmada %5 eşikle yalnızca şansla birkaç "anlamlı" sonuç çıkar. Ana
+soruyu önceden sabitlemek, sonuca bakıp hipotez seçmeyi engeller. Holm, Bonferroni kadar
+güvenli (ailedeki hata oranını korur) ama daha az tutucudur. Tüm grid ana analiz olsaydı Holm
+veri seti başına 24 karşılaştırma üzerinden yapılır ve p ≈ 0,004 gibi sınırda etkiler anlamsız
+çıkardı; bu yüzden ana analiz 9 karşılaştırmayla sınırlı tutuldu.
+
+**Sayılar:** Ablation çalıştıktan sonra.
+
+**Mülakat soruları:**
+1. *Holm ile Bonferroni farkı?*
+   — Bonferroni her p'yi m ile çarpar. Holm sıralı gider: en küçük p'yi m ile, sonrakini m − 1
+   ile... Aynı hata kontrolü, daha fazla güç.
+2. *Neden veri seti başına düzeltme?*
+   — Her veri seti ayrı bir soru ("SciFact'te rewrite işe yarıyor mu?"). M1'de de bu kural
+   kullanıldı, tutarlılık için korundu.
+3. *Exploratory sonuçlar ne işe yarar?*
+   — Yeni hipotez önerir ama kanıt sayılmaz; raporda öyle etiketlenir.
+
+### 9. Kuantizasyon ve KV cache
+
+**Ne yapıyor:** 4-bit kuantizasyonda her ağırlık 16 bit yerine 4 bitle saklanır. 4B parametreli
+bir model için ağırlıklar ~2 GB'a iner. Üretim sırasında her token'ın key/value vektörleri KV
+cache'te tutulur; bu bellek bağlam uzunluğu ve eşzamanlı istek sayısıyla büyür. vLLM'de
+`--gpu-memory-utilization 0.65` GPU'nun ne kadarını alacağını, `--max-model-len 8192` en uzun
+bağlamı, `--max-num-seqs 16` aynı anda işlenen istek sayısını sınırlar.
+
+**Neden:** 8 GB'lık GPU'da LLM, retrieval modelleri ve masaüstü birlikte çalışmalı. Kuantizasyon
+olmadan 4B model (16 bit, ~8 GB) tek başına sığmazdı. Qwen3.5 hibrit (Mamba) bir model;
+varsayılan 256 eşzamanlı dizi için gereken Mamba cache blokları sığmadı, 16'ya indirildi (benchmark
+en fazla 8 kullanır).
+
+**Sayılar:** qwen3.5:4b Ollama'da bağlam 8192'de 3209 MiB (ağırlık + KV cache + ek yük). vLLM
+boşta iken tüm GPU 5258 MiB.
+
+**Mülakat soruları:**
+1. *4-bit kuantizasyonun bedeli?*
+   — Biraz kalite kaybı ve backend'ler arası birebir farklı çıktılar. Kazanç: 4 kat daha az
+   bellek ve çoğu zaman daha hızlı üretim.
+2. *Bağlam uzunluğu VRAM'i neden etkiler?*
+   — KV cache her token için katman başına key ve value tutar; bağlam ve eşzamanlı istek arttıkça
+   doğrusal büyür.
+3. *`gpu_memory_utilization`'ı neden 0,65 yaptın?*
+   — vLLM bu oranı peşin ayırır. Kalan kısım retrieval modelleri ve masaüstü içindir; 0,9 gibi bir
+   değer demo sunucusunu dışarıda bırakırdı.

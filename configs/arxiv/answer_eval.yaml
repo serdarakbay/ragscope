@@ -9,3 +9,6 @@ cross_check_llm: configs/llm/gemini-cross-check.yaml
 # NLI check of the claim judge (chosen 2026-12-17; ANLI r3 accuracy 0.640 vs 0.495 for the base model).
 cross_check_n: 300  # user choice 2026-12-17 (narrower kappa CI)
 nli_model: MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
+# 2026-12-17: calls wait ~54 s (median, 503 retries) while the throttle allows ~19/min, so more
+# calls in flight raise throughput; output is the same (seeded order, cache key has no workers).
+llm_workers: 12

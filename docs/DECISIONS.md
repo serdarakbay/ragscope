@@ -172,3 +172,9 @@ A short log of non-obvious choices and why. Newest last.
   (adversarial) the model cards report 0.640 vs 0.495; on MNLI mismatched the two are close
   (0.908 vs 0.903). The label column is found by name (`entailment`), so the label order does
   not matter.
+- **Judge cross-check: 300 claims on `gemini-3.8-flash`, capped at 150 TL.** Thinking stays on
+  (the model's default, "medium"), since the cross-check is meant to be the stronger judge; a
+  real call used 173 thinking tokens for a one-token verdict, so `max_tokens` is 2048. The cap
+  becomes `budget_tokens` = 394,000: 150 TL = 2.96 USD at 50.678 TL/USD (the 10 USD credit grant
+  shows as 506.78 TL), priced as if every token were output at the 2027 rate (7.50 USD per 1M,
+  thinking included). With 200–500 thinking tokens per verdict, 300 claims cost about 0.5–2.5 USD.

@@ -1,0 +1,3 @@
+# Bake-off candidate (Task 13 Step 1). Already pulled in Ollama.
+backend: ollama
+model: qwen3.5:4b

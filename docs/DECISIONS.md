@@ -224,3 +224,13 @@ A short log of non-obvious choices and why. Newest last.
   resumable. The paid project is used only for the judge cross-check (cap above). Gemma judges
   answers written by other models, never its own; the 3.8 Flash cross-check and the NLI check
   guard against a single-family judge.
+- **Ablation rewrites are generated 8 at a time on vLLM** (owner's choice, 2026-12-17), by
+  `scripts/prefill_rewrites.py`, which makes the same calls as `eval-retrieval --rewrite` and
+  fills the LLM cache; the 72 runs then read every rewrite from it. Sequential generation would
+  have taken ~3.7 h (1,271 queries × ~10.4 s over the three modes at concurrency 1); at
+  concurrency 8 vLLM gave 5.8× the throughput in the serving benchmark. Cost: the `rewrite`
+  latency stored in those runs was measured under concurrency 8 (vLLM p50 latency was 27% higher
+  at c=8 than at c=1), so the report gives rewrite latency from the concurrency-1 dev
+  measurement on vLLM (3.41 / 2.95 / 4.07 s per query for rewrite / multi_query / hyde) and
+  marks the per-run rewrite column as measured under concurrency. Retrieval metrics do not
+  depend on this.

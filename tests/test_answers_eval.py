@@ -162,6 +162,15 @@ def test_empty_denominators_are_none(tmp_path, monkeypatch):
     assert m["abstention_rate"] == {"trap": 1.0}
 
 
+def test_flagged_unindexed_reported_apart(tmp_path, monkeypatch):
+    items = [_item("u1", Q_HYBRID, "unindexed"), _item("u2", Q_RERANK, "unindexed")]
+    items[1]["flagged"] = True  # screening found an indexed paper that may answer it
+    replies = {Q_HYBRID: ABSTAIN_PHRASE, Q_RERANK: "It reranks [1]."}
+    saved = _run(tmp_path, monkeypatch, items, replies)
+    assert saved["metrics"]["abstention_rate"] == {"unindexed": 1.0, "unindexed_flagged": 0.0}
+    assert {r["qid"]: r["flagged"] for r in saved["per_question"]} == {"u1": False, "u2": True}
+
+
 def test_cli_eval_answers_writes_file(tmp_path, monkeypatch):
     items = [_item("a1", Q_BM25, "answerable", "d02")]
     cfg_path, out_dir = _env(tmp_path, monkeypatch, items, {Q_BM25: "[1]"})

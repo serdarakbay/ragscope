@@ -476,13 +476,15 @@ def answers_section(root: Path = RESULTS) -> list[str]:
             "## Cited answer generation (test split)",
             "",
             "| Generator | Model | Hit rate | Citation P | Citation R | Uncited | "
-            "Abstain (ans / unidx / trap) | Gen p50 / p95 (ms) |",
+            "Abstain (ans / unidx / trap / unidx flagged) | Gen p50 / p95 (ms) |",
             "|---|---|---|---|---|---|---|---|",
         ]
         for name, r in answer_runs.items():
             g, m = r["generator"], r["metrics"]
             ab = m["abstention_rate"]
-            ab_str = " / ".join(_num(ab.get(t)) for t in ("answerable", "unindexed", "trap"))
+            ab_str = " / ".join(
+                _num(ab.get(t)) for t in ("answerable", "unindexed", "trap", "unindexed_flagged")
+            )
             gen_lat = m.get("latency_ms", {}).get("generation")
             lat_str = f"{gen_lat['p50']:.1f} / {gen_lat['p95']:.1f}" if gen_lat else "–"
             blocks.append(
@@ -493,7 +495,9 @@ def answers_section(root: Path = RESULTS) -> list[str]:
         blocks += [
             "",
             "Generation latencies are cache-read time when served from the LLM disk cache; "
-            "only a cold run measures LLM latency.",
+            "only a cold run measures LLM latency. Unindexed questions that screening flagged "
+            "(an indexed paper may answer them) are kept apart: abstaining is not clearly right "
+            "there.",
             "",
         ]
 

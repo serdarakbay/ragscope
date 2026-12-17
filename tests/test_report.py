@@ -241,7 +241,12 @@ def fake_answers_tree(tmp_path: Path, *, with_labels: bool = True) -> Path:
                     "hit_rate": hit,
                     "citation_precision": prec,
                     "citation_recall": rec,
-                    "abstention_rate": {"answerable": 0.05, "trap": 0.55, "unindexed": 0.80},
+                    "abstention_rate": {
+                        "answerable": 0.05,
+                        "trap": 0.55,
+                        "unindexed": 0.80,
+                        "unindexed_flagged": 0.30,
+                    },
                     "uncited_rate": 0.02,
                     "latency_ms": {
                         "generation": {"p50": p50, "p95": p50 * 2},
@@ -454,6 +459,7 @@ def test_answers_section_full_tables(tmp_path):
     assert "0.0500 / 0.1400 / 0.2100 / 0.2900 / 0.5200" in text
     # Cited answers table (local vs Gemini)
     assert "| local | ollama:qwen3.5:4b | 0.8500 | 0.8200 | 0.7600 |" in text
+    assert "| 0.0500 / 0.8000 / 0.5500 / 0.3000 |" in text
     assert "| gemini | gemini:gemini-3.5-flash-lite | 0.8500 | 0.9000 | 0.8300 |" in text
     # Faithfulness + paired bootstrap CI (local vs gemini)
     delta, lo, hi = report.paired_bootstrap_ci(

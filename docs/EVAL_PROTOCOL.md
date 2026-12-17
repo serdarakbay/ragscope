@@ -42,8 +42,9 @@ is kept and marked `fallback`; fallbacks are counted and never scored.
 An `unindexed` question could still be answered by some other indexed paper. Each one is run
 through the serve pipeline (rewrite `none`), and the judge model (same Gemma) is asked, for
 each of the top 3 hits, whether that abstract answers the question (`SCREEN_PROMPT`, yes or
-no). One "yes" marks the item `flagged`. Flagged items stay in the set and in every metric;
-the report shows their count. Flagged count: **TBD**.
+no). One "yes" marks the item `flagged`. Flagged items stay in the set, but their abstention
+rate is reported apart (`unindexed_flagged`): abstaining is not clearly the right answer there.
+Flagged count: **TBD**.
 
 ### Leakage rule (`max_jaccard`)
 
@@ -78,7 +79,7 @@ local model (`qwen3.5:4b` on Ollama) and Gemini (`gemini-3.5-flash-lite`). An an
 | hit rate | answerable | gold doc is among the 5 sources |
 | citation recall | answerable | gold is cited and the answer does not abstain |
 | citation precision | answerable answers with a valid citation | share of cited docs that are gold |
-| abstention rate | each type | share of answers that abstain |
+| abstention rate | each type, flagged unindexed apart | share of answers that abstain |
 | uncited rate | all answers | neither abstains nor cites |
 
 Latency is recorded per answer. Local and Gemini latency are not comparable (local GPU vs

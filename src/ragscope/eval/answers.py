@@ -5,7 +5,9 @@ sources, as in /ask. Metrics (None when nothing can be measured):
   hit_rate            answerable: gold doc is among the sources
   citation_recall     answerable: 1 if gold is cited, else 0 (an abstaining answer counts as 0)
   citation_precision  answerable answers with a valid citation: share of cited docs that are gold
-  abstention_rate     share of answers that abstain, per question type
+  abstention_rate     share of answers that abstain, per question type; unindexed items that
+                      screening flagged (an indexed paper may answer them) are kept apart as
+                      `unindexed_flagged`
   uncited_rate        share of all answers that neither abstain nor cite
 """
 
@@ -27,10 +29,14 @@ def _mean(values: list[float]) -> float | None:
     return sum(values) / len(values) if values else None
 
 
+def _group(row: dict) -> str:
+    return f"{row['type']}_flagged" if row["flagged"] else row["type"]
+
+
 def _metrics(rows: list[dict]) -> dict:
     answerable = [r for r in rows if r["type"] == "answerable"]
     cited = [r for r in answerable if r["cited_doc_ids"]]
-    types = sorted({r["type"] for r in rows})
+    groups = sorted({_group(r) for r in rows})
     return {
         "hit_rate": _mean([r["gold"] in r["context"] for r in answerable]),
         "citation_recall": _mean(
@@ -43,7 +49,7 @@ def _metrics(rows: list[dict]) -> dict:
             ]
         ),
         "abstention_rate": {
-            t: _mean([r["abstained"] for r in rows if r["type"] == t]) for t in types
+            g: _mean([r["abstained"] for r in rows if _group(r) == g]) for g in groups
         },
         "uncited_rate": _mean([r["uncited"] for r in rows]),
     }
@@ -98,6 +104,7 @@ def run_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> P
                 "qid": item["qid"],
                 "type": item["type"],
                 "gold": item["gold"],
+                "flagged": item["flagged"],
                 "question": item["question"],
                 "context": context,
                 "answer": answer.text,

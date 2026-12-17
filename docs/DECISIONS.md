@@ -187,3 +187,7 @@ A short log of non-obvious choices and why. Newest last.
   compiler at start-up (`build-essential`, `python3.12-dev` in Ubuntu). Real-call check of the
   thinking switch: without `enable_thinking: false` the reply was 512 tokens of "thinking
   process" text in `content` (finish `length`); with it, a direct answer.
+- **Flagged unindexed questions are reported apart** (user choice, 2026-12-17). Screening marks an
+  unindexed question `flagged` when the judge says one of the top-3 indexed hits answers it. For
+  those, abstaining is not clearly right, so their abstention rate is `unindexed_flagged`, not
+  part of `unindexed`. They stay in the set and in every other metric.

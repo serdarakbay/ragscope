@@ -2,6 +2,7 @@ import json
 import zipfile
 from types import SimpleNamespace
 
+import pytest
 from typer.testing import CliRunner
 
 from ragscope.cli import app
@@ -88,6 +89,19 @@ def test_sample_unindexed_excludes_indexed_and_is_seeded(tmp_path):
     assert not ids & indexed and not ids & {"x1", "x2"}  # indexed and off-category excluded
     assert a[0]["url"] == "https://arxiv.org/abs/" + a[0]["id"]
     assert len(sample_unindexed(z, indexed, 50, seed=7)) == 7  # fewer matches than n
+
+
+def test_sample_unindexed_cache_skips_zip_scan(tmp_path):
+    z = _zip(tmp_path, [_rec(f"p{i}") for i in range(10)])
+    cache = tmp_path / "cache"
+    a = sample_unindexed(z, {"p0"}, 4, seed=7, cache_dir=cache)
+    assert len(list(cache.glob("*.json"))) == 1
+    z.unlink()  # a cache hit must not open the zip
+    assert sample_unindexed(z, {"p0"}, 4, seed=7, cache_dir=cache) == a
+    # other indexed set, n or seed -> different key -> rescan (zip gone, so it fails)
+    for args in [({"p1"}, 4, 7), ({"p0"}, 3, 7), ({"p0"}, 4, 8)]:
+        with pytest.raises(FileNotFoundError):
+            sample_unindexed(z, args[0], args[1], seed=args[2], cache_dir=cache)
 
 
 def test_token_jaccard_values():

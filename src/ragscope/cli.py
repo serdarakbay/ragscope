@@ -151,7 +151,9 @@ def build_answer_set_command(
     pipe_cfg = load_config(cfg.pipeline_config)
     dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
     pipeline = Pipeline(pipe_cfg, dataset)
-    unindexed = arxiv.sample_unindexed(source, set(dataset.docs), cfg.n_unindexed, cfg.seed)
+    unindexed = arxiv.sample_unindexed(
+        source, set(dataset.docs), cfg.n_unindexed, cfg.seed, cache_dir=pipe_cfg.cache_dir
+    )
     question_llm = make_client(load_llm_config(cfg.question_llm), pipe_cfg.cache_dir)
     judge_llm = make_client(load_llm_config(cfg.judge_llm), pipe_cfg.cache_dir)
     screen = answer_set.make_screen(pipeline, pipe_cfg, dataset, judge_llm, cfg.screen_top)

@@ -92,6 +92,11 @@ def _parse_hyde(text: str) -> str:
     cleaned = text.strip()
     if cleaned.startswith("```") and cleaned.endswith("```"):
         cleaned = cleaned.strip("`").strip()
+    # A leading "Here is a passage:" line would otherwise be embedded with the passage.
+    lines = cleaned.splitlines()
+    while len(lines) > 1 and (not lines[0].strip() or _is_preamble(lines[0].strip())):
+        lines.pop(0)
+    cleaned = "\n".join(lines).strip()
     if len(cleaned) >= 2 and cleaned[0] == cleaned[-1] and cleaned[0] in ('"', "'"):
         cleaned = cleaned[1:-1].strip()
     return cleaned

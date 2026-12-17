@@ -124,3 +124,22 @@ def test_bad_llm_response_falls_back(mode):
     assert res.queries == ["original query"]
     assert res.as_passage is False
     assert res.fallback is True
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "Here is a passage:\nBM25 saturates term frequency.",
+        "Sure, here's the abstract:\n\nBM25 saturates term frequency.",
+        "Abstract:\nBM25 saturates term frequency.",
+    ],
+)
+def test_hyde_drops_preamble_line(reply):
+    rw = rewrite_query(FakeLLM(lambda p, s: reply), "bm25", "hyde")
+    assert rw.queries == ["BM25 saturates term frequency."]
+    assert rw.fallback is False
+
+
+def test_hyde_keeps_passage_starting_with_here():
+    text = "Here we show that BM25 saturates term frequency."
+    assert rewrite_query(FakeLLM(lambda p, s: text), "bm25", "hyde").queries == [text]

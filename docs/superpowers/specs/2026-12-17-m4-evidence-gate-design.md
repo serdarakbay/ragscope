@@ -1,6 +1,6 @@
 # M4 — Evidence gate and run-to-run variance: design
 
-Status: draft for approval (2026-12-17). Brief: `RAGSCOPE_PROMPT.md` §2 (step 4), §6 (`/ask`),
+Status: approved by the owner (2026-12-17). Brief: `RAGSCOPE_PROMPT.md` §2 (step 4), §6 (`/ask`),
 §7.2, §7.4, §9 (M4). Builds on M3 (answer set, `/ask`, answer eval, judge); M4 runs start only
 after the M3 results are in.
 

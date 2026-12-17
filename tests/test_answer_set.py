@@ -208,3 +208,42 @@ def test_cli_writes_set_and_stats(tmp_path, monkeypatch):
     assert stats["prompt_version"] == "m3-v1" and stats["question_model"] == "fake"
     assert stats["flagged"] == 0 and stats["fallbacks"] == 0
     assert set(stats["jaccard"]) == {"min", "p25", "median", "p75", "max"}
+
+
+def _slow_llm(peak):
+    """Replies after a short wait and records the most calls in flight at once."""
+    import threading
+    import time
+
+    lock, live = threading.Lock(), [0]
+
+    def fn(prompt, system):
+        with lock:
+            live[0] += 1
+            peak[0] = max(peak[0], live[0])
+        time.sleep(0.02)
+        with lock:
+            live[0] -= 1
+        return f"Q about {prompt[-12:]}?"
+
+    return FakeLLM(fn)
+
+
+def test_parallel_build_matches_sequential_and_overlaps_calls():
+    seq_peak, par_peak = [0], [0]
+    seq = build_answer_set(_cfg(llm_workers=1), _dataset(), _unindexed(), _slow_llm(seq_peak), _no)
+    par = build_answer_set(_cfg(llm_workers=4), _dataset(), _unindexed(), _slow_llm(par_peak), _no)
+    assert par == seq  # same items, same order, same split
+    assert seq_peak[0] == 1
+    assert par_peak[0] > 1
+
+
+def test_parallel_screen_flags_same_questions():
+    items = build_answer_set(
+        _cfg(llm_workers=4),
+        _dataset(),
+        _unindexed(),
+        _slow_llm([0]),
+        lambda q: "1 beta" in q,  # only u1's abstract ends in "1 beta"
+    )
+    assert [i["qid"] for i in items if i["flagged"]] == ["unindexed-u1"]

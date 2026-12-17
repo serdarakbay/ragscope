@@ -2,6 +2,7 @@
 
 import json
 import os
+import threading
 import time
 from collections import deque
 from collections.abc import Callable
@@ -61,6 +62,8 @@ class GeminiClient:
         self._clock = clock
         self._sleep = sleep
         self._window: deque[tuple[float, int]] = deque()
+        # One client is shared by worker threads: throttle window, spend and budget file.
+        self._lock = threading.Lock()
         self.budget_file = budget_file
         self.tokens_used = self._load_spent()
         self.url = f"{_BASE_URL}/{self.model}:generateContent"
@@ -125,14 +128,15 @@ class GeminiClient:
         is_gemma = self.model.startswith("gemma-")
         user_text = f"{system}\n\n{prompt}" if (system and is_gemma) else prompt
         est_tokens = len(user_text) // 4 + self.max_tokens
-        if (
-            self.cfg.budget_tokens is not None
-            and self.tokens_used + est_tokens > self.cfg.budget_tokens
-        ):
-            raise BudgetExceeded(
-                f"Estimated {est_tokens} tokens would exceed "
-                f"budget_tokens={self.cfg.budget_tokens} (used {self.tokens_used})"
-            )
+        with self._lock:
+            if (
+                self.cfg.budget_tokens is not None
+                and self.tokens_used + est_tokens > self.cfg.budget_tokens
+            ):
+                raise BudgetExceeded(
+                    f"Estimated {est_tokens} tokens would exceed "
+                    f"budget_tokens={self.cfg.budget_tokens} (used {self.tokens_used})"
+                )
 
         payload: dict = {
             "contents": [{"role": "user", "parts": [{"text": user_text}]}],
@@ -152,7 +156,8 @@ class GeminiClient:
         headers = {"x-goog-api-key": self._api_key}
         start = self._clock()
         for attempt in range(len(_RETRY_WAITS) + 1):
-            self._throttle(est_tokens)
+            with self._lock:  # waits inside the lock: other threads must wait too
+                self._throttle(est_tokens)
             try:
                 data = post_json(self.url, payload, headers, self.cfg.timeout)
                 break
@@ -176,11 +181,12 @@ class GeminiClient:
         out_tok = int(usage.get("candidatesTokenCount") or 0) + int(
             usage.get("thoughtsTokenCount") or 0
         )
-        if data.get("usageMetadata"):
-            self.tokens_used += in_tok + out_tok
-        else:
-            self.tokens_used += est_tokens  # no usage reported: charge the estimate
-        self._save_spent()
+        with self._lock:
+            if data.get("usageMetadata"):
+                self.tokens_used += in_tok + out_tok
+            else:
+                self.tokens_used += est_tokens  # no usage reported: charge the estimate
+            self._save_spent()
         text = self._extract_text(data)
         return LLMResult(
             text=text,

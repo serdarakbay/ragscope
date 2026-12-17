@@ -142,6 +142,7 @@ class AnswerEvalConfig(BaseModel):
     max_jaccard: float | None = None  # applied by the runner after it is fixed on the dev slice
     k_context: int = 5
     screen_top: int = 3
+    llm_workers: int = 4  # concurrent question / screening calls in build-answer-set
     n_label_questions: int = 50
     n_label_claims: int = 150
     cross_check_n: int = 100

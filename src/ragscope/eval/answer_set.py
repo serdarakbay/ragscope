@@ -10,7 +10,9 @@ and `max_jaccard` is applied later by the answer runner.
 
 import random
 import re
+import threading
 from collections.abc import Callable
+from concurrent.futures import ThreadPoolExecutor
 
 from ragscope.config import AnswerEvalConfig, PipelineConfig
 from ragscope.data.dataset import Dataset
@@ -69,8 +71,11 @@ def _ask(llm: LLMClient, prompt_template: str, abstract: str) -> str:
 def make_screen(pipeline, cfg: PipelineConfig, dataset: Dataset, judge: LLMClient, top: int):
     """Return `screen(question) -> bool`: True when the judge says any top-`top` hit answers it."""
 
+    lock = threading.Lock()  # retrieval runs one query at a time; judge calls may overlap
+
     def screen(question: str) -> bool:
-        ranking = pipeline.run(question, cfg.retrieval, cfg.rerank, cfg.k).ranking
+        with lock:
+            ranking = pipeline.run(question, cfg.retrieval, cfg.rerank, cfg.k).ranking
         for doc_id in list(ranking)[:top]:
             prompt = SCREEN_PROMPT.format(question=question, abstract=dataset.docs[doc_id].text)
             try:
@@ -120,9 +125,18 @@ def build_answer_set(
         + [("trap", i, dataset.docs[i].text, TRAP_PROMPT) for i in drawn[cfg.n_answerable :]]
         + [("unindexed", p["id"], p["abstract"], QUESTION_PROMPT) for p in unindexed]
     )
+    # LLM calls overlap (cfg.llm_workers); results keep the seeded source order.
+    with ThreadPoolExecutor(max_workers=cfg.llm_workers) as pool:
+        questions = list(pool.map(lambda src: _ask(question_llm, src[3], src[2]), sources))
+        to_screen = [
+            q if kind == "unindexed" and q else ""
+            for (kind, *_), q in zip(sources, questions, strict=True)
+        ]
+        flags = list(pool.map(lambda q: bool(q) and screen(q), to_screen))
     items = []
-    for kind, source_id, text, prompt in sources:
-        question = _ask(question_llm, prompt, text)
+    for (kind, source_id, text, _), question, flagged in zip(
+        sources, questions, flags, strict=True
+    ):
         items.append(
             {
                 "qid": f"{kind}-{source_id}",
@@ -132,7 +146,7 @@ def build_answer_set(
                 "source_id": source_id,
                 "source_text": text,
                 "jaccard": token_jaccard(question, text),
-                "flagged": kind == "unindexed" and bool(question) and screen(question),
+                "flagged": flagged,
                 "fallback": not question,
             }
         )

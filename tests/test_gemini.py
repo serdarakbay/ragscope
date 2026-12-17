@@ -310,3 +310,16 @@ def test_dropped_connection_raises_after_all_retries(monkeypatch):
     with pytest.raises(LLMUnavailable, match="generativelanguage"):
         GeminiClient(cfg, "k", sleep=sleeps.append).generate("hi")
     assert sleeps == [2, 4, 8, 16, 32]
+
+
+def test_concurrent_calls_count_every_token(monkeypatch, tmp_path):
+    from concurrent.futures import ThreadPoolExecutor
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", lambda *a: _ok_resp(in_tok=7, out_tok=3))
+    cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it")
+    budget_file = tmp_path / "budget.json"
+    client = GeminiClient(cfg, "k", sleep=lambda s: None, budget_file=budget_file)
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        list(pool.map(lambda _: client.generate("hi"), range(200)))
+    assert client.tokens_used == 2000
+    assert json.loads(budget_file.read_text(encoding="utf-8"))["tokens_used"] == 2000

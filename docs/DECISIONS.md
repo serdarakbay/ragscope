@@ -178,3 +178,12 @@ A short log of non-obvious choices and why. Newest last.
   becomes `budget_tokens` = 394,000: 150 TL = 2.96 USD at 50.678 TL/USD (the 10 USD credit grant
   shows as 506.78 TL), priced as if every token were output at the 2027 rate (7.50 USD per 1M,
   thinking included). With 200–500 thinking tokens per verdict, 300 claims cost about 0.5–2.5 USD.
+- **vLLM 0.35.0 in WSL2 serves `cyankiwi/Qwen3.5-4B-AWQ-4bit`** as `qwen3.5-4b-awq` with
+  `--max-model-len 8192 --gpu-memory-utilization 0.65 --max-num-seqs 16
+  --limit-mm-per-prompt '{"image": 0, "video": 0}'`. 0.65 of 8 GiB leaves room for the server's
+  retrieval models and the desktop (whole GPU 5258 MiB used with vLLM idle). Qwen3.5 is a hybrid
+  (Mamba) model: the default 256 concurrent sequences needed more Mamba cache blocks than fit
+  (43), so `--max-num-seqs` is 16, above the benchmark's concurrency 8. Triton needs a C
+  compiler at start-up (`build-essential`, `python3.12-dev` in Ubuntu). Real-call check of the
+  thinking switch: without `enable_thinking: false` the reply was 512 tokens of "thinking
+  process" text in `content` (finish `length`); with it, a direct answer.

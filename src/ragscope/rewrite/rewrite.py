@@ -35,6 +35,8 @@ _LABEL_RE = re.compile(
 _PREAMBLE_RE = re.compile(
     r"^(?:sure|certainly|okay|ok|of course|here(?:'s|\s+is|\s+are))\b", flags=re.IGNORECASE
 )
+# 'search "query text"': the verb is not part of the query (only before a quote).
+_SEARCH_VERB_RE = re.compile(r"^search\s+(?=[\"'`])", flags=re.IGNORECASE)
 _LIST_ITEM_RE = re.compile(r"^\s*(?:\d+[.)]|[-*\u2022])\s+(.+?)\s*$")
 
 
@@ -51,6 +53,7 @@ class Rewrite:
 def _clean_line(text: str) -> str:
     line = text.strip()
     line = _LABEL_RE.sub("", line).strip()
+    line = _SEARCH_VERB_RE.sub("", line)
     if len(line) >= 2 and line[0] == line[-1] and line[0] in ('"', "'", "`"):
         line = line[1:-1].strip()
     return _LABEL_RE.sub("", line).strip()

@@ -143,3 +143,14 @@ def test_hyde_drops_preamble_line(reply):
 def test_hyde_keeps_passage_starting_with_here():
     text = "Here we show that BM25 saturates term frequency."
     assert rewrite_query(FakeLLM(lambda p, s: text), "bm25", "hyde").queries == [text]
+
+
+def test_rewrite_drops_search_verb_before_quoted_query():
+    reply = 'search "marmoset brain region homologous to Broca\'s area"'
+    rw = rewrite_query(FakeLLM(lambda p, s: reply), "q", "rewrite")
+    assert rw.queries == ["marmoset brain region homologous to Broca's area"]
+
+
+def test_rewrite_keeps_query_that_starts_with_search():
+    reply = "search engine ranking with BM25"
+    assert rewrite_query(FakeLLM(lambda p, s: reply), "q", "rewrite").queries == [reply]

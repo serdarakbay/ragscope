@@ -143,3 +143,26 @@ A short log of non-obvious choices and why. Newest last.
   417 ms for dense_encode and 686 ms for the first rerank (source:
   `results/arxiv/manual_checks.json`). The warm-up warms the model kernels; the Qdrant search may
   still be cold on the first request. It is not timed and not saved as a result.
+
+## M3 — Generation and rewriting (2026-12-17)
+
+- **Local model: `qwen3.5:4b`.** Two candidates were measured, `qwen3.5:4b` and `qwen3.5:9b`
+  (Ollama 0.40.22, `num_ctx` 8192, sizes from `/api/ps`). The VRAM rule is LLM + the server's
+  preloaded retrieval models + Windows desktop within 8188 MiB; the latter two take 2067 MiB
+  (M2). `qwen3.5:9b` takes 6091 MiB (751 MiB of it spilled to the CPU), 8158 MiB in all, and
+  fails. `qwen3.5:4b` takes 3209 MiB, 5276 MiB in all, and fits. The bake-off table is still
+  run for both and added here.
+- **Thinking is turned off on every backend.** Gemma 4 and Qwen3.5 think by default and the
+  reasoning used the whole `max_tokens` budget. Gemma gets `thinkingLevel: minimal`, Ollama
+  gets `reasoning_effort: "none"`, vLLM gets `chat_template_kwargs: {"enable_thinking": false}`.
+  An empty reply is an error (`LLMBadResponse`), never an answer.
+- **Rewrite prompts frozen as `m3-v1`, unchanged.** On 30 seeded BEIR dev queries (10 per set)
+  `qwen3.5:4b` parsed in every mode (compliance 1.0 for rewrite, multi_query and HyDE).
+- **The LLM cache is keyed by backend and model**, so Ollama and vLLM outputs are never mixed;
+  measured runs are generated on the measured backend.
+- **Leakage threshold rule (written before any test answer exists): Tukey's upper fence.**
+  `max_jaccard` = Q3 + 1.5 × IQR of the question–abstract token Jaccard over the parsed
+  (non-fallback) items of the dev slice, all item types, quartiles by `numpy.percentile`
+  (linear), rounded to 4 decimals. Test items above it are dropped by the answer runner. The
+  rule only removes outliers, so with no copying nothing is dropped; a fixed cut such as 0.5
+  was rejected as arbitrary.

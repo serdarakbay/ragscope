@@ -213,3 +213,14 @@ def test_make_client_wraps_cache_when_dir_given(tmp_path):
     cfg = LLMConfig(backend="ollama", model="qwen3:4b")
     assert isinstance(make_client(cfg, None), OpenAICompatClient)
     assert isinstance(make_client(cfg, tmp_path), CachedClient)
+
+
+def test_openai_compat_empty_content_is_bad_response(monkeypatch):
+    from ragscope.llm import LLMBadResponse
+
+    # Thinking left on: the reasoning used every token and content came back empty.
+    data = {"choices": [{"message": {"content": ""}, "finish_reason": "length"}], "usage": {}}
+    monkeypatch.setattr("ragscope.llm.openai_compat.post_json", lambda *a: data)
+    client = OpenAICompatClient(LLMConfig(backend="ollama", model="m1"))
+    with pytest.raises(LLMBadResponse, match="length"):
+        client.generate("hi")

@@ -82,7 +82,9 @@ def dev_queries(seed: int = SEED) -> list[str]:
 
 
 def answer_metrics(rows: list[dict], dataset, judge: LLMClient, seed: int) -> dict:
-    answered = [r for r in rows if not r["abstained"] and r["answer"].strip()]
+    # An empty answer (blocked or failed generation) counts against citation validity.
+    attempted = [r for r in rows if not r["abstained"]]
+    answered = [r for r in attempted if r["answer"].strip()]
     valid = [r for r in answered if r["cited_doc_ids"] and not r["invalid_citations"]]
     types = sorted({r["type"] for r in rows})
     abstention = {
@@ -107,7 +109,8 @@ def answer_metrics(rows: list[dict], dataset, judge: LLMClient, seed: int) -> di
             scores.append(faithfulness(known))
     return {
         "n": len(rows),
-        "valid_citation_rate": len(valid) / len(answered) if answered else None,
+        "n_empty": len(attempted) - len(answered),
+        "valid_citation_rate": len(valid) / len(attempted) if attempted else None,
         "abstention_rate": abstention,
         "faithfulness": sum(scores) / len(scores) if scores else None,
         "n_scored": len(scores),

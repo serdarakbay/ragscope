@@ -48,6 +48,10 @@ class OpenAICompatClient:
             text = data["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError, TypeError) as exc:
             raise LLMBadResponse(f"{self.model} at {self.url} returned no message content") from exc
+        if not text.strip():
+            # e.g. thinking left on: the reasoning used every token (finish_reason "length").
+            reason = data["choices"][0].get("finish_reason")
+            raise LLMBadResponse(f"{self.model} returned empty content (finish_reason={reason})")
         usage = data.get("usage") or {}
         return LLMResult(
             text=text,

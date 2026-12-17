@@ -2,6 +2,7 @@
 
 import importlib.util
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -37,7 +38,7 @@ def test_bench_metrics_from_fake_clients():
     assert m["throughput_tok_s"] == 8.0
     assert m["latency_ms"] == {"p50": pytest.approx(100.0), "p95": pytest.approx(100.0)}
     assert bench.bench_metrics(b_results, 1.0)["latency_ms"]["p95"] == pytest.approx(300.0)
-    assert bench.exact_agreement(a_results, b_results) == 0.75
+    assert bench.exact_agreement([r.text for r in a_results], [r.text for r in b_results]) == 0.75
     assert len(bench.PROMPTS) == 50 and len(set(bench.PROMPTS)) == 50
 
 
@@ -73,3 +74,34 @@ def test_bakeoff_compliance_counts():
     assert bakeoff.tokens_per_second(llm.results) == pytest.approx(
         sum(r.output_tokens for r in llm.results) / (8 * 0.01)
     )
+
+
+def test_bakeoff_empty_answers_count_against_valid_citation():
+    rows = [
+        {"qid": "a", "type": "answerable", "answer": "Yes [1].", "context": ["d1"],
+         "cited_doc_ids": ["d1"], "invalid_citations": [], "abstained": False},
+        {"qid": "b", "type": "answerable", "answer": "", "context": ["d1"],
+         "cited_doc_ids": [], "invalid_citations": [], "abstained": False},
+        {"qid": "c", "type": "answerable", "answer": "Not enough evidence.", "context": ["d1"],
+         "cited_doc_ids": [], "invalid_citations": [], "abstained": True},
+    ]  # fmt: skip
+    doc = SimpleNamespace(title="T", text="Yes.")
+    dataset = SimpleNamespace(docs={"d1": doc})
+    judge = FakeLLM(lambda p, s: "unparseable")  # verdicts None: faithfulness unscored
+    m = bakeoff.answer_metrics(rows, dataset=dataset, judge=judge, seed=0)
+    assert m["n_empty"] == 1
+    assert m["valid_citation_rate"] == 0.5  # 1 valid of 2 non-abstained (empty counts)
+
+
+def _bench_record(backend, texts):
+    return {"backend": backend, "model": "m", "by_concurrency": {}, "outputs_c1": texts}
+
+
+def test_bench_combines_separate_backend_runs(tmp_path):
+    bench.write_backend(tmp_path, _bench_record("ollama", ["a", "b"]))
+    assert bench.combine(tmp_path) is None  # one backend: nothing to compare yet
+    bench.write_backend(tmp_path, _bench_record("vllm", ["a", "c"]))
+    result = bench.combine(tmp_path)
+    assert [b["backend"] for b in result["backends"]] == ["ollama", "vllm"]
+    assert result["exact_agreement"] == 0.5
+    assert "outputs_c1" not in result["backends"][0]

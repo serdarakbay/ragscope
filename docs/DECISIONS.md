@@ -166,3 +166,9 @@ A short log of non-obvious choices and why. Newest last.
   (linear), rounded to 4 decimals. Test items above it are dropped by the answer runner. The
   rule only removes outliers, so with no copying nothing is dropped; a fixed cut such as 0.5
   was rejected as arbitrary.
+- **NLI model: `MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli`** (MIT, 870 MB). It
+  checks the Gemma claim judge without an LLM. Chosen over the base model
+  `DeBERTa-v3-base-mnli-fever-anli` for the hard cases our claims look like: on ANLI round 3
+  (adversarial) the model cards report 0.640 vs 0.495; on MNLI mismatched the two are close
+  (0.908 vs 0.903). The label column is found by name (`entailment`), so the label order does
+  not matter.

@@ -6,3 +6,5 @@ generators:
   local: configs/llm/ollama.yaml
   gemini: configs/llm/gemini-flash-lite.yaml
 cross_check_llm: configs/llm/gemini-cross-check.yaml
+# NLI check of the claim judge (chosen 2026-12-17; ANLI r3 accuracy 0.640 vs 0.495 for the base model).
+nli_model: MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli

@@ -41,7 +41,7 @@ class RerankConfig(BaseModel):
 
 _DEFAULT_LLM_URLS = {
     "ollama": "http://localhost:11434/v1",
-    "vllm": "http://localhost:8000/v1",
+    "vllm": "http://localhost:8001/v1",  # 8000 is ragscope serve
 }
 
 

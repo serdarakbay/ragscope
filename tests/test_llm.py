@@ -224,3 +224,9 @@ def test_openai_compat_empty_content_is_bad_response(monkeypatch):
     client = OpenAICompatClient(LLMConfig(backend="ollama", model="m1"))
     with pytest.raises(LLMBadResponse, match="length"):
         client.generate("hi")
+
+
+def test_default_urls_keep_vllm_off_the_api_port():
+    # `ragscope serve` listens on 8000, so vLLM's default must be another port.
+    assert LLMConfig(backend="vllm", model="m").base_url == "http://localhost:8001/v1"
+    assert LLMConfig(backend="ollama", model="m").base_url == "http://localhost:11434/v1"

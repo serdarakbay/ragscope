@@ -125,8 +125,6 @@ $body = '{"query": "How does HyDE change dense retrieval?", "rewrite": "none", "
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType 'application/json' -Body $body
 ```
 
-vLLM also listens on port 8000 by default; when it runs, start `serve` with `--port 8080`.
-
 ## Hardware
 
 Windows 11 laptop, NVIDIA RTX 4060 Laptop GPU (8 GB VRAM). Retrieval and `/ask` run locally; no paid API

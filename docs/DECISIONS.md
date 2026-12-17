@@ -180,7 +180,8 @@ A short log of non-obvious choices and why. Newest last.
   thinking included). With 200–500 thinking tokens per verdict, 300 claims cost about 0.5–2.5 USD.
 - **vLLM 0.35.0 in WSL2 serves `cyankiwi/Qwen3.5-4B-AWQ-4bit`** as `qwen3.5-4b-awq` with
   `--max-model-len 8192 --gpu-memory-utilization 0.65 --max-num-seqs 16
-  --limit-mm-per-prompt '{"image": 0, "video": 0}'`. 0.65 of 8 GiB leaves room for the server's
+  --limit-mm-per-prompt '{"image": 0, "video": 0}' --port 8001` (8000 is `ragscope serve`, so
+  both can run together). 0.65 of 8 GiB leaves room for the server's
   retrieval models and the desktop (whole GPU 5258 MiB used with vLLM idle). Qwen3.5 is a hybrid
   (Mamba) model: the default 256 concurrent sequences needed more Mamba cache blocks than fit
   (43), so `--max-num-seqs` is 16, above the benchmark's concurrency 8. Triton needs a C

@@ -282,7 +282,7 @@ def rewrite_section(dataset: str, root: Path = RESULTS) -> list[str]:
         "",
         "Rewrite latency and fallbacks:",
         "",
-        "| Config | Mode | Rewrite p50 / p95 (ms) | Fallbacks |",
+        "| Config | Mode | Rewrite p50 / p95 (ms, as generated) | Fallbacks |",
         "|---|---|---|---|",
     ]
     for r in rows:
@@ -293,8 +293,10 @@ def rewrite_section(dataset: str, root: Path = RESULTS) -> list[str]:
         )
     lines += [
         "",
-        "These latencies are cache-read time when the run was served from the LLM disk cache; "
-        "only a cold run measures LLM latency.",
+        "Rewrite latency is the time stored when each rewrite was generated; a cache hit "
+        "returns it unchanged. The ablation rewrites were generated 8 at a time on vLLM "
+        "(`scripts/prefill_rewrites.py`), so these are concurrency-8 latencies; the "
+        "concurrency-1 rewrite latency is in docs/DECISIONS.md (M3).",
         "",
     ]
     return lines
@@ -494,8 +496,8 @@ def answers_section(root: Path = RESULTS) -> list[str]:
             )
         blocks += [
             "",
-            "Generation latencies are cache-read time when served from the LLM disk cache; "
-            "only a cold run measures LLM latency. Unindexed questions that screening flagged "
+            "Generation latency is the time stored when each answer was generated; a cache hit "
+            "returns it unchanged. Unindexed questions that screening flagged "
             "(an indexed paper may answer them) are kept apart: abstaining is not clearly right "
             "there.",
             "",

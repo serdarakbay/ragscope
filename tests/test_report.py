@@ -185,6 +185,12 @@ def test_exploratory_holm_over_twenty_four(tmp_path):
     assert [r.split("|")[-2].strip() for r in rows] == expected
 
 
+def test_rewrite_latency_marked_as_generated_concurrently(tmp_path):
+    text = "\n".join(report.rewrite_section("scifact", rewrite_tree(tmp_path, ALL_CONFIGS)))
+    assert "Rewrite p50 / p95 (ms, as generated)" in text
+    assert "concurrency-8 latencies" in text and "cache-read" not in text
+
+
 def test_no_rewrite_results_no_section(tmp_path):
     folder = tmp_path / "scifact" / "test"
     write(folder / "bm25.json", run_file({"q1": 0.5}))

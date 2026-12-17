@@ -413,8 +413,23 @@ hızlıdır; Ollama kurulumu kolaydır. İkisi aynı anda 8 GB'a sığmaz ve bir
 VRAM ölçümüne karışırdı; bu yüzden benchmark her çalıştırmada tek backend ölçer. LLM cache
 anahtarında backend ve model vardır, yani iki backend'in çıktıları asla karışmaz.
 
-**Sayılar:** Ollama'da qwen3.5:4b ~17,4 token/s (BEIR dev rewrite denemesi). vLLM sayıları
-benchmark'tan sonra.
+**Sayılar:** Serving benchmark (`results/llm/serving_bench.json`, 50 prompt, qwen3.5:4b):
+
+| Backend | Eşzamanlılık | token/s | p50 / p95 (ms) | Peak VRAM (tüm GPU) |
+|---|---|---|---|---|
+| vLLM (AWQ) | 1 | 23,01 | 5882 / 9193 | 5260 MiB |
+| vLLM (AWQ) | 8 | 133,06 | 7483 / 10463 | 5310 MiB |
+| Ollama (GGUF Q4_K_M) | 1 | 23,07 | 5637 / 8499 | 4374 MiB |
+| Ollama (GGUF Q4_K_M) | 8 | 30,1 | 30327 / 58374 | 4374 MiB |
+
+Tek istekte iki backend aynı hızda. 8 eşzamanlı istekte vLLM 5,8 kat daha fazla token üretiyor,
+Ollama ise neredeyse hiç hızlanmıyor ve istekler kuyrukta bekliyor (p50 5,4 kat artıyor).
+Ollama'nın paralel istek ayarı (`OLLAMA_NUM_PARALLEL`) kontrol edilmedi; farkın bir kısmı o
+ayardan gelebilir. Birebir aynı çıktı oranı 0,00: iki taraf da mantıklı cevap veriyor ama
+kelimeler farklı (karakter benzerliği medyanı 0,14). VRAM değerleri tüm GPU'dur, arkada
+çalışan ~615 MiB (answer set + masaüstü) dahil; vLLM ayrıca `--gpu-memory-utilization 0.65`
+ile belleği peşin ayırır. Bu fark yüzünden ablation rewrite'ları vLLM'de 8 paralel istekle
+üretildi (sırayla ~3,7 saat sürecekti; ölçülen süre ablation bitince eklenecek).
 
 **Mülakat soruları:**
 1. *vLLM neden daha hızlı?*

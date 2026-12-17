@@ -1,0 +1,56 @@
+{
+ "config": {
+  "name": "bm25",
+  "dataset": "arxiv",
+  "split": "test",
+  "seed": 42,
+  "k": 100,
+  "qdrant_url": "http://localhost:6333",
+  "results_dir": "results",
+  "cache_dir": "cache",
+  "retrieval": {
+   "method": "bm25",
+   "dense_model": null,
+   "fusion": "rrf",
+   "rrf_k": 60,
+   "dense_weight": 0.5,
+   "candidates": 100,
+   "bm25_cache": true
+  },
+  "rerank": {
+   "model": null,
+   "top_n": 50
+  }
+ },
+ "dataset": {
+  "name": "arxiv",
+  "split": "test",
+  "n_docs": 200000,
+  "n_queries": 200
+ },
+ "latency_ms": {
+  "bm25": {
+   "p50": 1.3866499939467758,
+   "p95": 8.227394994173663
+  },
+  "total": {
+   "p50": 1.3866499939467758,
+   "p95": 8.227394994173663
+  }
+ },
+ "index_seconds": {
+  "bm25_index": null
+ },
+ "environment": {
+  "python": "3.11.9",
+  "torch": "2.15.0+cu134",
+  "sentence-transformers": "6.3.0",
+  "bm25s": "0.3.17",
+  "qdrant-client": "1.20.1",
+  "ir-measures": "0.4.3",
+  "gpu": "NVIDIA GeForce RTX 4060 Laptop GPU",
+  "git_commit": "a312241",
+  "git_dirty": false
+ },
+ "finished_at": "2026-12-15T16:28:02+00:00"
+}

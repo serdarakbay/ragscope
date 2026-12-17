@@ -21,6 +21,7 @@ class RetrievalConfig(BaseModel):
     rrf_k: int = 60
     dense_weight: float = Field(0.5, ge=0.0, le=1.0)  # weighted fusion; BM25 gets 1 - this
     candidates: int = 100  # docs taken from each retriever before fusion/rerank
+    bm25_cache: bool = False  # keep the BM25 index on disk between runs
 
     @model_validator(mode="after")
     def _dense_needs_model(self):

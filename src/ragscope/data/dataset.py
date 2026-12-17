@@ -1,8 +1,9 @@
 """One in-memory shape for every retrieval dataset (fixture now, BEIR via ir_datasets in M1)."""
 
 import csv
+import hashlib
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 
@@ -30,6 +31,19 @@ class Dataset:
     docs: dict[str, Doc]
     queries: dict[str, Query]
     qrels: dict[str, dict[str, int]]  # query id -> {doc id: relevance}
+    meta: dict[str, dict] = field(default_factory=dict)  # doc id -> display metadata (arXiv)
+
+
+def corpus_fingerprint(docs: dict[str, Doc]) -> str:
+    """SHA-256 over every doc's id, title and text, in order.
+
+    It changes when a doc is added, removed, reordered or edited, so caches and Qdrant
+    collections keyed on it can never serve a different corpus of the same size.
+    """
+    h = hashlib.sha256()
+    for d in docs.values():
+        h.update(f"{d.id}\x00{d.title}\x00{d.text}\x00".encode())
+    return h.hexdigest()
 
 
 def load_beir_dir(path: str | Path, name: str) -> Dataset:

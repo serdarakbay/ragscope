@@ -1,73 +1,151 @@
-"""The retrieval pipeline a config describes: BM25 and/or dense -> fusion -> optional rerank.
+"""The retrieval pipeline: BM25 and/or dense -> fusion -> optional rerank.
 
-`search` handles one query at a time so every stage gets an honest per-query latency.
+`Pipeline` loads its components once: what the config uses, or with `preload_all=True` BM25,
+every dense model and every reranker (the API server picks among them per request).
+`run` handles one query with per-call settings and returns the ranking, per-stage seconds and,
+if asked, a trace of each stage's top docs. `search` is `run` with the config's own settings
+(what the M1 eval runner calls). One query at a time, so every stage gets an honest latency.
 """
 
 import time
+from dataclasses import dataclass, field
 
-from ragscope.config import PipelineConfig
+from ragscope.config import PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.beir import dataset_name
-from ragscope.data.dataset import Dataset
+from ragscope.data.dataset import Dataset, corpus_fingerprint
+from ragscope.rerank.cross_encoder import RERANK_MODELS, CrossEncoderReranker
+from ragscope.retrieve.bm25 import BM25Retriever, load_or_build_bm25
+from ragscope.retrieve.dense import (
+    DENSE_MODELS,
+    DenseEncoder,
+    QdrantIndex,
+    encode_corpus_cached,
+    model_slug,
+)
 from ragscope.retrieve.hybrid import rrf, weighted
 
 
+@dataclass
+class SearchResult:
+    ranking: dict[str, float]  # final ranking, best first, cut to k
+    timings: dict[str, float]  # seconds per stage, then "total"
+    stages: dict[str, list[tuple[str, float]]] = field(default_factory=dict)  # trace
+    rerank_moves: list[dict] = field(default_factory=list)  # {"doc_id", "before", "after"}
+
+
 class Pipeline:
-    def __init__(self, cfg: PipelineConfig, dataset: Dataset):
+    def __init__(self, cfg: PipelineConfig, dataset: Dataset, *, preload_all: bool = False):
         self.cfg = cfg
         self.docs = dataset.docs
-        self.index_seconds: dict[str, float | None] = {}
-        r = cfg.retrieval
-        self.bm25 = self.encoder = self.index = self.reranker = None
+        self.meta = dataset.meta
+        self.index_seconds: dict[str, float | None] = {}  # None = loaded from cache
+        self.bm25: BM25Retriever | None = None
+        self.encoders: dict[str, DenseEncoder] = {}
+        self.indexes: dict[str, QdrantIndex] = {}
+        self.rerankers: dict[str, CrossEncoderReranker] = {}
+        r, name = cfg.retrieval, dataset_name(cfg.dataset)
+        # Caches and Qdrant collections are keyed on the exact corpus (hashed once here).
+        self.fingerprint = corpus_fingerprint(dataset.docs)
 
-        if r.method in ("bm25", "hybrid"):
-            from ragscope.retrieve.bm25 import BM25Retriever
-
-            start = time.perf_counter()
-            self.bm25 = BM25Retriever(dataset.docs)
-            self.index_seconds["bm25_index"] = time.perf_counter() - start
-
-        if r.method in ("dense", "hybrid"):
-            from ragscope.retrieve.dense import (
-                DenseEncoder,
-                QdrantIndex,
-                encode_corpus_cached,
-                model_slug,
+        if preload_all or r.method in ("bm25", "hybrid"):
+            bm25_dir = cfg.cache_dir / "bm25" / name if r.bm25_cache else None
+            self.bm25, self.index_seconds["bm25_index"] = load_or_build_bm25(
+                dataset.docs, bm25_dir, self.fingerprint
             )
 
-            name = dataset_name(cfg.dataset)
-            self.encoder = DenseEncoder(r.dense_model)
+        # The config's own models always load; preload_all adds every known one.
+        dense_models = [r.dense_model] if r.method in ("dense", "hybrid") else []
+        rerank_models = [cfg.rerank.model] if cfg.rerank.model else []
+        if preload_all:
+            dense_models = list(dict.fromkeys(DENSE_MODELS + dense_models))
+            rerank_models = list(dict.fromkeys(RERANK_MODELS + rerank_models))
+        for model in dense_models:
+            self._load_dense(model, dataset, name, several=len(dense_models) > 1)
+        for model in rerank_models:
+            self.rerankers[model] = CrossEncoderReranker(model)
+
+    def _load_dense(self, model: str, dataset: Dataset, name: str, several: bool) -> None:
+        """Load the encoder; encode the corpus and fill Qdrant only if the collection was not
+        already built from this exact corpus (then the cached embeddings are not even read)."""
+        suffix = f"[{model_slug(model)}]" if several else ""  # one model: M1 key names
+        encoder = DenseEncoder(model)
+        index = QdrantIndex(self.cfg.qdrant_url, f"{name}__{model_slug(model)}")
+        if index.matches(self.fingerprint, len(dataset.docs)):
+            index.wait_until_indexed(confirmations=1)
+            enc_s = upload_s = None
+        else:
             ids, emb, enc_s = encode_corpus_cached(
-                self.encoder, dataset.docs, cfg.cache_dir / "embeddings" / name
+                encoder, dataset.docs, self.cfg.cache_dir / "embeddings" / name, self.fingerprint
             )
-            self.index_seconds["corpus_encode"] = enc_s  # None = loaded from cache
-            self.index = QdrantIndex(cfg.qdrant_url, f"{name}__{model_slug(r.dense_model)}")
-            self.index_seconds["qdrant_upload"] = self.index.ensure(ids, emb)
+            payloads = [dataset.meta[i] for i in ids] if dataset.meta else None
+            upload_s = index.ensure(ids, emb, self.fingerprint, payloads)
+        self.index_seconds["corpus_encode" + suffix] = enc_s
+        self.index_seconds["qdrant_upload" + suffix] = upload_s
+        self.encoders[model] = encoder
+        self.indexes[model] = index
 
-        if cfg.rerank.model:
-            from ragscope.rerank.cross_encoder import CrossEncoderReranker
+    def check_loaded(self, r: RetrievalConfig, rerank: RerankConfig) -> None:
+        """Raise ValueError, naming what is loaded, if the settings need a missing component."""
+        if r.method != "dense" and self.bm25 is None:
+            raise ValueError(f"BM25 not loaded; loaded dense models: {list(self.encoders)}")
+        if r.method != "bm25" and r.dense_model not in self.encoders:
+            raise ValueError(
+                f"dense model {r.dense_model!r} not loaded; loaded: {list(self.encoders)}"
+            )
+        if rerank.model and rerank.model not in self.rerankers:
+            raise ValueError(
+                f"reranker {rerank.model!r} not loaded; loaded: {list(self.rerankers)}"
+            )
 
-            self.reranker = CrossEncoderReranker(cfg.rerank.model)
+    def warm_up(self) -> None:
+        """Run one throwaway query through every loaded encoder and reranker (cold CUDA kernels).
 
-    def search(self, query: str) -> tuple[dict[str, float], dict[str, float]]:
-        """Return (ranking best first, truncated to cfg.k; seconds per stage)."""
-        r, timings, rankings = self.cfg.retrieval, {}, []
+        Nothing is timed or saved. It warms the model kernels only;
+        the Qdrant search may still be cold.
+        """
+        for encoder in self.encoders.values():
+            encoder.encode_queries(["warm up"])
+        ranking = {doc_id: 0.0 for doc_id in list(self.docs)[:2]}
+        for reranker in self.rerankers.values():
+            reranker.rerank("warm up", ranking, self.docs, top_n=len(ranking))
 
-        if self.bm25 is not None:
+    def run(
+        self,
+        query: str,
+        retrieval: RetrievalConfig,
+        rerank: RerankConfig,
+        k: int,
+        trace_depth: int = 0,
+    ) -> SearchResult:
+        """Run one query. `stages` holds the top `trace_depth` docs of each stage that ran."""
+        self.check_loaded(retrieval, rerank)
+        r = retrieval
+        timings: dict[str, float] = {}
+        stages: dict[str, list[tuple[str, float]]] = {}
+        bm25_ranking: dict[str, float] = {}
+        dense_ranking: dict[str, float] = {}
+
+        def trace(stage: str, ranking: dict[str, float], depth: int = trace_depth) -> None:
+            if depth > 0:
+                stages[stage] = list(ranking.items())[:depth]
+
+        if r.method != "dense":
             start = time.perf_counter()
-            rankings.append(self.bm25.search(query, r.candidates))
+            bm25_ranking = self.bm25.search(query, r.candidates)
             timings["bm25"] = time.perf_counter() - start
+            trace("bm25", bm25_ranking)
 
-        if self.encoder is not None:
+        if r.method != "bm25":
             start = time.perf_counter()
-            vec = self.encoder.encode_queries([query])[0]
+            vec = self.encoders[r.dense_model].encode_queries([query])[0]
             timings["dense_encode"] = time.perf_counter() - start
             start = time.perf_counter()
-            rankings.append(self.index.search(vec, r.candidates))
+            dense_ranking = self.indexes[r.dense_model].search(vec, r.candidates)
             timings["dense_search"] = time.perf_counter() - start
+            trace("dense", dense_ranking)
 
         if r.method == "hybrid":
             start = time.perf_counter()
-            bm25_ranking, dense_ranking = rankings
             if r.fusion == "rrf":
                 ranking = rrf([bm25_ranking, dense_ranking], k=r.rrf_k)
             else:
@@ -75,13 +153,31 @@ class Pipeline:
                     [bm25_ranking, dense_ranking], weights=[1 - r.dense_weight, r.dense_weight]
                 )
             timings["fusion"] = time.perf_counter() - start
+            trace("fused", ranking)
         else:
-            ranking = rankings[0]
+            ranking = bm25_ranking if r.method == "bm25" else dense_ranking
 
-        if self.reranker is not None:
+        before_rerank = None
+        if rerank.model:
+            before_rerank = ranking
             start = time.perf_counter()
-            ranking = self.reranker.rerank(query, ranking, self.docs, self.cfg.rerank.top_n)
+            ranking = self.rerankers[rerank.model].rerank(query, ranking, self.docs, rerank.top_n)
             timings["rerank"] = time.perf_counter() - start
+            # Only the top_n carry cross-encoder scores; the tail below has placeholder scores.
+            trace("reranked", ranking, depth=min(trace_depth, rerank.top_n))
 
         timings["total"] = sum(timings.values())
-        return dict(list(ranking.items())[: self.cfg.k]), timings
+        top = dict(list(ranking.items())[:k])
+        moves = []
+        if before_rerank is not None:
+            rank_before = {doc_id: i for i, doc_id in enumerate(before_rerank, start=1)}
+            moves = [
+                {"doc_id": doc_id, "before": rank_before[doc_id], "after": i}
+                for i, doc_id in enumerate(top, start=1)
+            ]
+        return SearchResult(top, timings, stages, moves)
+
+    def search(self, query: str) -> tuple[dict[str, float], dict[str, float]]:
+        """Return (ranking best first, truncated to cfg.k; seconds per stage)."""
+        res = self.run(query, self.cfg.retrieval, self.cfg.rerank, self.cfg.k)
+        return res.ranking, res.timings

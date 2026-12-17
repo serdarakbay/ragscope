@@ -16,29 +16,20 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
+from ragscope.eval import CONFIG_ORDER  # noqa: E402
 from ragscope.eval.stats import holm, paired_bootstrap_ci, paired_randomization_test  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 RESULTS, DOCS = ROOT / "results", ROOT / "docs"
 DATASETS = {"scifact": "SciFact", "nfcorpus": "NFCorpus", "fiqa": "FiQA-2018"}
-ORDER = [
-    "bm25",
-    "dense_bge-small",
-    "dense_e5-base",
-    "dense_bge-base",
-    "hybrid_rrf",
-    "hybrid_weighted",
-    "hybrid_rrf_rerank_minilm-l6",
-    "hybrid_rrf_rerank_bge-reranker-base",
-]
 PRIMARY, N_RESAMPLES, SEED = "nDCG@10", 10_000, 42
 
 
 def load(dataset: str, split: str) -> dict[str, dict]:
     folder = RESULTS / dataset / split
     runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
-    return {name: runs[name] for name in ORDER if name in runs} | {
-        n: r for n, r in runs.items() if n not in ORDER
+    return {name: runs[name] for name in CONFIG_ORDER if name in runs} | {
+        n: r for n, r in runs.items() if n not in CONFIG_ORDER
     }
 
 
@@ -130,6 +121,73 @@ def dev_section(dataset: str) -> list[str]:
     return lines + [""]
 
 
+def seconds(index_seconds: dict, prefix: str) -> str:
+    """Seconds spent in a stage (summed over models). `cached` = reused, never timed."""
+    values = [v for key, v in index_seconds.items() if key.split("[")[0] == prefix]
+    if not values:
+        return "–"
+    return "cached" if None in values else f"{sum(values):.1f}"
+
+
+def runs_in_order(folder: Path) -> dict[str, dict]:
+    """Result files in a folder, in CONFIG_ORDER."""
+    runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+    return {name: runs[name] for name in CONFIG_ORDER if name in runs}
+
+
+def latency_table(runs: dict[str, dict]) -> list[str]:
+    stages = ["bm25", "dense_encode", "dense_search", "fusion", "rerank", "total"]
+    lines = ["| Config | " + " | ".join(stages) + " |", "|---|" + "---|" * len(stages)]
+    for name, r in runs.items():
+        lat = r["latency_ms"]
+        cells = [f"{lat[s]['p50']:.1f} / {lat[s]['p95']:.1f}" if s in lat else "–" for s in stages]
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    return lines + [""]
+
+
+def arxiv_section(root: Path = RESULTS) -> list[str]:
+    """M2 tables from results/arxiv: corpus, indexing time, per-stage latency. [] if missing."""
+    folder = root / "arxiv"
+    if not folder.is_dir():
+        return []
+    lines = ["# M2 — arXiv demo corpus", ""]
+    if (folder / "ingest.json").exists():
+        ingest = json.loads((folder / "ingest.json").read_text(encoding="utf-8"))
+        lines += [
+            "| | |",
+            "|---|---|",
+            f"| Records scanned | {ingest['n_scanned']} |",
+            f"| Matching papers (cs.CL, cs.LG, cs.AI, cs.IR) | {ingest['n_matched']} |",
+            f"| Papers kept | {ingest['n_kept']} |",
+            f"| Date range (v1) | {ingest['date_min']} to {ingest['date_max']} |",
+            f"| Latency queries | {ingest['n_queries']} |",
+            "",
+        ]
+    lines += [
+        "## Indexing time (seconds)",
+        "",
+        "`cached` = the stage was reused, so no time was measured.",
+        "",
+        "| Config | BM25 build | Encode corpus | Upload + HNSW |",
+        "|---|---|---|---|",
+    ]
+    for name, r in runs_in_order(folder / "index").items():
+        t = r["index_seconds"]
+        cells = [seconds(t, s) for s in ("bm25_index", "corpus_encode", "qdrant_upload")]
+        lines.append(f"| {name} | " + " | ".join(cells) + " |")
+    lines += ["", "## Query latency, p50 / p95 (ms)", ""]
+    lines += latency_table(runs_in_order(folder / "test"))
+    cold = runs_in_order(folder / "cold")
+    if cold:
+        lines += [
+            "Same table for the first pass right after indexing (cold Qdrant/OS cache). "
+            "The table above is the second, warm pass:",
+            "",
+            *latency_table(cold),
+        ]
+    return lines
+
+
 def figure(all_comparisons: dict[str, list[dict]]) -> Path:
     fig, axes = plt.subplots(1, len(all_comparisons), figsize=(5 * len(all_comparisons), 4.5))
     for ax, (dataset, comps) in zip(axes, all_comparisons.items(), strict=True):
@@ -218,6 +276,7 @@ def main() -> None:
         "## Tuning on dev splits (used to pick the hybrid dense model and fusion weight)",
         "",
         *dev,
+        *arxiv_section(),
     ]
     (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
     update_readme(headline)

@@ -13,6 +13,8 @@ from ragscope.config import load_config
 app = typer.Typer(help="ragscope: a RAG system that measures itself.", no_args_is_help=True)
 
 ConfigOption = typer.Option(..., "--config", "-c", help="Pipeline YAML config.")
+SourceOption = typer.Option(Path("data/raw/archive.zip"), help="arxiv: Kaggle metadata zip.")
+ResultsDirOption = typer.Option(Path("results"), help="arxiv: where ingest.json goes.")
 
 
 def _not_implemented(command: str, milestone: str) -> None:
@@ -21,8 +23,17 @@ def _not_implemented(command: str, milestone: str) -> None:
 
 
 @app.command()
-def ingest(dataset: str = typer.Option(..., help="scifact, nfcorpus or fiqa.")) -> None:
-    """Download a BEIR dataset (test and dev splits) and print its size."""
+def ingest(
+    dataset: str = typer.Option(..., help="scifact, nfcorpus, fiqa or arxiv."),
+    source: Path = SourceOption,
+    results_dir: Path = ResultsDirOption,
+    n_keep: int = typer.Option(200_000, help="arxiv: papers to keep."),
+    n_queries: int = typer.Option(200, help="arxiv: latency queries to sample."),
+) -> None:
+    """Download a BEIR dataset (test and dev splits), or build the arXiv corpus from a zip."""
+    if dataset == "arxiv":
+        _ingest_arxiv(source, results_dir, n_keep, n_queries)
+        return
     from ragscope.data.beir import load_dataset
 
     for split in ["test", "dev"]:
@@ -30,15 +41,48 @@ def ingest(dataset: str = typer.Option(..., help="scifact, nfcorpus or fiqa.")) 
         typer.echo(f"{dataset}/{split}: {len(ds.docs)} docs, {len(ds.queries)} judged queries")
 
 
+def _ingest_arxiv(source: Path, results_dir: Path, n_keep: int, n_queries: int) -> None:
+    import hashlib
+    import json
+
+    from ragscope.data import arxiv
+    from ragscope.environment import environment
+
+    if not source.is_file():
+        typer.echo(f"arXiv zip not found: {source} (download it first, see docs/DECISIONS.md)")
+        raise typer.Exit(code=1)
+    try:
+        stats = arxiv.ingest_arxiv(source, arxiv.ARXIV_DIR, n_keep=n_keep, n_queries=n_queries)
+    except ValueError as exc:
+        typer.echo(f"ingest failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    sha = hashlib.sha256()
+    with open(source, "rb") as f:
+        while chunk := f.read(1 << 20):
+            sha.update(chunk)
+    record = {
+        **stats,
+        "zip_sha256": sha.hexdigest(),
+        "source": source.as_posix(),
+        "environment": environment(),
+    }
+    out = results_dir / "arxiv" / "ingest.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(record, indent=1), encoding="utf-8")
+    typer.echo(f"{out}\n{stats['n_kept']} of {stats['n_matched']} matching papers kept")
+
+
 @app.command()
 def index(config: Path = ConfigOption) -> None:
-    """Build the BM25 index and/or encode the corpus and fill Qdrant (cached)."""
-    from ragscope.data.beir import load_dataset
-    from ragscope.pipeline import Pipeline
+    """Build the BM25 index and/or encode the corpus and fill Qdrant (cached); save the times."""
+    import json
 
-    cfg = load_config(config)
-    pipeline = Pipeline(cfg, load_dataset(cfg.dataset, cfg.split))
-    for stage, seconds in pipeline.index_seconds.items():
+    from ragscope.eval.runner import run_index
+
+    path = run_index(load_config(config))
+    record = json.loads(path.read_text(encoding="utf-8"))
+    typer.echo(str(path))
+    for stage, seconds in record["index_seconds"].items():
         typer.echo(f"{stage}: " + ("reused cache" if seconds is None else f"{seconds:.1f} s"))
 
 
@@ -51,8 +95,12 @@ def eval_retrieval(config: Path = ConfigOption) -> None:
 
     path = run_config(load_config(config))
     result = json.loads(path.read_text(encoding="utf-8"))
-    metrics = "  ".join(f"{m}={v:.4f}" for m, v in result["metrics"].items())
-    typer.echo(f"{path}\n{metrics}")
+    if "metrics" in result:
+        line = "  ".join(f"{m}={v:.4f}" for m, v in result["metrics"].items())
+    else:
+        total = result["latency_ms"]["total"]
+        line = f"latency total p50={total['p50']:.2f}ms p95={total['p95']:.2f}ms"
+    typer.echo(f"{path}\n{line}")
 
 
 @app.command("eval-answers")
@@ -63,7 +111,19 @@ def eval_answers(config: Path = ConfigOption) -> None:
 
 
 @app.command()
-def serve(config: Path = ConfigOption) -> None:
-    """Start the FastAPI server."""
-    load_config(config)
-    _not_implemented("serve", "M2")
+def serve(
+    config: Path = ConfigOption,
+    host: str = typer.Option("127.0.0.1", help="Address to listen on."),
+    port: int = typer.Option(8000, help="Port to listen on."),
+) -> None:
+    """Serve POST /search, GET /health and GET /config with every model preloaded."""
+    import uvicorn
+
+    from ragscope.api.app import create_app
+    from ragscope.data.beir import load_dataset
+    from ragscope.pipeline import Pipeline
+
+    cfg = load_config(config)
+    pipeline = Pipeline(cfg, load_dataset(cfg.dataset, cfg.split), preload_all=True)
+    pipeline.warm_up()  # the first real request should not pay for cold CUDA kernels
+    uvicorn.run(create_app(pipeline, cfg), host=host, port=port)

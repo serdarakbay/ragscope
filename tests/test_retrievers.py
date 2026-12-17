@@ -5,7 +5,7 @@ import pytest
 
 from ragscope.data.dataset import Doc, load_beir_dir
 from ragscope.rerank.cross_encoder import merge_reranked
-from ragscope.retrieve.bm25 import BM25Retriever
+from ragscope.retrieve.bm25 import BM25Retriever, load_or_build_bm25
 from ragscope.retrieve.dense import DenseEncoder, encode_corpus_cached
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
@@ -69,3 +69,148 @@ def test_cache_ignored_when_corpus_changes(tmp_path):
     )
     assert enc.calls == 2
     assert ids == ["a", "b"] and emb.shape == (2, 2)
+
+
+def test_bm25_cache_roundtrip(tmp_path):
+    docs = load_beir_dir(FIXTURE, name="tiny").docs
+    r1, s1 = load_or_build_bm25(docs, tmp_path)
+    r2, s2 = load_or_build_bm25(docs, tmp_path)
+    assert s1 is not None and s2 is None
+    hits = r1.search("reciprocal rank fusion", 5)
+    assert hits and hits == r2.search("reciprocal rank fusion", 5)
+
+
+def test_bm25_cache_rebuilt_when_corpus_changes(tmp_path):
+    docs = load_beir_dir(FIXTURE, name="tiny").docs
+    load_or_build_bm25(docs, tmp_path)
+    fewer = dict(list(docs.items())[:5])
+    r, s = load_or_build_bm25(fewer, tmp_path)
+    assert s is not None and set(r.search("fusion", 30)) <= set(fewer)
+
+
+def test_bm25_no_cache_dir_writes_nothing(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    docs = load_beir_dir(FIXTURE, name="tiny").docs
+    r, s = load_or_build_bm25(docs, None)
+    assert s is not None and r.search("fusion", 3)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_bm25_cache_rebuilt_when_text_changes(tmp_path):
+    docs = load_beir_dir(FIXTURE, name="tiny").docs
+    load_or_build_bm25(docs, tmp_path)
+    edited = dict(docs)
+    edited["d01"] = Doc("d01", "zebra", "zebra zebra")  # same ids, different text
+    r, s = load_or_build_bm25(edited, tmp_path)
+    assert s is not None and next(iter(r.search("zebra", 3))) == "d01"
+
+
+def test_bm25_damaged_cache_rebuilt(tmp_path):
+    docs = load_beir_dir(FIXTURE, name="tiny").docs
+    load_or_build_bm25(docs, tmp_path)
+    for f in tmp_path.glob("*.npy"):
+        f.write_bytes(b"garbage")
+    r, s = load_or_build_bm25(docs, tmp_path)
+    assert s is not None and r.search("reciprocal rank fusion", 3)
+    _, s2 = load_or_build_bm25(docs, tmp_path)  # the rebuilt cache is valid again
+    assert s2 is None
+
+
+def test_embedding_cache_ignored_when_text_changes(tmp_path):
+    enc = _FakeEncoder()
+    encode_corpus_cached(enc, {"a": Doc("a", "", "x")}, tmp_path)
+    _, _, secs = encode_corpus_cached(enc, {"a": Doc("a", "", "changed")}, tmp_path)
+    assert enc.calls == 2 and secs is not None
+
+
+def test_embedding_cache_accepts_m1_ids_only_cache(tmp_path):
+    """M1 caches have .ids.json and no fingerprint; a matching id list is trusted once."""
+    docs = {"a": Doc("a", "", "x"), "b": Doc("b", "", "y")}
+    np.save(tmp_path / "fake__model.npy", np.zeros((2, 2), dtype=np.float32))
+    (tmp_path / "fake__model.ids.json").write_text('["a", "b"]', encoding="utf-8")
+    enc = _FakeEncoder()
+    _, _, secs = encode_corpus_cached(enc, docs, tmp_path)
+    assert enc.calls == 0 and secs is None
+    assert (tmp_path / "fake__model.fingerprint").exists()
+
+
+def test_embedding_cache_damaged_file_reencoded(tmp_path):
+    enc = _FakeEncoder()
+    docs = {"a": Doc("a", "", "x")}
+    encode_corpus_cached(enc, docs, tmp_path)
+    (tmp_path / "fake__model.npy").write_bytes(b"garbage")
+    _, emb, secs = encode_corpus_cached(enc, docs, tmp_path)
+    assert enc.calls == 2 and secs is not None and emb.shape == (1, 2)
+
+
+class _StatusClient:
+    """Stands in for QdrantClient: returns the given statuses one per get_collection call."""
+
+    def __init__(self, statuses):
+        self.statuses, self.optimizer_kicks = list(statuses), 0
+
+    def get_collection(self, name):
+        from types import SimpleNamespace
+
+        return SimpleNamespace(status=self.statuses.pop(0))
+
+    def update_collection(self, name, optimizers_config):
+        self.optimizer_kicks += 1
+
+
+def _index_with(statuses):
+    from ragscope.retrieve.dense import QdrantIndex
+
+    index = QdrantIndex.__new__(QdrantIndex)
+    index.collection, index.client = "c", _StatusClient(statuses)
+    return index
+
+
+def test_wait_until_indexed_needs_three_greens_in_a_row():
+    from qdrant_client.models import CollectionStatus as S
+
+    index = _index_with([S.YELLOW, S.GREEN, S.GREY, S.GREEN, S.GREEN, S.GREEN])
+    index.wait_until_indexed(poll=0)
+    assert index.client.statuses == []  # every status consumed: the streak restarted twice
+    assert index.client.optimizer_kicks == 1  # grey (pending) triggers the optimizer
+
+
+def test_wait_until_indexed_one_green_for_reuse():
+    from qdrant_client.models import CollectionStatus as S
+
+    index = _index_with([S.GREEN, S.YELLOW])
+    index.wait_until_indexed(confirmations=1, poll=0)
+    assert index.client.statuses == [S.YELLOW]
+
+
+def test_wait_until_indexed_red_raises():
+    from qdrant_client.models import CollectionStatus as S
+
+    with pytest.raises(RuntimeError, match="red"):
+        _index_with([S.YELLOW, S.RED]).wait_until_indexed(poll=0)
+
+
+def test_wait_until_indexed_times_out():
+    from qdrant_client.models import CollectionStatus as S
+
+    with pytest.raises(TimeoutError, match="not indexed"):
+        _index_with([S.YELLOW] * 5).wait_until_indexed(timeout=-1, poll=0)
+
+
+def test_load_local_first_falls_back_only_when_not_cached():
+    from ragscope.hf import load_local_first
+
+    calls = []
+
+    class Model:
+        def __init__(self, name, local_files_only=False, fail_with=None):
+            calls.append(local_files_only)
+            if local_files_only and fail_with:
+                raise fail_with
+
+    load_local_first(Model, "m", fail_with=OSError("not cached"))
+    assert calls == [True, False]  # local attempt, then a normal load
+    calls.clear()
+    with pytest.raises(RuntimeError):  # a real error is not retried
+        load_local_first(Model, "m", fail_with=RuntimeError("CUDA out of memory"))
+    assert calls == [True]

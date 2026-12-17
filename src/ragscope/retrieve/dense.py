@@ -6,7 +6,8 @@ from pathlib import Path
 
 import numpy as np
 
-from ragscope.data.dataset import Doc
+from ragscope.data.dataset import Doc, corpus_fingerprint
+from ragscope.hf import load_local_first
 
 _BGE_QUERY = "Represent this sentence for searching relevant passages: "
 
@@ -16,6 +17,7 @@ PREFIXES = {
     "BAAI/bge-base-en-v1.5": (_BGE_QUERY, ""),
     "intfloat/e5-base-v2": ("query: ", "passage: "),
 }
+DENSE_MODELS = list(PREFIXES)
 
 
 def model_slug(model_name: str) -> str:
@@ -32,7 +34,7 @@ class DenseEncoder:
         self.name = model_name
         self.query_prefix, self.passage_prefix = PREFIXES[model_name]
         self.batch_size = batch_size
-        self.model = SentenceTransformer(model_name)
+        self.model = load_local_first(SentenceTransformer, model_name)
         if torch.cuda.is_available():
             self.model.half()  # fp16: half the VRAM, faster on the RTX 4060
 
@@ -52,27 +54,49 @@ class DenseEncoder:
         return self._encode(texts, self.passage_prefix)
 
 
+def _cache_is_current(emb_path: Path, ids: list[str], fingerprint: str) -> bool:
+    fp_path = emb_path.with_suffix(".fingerprint")
+    if not emb_path.exists():
+        return False
+    if fp_path.exists():
+        return fp_path.read_text(encoding="utf-8") == fingerprint
+    # Caches written before fingerprints existed (all of M1) stored only the id list. Those
+    # corpora were never edited, so a matching id list is trusted once: the fingerprint is
+    # written and the old id file removed, so this upgrade can never fire a second time.
+    ids_path = emb_path.with_suffix(".ids.json")
+    if ids_path.exists() and json.loads(ids_path.read_text(encoding="utf-8")) == ids:
+        fp_path.write_text(fingerprint, encoding="utf-8")
+        ids_path.unlink()
+        return True
+    return False
+
+
 def encode_corpus_cached(
-    encoder, docs: dict[str, Doc], cache_dir: Path
+    encoder, docs: dict[str, Doc], cache_dir: Path, fingerprint: str | None = None
 ) -> tuple[list[str], np.ndarray, float | None]:
     """Return (doc ids, embeddings, seconds spent encoding or None on a cache hit).
 
-    Cache files: <cache_dir>/<model slug>.npy and .ids.json. A cache whose ids differ
-    from the corpus is ignored and overwritten.
+    Cache files: <cache_dir>/<model slug>.npy and .fingerprint (see `corpus_fingerprint`).
+    A cache built from any other corpus is ignored and overwritten.
     """
     ids = list(docs)
+    fingerprint = fingerprint or corpus_fingerprint(docs)
     emb_path = cache_dir / f"{model_slug(encoder.name)}.npy"
-    ids_path = emb_path.with_suffix(".ids.json")
-    if emb_path.exists() and ids_path.exists():
-        if json.loads(ids_path.read_text(encoding="utf-8")) == ids:
+    if _cache_is_current(emb_path, ids, fingerprint):
+        try:
             return ids, np.load(emb_path), None
+        except (OSError, ValueError):  # damaged file: encode again and overwrite it
+            pass
 
     start = time.perf_counter()
     emb = encoder.encode_passages([d.full_text for d in docs.values()])
     seconds = time.perf_counter() - start
     cache_dir.mkdir(parents=True, exist_ok=True)
+    fp_path = emb_path.with_suffix(".fingerprint")
+    fp_path.unlink(missing_ok=True)  # written last: a crash mid-save leaves no valid cache
+    emb_path.with_suffix(".ids.json").unlink(missing_ok=True)  # pre-fingerprint format
     np.save(emb_path, emb)
-    ids_path.write_text(json.dumps(ids), encoding="utf-8")
+    fp_path.write_text(fingerprint, encoding="utf-8")
     return ids, emb, seconds
 
 
@@ -85,17 +109,35 @@ class QdrantIndex:
         self.client = QdrantClient(url=url, timeout=60)
         self.collection = collection
 
-    def ensure(self, ids: list[str], vectors: np.ndarray) -> float | None:
-        """Create and fill the collection unless it already holds exactly these docs.
+    def matches(self, fingerprint: str, n_docs: int) -> bool:
+        """True if the collection exists and was built from exactly this corpus."""
+        if not self.client.collection_exists(self.collection):
+            return False
+        info = self.client.get_collection(self.collection)
+        metadata = info.config.metadata or {}
+        return info.points_count == n_docs and metadata.get("corpus") == fingerprint
 
-        Returns upload seconds, or None if the existing collection was reused.
+    def ensure(
+        self,
+        ids: list[str],
+        vectors: np.ndarray,
+        fingerprint: str,
+        payloads: list[dict] | None = None,
+    ) -> float | None:
+        """Create and fill the collection unless it was already built from this corpus.
+
+        Each point's payload is {"doc_id": id} plus payloads[i] if given. The corpus
+        fingerprint is stored as collection metadata. Returns the seconds until the collection
+        is searchable at full speed (upload plus HNSW build), or None if it was reused.
         """
         from qdrant_client import models
 
+        if payloads is not None and len(payloads) != len(ids):
+            raise ValueError(f"{len(payloads)} payloads for {len(ids)} ids")
+        if self.matches(fingerprint, len(ids)):
+            self.wait_until_indexed(confirmations=1)
+            return None
         if self.client.collection_exists(self.collection):
-            info = self.client.get_collection(self.collection)
-            if info.points_count == len(ids):
-                return None
             self.client.delete_collection(self.collection)
 
         start = time.perf_counter()
@@ -104,19 +146,52 @@ class QdrantIndex:
             vectors_config=models.VectorParams(
                 size=vectors.shape[1], distance=models.Distance.COSINE
             ),
+            metadata={"corpus": fingerprint},
         )
         self.client.upload_collection(
             self.collection,
             vectors=vectors,
             ids=list(range(len(ids))),
-            payload=[{"doc_id": doc_id} for doc_id in ids],
+            payload=[
+                {"doc_id": doc_id} | (payloads[i] if payloads else {})
+                for i, doc_id in enumerate(ids)
+            ],
             batch_size=256,
             wait=True,
         )
+        self.wait_until_indexed()
         return time.perf_counter() - start
 
+    def wait_until_indexed(
+        self, confirmations: int = 3, timeout: float = 1800.0, poll: float = 1.0
+    ) -> None:
+        """Block until Qdrant has finished optimizing (HNSW built), so latency is never
+        measured while searches still fall back to brute force.
+
+        Done = status green on `confirmations` polls in a row. Right after an upload the
+        optimizer may not have started yet, so one green is not enough there (default 3);
+        for a collection that was built earlier one green is (`confirmations=1`).
+        """
+        from qdrant_client import models
+
+        deadline, greens = time.monotonic() + timeout, 0
+        while greens < confirmations:
+            status = self.client.get_collection(self.collection).status
+            if status == models.CollectionStatus.RED:
+                raise RuntimeError(f"Qdrant collection {self.collection!r} is red (failed)")
+            if status == models.CollectionStatus.GREY:  # optimizations pending, not started
+                self.client.update_collection(
+                    self.collection, optimizers_config=models.OptimizersConfigDiff()
+                )
+            greens = greens + 1 if status == models.CollectionStatus.GREEN else 0
+            if greens < confirmations:
+                if time.monotonic() > deadline:
+                    raise TimeoutError(f"{self.collection!r} not indexed after {timeout:.0f} s")
+                time.sleep(poll)
+
     def search(self, vector: np.ndarray, k: int) -> dict[str, float]:
+        # Only doc_id: metadata for display comes from memory, so it is not sent per query.
         points = self.client.query_points(
-            self.collection, query=vector.tolist(), limit=k, with_payload=True
+            self.collection, query=vector.tolist(), limit=k, with_payload=["doc_id"]
         ).points
         return {p.payload["doc_id"]: float(p.score) for p in points}

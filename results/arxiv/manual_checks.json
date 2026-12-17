@@ -1,0 +1,96 @@
+{
+ "note": "Manual checks during M2 Task 7 (2026-12-15). Not produced by a ragscope command; recorded here so every number in the docs has a file.",
+ "qdrant_collections": {
+  "arxiv__BAAI__bge-small-en-v1.5": {
+   "status": "green",
+   "points_count": 200000,
+   "indexed_vectors_count_now": 198912
+  },
+  "arxiv__BAAI__bge-base-en-v1.5": {
+   "status": "green",
+   "points_count": 200000,
+   "indexed_vectors_count_now": 198912
+  },
+  "arxiv__intfloat__e5-base-v2": {
+   "status": "green",
+   "points_count": 200000,
+   "indexed_vectors_count_now": 200000
+  },
+  "indexed_vectors_count_right_after_indexing": {
+   "bge-small": 198912,
+   "bge-base": 198912,
+   "e5-base": 200000,
+   "source": "GET /collections/<name> right after ragscope index, copied into the run ledger at the time"
+  }
+ },
+ "kaggle_zip_member": {
+  "name": "arxiv-metadata-oai-snapshot.json",
+  "uncompressed_bytes": 5799438572,
+  "compressed_bytes": 1921797325
+ },
+ "encode_speed_sample": {
+  "what": "first 5,000 corpus docs encoded per model before indexing, to estimate index time",
+  "docs_per_second": {
+   "bge-small": 657,
+   "bge-base": 276,
+   "e5-base": 273
+  },
+  "extrapolated_minutes_200k": {
+   "bge-small": 5.1,
+   "bge-base": 12.1,
+   "e5-base": 12.2
+  },
+  "source": "scratch measurement; output copied by hand"
+ },
+ "first_requests_after_serve_start": {
+  "what": "first two /search calls after ragscope serve started (before the warm-up was added)",
+  "responses": {
+   "default": {
+    "settings": {
+     "retriever": "hybrid",
+     "dense_model": "BAAI/bge-base-en-v1.5",
+     "fusion": "weighted",
+     "rrf_k": 60,
+     "dense_weight": 0.7,
+     "rerank_model": null,
+     "rerank_top_n": 50,
+     "k": 10,
+     "rewrite": "none"
+    },
+    "timings_ms": {
+     "bm25": 3.493,
+     "dense_encode": 417.132,
+     "dense_search": 22.241,
+     "fusion": 0.092,
+     "total": 442.959
+    }
+   },
+   "rerank": {
+    "settings": {
+     "retriever": "hybrid",
+     "dense_model": "BAAI/bge-base-en-v1.5",
+     "fusion": "rrf",
+     "rrf_k": 60,
+     "dense_weight": 0.7,
+     "rerank_model": "BAAI/bge-reranker-base",
+     "rerank_top_n": 50,
+     "k": 10,
+     "rewrite": "none"
+    },
+    "timings_ms": {
+     "bm25": 1.628,
+     "dense_encode": 29.057,
+     "dense_search": 20.021,
+     "fusion": 0.112,
+     "rerank": 686.119,
+     "total": 736.937
+    }
+   }
+  }
+ },
+ "longest_authors_chars": {
+  "value": 60660,
+  "id": "2507.06261",
+  "source": "data/processed/arxiv/corpus.jsonl"
+ }
+}

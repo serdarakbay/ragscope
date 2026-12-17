@@ -2,15 +2,13 @@
 
 import datetime as dt
 import json
-import platform
-import subprocess
-from importlib import metadata
 from pathlib import Path
 
 import numpy as np
 
 from ragscope.config import PipelineConfig
 from ragscope.data.beir import dataset_name, load_dataset
+from ragscope.environment import environment
 from ragscope.eval.metrics import METRICS, evaluate
 from ragscope.pipeline import Pipeline
 from ragscope.seed import set_seed
@@ -20,26 +18,37 @@ def result_path(cfg: PipelineConfig) -> Path:
     return cfg.results_dir / dataset_name(cfg.dataset) / cfg.split / f"{cfg.name}.json"
 
 
-def _git(*args: str) -> str:
-    return subprocess.run(["git", *args], capture_output=True, text=True, check=True).stdout.strip()
+def index_record_path(cfg: PipelineConfig) -> Path:
+    return cfg.results_dir / dataset_name(cfg.dataset) / "index" / f"{cfg.name}.json"
 
 
-def _environment() -> dict:
-    env = {"python": platform.python_version()}
-    for pkg in ["torch", "sentence-transformers", "bm25s", "qdrant-client", "ir-measures"]:
-        env[pkg] = metadata.version(pkg)
-    try:
-        import torch
+def run_index(cfg: PipelineConfig) -> Path:
+    """Build or reuse every index the config needs and save how long each stage took.
 
-        env["gpu"] = torch.cuda.get_device_name(0) if torch.cuda.is_available() else None
-    except ImportError:
-        env["gpu"] = None
-    try:
-        env["git_commit"] = _git("rev-parse", "--short", "HEAD")
-        env["git_dirty"] = bool(_git("status", "--porcelain", "--untracked-files=no"))
-    except (OSError, subprocess.CalledProcessError):
-        env["git_commit"] = env["git_dirty"] = None
-    return env
+    A stage reused from cache reports None. It then keeps the seconds measured when it was
+    built (from the existing record), so indexing a second time never erases a measurement.
+    """
+    dataset = load_dataset(cfg.dataset, cfg.split)
+    pipeline = Pipeline(cfg, dataset)
+    path = index_record_path(cfg)
+    old = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
+    same_corpus = old.get("fingerprint") == pipeline.fingerprint
+    old_seconds = old.get("index_seconds", {}) if same_corpus else {}
+    seconds = {
+        stage: s if s is not None else old_seconds.get(stage)
+        for stage, s in pipeline.index_seconds.items()
+    }
+    record = {
+        "config": cfg.model_dump(mode="json"),
+        "n_docs": len(dataset.docs),
+        "fingerprint": pipeline.fingerprint,
+        "index_seconds": seconds,
+        "environment": environment(),
+        "finished_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(record, indent=1), encoding="utf-8")
+    return path
 
 
 def _latency_ms(per_query: list[dict[str, float]]) -> dict[str, dict[str, float]]:
@@ -65,7 +74,13 @@ def run_config(cfg: PipelineConfig) -> Path:
         run[qid] = ranking
         timings.append(t)
 
-    per_query = evaluate(dataset.qrels, run)
+    judged = {}
+    if dataset.qrels:  # a corpus without relevance judgments gets latency only
+        per_query = evaluate(dataset.qrels, run)
+        judged = {
+            "metrics": {m: float(np.mean(list(per_query[m].values()))) for m in METRICS},
+            "per_query": per_query,
+        }
     result = {
         "config": cfg.model_dump(mode="json"),
         "dataset": {
@@ -74,11 +89,10 @@ def run_config(cfg: PipelineConfig) -> Path:
             "n_docs": len(dataset.docs),
             "n_queries": len(query_ids),
         },
-        "metrics": {m: float(np.mean(list(per_query[m].values()))) for m in METRICS},
-        "per_query": per_query,
+        **judged,
         "latency_ms": _latency_ms(timings),
         "index_seconds": pipeline.index_seconds,
-        "environment": _environment(),
+        "environment": environment(),
         "finished_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
     }
     path = result_path(cfg)

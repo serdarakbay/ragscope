@@ -73,3 +73,73 @@ A short log of non-obvious choices and why. Newest last.
   extracted. Chosen over the Hugging Face mirror `librarian-bots/arxiv-metadata-snapshot` (not
   official, no provenance on its card, last updated 2026-10-27) and over OAI-PMH harvesting (official
   but slow under its rate limit).
+- **Two-pass streaming ingest.** Pass 1 reads every record once and keeps only the id, v1 date and
+  a match flag, which is enough to pick the newest 200,000 papers. Pass 2 re-reads the zip and
+  writes only the chosen papers. The 5.8 GB file (5,799,438,572 bytes uncompressed, `results/arxiv/manual_checks.json`) is never held in memory and never extracted.
+- **Any-category filter.** A paper matches if any of its categories is cs.CL, cs.LG, cs.AI or
+  cs.IR, not only the primary one.
+- **Recency = the v1 date** (`versions[0]["created"]`), newest first, ties broken by arXiv id
+  ascending. Later versions would move old papers to the front.
+- **Latency queries are titles of older, unselected papers:** 200 titles, `random.Random(42)`,
+  drawn only from matching papers that were not kept. They resemble real queries but cannot match
+  their own document in the corpus. They have no relevance judgments, so arXiv runs report
+  latency only.
+- **Hybrid settings transferred from M1:** bge-base-en-v1.5 and dense weight 0.7, with no tuning on
+  arXiv (there are no judgments to tune on).
+- **Server preloads everything at start** (BM25, all dense models, both rerankers), so a request
+  never pays a model-load cost. With all 3 dense models and both rerankers loaded and the
+  server idle after 3 queries, `nvidia-smi` showed 2067 MiB of 8188 MiB used on the whole GPU
+  (Windows desktop included; `results/arxiv/serve_vram.json`).
+- **BM25 cache is opt-in and used for arXiv only** (`retrieval.bm25_cache`). Building BM25 over
+  200k papers is slow enough to cache; the BEIR corpora are small. A cache is ignored and rebuilt
+  when the corpus fingerprint differs.
+- **Results path `results/arxiv/test/`.** arXiv has no real split; `test` keeps the path layout
+  the report already reads.
+- **`rewrite` is accepted only as `none` until M3.** Any other value is a 422.
+- **Corpus fingerprint keys every cache and collection.** The BM25 cache, the embedding `.npy`
+  files and the Qdrant collection are checked against a hash of the corpus, so an edited corpus of equal
+  size can no longer reuse stale data (the M1 count check could not catch that). The M1 caches were
+  upgraded once and the BEIR collections re-uploaded once; the metrics did not change.
+- **`qdrant_upload` now includes the HNSW build and the wait for green status.** M1 recorded the
+  upload only, so the two numbers are not comparable. The report labels the column "Upload +
+  HNSW".
+- **Qdrant points carry `doc_id` plus display metadata, while search fetches `doc_id` only.**
+  `QdrantIndex.ensure` stores `{"doc_id"} | meta` on each point, and `search()` requests
+  `with_payload=["doc_id"]` alone. The title, authors, date, categories and URL come from the
+  in-memory corpus, keeping per-query Qdrant responses small.
+- **`ragscope index` saves its times** to `results/<dataset>/index/<config>.json`. A stage reused
+  from cache is recorded as `null` and keeps the seconds measured when it was built; the report
+  prints `cached` only if no time was ever measured.
+- **Models load from the local Hugging Face cache first,** and go to the network only if they are
+  missing. Runs and tests work offline once the models are downloaded.
+- **Tests never skip.** A skip fails (`tests/conftest.py`), so a missing Qdrant cannot hide as a
+  pass. CI runs Qdrant as a service container and runs `pytest -m "not gpu and not models"`; the
+  `models` marker covers tests that download or load real models.
+- **`rerank_model: null` in a request switches reranking off.** Leaving the field out uses the
+  server default. Only an explicit null means "no reranker".
+- **One search at a time on the GPU** (a lock around each request). Per-stage timings stay honest
+  and VRAM use stays bounded. Concurrent throughput is not measured.
+- **Authors are cut at 300 characters** in responses, at the last ", ", followed by " et al.".
+  One paper in the kept corpus (`2507.06261`) lists 60,660 characters of authors (source:
+  `results/arxiv/manual_checks.json`).
+- **Latency is reported from the warm second pass** (`results/arxiv/test/`). The first pass right
+  after indexing is kept in `results/arxiv/cold/` and shown in the report (cold Qdrant and OS
+  cache). The first pass is likely slower because Qdrant and OS caches are cold; this was not
+  isolated. It shows mainly in `dense_search` of the dense-only configs: `dense_bge-base` total
+  p50 / p95 was 24.6 / 36.0 ms warm and 40.7 / 125.6 ms cold (`dense_search` 15.4 / 25.7 warm,
+  29.7 / 115.7 cold). Some hybrid and rerank configs show no cold penalty (`hybrid_rrf` total p50
+  30.3 warm, 29.6 cold; `hybrid_rrf_rerank_bge-reranker-base` 251.5 warm, 249.2 cold).
+- **Qdrant `indexed_vectors_count` was 198,912 of 200,000** for bge-small and bge-base right after
+  indexing, and 200,000 for e5-base. The remainder sits in a small segment below Qdrant's indexing
+  threshold and is searched exactly; collection status was green. Source:
+  `results/arxiv/manual_checks.json` (collection status read by hand, not a ragscope output).
+- **Encode time vs the scratch extrapolation.** A scratch measurement on the first 5,000 docs
+  (657 / 276 / 273 docs/s) predicted 5.1 / 12.1 / 12.2 min for bge-small / bge-base / e5-base
+  (source: `results/arxiv/manual_checks.json`, copied by hand). The measured corpus encode
+  (`results/arxiv/index/*.json`) took 6.3 / 15.1 / 15.7 min, i.e. 1.23x / 1.25x / 1.29x. The cause
+  of the extra time was not measured.
+- **`ragscope serve` warms up before listening:** one throwaway query goes through every loaded
+  dense model and reranker (`Pipeline.warm_up`). A manual check saw the first two requests take
+  417 ms for dense_encode and 686 ms for the first rerank (source:
+  `results/arxiv/manual_checks.json`). The warm-up warms the model kernels; the Qdrant search may
+  still be cold on the first request. It is not timed and not saved as a result.

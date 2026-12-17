@@ -1,4 +1,6 @@
 import json
+import re
+import shutil
 from pathlib import Path
 
 from typer.testing import CliRunner
@@ -38,12 +40,102 @@ def test_eval_retrieval_writes_result(tmp_path):
     assert set(saved["latency_ms"]) == {"bm25", "total"}
 
 
+def test_eval_without_qrels_records_latency_only(tmp_path):
+    src = ROOT / "tests" / "fixtures" / "tiny"
+    data = tmp_path / "noqrels"
+    data.mkdir()
+    for name in ["corpus.jsonl", "queries.jsonl"]:
+        shutil.copy(src / name, data / name)
+    (data / "qrels.tsv").write_text("query-id\tcorpus-id\tscore\n")
+    cfg = tmp_path / "noqrels.yaml"
+    cfg.write_text(
+        f"base: {(ROOT / 'configs' / 'fixture.yaml').as_posix()}\n"
+        f"dataset: {data.as_posix()}\n"
+        f"results_dir: {tmp_path.as_posix()}\n"
+    )
+    result = runner.invoke(app, ["eval-retrieval", "--config", str(cfg)])
+    assert result.exit_code == 0, result.output
+    assert re.search(r"latency total p50=\d+\.\d{2}ms p95=\d+\.\d{2}ms", result.output)
+
+    saved = json.loads((tmp_path / "noqrels" / "test" / "fixture.json").read_text())
+    assert "metrics" not in saved and "per_query" not in saved
+    assert saved["dataset"]["n_queries"] == 10
+    assert set(saved["latency_ms"]) == {"bm25", "total"}
+
+
 def test_bad_config_path_fails():
     result = runner.invoke(app, ["eval-retrieval", "--config", "does/not/exist.yaml"])
     assert result.exit_code != 0
 
 
 def test_later_milestone_stub_exits_1(tmp_path):
-    result = runner.invoke(app, ["serve", "--config", str(_fixture_config(tmp_path))])
+    result = runner.invoke(app, ["eval-answers", "--config", str(_fixture_config(tmp_path))])
     assert result.exit_code == 1
     assert "not implemented" in result.output
+
+
+def test_serve_help_lists_options():
+    result = runner.invoke(app, ["serve", "--help"])
+    assert result.exit_code == 0
+    # On CI (GITHUB_ACTIONS set) Typer forces colour; the escape codes split "-" from "-config".
+    text = re.sub(r"\x1b\[[0-9;]*m", "", result.output)
+    for option in ["--config", "--host", "--port"]:
+        assert option in text
+
+
+def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
+    import uvicorn
+
+    import ragscope.api.app
+    import ragscope.data.beir
+    import ragscope.pipeline
+
+    calls = {}
+
+    class StubPipeline:
+        def __init__(self, cfg, ds, *, preload_all=False):
+            calls["pipeline"] = (self, cfg, ds, preload_all)
+
+        def warm_up(self):
+            calls["order"] = ["warm_up"]
+
+    def stub_create_app(pipeline, defaults):
+        calls["create_app"] = (pipeline, defaults)
+        return "app"
+
+    monkeypatch.setattr(ragscope.data.beir, "load_dataset", lambda name, split: ("ds", name))
+    monkeypatch.setattr(ragscope.pipeline, "Pipeline", StubPipeline)
+    monkeypatch.setattr(ragscope.api.app, "create_app", stub_create_app)
+    monkeypatch.setattr(
+        uvicorn,
+        "run",
+        lambda app, host, port: calls.update(run=(app, host, port), order=[*calls["order"], "run"]),
+    )
+
+    cfg_path = _fixture_config(tmp_path)
+    result = runner.invoke(
+        app, ["serve", "-c", str(cfg_path), "--host", "0.0.0.0", "--port", "9001"]
+    )
+    assert result.exit_code == 0, result.output
+
+    pipeline, cfg, ds, preload_all = calls["pipeline"]
+    assert preload_all is True and ds == ("ds", cfg.dataset) and cfg.name == "fixture"
+    assert calls["create_app"] == (pipeline, cfg)
+    assert calls["run"] == ("app", "0.0.0.0", 9001)
+    assert calls["order"] == ["warm_up", "run"]  # warm-up happens before the server starts
+
+
+def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):
+    cfg = _fixture_config(tmp_path)
+    cfg.write_text(
+        cfg.read_text() + f"cache_dir: {tmp_path.as_posix()}\nretrieval:\n  bm25_cache: true\n"
+    )
+    record = tmp_path / "tiny" / "index" / "fixture.json"
+
+    assert runner.invoke(app, ["index", "--config", str(cfg)]).exit_code == 0
+    built = json.loads(record.read_text())["index_seconds"]["bm25_index"]
+    assert built is not None  # measured while building
+
+    result = runner.invoke(app, ["index", "--config", str(cfg)])  # now a cache hit
+    assert result.exit_code == 0
+    assert json.loads(record.read_text())["index_seconds"]["bm25_index"] == built

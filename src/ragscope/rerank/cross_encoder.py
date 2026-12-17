@@ -1,6 +1,9 @@
 """Cross-encoder reranking of the top-N candidates of a ranking."""
 
 from ragscope.data.dataset import Doc
+from ragscope.hf import load_local_first
+
+RERANK_MODELS = ["BAAI/bge-reranker-base", "cross-encoder/ms-marco-MiniLM-L6-v2"]
 
 
 def merge_reranked(ranking: dict[str, float], top_ids: list[str], scores: list[float]):
@@ -25,8 +28,8 @@ class CrossEncoderReranker:
         self.batch_size = batch_size
         # Raw logits, not sigmoid: same order, but no ties from saturated/fp16-rounded
         # probabilities (ties would fall back to doc-id order).
-        self.model = CrossEncoder(
-            model_name, max_length=max_length, activation_fn=torch.nn.Identity()
+        self.model = load_local_first(
+            CrossEncoder, model_name, max_length=max_length, activation_fn=torch.nn.Identity()
         )
         if torch.cuda.is_available():
             self.model.half()

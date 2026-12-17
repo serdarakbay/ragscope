@@ -1,6 +1,7 @@
 """BEIR datasets via ir_datasets, loaded into our Dataset shape.
 
 `dataset` is either a BEIR name below or a path to a folder in BEIR format (the test fixture).
+`dataset="arxiv"` loads the processed demo corpus (split ignored).
 `split="dev"` is the split we tune on; SciFact has no dev split, so its train split plays that role.
 """
 
@@ -23,6 +24,10 @@ def dataset_name(dataset: str) -> str:
 
 
 def load_dataset(dataset: str, split: str) -> Dataset:
+    if dataset == "arxiv":
+        from ragscope.data import arxiv
+
+        return arxiv.load_arxiv(arxiv.ARXIV_DIR)
     if dataset not in BEIR_IDS:
         return load_beir_dir(dataset, name=dataset_name(dataset))
     ds = ir_datasets.load(BEIR_IDS[dataset][split])

@@ -3,7 +3,8 @@ from pathlib import Path
 import pytest
 from pydantic import ValidationError
 
-from ragscope.config import load_config
+from ragscope.config import RetrievalConfig, load_config
+from ragscope.eval import CONFIG_ORDER
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -47,3 +48,20 @@ def test_dense_without_model_rejected(tmp_path):
     path.write_text("name: x\ndataset: scifact\nretrieval:\n  method: dense\n")
     with pytest.raises(ValidationError, match="dense_model"):
         load_config(path)
+
+
+def test_bm25_cache_flag_defaults_off():
+    assert RetrievalConfig().bm25_cache is False
+
+
+def test_arxiv_configs_load():
+    paths = sorted(p for p in (ROOT / "configs" / "arxiv").glob("*.yaml") if p.stem != "base")
+    cfgs = {p.stem: load_config(p) for p in paths}
+
+    assert {c.name for c in cfgs.values()} == set(cfgs)  # names equal file stems
+    assert set(cfgs) == set(CONFIG_ORDER) | {"serve"}
+    for cfg in cfgs.values():
+        assert cfg.dataset == "arxiv"
+        assert cfg.retrieval.bm25_cache is True
+    assert cfgs["serve"].k == 10
+    assert cfgs["serve"].rerank.model is None

@@ -366,3 +366,155 @@ MiB kullanım (Windows masaüstü dahil; `serve_vram.json`).
 3. *`rerank_model` verilmemesi ile `null` farkı ne?*
    — Verilmemiş: sunucu varsayılanı. Açık `null`: rerank kapalı. Pydantic'te ikisini ayırmak için
    alanın gönderilip gönderilmediğine bakılır.
+
+## M3 — Query rewriting, cited answers ve yerel LLM servisi
+
+Sayılar `docs/DECISIONS.md` (M3) ve `.superpowers/sdd/2026-12-15-m3-generation-rewriting/progress.md`
+dosyalarındaki ölçümlerden gelir. Ablation ve answer eval sonuçları henüz yok; gelince bu bölüme
+eklenecek.
+
+### 1. Thinking modelleri ve "boş cevap" hatası
+
+**Ne yapıyor:** Gemma 4 ve Qwen3.5 varsayılan olarak cevaptan önce uzun bir akıl yürütme
+("thinking") metni üretir. Bu metin `max_tokens` bütçesini (512) yer. Her backend'de ayrı bir
+ayarla kapatılır: Gemma'ya `thinkingConfig: {thinkingLevel: "minimal"}`, Ollama'ya
+`reasoning_effort: "none"`, vLLM'e `chat_template_kwargs: {"enable_thinking": false}`. Gemini
+cevabında `"thought": true` işaretli parçalar atılır. Boş gelen içerik artık `LLMBadResponse`
+hatasıdır, cevap sayılmaz.
+
+**Neden:** Kapatılmadan önce Gemma her çağrıda ~509 token üretip sınıra takılıyordu ve soru hiç
+çıkmıyordu; Ollama ise `content: ""` döndürüp akıl yürütmeyi ayrı bir alana koyuyordu. Sessizce
+boş metin kabul etmek metrikleri bozar: bake-off'ta boş cevap veren bir model daha iyi görünebilirdi.
+
+**Sayılar:** Düzeltmeden sonra Gemma soruları 15–32 token. qwen3.5:4b Ollama'da `reasoning_effort:
+"none"` ile 19 token'lık cevap verdi.
+
+**Mülakat soruları:**
+1. *Model neden 512 token'da hiçbir şey üretmiyordu?*
+   — Thinking modeli bütçeyi akıl yürütmeye harcadı; `finish_reason` "length" (veya MAX_TOKENS)
+   idi. Cevap alanı boştu.
+2. *Neden boş cevabı hata yapıyorsun, boş string olarak geçmiyorsun?*
+   — Boş string bir "cevap" gibi metriklere girer. Hata olunca rewrite orijinal sorguya düşer,
+   cevap tarafında "uncited" olarak görünür; yani hata gizlenmez, sayılır.
+3. *Thinking'i kapatmak kaliteyi düşürmez mi?*
+   — Olabilir; ama bütçe sabitken thinking açık olunca hiç cevap yoktu. Bu kısa görevler
+   (sorgu yeniden yazma, kısa cevap) için akıl yürütmesiz mod yeterli; bake-off kaliteyi ölçer.
+
+### 2. Ollama ve vLLM, GGUF ve AWQ
+
+**Ne yapıyor:** Aynı model iki sunucuda çalışır. Ollama geliştirme için (Windows'ta, GGUF 4-bit),
+vLLM ölçülen çalıştırmalar için (WSL2'de, AWQ 4-bit, `cyankiwi/Qwen3.5-4B-AWQ-4bit`). İkisi de
+OpenAI uyumlu `/chat/completions` sunar, kodda tek istemci (`OpenAICompatClient`) vardır. Serving
+benchmark her backend'i ayrı çalıştırır: 50 sabit prompt, eşzamanlılık 1 ve 8; throughput,
+latency p50/p95, peak VRAM ve iki backend'in birebir aynı cevap oranı.
+
+**Neden:** vLLM, PagedAttention ve continuous batching ile özellikle eşzamanlı isteklerde
+hızlıdır; Ollama kurulumu kolaydır. İkisi aynı anda 8 GB'a sığmaz ve birinin belleği ötekinin
+VRAM ölçümüne karışırdı; bu yüzden benchmark her çalıştırmada tek backend ölçer. LLM cache
+anahtarında backend ve model vardır, yani iki backend'in çıktıları asla karışmaz.
+
+**Sayılar:** Ollama'da qwen3.5:4b ~17,4 token/s (BEIR dev rewrite denemesi). vLLM sayıları
+benchmark'tan sonra.
+
+**Mülakat soruları:**
+1. *vLLM neden daha hızlı?*
+   — KV cache'i sayfalara bölüp (PagedAttention) bellek israfını azaltır ve gelen istekleri
+   sürekli aynı batch'e ekler (continuous batching). Tek istekte fark küçük, eşzamanlılık
+   arttıkça büyür.
+2. *Aynı model, temperature 0; iki backend neden farklı cevap verir?*
+   — Ağırlıklar farklı kuantize (GGUF Q4 ve AWQ 4-bit), kernel'ler ve sayısal işlemler farklı.
+   Birebir eşleşme oranı bu farkı ölçer; düşük çıkması beklenir.
+3. *GGUF ile AWQ farkı?*
+   — GGUF, llama.cpp'nin dosya formatı; CPU/GPU karışık çalışabilir. AWQ, aktivasyonlara göre
+   önemli ağırlıkları koruyarak 4-bit kuantize eder; GPU kernel'leriyle vLLM'de hızlı çalışır.
+
+### 3. Model seçimi: VRAM kuralı
+
+**Ne yapıyor:** Aday modelin, sunucunun önceden yüklediği retrieval modelleri ve Windows masaüstü
+ile birlikte 8 GB'a sığması şarttır. Ölçüm Ollama `/api/ps` ile, bağlam 8192'de yapıldı.
+
+**Neden:** Demo sunucusu (embedding + reranker) ve LLM aynı GPU'yu paylaşır. Sığmayan model
+CPU'ya taşar ve hem yavaşlar hem ölçümleri bozar.
+
+**Sayılar:** Retrieval modelleri + masaüstü 2067 MiB. qwen3.5:9b 6091 MiB (751 MiB'ı CPU'ya
+taşmış) → toplam 8158 / 8188 MiB, elendi. qwen3.5:4b 3209 MiB → toplam 5276 MiB, seçildi.
+
+**Mülakat soruları:**
+1. *Neden daha büyük modeli seçmedin?*
+   — Kalite karşılaştırmasından önce bir "sığma" şartı vardı; 9B bağlam 8192'de sığmadı ve
+   kısmen CPU'ya taştı.
+2. *VRAM'i neden bağlam 8192'de ölçtün?*
+   — KV cache bağlam uzunluğuyla büyür; gerçek kullanımdaki bağlamda ölçmek gerekir, varsayılan
+   kısa bağlam yanıltır.
+
+### 4. Query rewriting: rewrite, multi-query, HyDE
+
+**Ne yapıyor:** Sorgu, retrieval'dan önce LLM ile değiştirilir. `rewrite`: tek, daha açık bir
+sorgu. `multi_query`: orijinal sorgu + 3 farklı sorgu, sonuçlar RRF ile birleştirilir. `HyDE`: sorguya cevap
+veren varsayımsal bir paragraf yazılır ve sorgu yerine o paragraf embed edilir. Çıktı
+ayrıştırılamazsa (giriş cümlesi, boş cevap, güvenlik engeli) orijinal sorguya dönülür ve bu
+"fallback" olarak sayılır. HyDE'de baştaki "Here is a passage:" gibi satırlar atılır.
+
+**Neden:** Kullanıcı sorguları kısa ve belirsizdir; yeniden yazma kelime uyuşmazlığını azaltabilir.
+HyDE, sorgu ile doküman arasındaki biçim farkını kapatır (soru yerine doküman gibi bir metin).
+Pre-registered analiz: bm25, dense_bge-base, hybrid_weighted × 3 mod, veri seti başına Holm
+düzeltmesi.
+
+**Sayılar:** BEIR dev'de 30 sorgu × 3 mod, qwen3.5:4b: format uyumu üç modda da 1,0; sorgu başına
+3,80 / 2,89 / 4,22 sn (rewrite / multi_query / HyDE). Test seti için tahmin: 1271 sorgu × ~10,9 sn
+≈ 3,9 saat (Ollama).
+
+**Mülakat soruları:**
+1. *HyDE'nin riski ne?*
+   — Model kaynakta olmayan ayrıntılar uydurur. Bu paragraf sadece arama için kullanılır, cevap
+   olarak gösterilmez; ama yanlış konuya kayarsa retrieval'ı da kaydırır.
+2. *Fallback neden önemli?*
+   — LLM'in format hatası arama sistemini çökertmemeli; orijinal sorguyla devam edilir ve hata
+   oranı ayrı raporlanır.
+3. *Neden analizi önceden kaydettin (pre-registration)?*
+   — 72 run'dan sonra en iyi görüneni seçersem şans eseri farkları bulurum. Hangi 9
+   karşılaştırmanın ana sonuç olduğunu sonuçlardan önce yazdım, kalanları "exploratory".
+
+### 5. Leakage kontrolü ve Tukey eşiği
+
+**Ne yapıyor:** Gemma, indekslenmiş makale özetlerinden soru üretir. Soru ile kaynak özet
+arasındaki kelime örtüşmesi (token Jaccard) ölçülür. Eşik: dev slice'taki dağılımın Tukey üst
+sınırı, Q3 + 1,5 × IQR. Testte bu sınırın üstündeki sorular atılır.
+
+**Neden:** Soru özetten kelimesi kelimesine kopyalanırsa BM25 doğru makaleyi kolayca bulur ve
+retrieval olduğundan iyi görünür. Kural test cevapları üretilmeden önce yazıldı; sabit bir sayı
+(ör. 0,5) keyfi olurdu. Tukey kuralı sadece aykırı değerleri atar, kopyalama yoksa hiçbir şey
+düşmez.
+
+**Sayılar:** Eşik, answer set bitince dev slice'tan hesaplanacak.
+
+**Mülakat soruları:**
+1. *LLM ile ürettiğin değerlendirme setinde en büyük risk ne?*
+   — Sızıntı (soru kaynağı kopyalar) ve LLM'in kendi stilini ödüllendirmesi. Birincisi için
+   Jaccard eşiği, ikincisi için sahibin elle etiketlediği örnek ve kappa.
+2. *Eşiği neden testte değil dev'de belirledin?*
+   — Testte belirlersem eşik test sonucuna uydurulmuş olur.
+
+### 6. LLM hakem, Cohen's kappa ve prevalans
+
+**Ne yapıyor:** Cevaplar atomik iddialara bölünür; her iddia, atıf yaptığı kaynağa karşı Gemma
+tarafından "destekleniyor mu" diye değerlendirilir (claim-level faithfulness). Hakemin güvenilirliği
+üç yoldan kontrol edilir: sahibin 150 iddiayı kör etiketlemesi, yerel bir NLI modeli ve daha güçlü
+bir Gemini modeliyle çapraz kontrol. Uyum Cohen's kappa ile, bootstrap %95 güven aralığıyla
+raporlanır; her kappa'nın yanında iki tarafın "evet" oranı (prevalans) da yazılır.
+
+**Neden:** Ham uyum yüzdesi şansla uyumu saymaz; kappa sayar. Ama bir taraf neredeyse hep "evet"
+derse kappa yanıltıcı derecede düşük çıkabilir (prevalans paradoksu), bu yüzden prevalans
+yanında verilir. Çapraz kontrol ücretli anahtarla yapılır ve kodda bir token bütçesi ile sınırlıdır.
+
+**Sayılar:** Sonuçlar Step 9–10'dan sonra.
+
+**Mülakat soruları:**
+1. *Neden doğruluk yüzdesi değil kappa?*
+   — İki rastgele etiketleyici de, "evet" oranı yüksekse, yüksek yüzde uyum gösterir. Kappa
+   şansla beklenen uyumu çıkarır.
+2. *Kappa'nın zayıf yanı?*
+   — Dengesiz sınıflarda düşük çıkabilir; bu yüzden prevalansı ve n'i birlikte raporluyorum.
+3. *LLM hakemine neden güveniyorsun?*
+   — Tek başına güvenmiyorum: insan etiketi, LLM'siz bir NLI kontrolü ve daha güçlü bir modelle
+   uyumunu ölçüp raporluyorum.

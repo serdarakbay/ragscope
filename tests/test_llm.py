@@ -57,6 +57,21 @@ def test_openai_compat_turns_off_thinking_on_ollama_only(monkeypatch, backend, e
     assert res.text == "q?"
 
 
+@pytest.mark.parametrize(
+    ("backend", "expected"), [("vllm", {"enable_thinking": False}), ("ollama", None)]
+)
+def test_openai_compat_turns_off_thinking_on_vllm(monkeypatch, backend, expected):
+    seen = {}
+
+    def fake_post(url, payload, headers, timeout):
+        seen["payload"] = payload
+        return {"choices": [{"message": {"content": "q?"}}], "usage": {}}
+
+    monkeypatch.setattr("ragscope.llm.openai_compat.post_json", fake_post)
+    OpenAICompatClient(LLMConfig(backend=backend, model="Qwen/Qwen3.5-4B")).generate("hi")
+    assert seen["payload"].get("chat_template_kwargs") == expected
+
+
 def test_openai_compat_ignores_reasoning_field(monkeypatch):
     message = {"content": "Final answer.", "reasoning": "Thinking Process: ..."}
     data = {

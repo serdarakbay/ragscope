@@ -36,6 +36,11 @@ class OpenAICompatClient:
             # Ollama's OpenAI endpoint turns thinking off with reasoning_effort "none"
             # (checked with a real call to qwen3.5:4b on 2026-12-16).
             payload["reasoning_effort"] = "none"
+        elif self.backend == "vllm":
+            # Qwen3/3.5 chat templates think by default; vLLM turns it off through the template
+            # variable enable_thinking (vLLM reasoning_outputs docs). Templates without that
+            # variable ignore it.
+            payload["chat_template_kwargs"] = {"enable_thinking": False}
         start = time.perf_counter()
         data = post_json(self.url, payload, {}, self.cfg.timeout)
         elapsed = time.perf_counter() - start

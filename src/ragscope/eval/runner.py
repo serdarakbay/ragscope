@@ -54,11 +54,15 @@ def run_index(cfg: PipelineConfig) -> Path:
 
 
 def _latency_ms(per_query: list[dict[str, float]]) -> dict[str, dict[str, float]]:
-    stages = per_query[0].keys()
+    """p50/p95 per stage. A stage that only some queries ran (e.g. `rewrite_fusion` when
+    multi_query fell back to the original query) is summarised over those queries, with `n`."""
+    stages = list(dict.fromkeys(stage for t in per_query for stage in t))
     out = {}
     for stage in stages:
-        ms = np.array([t[stage] for t in per_query]) * 1000
+        ms = np.array([t[stage] for t in per_query if stage in t]) * 1000
         out[stage] = {"p50": float(np.percentile(ms, 50)), "p95": float(np.percentile(ms, 95))}
+        if len(ms) < len(per_query):
+            out[stage]["n"] = len(ms)
     return out
 
 

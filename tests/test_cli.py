@@ -3,6 +3,7 @@ import re
 import shutil
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from ragscope.cli import app
@@ -141,3 +142,17 @@ def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):
     result = runner.invoke(app, ["index", "--config", str(cfg)])  # now a cache hit
     assert result.exit_code == 0
     assert json.loads(record.read_text())["index_seconds"]["bm25_index"] == built
+
+
+def test_latency_stage_missing_in_some_queries():
+    # multi_query falls back to the original query for some queries: no rewrite_fusion there.
+    from ragscope.eval.runner import _latency_ms
+
+    per_query = [
+        {"bm25": 0.001, "rewrite_fusion": 0.002, "total": 0.003},
+        {"bm25": 0.003, "total": 0.003},
+        {"bm25": 0.002, "rewrite_fusion": 0.004, "total": 0.006},
+    ]
+    out = _latency_ms(per_query)
+    assert out["rewrite_fusion"]["p50"] == pytest.approx(3.0) and out["rewrite_fusion"]["n"] == 2
+    assert out["bm25"]["p50"] == pytest.approx(2.0) and "n" not in out["bm25"]

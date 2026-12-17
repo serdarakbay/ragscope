@@ -92,7 +92,9 @@ expected to catch them. That is reported as a finding (what the gate cannot see)
 
 ### Signals and the gate
 
-- Signals from one query's retrieval: top reranker score; top1−top2 margin (of the final ranking's
+- Signals from one query's retrieval: top reranker score (the highest cross-encoder score over
+  the 5 context docs; the reranker only scores them and never reorders the context, so the M3
+  answers stay valid for "gate then model"; author's call, 2026-12-17); top1−top2 margin (of the final ranking's
   scores); overlap of the dense and BM25 top-k (k = 10, builder's call). Agreement needs hybrid
   retrieval, which the arXiv default is.
 - Candidates: each signal alone (threshold on the raw value) and a logistic regression over the

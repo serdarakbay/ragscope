@@ -1,0 +1,68 @@
+{
+ "n_prompts": 50,
+ "concurrency": [
+  1,
+  8
+ ],
+ "backends": [
+  {
+   "config": "configs/llm/ollama.yaml",
+   "backend": "ollama",
+   "model": "qwen3.5:4b",
+   "by_concurrency": {
+    "1": {
+     "n": 50,
+     "wall_seconds": 296.531,
+     "output_tokens": 6840,
+     "throughput_tok_s": 23.07,
+     "latency_ms": {
+      "p50": 5637.348350021057,
+      "p95": 8499.070665016186
+     },
+     "peak_vram_mib": 4374
+    },
+    "8": {
+     "n": 50,
+     "wall_seconds": 227.274,
+     "output_tokens": 6840,
+     "throughput_tok_s": 30.1,
+     "latency_ms": {
+      "p50": 30326.534099993296,
+      "p95": 58374.11451499501
+     },
+     "peak_vram_mib": 4374
+    }
+   }
+  },
+  {
+   "config": "configs/llm/vllm.yaml",
+   "backend": "vllm",
+   "model": "qwen3.5-4b-awq",
+   "by_concurrency": {
+    "1": {
+     "n": 50,
+     "wall_seconds": 289.682,
+     "output_tokens": 6666,
+     "throughput_tok_s": 23.01,
+     "latency_ms": {
+      "p50": 5881.621149979765,
+      "p95": 9193.15375999722
+     },
+     "peak_vram_mib": 5260
+    },
+    "8": {
+     "n": 50,
+     "wall_seconds": 50.171,
+     "output_tokens": 6676,
+     "throughput_tok_s": 133.06,
+     "latency_ms": {
+      "p50": 7482.826449995628,
+      "p95": 10463.029734985319
+     },
+     "peak_vram_mib": 5310
+    }
+   }
+  }
+ ],
+ "exact_agreement": 0.0
+}

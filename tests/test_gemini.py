@@ -309,7 +309,7 @@ def test_dropped_connection_raises_after_all_retries(monkeypatch):
     cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it")
     with pytest.raises(LLMUnavailable, match="generativelanguage"):
         GeminiClient(cfg, "k", sleep=sleeps.append).generate("hi")
-    assert sleeps == [2, 4, 8, 16, 32]
+    assert sleeps == [2, 4, 8, 16, 32, 60, 60, 60, 60]  # ~5 min rides out 503 spikes
 
 
 def test_concurrent_calls_count_every_token(monkeypatch, tmp_path):

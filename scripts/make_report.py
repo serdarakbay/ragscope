@@ -27,6 +27,7 @@ PRIMARY, N_RESAMPLES, SEED = "nDCG@10", 10_000, 42
 # Pre-registered primary rewrite analysis: these configs x the three rewrite modes (9 comparisons).
 PRIMARY_REWRITE_CONFIGS = ("bm25", "dense_bge-base", "hybrid_weighted")
 GENERATOR_ORDER = ("local", "gemini")
+FIGURE_NAME = "risk_coverage.png"
 
 
 def load(dataset: str, split: str) -> dict[str, dict]:
@@ -559,6 +560,189 @@ def answers_section(root: Path = RESULTS) -> list[str]:
     return ["# M3 — Cited answer evaluation and LLM benchmarks", "", *blocks]
 
 
+GATE_CONFIG = ROOT / "configs" / "arxiv" / "gate.yaml"
+SYSTEMS = ("model_only", "gate_only", "gate_then_model")
+ABSTENTION_GROUPS = ("unindexed", "trap", "unindexed_flagged")
+
+
+def _gate_tests(root: Path) -> dict[str, dict]:
+    folder = root / "arxiv" / "gate"
+    if not folder.is_dir():
+        return {}
+    found = {
+        p.stem.removeprefix("test__"): json.loads(p.read_text(encoding="utf-8"))
+        for p in folder.glob("test__*.json")
+    }
+    ordered = {k: found[k] for k in GENERATOR_ORDER if k in found}
+    return ordered | {k: found[k] for k in sorted(found) if k not in ordered}
+
+
+def _calib_sha(gate_path: Path) -> str:
+    if not gate_path.is_file():
+        return "not recorded"
+    import yaml
+
+    cfg = yaml.safe_load(gate_path.read_text(encoding="utf-8")) or {}
+    return cfg.get("calib_sha256") or "not recorded"
+
+
+def _calibration_block(cal: dict, gate_path: Path) -> list[str]:
+    chosen = cal["chosen"]
+    best = cal["candidates"][chosen]
+    by_type = ", ".join(f"{t} {n}" for t, n in cal["n_by_type"].items())
+    lines = [
+        "## Evidence gate calibration (calibration set)",
+        "",
+        f"Calibration set: {cal['n_fit']} items ({by_type}); {cal['n_flagged_excluded']} flagged "
+        f"unindexed items left out. calib_sha256: {_calib_sha(gate_path)}. "
+        f"Chosen signal: {chosen}, threshold {_num(best['threshold'])}, "
+        f"target_met: {str(best['target_met']).lower()}.",
+        "",
+    ]
+    if not best["target_met"]:
+        lines += [
+            f"The target risk {_num(cal['target_risk'])} was not met on the calibration set: "
+            "no threshold reaches it, so the gate takes the lowest-risk threshold.",
+            "",
+        ]
+    lines += [
+        f"| Candidate | AURC | AURC kind | Threshold | Coverage | Risk "
+        f"(target {_num(cal['target_risk'])}) | Target met |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for name, c in cal["candidates"].items():
+        lines.append(
+            f"| {name} | {_num(c['aurc'])} | {c['aurc_kind']} | {_num(c['threshold'])} | "
+            f"{_num(c['coverage'])} | {_num(c['risk'])} | {'yes' if c['target_met'] else 'no'} |"
+        )
+    lines.append("")
+    return lines
+
+
+def _gate_test_block(name: str, r: dict, multi: bool) -> list[str]:
+    diffs = r["paired_error_diff_vs_model_only"]
+    suffix = f" ({name})" if multi else ""
+    lines = [
+        f"## Evidence gate on the test split{suffix}",
+        "",
+        f"{r['n_scored']} scored items, {r['n_flagged']} flagged unindexed items reported apart. "
+        f"Gate: {r['gate']['signal']}, threshold {_num(r['gate']['threshold'])}. "
+        f"Risk difference vs model_only: paired bootstrap 95% CI, "
+        f"{diffs['n_resamples']} resamples.",
+        "",
+        "| System | Coverage | Risk | Δ risk vs model_only (95% CI) | False abstention | "
+        "Faithfulness | Citation P |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for s in SYSTEMS:
+        m = r["systems"][s]
+        d = diffs.get(s)
+        delta = f"{d['mean_diff']:+.4f} [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}]" if d else "–"
+        lines.append(
+            f"| {s} | {_num(m['coverage'])} | {_num(m['risk'])} | {delta} | "
+            f"{_num(m['false_abstention_rate'])} | {_num(m['faithfulness'])} | "
+            f"{_num(m['citation_precision'])} |"
+        )
+    lines += [
+        "",
+        "Faithfulness and citation precision for gate_only and gate_then_model only cover "
+        "items the generator actually answered (the gate cannot score answers the model never "
+        "wrote).",
+        "",
+        "Correct abstention rate by item type:",
+        "",
+        "| System | Unindexed | Trap | Unindexed flagged |",
+        "|---|---|---|---|",
+    ]
+    for s in SYSTEMS:
+        ab = r["systems"][s]["correct_abstention_rate"]
+        lines.append(f"| {s} | " + " | ".join(_num(ab.get(g)) for g in ABSTENTION_GROUPS) + " |")
+    lines += ["", "AURC per signal (lower is better):", "", "| Signal | AURC |", "|---|---|"]
+    for sig, c in r["curves"].items():
+        lines.append(f"| {sig} | {_num(c['aurc'])} |")
+    lines.append("")
+    return lines
+
+
+def _variance_block(root: Path) -> list[str]:
+    folder = root / "arxiv" / "variance"
+    files = sorted(folder.glob("*__c*.json")) if folder.is_dir() else []
+    if not files:
+        return []
+    rows = [json.loads(p.read_text(encoding="utf-8")) for p in files]
+    order = {g: i for i, g in enumerate(GENERATOR_ORDER)}
+    rows.sort(key=lambda v: (order.get(v["generator"], len(order)), v["generator"], v["workers"]))
+    lines = [
+        "## Run-to-run variance (test split)",
+        "",
+        "Share of questions whose answer text, abstain decision or cited documents change "
+        "across repeated runs.",
+        "",
+        "| Generator | Workers | Questions | Runs | Text changed | Abstain flipped | "
+        "Citations changed |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for v in rows:
+        lines.append(
+            f"| {v['generator']} | {v['workers']} | {v['n_questions']} | {v['n_runs']} | "
+            f"{_num(v['text_changed'])} | {_num(v['abstain_flipped'])} | "
+            f"{_num(v['citations_changed'])} |"
+        )
+    lines.append("")
+    return lines
+
+
+def gate_section(root: Path = RESULTS, gate_path: Path = GATE_CONFIG) -> list[str]:
+    """M4 evidence-gate calibration and test tables plus variance. [] if no M4 files exist."""
+    cal_path = root / "arxiv" / "gate" / "calibration.json"
+    tests = _gate_tests(root)
+    blocks: list[str] = []
+    if cal_path.is_file():
+        blocks += _calibration_block(json.loads(cal_path.read_text(encoding="utf-8")), gate_path)
+    if tests:
+        first = next(iter(tests))
+        note = (
+            f"Risk-coverage curves on the test split for {first}"
+            + ("" if len(tests) == 1 else " (the first generator only)")
+            + "; the marked point is the chosen gate's coverage and risk."
+        )
+        blocks += [f"![risk-coverage curves](figures/{FIGURE_NAME})", "", note, ""]
+        for name, r in tests.items():
+            blocks += _gate_test_block(name, r, len(tests) > 1)
+    blocks += _variance_block(root)
+    if not blocks:
+        return []
+    return ["# M4 — Evidence gate and run-to-run variance", "", *blocks]
+
+
+def risk_coverage_figure(root: Path = RESULTS, out: Path | None = None) -> Path | None:
+    """Risk-coverage curve per signal for the first generator's test file; None without one."""
+    tests = _gate_tests(root)
+    if not tests:
+        return None
+    r = next(iter(tests.values()))
+    fig, ax = plt.subplots(figsize=(6, 4.5))
+    for sig, c in r["curves"].items():
+        ax.plot(c["coverage"], c["risk"], label=f"{sig} (AURC {c['aurc']:.4f})")
+    gate_only = r["systems"]["gate_only"]
+    ax.scatter(
+        [gate_only["coverage"]],
+        [gate_only["risk"]],
+        color="black",
+        zorder=5,
+        label="operating point",
+    )
+    ax.set_xlabel("Coverage")
+    ax.set_ylabel("Risk")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    out = out or DOCS / "figures" / FIGURE_NAME
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
+
+
 def figure(all_comparisons: dict[str, list[dict]]) -> Path:
     fig, axes = plt.subplots(1, len(all_comparisons), figsize=(5 * len(all_comparisons), 4.5))
     for ax, (dataset, comps) in zip(axes, all_comparisons.items(), strict=True):
@@ -653,6 +837,8 @@ def main() -> None:
     if rewrite:
         out += ["# M3 — Query rewriting ablation (test splits)", "", *rewrite]
     out += answers_section()
+    out += gate_section()
+    risk_coverage_figure()
     (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
     update_readme(headline)
     print("\n".join(headline))

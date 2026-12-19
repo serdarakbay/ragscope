@@ -486,3 +486,129 @@ def test_answers_section_full_tables(tmp_path):
     )
     assert "| vllm | Qwen/Qwen3.5-4B-AWQ | 8 | 221.05 | 1450.0 / 1890.0 | 6400 |" in text
     assert "0.9400" in text
+
+
+# --- M4 evidence gate and variance section ---
+
+
+def gate_tree(tmp_path: Path, *, target_met: bool = True) -> Path:
+    gate_dir = tmp_path / "arxiv" / "gate"
+    cand = {
+        "aurc": 0.1234,
+        "aurc_kind": "in_sample",
+        "threshold": 0.5,
+        "target_met": target_met,
+        "coverage": 0.6,
+        "risk": 0.0987,
+    }
+    write(
+        gate_dir / "calibration.json",
+        {
+            "candidates": {
+                "margin": cand,
+                "logistic": {**cand, "aurc": 0.2222, "aurc_kind": "cv", "threshold": 0.7},
+            },
+            "chosen": "margin",
+            "target_risk": 0.1,
+            "n_by_type": {"answerable": 80, "unindexed": 30, "trap": 20},
+            "n_fit": 130,
+            "n_flagged_excluded": 4,
+        },
+    )
+    curve = {"aurc": 0.3333, "coverage": [0.5, 1.0], "risk": [0.1, 0.4]}
+    sysrow = {
+        "n": 50,
+        "n_answered": 30,
+        "coverage": 0.6,
+        "risk": 0.0987,
+        "correct_abstention_rate": {"unindexed": 0.71, "trap": 0.62, "unindexed_flagged": 0.5},
+        "false_abstention_rate": 0.15,
+        "faithfulness": 0.8765,
+        "citation_precision": 0.7654,
+    }
+    write(
+        gate_dir / "test__local.json",
+        {
+            "n_scored": 50,
+            "n_flagged": 3,
+            "gate": {"signal": "margin", "threshold": 0.5},
+            "curves": {"margin": curve, "gate": curve},
+            "systems": {
+                "model_only": {**sysrow, "coverage": 0.9, "risk": 0.3},
+                "gate_only": sysrow,
+                "gate_then_model": {**sysrow, "risk": 0.0555},
+            },
+            "paired_error_diff_vs_model_only": {
+                "n_resamples": 10000,
+                "seed": 42,
+                "gate_only": {"mean_diff": -0.1111, "ci_low": -0.2222, "ci_high": -0.0333},
+                "gate_then_model": {"mean_diff": -0.1500, "ci_low": -0.2500, "ci_high": -0.0500},
+            },
+        },
+    )
+    write(
+        tmp_path / "arxiv" / "variance" / "local__c1.json",
+        {
+            "generator": "local",
+            "workers": 1,
+            "n_questions": 50,
+            "n_runs": 3,
+            "text_changed": 0.1234,
+            "abstain_flipped": 0.0456,
+            "citations_changed": 0.0789,
+            "pairs": {},
+        },
+    )
+    return tmp_path
+
+
+def write_gate_yaml(tmp_path: Path) -> Path:
+    path = tmp_path / "gate.yaml"
+    path.write_text("signal: margin\ncalib_sha256: abc123deadbeef\n", encoding="utf-8")
+    return path
+
+
+def test_gate_section_absent_without_files(tmp_path):
+    assert report.gate_section(tmp_path) == []
+    (tmp_path / "arxiv" / "gate").mkdir(parents=True)
+    assert report.gate_section(tmp_path) == []
+    assert report.risk_coverage_figure(tmp_path, tmp_path / "rc.png") is None
+    assert not (tmp_path / "rc.png").exists()
+
+
+def test_gate_section_tables(tmp_path):
+    root = gate_tree(tmp_path / "r")
+    text = "\n".join(report.gate_section(root, write_gate_yaml(tmp_path)))
+    assert "abc123deadbeef" in text
+    assert "answerable 80, unindexed 30, trap 20" in text
+    assert "130" in text and "chosen signal: margin" in text.lower()
+    assert "| margin | 0.1234 | in_sample | 0.5000 | 0.6000 | 0.0987 | yes |" in text
+    assert "| logistic | 0.2222 | cv |" in text
+    assert "| model_only | 0.9000 | 0.3000 |" in text
+    assert "| gate_only | 0.6000 | 0.0987 | -0.1111 [-0.2222, -0.0333] |" in text
+    assert "| gate_then_model | 0.6000 | 0.0555 | -0.1500 [-0.2500, -0.0500] |" in text
+    assert "0.8765" in text and "0.7654" in text
+    assert "| gate_only | 0.7100 | 0.6200 | 0.5000 |" in text  # abstention by type
+    assert "only cover items the generator actually answered" in text
+    assert "risk_coverage.png" in text
+    assert "| local | 1 | 50 | 3 | 0.1234 | 0.0456 | 0.0789 |" in text
+    assert "not met" not in text
+
+
+def test_gate_section_says_target_not_met(tmp_path):
+    root = gate_tree(tmp_path / "r", target_met=False)
+    text = "\n".join(report.gate_section(root, write_gate_yaml(tmp_path)))
+    assert "target risk 0.1000 was not met" in text.lower()
+
+
+def test_gate_section_calib_sha_absent(tmp_path):
+    root = gate_tree(tmp_path / "r")
+    text = "\n".join(report.gate_section(root, tmp_path / "missing.yaml"))
+    assert "calib_sha256: not recorded" in text
+
+
+def test_risk_coverage_figure_drawn(tmp_path):
+    root = gate_tree(tmp_path / "r")
+    out = tmp_path / "figs" / "rc.png"
+    assert report.risk_coverage_figure(root, out) == out
+    assert out.stat().st_size > 0

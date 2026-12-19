@@ -27,7 +27,13 @@ from pydantic import (
     field_validator,
 )
 
-from ragscope.config import LLMConfig, PipelineConfig, RerankConfig, RetrievalConfig
+from ragscope.config import (
+    AnswerEvalConfig,
+    LLMConfig,
+    PipelineConfig,
+    RerankConfig,
+    RetrievalConfig,
+)
 from ragscope.gate.gate import GateConfig, evidence_score, passes
 from ragscope.gate.signals import K_AGREE, compute_signals
 from ragscope.generate.answer import ABSTAIN_PHRASE, answer_question
@@ -45,6 +51,7 @@ from ragscope.pipeline import Pipeline
 from ragscope.rewrite import REWRITE_MODES, rewrite_query
 
 K_MAX = 100
+GATE_K_CONTEXT = AnswerEvalConfig.model_fields["k_context"].default  # the gate's calibration
 QUERY_MAX = 1000
 AUTHORS_MAX = 300  # one kept arXiv paper (2507.06261) lists 60,660 characters of authors
 # One query at a time on the GPU: per-stage timings stay honest and VRAM use stays bounded.
@@ -179,11 +186,7 @@ def create_app(
     def llm_failure(what: str, exc: Exception) -> HTTPException:
         return reject(f"{what} failed: {exc}")
 
-    def resolve_generator(requested: str | None) -> str:
-        if requested is not None:
-            if requested not in llm_configs or not _usable(llm_configs[requested]):
-                raise reject(f"generator {requested!r} is not available")
-            return requested
+    def default_generator() -> str:
         available = available_generators()
         if not available:
             raise reject("no generator is available")
@@ -289,13 +292,18 @@ def create_app(
 
     def calibrated_retrieval(req: AskRequest, retrieval: RetrievalConfig, rerank) -> bool:
         """True when the request runs the retrieval the gate was calibrated on: the server
-        defaults with no rewrite and no reranker."""
+        defaults with no rewrite, no reranker and the calibration `k_context`."""
         d = defaults.retrieval
         same = all(
             getattr(retrieval, f) == getattr(d, f)
             for f in ("method", "dense_model", "fusion", "dense_weight")
         )
-        return req.rewrite == "none" and same and rerank.model is None
+        return (
+            req.rewrite == "none"
+            and same
+            and rerank.model is None
+            and req.k_context == GATE_K_CONTEXT
+        )
 
     def run_gate(req: AskRequest, res, retrieval, rerank, sources) -> dict | None:
         """Score the evidence of the context docs; None when the gate is off or cannot run."""
@@ -325,6 +333,12 @@ def create_app(
     def ask(req: AskRequest) -> dict:
         if req.gate and gate_config is None:
             raise reject("gate requested but the server has no gate config")
+        if req.gate and gate_scorer is None:
+            raise reject("gate requested but the server has no gate scorer")
+        if req.generator is not None and (
+            req.generator not in llm_configs or not _usable(llm_configs[req.generator])
+        ):
+            raise reject(f"generator {req.generator!r} is not available")
         with _RUN_LOCK:
             gating = req.gate is not False and gate_config is not None
             res, retrieval, rerank, k = run_search(
@@ -367,7 +381,7 @@ def create_app(
                     "timings_ms": timings,
                     "settings": settings | {"generator": None},
                 }
-            name = resolve_generator(req.generator)
+            name = req.generator or default_generator()  # a gate abstention never needs one
             try:
                 llm = client_for(name, llm_configs[name])
                 answer = answer_question(

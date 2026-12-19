@@ -479,3 +479,27 @@ def test_ask_model_abstention_reason(tmp_path, monkeypatch):
     c, _ = llm_app(tmp_path, monkeypatch, lambda p, s: "Not enough evidence in the corpus.")
     body = c.post("/ask", json={"query": "fusion"}).json()
     assert body["abstain_reason"] == "model" and body["gate"] is None
+
+
+def test_ask_gate_other_k_context_not_calibrated(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "k_context": 3}).json()
+    assert body["gate"]["calibrated"] is False
+
+
+def test_ask_gate_true_without_scorer_422(tmp_path, monkeypatch):
+    from ragscope.gate.gate import GateConfig
+
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
+    gate = GateConfig(signal="rerank_top", threshold=0.1, target_met=True, calib_sha256="x")
+    app = create_app(Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny")), cfg, gate_config=gate)
+    r = TestClient(app).post("/ask", json={"query": "fusion", "gate": True})
+    assert r.status_code == 422 and "scorer" in r.json()["detail"]["message"]
+
+
+def test_ask_gate_unknown_generator_rejected_before_retrieval(tmp_path, monkeypatch):
+    calls = []
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=9.0, scorer_calls=calls)
+    r = c.post("/ask", json={"query": "fusion", "generator": "ollama:nope"})
+    assert r.status_code == 422 and "ollama:nope" in r.json()["detail"]["message"]
+    assert calls == []

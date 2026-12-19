@@ -48,12 +48,18 @@ def item_signals(
                 "flagged": bool(item.get("flagged")),
                 "signals": compute_signals(res, scores),
                 "error": error,
+                "context": context,
             }
         )
     return rows
 
 
-def _provisional(signal: str, calib_sha256: str, rerank_model: str, target: float, **kw):
+DEFAULT_RERANK_MODEL = GateConfig.model_fields["rerank_model"].default
+
+
+def _provisional(
+    signal: str, calib_sha256: str, rerank_model: str, target: float, k_context: int, **kw
+):
     return GateConfig(
         signal=signal,
         threshold=0.0,
@@ -61,6 +67,7 @@ def _provisional(signal: str, calib_sha256: str, rerank_model: str, target: floa
         calib_sha256=calib_sha256,
         rerank_model=rerank_model,
         target_risk=target,
+        k_context=k_context,
         **kw,
     )
 
@@ -68,10 +75,15 @@ def _provisional(signal: str, calib_sha256: str, rerank_model: str, target: floa
 def calibrate_gate(
     rows: list[dict],
     calib_sha256: str,
-    rerank_model: str = "BAAI/bge-reranker-base",
+    rerank_model: str = DEFAULT_RERANK_MODEL,
     target: float = 0.10,
+    k_context: int = 5,
 ) -> tuple[GateConfig, dict]:
-    """Choose the signal with the lowest AURC (logistic: CV AURC) and its threshold."""
+    """Choose the signal with the lowest AURC (logistic: CV AURC) and its threshold.
+
+    The report keeps the refit logistic model (`logistic`) even when a single signal wins, so the
+    test-split eval can draw its curve; `logistic_gate(report)` rebuilds it.
+    """
     fit = [r for r in rows if not r["flagged"]]
     if not fit:
         raise ValueError("no unflagged calibration items")
@@ -82,23 +94,22 @@ def calibrate_gate(
     gates: dict[str, GateConfig] = {}
     auc: dict[str, float] = {}
     for s in SIGNALS:
-        gates[s] = _provisional(s, calib_sha256, rerank_model, target)
+        gates[s] = _provisional(s, calib_sha256, rerank_model, target, k_context)
         auc[s] = aurc(X[:, SIGNALS.index(s)], error, ids)
     auc["logistic"] = cv_aurc_logistic(X, error, ids)
     std = Standardizer.fit(X)
     w, b = fit_logistic(X, ~np.asarray(error, dtype=bool))
+    logistic_fit = {
+        "weights": [float(v) for v in w],
+        "bias": b,
+        "mean": [float(v) for v in std.mean],
+        "std": [float(v) for v in std.std],
+    }
     gates["logistic"] = _provisional(
-        "logistic",
-        calib_sha256,
-        rerank_model,
-        target,
-        weights=[float(v) for v in w],
-        bias=b,
-        mean=[float(v) for v in std.mean],
-        std=[float(v) for v in std.std],
+        "logistic", calib_sha256, rerank_model, target, k_context, **logistic_fit
     )
 
-    report: dict = {"candidates": {}}
+    report: dict = {"candidates": {}, "logistic": logistic_fit, "calib_sha256": calib_sha256}
     final: dict[str, GateConfig] = {}
     for name in CANDIDATES:
         # same scoring path as serving, so the threshold matches it bit for bit
@@ -123,7 +134,26 @@ def calibrate_gate(
     report["n_by_type"] = by_type
     report["n_fit"] = len(fit)
     report["n_flagged_excluded"] = len(rows) - len(fit)
+    report["rerank_model"] = rerank_model
+    report["k_context"] = k_context
     return final[chosen], report
+
+
+def logistic_gate(report: dict) -> GateConfig:
+    """The calibrated logistic candidate from a `calibrate_gate` report."""
+    if "logistic" not in report or "calib_sha256" not in report:
+        raise ValueError("calibration report has no logistic fit; re-run calibrate-gate")
+    cand = report["candidates"]["logistic"]
+    return GateConfig(
+        signal="logistic",
+        threshold=cand["threshold"],
+        target_met=cand["target_met"],
+        target_risk=report["target_risk"],
+        calib_sha256=report["calib_sha256"],
+        rerank_model=report.get("rerank_model", DEFAULT_RERANK_MODEL),
+        k_context=report.get("k_context", 5),
+        **report["logistic"],
+    )
 
 
 def sha256_file(path: Path) -> str:
@@ -139,4 +169,4 @@ def build_parts(cfg):
 
     pipe_cfg = load_config(cfg.pipeline_config)
     pipeline = Pipeline(pipe_cfg, load_dataset(pipe_cfg.dataset, pipe_cfg.split))
-    return pipeline, CrossEncoderReranker("BAAI/bge-reranker-base"), pipe_cfg
+    return pipeline, CrossEncoderReranker(DEFAULT_RERANK_MODEL), pipe_cfg

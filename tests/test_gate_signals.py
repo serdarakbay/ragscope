@@ -17,7 +17,7 @@ def test_agreement_is_overlap_over_k():
     dense = ["s0", "s1", "s2", "s3"] + [f"d{i}" for i in range(6)]
     sig = compute_signals(_res({"a": 1.0}, bm25, dense), [0.0])
     assert sig["agreement"] == 0.4
-    sig = compute_signals(_res({"a": 1.0}, ["x", "y", "z"], dense[:0] + ["x", "y", "q"]), [0.0])
+    sig = compute_signals(_res({"a": 1.0}, ["x", "y", "z"], ["x", "y", "q"]), [0.0])
     assert sig["agreement"] == 0.2
     assert K_AGREE == 10
 
@@ -30,6 +30,11 @@ def test_margin_top1_minus_top2():
 def test_rerank_top_is_max_context_score():
     assert compute_signals(_res({"a": 1.0}), [0.1, 2.3, -1.0])["rerank_top"] == 2.3
     assert SIGNALS == ("rerank_top", "margin", "agreement")
+
+
+def test_no_context_scores_leaves_rerank_top_out():
+    sig = compute_signals(_res({"a": 0.9, "b": 0.6}), None)
+    assert set(sig) == {"margin", "agreement"}
 
 
 def test_reranker_score_keeps_input_order():

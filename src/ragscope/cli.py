@@ -208,7 +208,7 @@ def calibrate_gate_command(
     pipeline, reranker, pipe_cfg = gate_run.build_parts(cfg)
     rows = gate_run.item_signals(pipeline, reranker, pipe_cfg, items, cfg.k_context)
     sha = gate_run.sha256_file(arxiv.ARXIV_DIR / "calib_set.jsonl")
-    gate, report = gate_run.calibrate_gate(rows, sha, reranker.name)
+    gate, report = gate_run.calibrate_gate(rows, sha, reranker.name, k_context=cfg.k_context)
     write_gate_config(gate, gate_out)
     out = results_dir / "arxiv" / "gate" / "calibration.json"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -249,11 +249,20 @@ def eval_gate_command(
     answers = {
         r["qid"]: r for r in json.loads(answers_path.read_text(encoding="utf-8"))["per_question"]
     }
-    usable = load_items(cfg, "test")[1]
-    pipeline, reranker, pipe_cfg = gate_run.build_parts(cfg)
-    rows = gate_run.item_signals(pipeline, reranker, pipe_cfg, usable, cfg.k_context)
-    faith = faithfulness_by_qid(answers_dir / f"{generator}__test__faithfulness.json")
-    result = evaluate_gate(rows, gate, answers, faith)
+    cal_path = results_dir / "arxiv" / "gate" / "calibration.json"
+    if not cal_path.is_file():
+        typer.echo(f"eval-gate failed: calibration report not found: {cal_path}")
+        raise typer.Exit(code=1)
+    try:
+        logistic = gate_run.logistic_gate(json.loads(cal_path.read_text(encoding="utf-8")))
+        usable = load_items(cfg, "test")[1]
+        pipeline, reranker, pipe_cfg = gate_run.build_parts(cfg)
+        rows = gate_run.item_signals(pipeline, reranker, pipe_cfg, usable, cfg.k_context)
+        faith = faithfulness_by_qid(answers_dir / f"{generator}__test__faithfulness.json")
+        result = evaluate_gate(rows, gate, answers, faith, logistic)
+    except ValueError as exc:
+        typer.echo(f"eval-gate failed: {exc}")
+        raise typer.Exit(code=1) from exc
     result["generator"] = generator
     out = results_dir / "arxiv" / "gate" / f"test__{generator}.json"
     out.parent.mkdir(parents=True, exist_ok=True)

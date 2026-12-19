@@ -25,11 +25,7 @@ def _mean(values: list[float]) -> float | None:
     return sum(values) / len(values) if values else None
 
 
-def _group(row: dict) -> str:
-    return f"{row['type']}_flagged" if row["flagged"] else row["type"]
-
-
-def _answers(row: dict, system: str, gate_ok: bool, model_abstained: bool) -> bool:
+def _answers(system: str, gate_ok: bool, model_abstained: bool) -> bool:
     if system == "model_only":
         return not model_abstained
     if system == "gate_only":
@@ -42,15 +38,27 @@ def evaluate_gate(
     gate: GateConfig,
     answers: dict[str, dict],
     faithfulness: dict[str, float | None] | None = None,
+    logistic: GateConfig | None = None,
 ) -> dict:
     """Result for `rows` (item_signals output on the usable test items).
 
     `answers` maps qid to its M3 answer row; `faithfulness` maps qid to the judge's per-answer
-    score (None, or a missing file, leaves the metric None).
+    score (None, or a missing file, leaves the metric None). `logistic` is the calibrated logistic
+    candidate for its curve (default: `gate` itself when it is the logistic one).
     """
     missing = [r["qid"] for r in rows if r["qid"] not in answers]
     if missing:
         raise ValueError(f"no M3 answer for {len(missing)} items, e.g. {missing[0]}")
+    for r in rows:  # the gate must judge the very context the M3 answer was written from
+        if r["context"] != answers[r["qid"]]["context"]:
+            raise ValueError(
+                f"retrieval context for {r['qid']} differs from its M3 answer row; "
+                "the index or pipeline config changed since eval-answers"
+            )
+    if logistic is None and gate.signal == "logistic":
+        logistic = gate
+    if logistic is None:
+        raise ValueError("the logistic curve needs the calibrated logistic gate")
     scored = [r for r in rows if not r["flagged"]]
     flagged = [r for r in rows if r["flagged"]]
     ids = [r["qid"] for r in scored]
@@ -58,7 +66,7 @@ def evaluate_gate(
 
     curves = {}
     confs = {s: [r["signals"][s] for r in scored] for s in SIGNALS}
-    confs["gate"] = [evidence_score(r["signals"], gate) for r in scored]
+    confs["logistic"] = [evidence_score(r["signals"], logistic) for r in scored]
     for name, conf in confs.items():
         cov, risk = risk_coverage(conf, error, ids)
         curves[name] = {
@@ -70,7 +78,6 @@ def evaluate_gate(
     def decisions(rs: list[dict], system: str) -> list[bool]:
         return [
             _answers(
-                r,
                 system,
                 passes(evidence_score(r["signals"], gate), gate),
                 answers[r["qid"]]["abstained"],
@@ -114,6 +121,8 @@ def evaluate_gate(
                 ]
             ),
             "faithfulness": _mean(faith),
+            "n_faith": len(faith),
+            "n_cited": len(cited),
             "citation_precision": _mean(
                 [
                     sum(d == a["gold"] for d in a["cited_doc_ids"]) / len(a["cited_doc_ids"])
@@ -134,6 +143,7 @@ def evaluate_gate(
         "n_scored": len(scored),
         "n_flagged": len(flagged),
         "gate": {"signal": gate.signal, "threshold": gate.threshold},
+        "chosen": gate.signal,
         "curves": curves,
         "systems": systems,
         "paired_error_diff_vs_model_only": {

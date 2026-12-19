@@ -21,6 +21,7 @@ class GateConfig(BaseModel):
     std: list[float] | None = None
     rerank_model: str = "BAAI/bge-reranker-base"
     target_risk: float = 0.10
+    k_context: int = 5  # context docs the gate was calibrated on; older configs lack it
     target_met: bool
     calib_sha256: str
 

@@ -121,8 +121,8 @@ def build_answer_set(
     papers of the M3 answer set).
     """
     rng = random.Random(cfg.seed)
-    pool = [i for i in sorted(dataset.docs) if i not in exclude_ids]
-    drawn = rng.sample(pool, cfg.n_answerable + cfg.n_traps)
+    candidates = [i for i in sorted(dataset.docs) if i not in exclude_ids]
+    drawn = rng.sample(candidates, cfg.n_answerable + cfg.n_traps)
     sources = (
         [
             ("answerable", i, dataset.docs[i].text, QUESTION_PROMPT)

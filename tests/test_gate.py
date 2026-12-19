@@ -95,7 +95,29 @@ def test_logistic_threshold_uses_serving_score():
     ]
     _, report = gate_run.calibrate_gate(rows, "sha")
     assert set(report["candidates"]) == {"rerank_top", "margin", "agreement", "logistic"}
-    assert 0.0 < report["candidates"]["logistic"]["coverage"] <= 1.0
+    g = gate_run.logistic_gate(report)
+    share = sum(passes(evidence_score(r["signals"], g), g) for r in rows) / len(rows)
+    assert report["candidates"]["logistic"]["coverage"] == share
+    assert 0.0 < share <= 1.0
+
+
+def test_calibration_report_keeps_logistic_fit_and_sha():
+    g, report = gate_run.calibrate_gate(ROWS, "sha", k_context=3)
+    assert report["calib_sha256"] == "sha" and g.k_context == 3
+    fit = report["logistic"]
+    assert set(fit) == {"weights", "bias", "mean", "std"} and len(fit["weights"]) == 3
+    lg = gate_run.logistic_gate(report)
+    assert lg.signal == "logistic" and lg.k_context == 3
+    assert lg.threshold == report["candidates"]["logistic"]["threshold"]
+    assert lg.weights == fit["weights"] and lg.calib_sha256 == "sha"
+
+
+def test_gate_config_k_context_default_for_old_yaml(tmp_path):
+    path = tmp_path / "gate.yaml"
+    path.write_text(
+        "signal: margin\nthreshold: 0.5\ntarget_met: true\ncalib_sha256: x\n", encoding="utf-8"
+    )
+    assert load_gate_config(path).k_context == 5
 
 
 class _Reranker:
@@ -133,6 +155,7 @@ def test_item_signals_errors():
     rows = gate_run.item_signals(pipe, _Reranker(), cfg, items)
     assert [r["error"] for r in rows] == [False, True, True, True]
     assert [r["flagged"] for r in rows] == [False, False, True, False]
+    assert rows[0]["context"] == ["d0", "d1", "d2", "d3", "d4"]
     assert rows[0]["signals"]["agreement"] == pytest.approx(0.1)
     assert all(td == 10 for _, td in pipe.calls)
 
@@ -175,7 +198,8 @@ def test_calibrate_gate_cli(tmp_path, monkeypatch):
     g = load_gate_config(out)
     report = json.loads((tmp_path / "res" / "arxiv" / "gate" / "calibration.json").read_text())
     assert g.signal == report["chosen"]
-    assert len(g.calib_sha256) == 64
+    assert len(g.calib_sha256) == 64 and report["calib_sha256"] == g.calib_sha256
+    assert g.k_context == 5 and "logistic" in report
 
 
 def test_item_signals_empty_retrieval_names_qid():

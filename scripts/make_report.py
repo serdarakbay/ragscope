@@ -560,7 +560,6 @@ def answers_section(root: Path = RESULTS) -> list[str]:
     return ["# M3 — Cited answer evaluation and LLM benchmarks", "", *blocks]
 
 
-GATE_CONFIG = ROOT / "configs" / "arxiv" / "gate.yaml"
 SYSTEMS = ("model_only", "gate_only", "gate_then_model")
 ABSTENTION_GROUPS = ("unindexed", "trap", "unindexed_flagged")
 
@@ -577,16 +576,7 @@ def _gate_tests(root: Path) -> dict[str, dict]:
     return ordered | {k: found[k] for k in sorted(found) if k not in ordered}
 
 
-def _calib_sha(gate_path: Path) -> str:
-    if not gate_path.is_file():
-        return "not recorded"
-    import yaml
-
-    cfg = yaml.safe_load(gate_path.read_text(encoding="utf-8")) or {}
-    return cfg.get("calib_sha256") or "not recorded"
-
-
-def _calibration_block(cal: dict, gate_path: Path) -> list[str]:
+def _calibration_block(cal: dict) -> list[str]:
     chosen = cal["chosen"]
     best = cal["candidates"][chosen]
     by_type = ", ".join(f"{t} {n}" for t, n in cal["n_by_type"].items())
@@ -594,7 +584,7 @@ def _calibration_block(cal: dict, gate_path: Path) -> list[str]:
         "## Evidence gate calibration (calibration set)",
         "",
         f"Calibration set: {cal['n_fit']} items ({by_type}); {cal['n_flagged_excluded']} flagged "
-        f"unindexed items left out. calib_sha256: {_calib_sha(gate_path)}. "
+        f"unindexed items left out. calib_sha256: {cal.get('calib_sha256') or 'not recorded'}. "
         f"Chosen signal: {chosen}, threshold {_num(best['threshold'])}, "
         f"target_met: {str(best['target_met']).lower()}.",
         "",
@@ -627,12 +617,13 @@ def _gate_test_block(name: str, r: dict, multi: bool) -> list[str]:
         "",
         f"{r['n_scored']} scored items, {r['n_flagged']} flagged unindexed items reported apart. "
         f"Gate: {r['gate']['signal']}, threshold {_num(r['gate']['threshold'])}. "
-        f"Risk difference vs model_only: paired bootstrap 95% CI, "
-        f"{diffs['n_resamples']} resamples.",
+        f"Δ error rate (errors / all questions) vs model_only: paired difference of the "
+        f"per-question error indicators over all {r['n_scored']} scored questions, paired "
+        f"bootstrap 95% CI, {diffs['n_resamples']} resamples.",
         "",
-        "| System | Coverage | Risk | Δ risk vs model_only (95% CI) | False abstention | "
-        "Faithfulness | Citation P |",
-        "|---|---|---|---|---|---|---|",
+        "| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only "
+        "(95% CI) | False abstention | Faithfulness | Judged | Citation P | Cited |",
+        "|---|---|---|---|---|---|---|---|---|",
     ]
     for s in SYSTEMS:
         m = r["systems"][s]
@@ -641,7 +632,7 @@ def _gate_test_block(name: str, r: dict, multi: bool) -> list[str]:
         lines.append(
             f"| {s} | {_num(m['coverage'])} | {_num(m['risk'])} | {delta} | "
             f"{_num(m['false_abstention_rate'])} | {_num(m['faithfulness'])} | "
-            f"{_num(m['citation_precision'])} |"
+            f"{m['n_faith']} | {_num(m['citation_precision'])} | {m['n_cited']} |"
         )
     lines += [
         "",
@@ -659,7 +650,8 @@ def _gate_test_block(name: str, r: dict, multi: bool) -> list[str]:
         lines.append(f"| {s} | " + " | ".join(_num(ab.get(g)) for g in ABSTENTION_GROUPS) + " |")
     lines += ["", "AURC per signal (lower is better):", "", "| Signal | AURC |", "|---|---|"]
     for sig, c in r["curves"].items():
-        lines.append(f"| {sig} | {_num(c['aurc'])} |")
+        mark = " (chosen)" if sig == r["chosen"] else ""
+        lines.append(f"| {sig}{mark} | {_num(c['aurc'])} |")
     lines.append("")
     return lines
 
@@ -669,9 +661,14 @@ def _variance_block(root: Path) -> list[str]:
     files = sorted(folder.glob("*__c*.json")) if folder.is_dir() else []
     if not files:
         return []
-    rows = [json.loads(p.read_text(encoding="utf-8")) for p in files]
+    found = [json.loads(p.read_text(encoding="utf-8")) for p in files]
     order = {g: i for i, g in enumerate(GENERATOR_ORDER)}
-    rows.sort(key=lambda v: (order.get(v["generator"], len(order)), v["generator"], v["workers"]))
+
+    def key(v: dict):
+        return order.get(v["generator"], len(order)), v["generator"], v["workers"]
+
+    rows = sorted((v for v in found if isinstance(v["workers"], int)), key=key)
+    compared = sorted((v for v in found if isinstance(v["workers"], list)), key=key)
     lines = [
         "## Run-to-run variance (test split)",
         "",
@@ -689,22 +686,41 @@ def _variance_block(root: Path) -> list[str]:
             f"{_num(v['citations_changed'])} |"
         )
     lines.append("")
+    if compared:
+        lines += [
+            "Worker counts compared: each repeat number at one concurrency against the same "
+            "repeat number at the other (does batching change outputs?); shares are the mean "
+            "over the matched pairs.",
+            "",
+            "| Generator | Compared | Questions | Matched repeats | Text changed | "
+            "Abstain flipped | Citations changed |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for v in compared:
+            a, b = v["workers"]
+            lines.append(
+                f"| {v['generator']} | c{a} vs c{b} | {v['n_questions']} | {v['n_pairs']} | "
+                f"{_num(v['text_changed'])} | {_num(v['abstain_flipped'])} | "
+                f"{_num(v['citations_changed'])} |"
+            )
+        lines.append("")
     return lines
 
 
-def gate_section(root: Path = RESULTS, gate_path: Path = GATE_CONFIG) -> list[str]:
+def gate_section(root: Path = RESULTS) -> list[str]:
     """M4 evidence-gate calibration and test tables plus variance. [] if no M4 files exist."""
     cal_path = root / "arxiv" / "gate" / "calibration.json"
     tests = _gate_tests(root)
     blocks: list[str] = []
     if cal_path.is_file():
-        blocks += _calibration_block(json.loads(cal_path.read_text(encoding="utf-8")), gate_path)
+        blocks += _calibration_block(json.loads(cal_path.read_text(encoding="utf-8")))
     if tests:
         first = next(iter(tests))
         note = (
             f"Risk-coverage curves on the test split for {first}"
             + ("" if len(tests) == 1 else " (the first generator only)")
-            + "; the marked point is the chosen gate's coverage and risk."
+            + "; the bold curve is the chosen signal and the marked point is the gate's "
+            "coverage and risk."
         )
         blocks += [f"![risk-coverage curves](figures/{FIGURE_NAME})", "", note, ""]
         for name, r in tests.items():
@@ -723,15 +739,18 @@ def risk_coverage_figure(root: Path = RESULTS, out: Path | None = None) -> Path 
     r = next(iter(tests.values()))
     fig, ax = plt.subplots(figsize=(6, 4.5))
     for sig, c in r["curves"].items():
-        ax.plot(c["coverage"], c["risk"], label=f"{sig} (AURC {c['aurc']:.4f})")
+        chosen = sig == r["chosen"]
+        label = f"{sig}{' (chosen)' if chosen else ''} (AURC {c['aurc']:.4f})"
+        ax.plot(c["coverage"], c["risk"], label=label, linewidth=2.5 if chosen else 1.2)
     gate_only = r["systems"]["gate_only"]
-    ax.scatter(
-        [gate_only["coverage"]],
-        [gate_only["risk"]],
-        color="black",
-        zorder=5,
-        label="operating point",
-    )
+    if gate_only["coverage"] is not None and gate_only["risk"] is not None:
+        ax.scatter(
+            [gate_only["coverage"]],
+            [gate_only["risk"]],
+            color="black",
+            zorder=5,
+            label="operating point",
+        )
     ax.set_xlabel("Coverage")
     ax.set_ylabel("Risk")
     ax.legend(fontsize=8)

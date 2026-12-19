@@ -207,6 +207,21 @@ A short log of non-obvious choices and why. Newest last.
   `multi_query`, after RRF of the variant rankings, k = 60). `multi_query` retrieves 3 variants
   plus the original. HyDE's hypothetical abstract is the query for both legs of hybrid: dense
   embeds it with the passage prefix, BM25 gets it as query text.
+- **Rewrite ablation result (2026-12-19): rewriting stays off by default.** Primary analysis
+  (9 comparisons per dataset, Holm), from `docs/RESULTS.md`:
+  - SciFact: no significant change in any of the 9 (all |Δ nDCG@10| ≤ 0.012).
+  - NFCorpus: `bm25` + multi_query +0.023 [+0.011, +0.035]; `bm25` + HyDE −0.048
+    [−0.074, −0.021]; the other 7 not significant.
+  - FiQA: 5 of 9 significantly worse, none better. HyDE hurts most (`hybrid_weighted` −0.118,
+    0.422 → 0.304); rewrite −0.018 to −0.049; multi_query not significant.
+  - Exploratory: multi_query helps only behind a reranker on FiQA (MiniLM +0.008, bge-reranker
+    +0.011, Holm over 24) and HyDE helps MiniLM on SciFact (+0.014); these are small and not
+    pre-registered.
+  The best system without rewriting (`hybrid_weighted`) is never beaten by a significant margin,
+  and every rewrite adds an LLM call (~3–4 s per query at concurrency 1 on vLLM), so `/search`
+  and `/ask` keep `rewrite: none` as the default and the answer eval stays on it as
+  pre-registered. *Hypothesis, not tested:* FiQA questions are already in the answers' wording,
+  and a 4B model's hypothetical answers drift from financial forum text.
 - **Answer eval retrieval (pre-registered): the arXiv server default** (`configs/arxiv/serve.yaml`,
   hybrid weighted, bge-base, w = 0.7, no reranker), rewrite `none`, top 5 as sources. Rewrite is
   not a factor in the answer eval; its effect is measured on BEIR only.

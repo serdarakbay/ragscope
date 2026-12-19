@@ -27,6 +27,7 @@ GateConfigOption = typer.Option(
     Path("configs/arxiv/gate.yaml"), help="Gate config for /ask; skipped when the file is absent."
 )
 ResultsDirOption = typer.Option(Path("results"), help="arxiv: where ingest.json goes.")
+GatePathOption = typer.Option(Path("configs/arxiv/gate.yaml"), "--gate", help="Gate config.")
 GateOutOption = typer.Option(Path("configs/arxiv/gate.yaml"), help="Where the gate config goes.")
 LabelsDirOption = typer.Option(Path("labels"), help="Where labels.csv and key.json go.")
 LabelsCsvArgument = typer.Argument(..., help="The filled labels.csv.")
@@ -217,6 +218,50 @@ def calibrate_gate_command(
         f"{gate_out}\n{out}\nchosen={report['chosen']} threshold={gate.threshold:.4f} "
         f"coverage={best['coverage']:.3f} risk={best['risk']:.3f} target_met={gate.target_met}"
     )
+
+
+@app.command("eval-gate")
+def eval_gate_command(
+    config: Path = ConfigOption,
+    generator: str = typer.Option(..., help="Generator name from the config's `generators`."),
+    gate_path: Path = GatePathOption,
+    results_dir: Path = ResultsDirOption,
+) -> None:
+    """Measure the evidence gate against the model's own abstention on the test split."""
+    import json
+
+    from ragscope.config import load_answer_eval_config
+    from ragscope.eval.answers import load_items
+    from ragscope.gate import run as gate_run
+    from ragscope.gate.evaluate import evaluate_gate, faithfulness_by_qid
+    from ragscope.gate.gate import load_gate_config
+
+    cfg = load_answer_eval_config(config)
+    if generator not in cfg.generators:
+        typer.echo(f"eval-gate failed: unknown generator {generator!r}")
+        raise typer.Exit(code=1)
+    gate = load_gate_config(gate_path)
+    answers_dir = results_dir / "arxiv" / "answers"
+    answers_path = answers_dir / f"{generator}__test.json"
+    if not answers_path.is_file():
+        typer.echo(f"eval-gate failed: answers not found: {answers_path}")
+        raise typer.Exit(code=1)
+    answers = {
+        r["qid"]: r for r in json.loads(answers_path.read_text(encoding="utf-8"))["per_question"]
+    }
+    usable = load_items(cfg, "test")[1]
+    pipeline, reranker, pipe_cfg = gate_run.build_parts(cfg)
+    rows = gate_run.item_signals(pipeline, reranker, pipe_cfg, usable, cfg.k_context)
+    faith = faithfulness_by_qid(answers_dir / f"{generator}__test__faithfulness.json")
+    result = evaluate_gate(rows, gate, answers, faith)
+    result["generator"] = generator
+    out = results_dir / "arxiv" / "gate" / f"test__{generator}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=1), encoding="utf-8")
+    lines = [
+        f"{n}: coverage={m['coverage']} risk={m['risk']}" for n, m in result["systems"].items()
+    ]
+    typer.echo("\n".join([str(out), *lines]))
 
 
 @app.command("eval-answers")

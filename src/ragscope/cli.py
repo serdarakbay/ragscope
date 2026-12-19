@@ -292,6 +292,53 @@ def eval_answers(
     )
 
 
+@app.command("variance")
+def variance_command(
+    config: Path = ConfigOption,
+    generator: str = typer.Option(..., help="Generator name from the config's `generators`."),
+    workers: int = typer.Option(1, min=1, help="Worker count the repeat runs used."),
+    results_dir: Path = ResultsDirOption,
+) -> None:
+    """Summarise how much answers change between the repeat runs of a generator."""
+    import json
+    import re
+
+    from ragscope.config import load_answer_eval_config
+    from ragscope.eval.variance import variance_summary
+
+    cfg = load_answer_eval_config(config)
+    if generator not in cfg.generators:
+        typer.echo(f"variance failed: unknown generator {generator!r}")
+        raise typer.Exit(code=1)
+    answers_dir = results_dir / "arxiv" / "answers"
+    pattern = re.compile(rf"{re.escape(generator)}__test__r(\d+)__c{workers}\.json")
+    found = sorted(
+        (int(m[1]), p) for p in answers_dir.glob("*.json") if (m := pattern.fullmatch(p.name))
+    )
+    if len(found) < 2:
+        typer.echo(
+            f"variance failed: need at least 2 repeat files for {generator} (workers={workers}) "
+            f"in {answers_dir}, found {len(found)}"
+        )
+        raise typer.Exit(code=1)
+    runs = [json.loads(p.read_text(encoding="utf-8"))["per_question"] for _, p in found]
+    try:
+        summary = variance_summary(runs, [n for n, _ in found])
+    except ValueError as exc:
+        typer.echo(f"variance failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    summary["generator"] = generator
+    summary["workers"] = workers
+    out = results_dir / "arxiv" / "variance" / f"{generator}__c{workers}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    typer.echo(
+        f"{out}\ntext_changed={summary['text_changed']} "
+        f"abstain_flipped={summary['abstain_flipped']} "
+        f"citations_changed={summary['citations_changed']}"
+    )
+
+
 def _llm_errors() -> tuple[type[Exception], ...]:
     """Errors a judging command reports as a one-line message and exit code 1."""
     from ragscope.llm import BudgetExceeded, LLMHTTPError, LLMUnavailable, QuotaExhausted

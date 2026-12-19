@@ -23,6 +23,9 @@ GeneratorConfigOption = typer.Option(
     DEFAULT_GENERATOR_CONFIGS, help="LLM YAML config for /ask; repeat for several."
 )
 LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
+GateConfigOption = typer.Option(
+    Path("configs/arxiv/gate.yaml"), help="Gate config for /ask; skipped when the file is absent."
+)
 ResultsDirOption = typer.Option(Path("results"), help="arxiv: where ingest.json goes.")
 GateOutOption = typer.Option(Path("configs/arxiv/gate.yaml"), help="Where the gate config goes.")
 LabelsDirOption = typer.Option(Path("labels"), help="Where labels.csv and key.json go.")
@@ -358,6 +361,7 @@ def serve(
     port: int = typer.Option(8000, help="Port to listen on."),
     llm_config: Path = ServeLLMConfigOption,
     generator_config: list[Path] = GeneratorConfigOption,
+    gate_config: Path = GateConfigOption,
 ) -> None:
     """Serve POST /search, POST /ask, GET /health and GET /config with every model preloaded."""
     import uvicorn
@@ -376,5 +380,27 @@ def serve(
         llm = _load_llm_config_or_none(path, load_llm_config)
         if llm is not None:
             generators[f"{llm.backend}:{llm.model}"] = llm
-    app = create_app(pipeline, cfg, llm_configs=generators, rewrite_config=rewrite_config)
+    gate, gate_scorer = None, None
+    if gate_config.is_file():
+        from ragscope.gate.gate import load_gate_config
+        from ragscope.rerank.cross_encoder import CrossEncoderReranker
+
+        gate = load_gate_config(gate_config)
+        reranker = pipeline.rerankers.get(gate.rerank_model) or CrossEncoderReranker(
+            gate.rerank_model
+        )
+
+        def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
+            return reranker.score(question, doc_ids, pipeline.docs)
+
+    else:
+        typer.echo(f"Gate config {gate_config} not found; /ask runs without the gate")
+    app = create_app(
+        pipeline,
+        cfg,
+        llm_configs=generators,
+        rewrite_config=rewrite_config,
+        gate_config=gate,
+        gate_scorer=gate_scorer,
+    )
     uvicorn.run(app, host=host, port=port)

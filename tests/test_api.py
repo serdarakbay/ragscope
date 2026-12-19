@@ -165,6 +165,8 @@ class StubEncoder:
     def encode_queries(self, texts):
         return np.zeros((len(texts), 2))
 
+    encode_passages = encode_queries  # hyde embeds the generated text as a passage
+
 
 class StubIndex:
     def search(self, vector, k):
@@ -349,3 +351,131 @@ def test_ask_context_when_k_below_k_context(tmp_path, monkeypatch):
     c, _ = llm_app(tmp_path, monkeypatch, answer_reply)
     body = c.post("/ask", json={"query": "reciprocal rank fusion", "k": 1, "k_context": 3}).json()
     assert len(body["results"]) == 3 and body["settings"]["k"] == 1
+
+
+# --- Evidence gate in /ask: hybrid pipeline with a stub encoder/index and a stub scorer. ---
+
+
+class GateIndex:
+    def search(self, vector, k):
+        return {"d07": 0.9, "d01": 0.5}
+
+
+def gate_app(tmp_path, monkeypatch, *, threshold, gate_config=True, scorer_calls=None):
+    from ragscope.gate.gate import GateConfig
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.setattr("ragscope.api.app.backend_reachable", lambda base_url: True)
+    retrieval = RetrievalConfig(
+        method="hybrid", dense_model="stub", fusion="weighted", dense_weight=0.7
+    )
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
+    pipeline = Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny"))
+    cfg = cfg.model_copy(update={"retrieval": retrieval})  # the stub encoder is added below
+    pipeline.encoders["stub"] = StubEncoder()
+    pipeline.indexes["stub"] = GateIndex()
+    llms = {}
+
+    def factory(llm_cfg):
+        return llms.setdefault(llm_cfg.model, FakeLLM(answer_reply, model=llm_cfg.model))
+
+    def scorer(question, doc_ids):
+        if scorer_calls is not None:
+            scorer_calls.append(doc_ids)
+        return [0.5] * len(doc_ids)
+
+    gate = (
+        GateConfig(signal="rerank_top", threshold=threshold, target_met=True, calib_sha256="x")
+        if gate_config
+        else None
+    )
+    app = create_app(
+        pipeline,
+        cfg,
+        llm_configs={"ollama:local-m": OLLAMA},
+        rewrite_config=OLLAMA,
+        client_factory=factory,
+        gate_config=gate,
+        gate_scorer=scorer if gate else None,
+    )
+    return TestClient(app), llms
+
+
+def test_ask_gate_abstains_without_llm(tmp_path, monkeypatch):
+    c, llms = gate_app(tmp_path, monkeypatch, threshold=9.0)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    assert body["abstained"] is True and body["abstain_reason"] == "gate"
+    assert body["answer"] == "Not enough evidence in the corpus." and body["citations"] == []
+    assert body["evidence_score"] == 0.5 and body["results"]
+    assert body["gate"] == {
+        "signal": "rerank_top",
+        "threshold": 9.0,
+        "passed": False,
+        "calibrated": True,
+    }
+    assert "gate" in body["timings_ms"] and llms == {}  # no client was even built
+
+
+def test_ask_gate_passes_calls_llm(tmp_path, monkeypatch):
+    c, llms = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    assert body["gate"]["passed"] is True and body["abstain_reason"] is None
+    assert body["answer"] == "RRF merges ranked lists [1]." and llms["local-m"].calls == 1
+
+
+def test_ask_gate_scores_only_context_docs(tmp_path, monkeypatch):
+    calls = []
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, scorer_calls=calls)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "trace_depth": 3}).json()
+    assert calls == [[s["doc_id"] for s in body["results"]]] and len(calls[0]) == 5
+    assert all(len(v) <= 3 for v in body["trace"]["stages"].values())  # requested depth kept
+
+
+def test_ask_gate_off_has_no_score(tmp_path, monkeypatch):
+    calls = []
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=9.0, scorer_calls=calls)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": False}).json()
+    assert body["evidence_score"] is None and body["gate"] is None and calls == []
+    assert body["abstained"] is False and "gate" not in body["timings_ms"]
+
+
+def test_ask_gate_with_rewrite_not_calibrated(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "rewrite": "hyde"}).json()
+    assert body["gate"]["calibrated"] is False
+
+
+def test_ask_gate_other_retrieval_not_calibrated(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "fusion": "rrf"}).json()
+    assert body["gate"]["calibrated"] is False
+
+
+def test_ask_gate_true_without_config_422(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, gate_config=False)
+    r = c.post("/ask", json={"query": "fusion", "gate": True})
+    assert r.status_code == 422 and "gate" in r.json()["detail"]["message"]
+    body = c.post("/ask", json={"query": "fusion"}).json()  # omitted: no gate, M3 behaviour
+    assert body["gate"] is None and body["evidence_score"] is None
+
+
+def test_ask_gate_needs_hybrid(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    r = c.post("/ask", json={"query": "fusion", "retriever": "bm25", "gate": True})
+    assert r.status_code == 422 and "hybrid" in r.json()["detail"]["message"]
+    body = c.post("/ask", json={"query": "fusion", "retriever": "bm25"}).json()
+    assert body["gate"] is None and body["evidence_score"] is None and body["abstained"] is False
+
+
+def test_ask_gate_abstention_needs_no_generator(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=9.0)
+    monkeypatch.setattr("ragscope.api.app.backend_reachable", lambda base_url: False)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    assert body["abstain_reason"] == "gate"
+
+
+def test_ask_model_abstention_reason(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, lambda p, s: "Not enough evidence in the corpus.")
+    body = c.post("/ask", json={"query": "fusion"}).json()
+    assert body["abstain_reason"] == "model" and body["gate"] is None

@@ -5,12 +5,14 @@ takes the default; only an explicit `"rerank_model": null` means "no reranking")
 carries the ranking with display metadata, a trace of each stage's top docs, per-stage
 milliseconds and the settings that were actually used.
 POST /ask adds a cited answer from the top `k_context` results; /search and /ask can rewrite the
-query first with the server's rewrite LLM.
+query first with the server's rewrite LLM. With a gate config loaded, /ask first scores the
+retrieval evidence and abstains without calling the LLM when it is below the gate's threshold.
 A 422 `detail` is FastAPI's validation list for a malformed body, and `{"message", "options"}`
 for settings the server cannot run.
 """
 
 import threading
+import time
 from collections.abc import Callable
 from functools import partial
 from typing import Annotated, Literal
@@ -26,7 +28,9 @@ from pydantic import (
 )
 
 from ragscope.config import LLMConfig, PipelineConfig, RerankConfig, RetrievalConfig
-from ragscope.generate.answer import answer_question
+from ragscope.gate.gate import GateConfig, evidence_score, passes
+from ragscope.gate.signals import K_AGREE, compute_signals
+from ragscope.generate.answer import ABSTAIN_PHRASE, answer_question
 from ragscope.llm import (
     BudgetExceeded,
     LLMClient,
@@ -75,6 +79,7 @@ class SearchRequest(BaseModel):
 class AskRequest(SearchRequest):
     generator: str | None = None  # a name from /config options; None takes the first available
     k_context: int = Field(5, ge=1, le=10)
+    gate: bool | None = None  # None: on when the server has a gate config
 
 
 def cut_authors(authors: str | None) -> str | None:
@@ -131,9 +136,13 @@ def create_app(
     llm_configs: dict[str, LLMConfig] | None = None,
     rewrite_config: LLMConfig | None = None,
     client_factory: Callable[[LLMConfig], LLMClient] | None = None,
+    gate_config: GateConfig | None = None,
+    gate_scorer: Callable[[str, list[str]], list[float]] | None = None,
 ) -> FastAPI:
     """`llm_configs` maps generator names ("<backend>:<model>") to configs; `rewrite_config` is
-    the LLM used for query rewriting. Clients are built on first use and kept."""
+    the LLM used for query rewriting. Clients are built on first use and kept.
+    `gate_config` turns the evidence gate on for /ask; `gate_scorer(question, doc_ids)` returns
+    the cross-encoder score of each context doc."""
     app = FastAPI(title="ragscope")
     llm_configs = llm_configs or {}
     client_factory = client_factory or _default_client_factory(defaults)
@@ -170,9 +179,20 @@ def create_app(
     def llm_failure(what: str, exc: Exception) -> HTTPException:
         return reject(f"{what} failed: {exc}")
 
-    def run_search(req: SearchRequest, min_k: int = 0):
+    def resolve_generator(requested: str | None) -> str:
+        if requested is not None:
+            if requested not in llm_configs or not _usable(llm_configs[requested]):
+                raise reject(f"generator {requested!r} is not available")
+            return requested
+        available = available_generators()
+        if not available:
+            raise reject("no generator is available")
+        return available[0]
+
+    def run_search(req: SearchRequest, min_k: int = 0, min_trace: int = 0):
         """Validate the request, rewrite the query if asked, run the pipeline. The caller holds
-        `_RUN_LOCK`. Retrieves max(k, min_k) docs; the returned k is the requested one."""
+        `_RUN_LOCK`. Retrieves max(k, min_k) docs; the returned k is the requested one. Traces
+        max(req.trace_depth, min_trace) docs per stage."""
         try:
             retrieval = RetrievalConfig(
                 **_override(
@@ -220,7 +240,7 @@ def create_app(
             retrieval,
             rerank,
             max(k, min_k),
-            trace_depth=req.trace_depth,
+            trace_depth=max(req.trace_depth, min_trace),
             rewrite=rewrite,
         )
         return res, retrieval, rerank, k
@@ -239,11 +259,11 @@ def create_app(
             "url": meta.get("url"),
         }
 
-    def trace_of(res, rewrite: str) -> dict:
+    def trace_of(res, rewrite: str, depth: int) -> dict:
         stages = {
             stage: [
                 {"rank": i, "doc_id": doc_id, "score": float(score)}
-                for i, (doc_id, score) in enumerate(ranking, start=1)
+                for i, (doc_id, score) in enumerate(ranking[:depth], start=1)
             ]
             for stage, ranking in res.stages.items()
         }
@@ -262,30 +282,92 @@ def create_app(
         ]
         return {
             "results": results,
-            "trace": trace_of(res, req.rewrite),
+            "trace": trace_of(res, req.rewrite, req.trace_depth),
             "timings_ms": {stage: round(s * 1000, 3) for stage, s in res.timings.items()},
             "settings": _settings(retrieval, rerank, k, req.rewrite),
         }
 
+    def calibrated_retrieval(req: AskRequest, retrieval: RetrievalConfig, rerank) -> bool:
+        """True when the request runs the retrieval the gate was calibrated on: the server
+        defaults with no rewrite and no reranker."""
+        d = defaults.retrieval
+        same = all(
+            getattr(retrieval, f) == getattr(d, f)
+            for f in ("method", "dense_model", "fusion", "dense_weight")
+        )
+        return req.rewrite == "none" and same and rerank.model is None
+
+    def run_gate(req: AskRequest, res, retrieval, rerank, sources) -> dict | None:
+        """Score the evidence of the context docs; None when the gate is off or cannot run."""
+        if req.gate is False or gate_config is None or gate_scorer is None:
+            return None
+        if "bm25" not in res.stages or "dense" not in res.stages:
+            if req.gate:
+                raise reject("the gate needs hybrid retrieval (BM25 and dense stages)")
+            return None
+        started = time.perf_counter()
+        doc_ids = [s["doc_id"] for s in sources]
+        try:
+            signals = compute_signals(res, gate_scorer(req.query, doc_ids))
+        except (ValueError, IndexError) as exc:  # empty ranking or context
+            if req.gate:
+                raise reject(f"gate could not score this query: {exc}") from exc
+            return None
+        score = evidence_score(signals, gate_config)
+        return {
+            "score": score,
+            "passed": passes(score, gate_config),
+            "calibrated": calibrated_retrieval(req, retrieval, rerank),
+            "seconds": time.perf_counter() - started,
+        }
+
     @app.post("/ask")
     def ask(req: AskRequest) -> dict:
-        if req.generator is not None:
-            name = req.generator
-            if name not in llm_configs or not _usable(llm_configs[name]):
-                raise reject(f"generator {name!r} is not available")
-        else:
-            available = available_generators()
-            if not available:
-                raise reject("no generator is available")
-            name = available[0]
+        if req.gate and gate_config is None:
+            raise reject("gate requested but the server has no gate config")
         with _RUN_LOCK:
-            res, retrieval, rerank, k = run_search(req, min_k=req.k_context)
+            gating = req.gate is not False and gate_config is not None
+            res, retrieval, rerank, k = run_search(
+                req, min_k=req.k_context, min_trace=K_AGREE if gating else 0
+            )
             sources = [
                 doc_fields(rank, doc_id, score)
                 for rank, (doc_id, score) in enumerate(
                     list(res.ranking.items())[: req.k_context], 1
                 )
             ]
+            gate = run_gate(req, res, retrieval, rerank, sources)
+            timings = {stage: round(s * 1000, 3) for stage, s in res.timings.items()}
+            gate_out = None
+            if gate is not None:
+                timings["gate"] = round(gate["seconds"] * 1000, 3)
+                timings["total"] = round(timings["total"] + timings["gate"], 3)
+                gate_out = {
+                    "signal": gate_config.signal,
+                    "threshold": gate_config.threshold,
+                    "passed": gate["passed"],
+                    "calibrated": gate["calibrated"],
+                }
+            base = {
+                "evidence_score": gate["score"] if gate else None,
+                "gate": gate_out,
+                "results": sources,
+                "trace": trace_of(res, req.rewrite, req.trace_depth),
+            }
+            settings = _settings(retrieval, rerank, k, req.rewrite) | {"k_context": req.k_context}
+            if gate is not None and not gate["passed"]:
+                return {
+                    "answer": ABSTAIN_PHRASE,
+                    "citations": [],
+                    "invalid_citations": [],
+                    "abstained": True,
+                    "abstain_reason": "gate",
+                    "uncited": False,
+                    **base,
+                    "timings_ms": timings,
+                    "settings": settings | {"generator": None},
+                }
+            name = resolve_generator(req.generator)
             try:
                 llm = client_for(name, llm_configs[name])
                 answer = answer_question(
@@ -314,7 +396,6 @@ def create_app(
             }
             for d in answer.cited_doc_ids
         ]
-        timings = {stage: round(s * 1000, 3) for stage, s in res.timings.items()}
         timings["generation"] = round(answer.seconds * 1000, 3)
         timings["total"] = round(timings["total"] + timings["generation"], 3)
         return {
@@ -322,12 +403,11 @@ def create_app(
             "citations": citations,
             "invalid_citations": answer.invalid_citations,
             "abstained": answer.abstained,
+            "abstain_reason": "model" if answer.abstained else None,
             "uncited": answer.uncited,
-            "results": sources,
-            "trace": trace_of(res, req.rewrite),
+            **base,
             "timings_ms": timings,
-            "settings": _settings(retrieval, rerank, k, req.rewrite)
-            | {"generator": name, "k_context": req.k_context},
+            "settings": settings | {"generator": name},
         }
 
     @app.get("/health")

@@ -39,6 +39,10 @@ class CrossEncoderReranker:
     ) -> dict[str, float]:
         """`ranking` must be sorted best first (as our retrievers and fusion return it)."""
         top_ids = list(ranking)[:top_n]
-        pairs = [(query, docs[d].full_text) for d in top_ids]
+        return merge_reranked(ranking, top_ids, self.score(query, top_ids, docs))
+
+    def score(self, query: str, doc_ids: list[str], docs: dict[str, Doc]) -> list[float]:
+        """Raw cross-encoder scores of the given docs, in input order (no reordering or merge)."""
+        pairs = [(query, docs[d].full_text) for d in doc_ids]
         scores = self.model.predict(pairs, batch_size=self.batch_size, show_progress_bar=False)
-        return merge_reranked(ranking, top_ids, [float(s) for s in scores])
+        return [float(s) for s in scores]

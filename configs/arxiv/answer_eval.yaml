@@ -12,3 +12,6 @@ nli_model: MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli
 # 2026-12-17: calls wait ~54 s (median, 503 retries) while the throttle allows ~19/min, so more
 # calls in flight raise throughput; output is the same (seeded order, cache key has no workers).
 llm_workers: 12
+# 2026-12-19: Tukey upper fence over the 50 parsed dev items (rule in DECISIONS, M3);
+# drops 3 of 250 test items (1 trap, 2 unindexed), no answerable item.
+max_jaccard: 0.1799

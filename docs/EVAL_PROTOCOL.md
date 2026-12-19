@@ -55,7 +55,8 @@ For every item the builder stores the token Jaccard between question and source 
 The threshold was fixed before any test answer existed (DECISIONS, M3): Tukey's upper fence,
 Q3 + 1.5 × IQR, over the parsed dev items of all types, quartiles by `numpy.percentile`
 (linear), rounded to 4 decimals. Test items above it are dropped by the answer runner.
-Value: **TBD**. Items dropped: **TBD**.
+Value: **0.1799** (50 parsed dev items). Items dropped: **3 of 250 test items** (1 trap,
+2 unindexed; no answerable item).
 
 ### Dev / test split
 

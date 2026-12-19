@@ -483,7 +483,7 @@ düzeltmesi.
 rewriting en iyi sistemi (`hybrid_weighted`) hiçbir yerde anlamlı şekilde geçmedi.
 - **SciFact:** Hiçbir fark anlamlı değil.
 - **NFCorpus:** Tek kazanç `bm25` + multi_query: +0,023 nDCG@10. `bm25` + HyDE: −0,048.
-- **FiQA:** 9 karşılaştırmanın 5'i anlamlı şekilde kötü, iyisi yok. En büyük kayıp HyDE'de:
+- **FiQA:** 9 karşılaştırmanın 6'sı anlamlı şekilde kötü (bütün rewrite ve HyDE), iyisi yok. En büyük kayıp HyDE'de:
   `hybrid_weighted` 0,422 → 0,304.
 
 Sonuç: rewrite varsayılan olarak kapalı kalıyor. Her sorgu ~3–4 sn LLM çağrısı ekliyor ve kalite

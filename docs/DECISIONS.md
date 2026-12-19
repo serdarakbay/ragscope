@@ -212,7 +212,7 @@ A short log of non-obvious choices and why. Newest last.
   - SciFact: no significant change in any of the 9 (all |Δ nDCG@10| ≤ 0.012).
   - NFCorpus: `bm25` + multi_query +0.023 [+0.011, +0.035]; `bm25` + HyDE −0.048
     [−0.074, −0.021]; the other 7 not significant.
-  - FiQA: 5 of 9 significantly worse, none better. HyDE hurts most (`hybrid_weighted` −0.118,
+  - FiQA: 6 of 9 significantly worse (all rewrite and HyDE), none better. HyDE hurts most (`hybrid_weighted` −0.118,
     0.422 → 0.304); rewrite −0.018 to −0.049; multi_query not significant.
   - Exploratory: multi_query helps only behind a reranker on FiQA (MiniLM +0.008, bge-reranker
     +0.011, Holm over 24) and HyDE helps MiniLM on SciFact (+0.014); these are small and not

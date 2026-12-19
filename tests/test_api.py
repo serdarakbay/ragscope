@@ -361,7 +361,17 @@ class GateIndex:
         return {"d07": 0.9, "d01": 0.5}
 
 
-def gate_app(tmp_path, monkeypatch, *, threshold, gate_config=True, scorer_calls=None):
+def gate_app(
+    tmp_path,
+    monkeypatch,
+    *,
+    threshold,
+    gate_config=True,
+    scorer_calls=None,
+    signal="rerank_top",
+    k_context=5,
+    run_calls=None,
+):
     from ragscope.gate.gate import GateConfig
 
     monkeypatch.chdir(tmp_path)
@@ -375,6 +385,15 @@ def gate_app(tmp_path, monkeypatch, *, threshold, gate_config=True, scorer_calls
     cfg = cfg.model_copy(update={"retrieval": retrieval})  # the stub encoder is added below
     pipeline.encoders["stub"] = StubEncoder()
     pipeline.indexes["stub"] = GateIndex()
+    if run_calls is not None:  # record (query, rewrite mode) of every pipeline.run
+        real_run = pipeline.run
+
+        def run(query, *args, **kwargs):
+            rewrite = kwargs.get("rewrite")
+            run_calls.append((query, rewrite.mode if rewrite else None))
+            return real_run(query, *args, **kwargs)
+
+        pipeline.run = run
     llms = {}
 
     def factory(llm_cfg):
@@ -385,8 +404,20 @@ def gate_app(tmp_path, monkeypatch, *, threshold, gate_config=True, scorer_calls
             scorer_calls.append(doc_ids)
         return [0.5] * len(doc_ids)
 
+    logistic = (
+        {"weights": [1.0, 1.0, 1.0], "bias": 0.0, "mean": [0.0] * 3, "std": [1.0] * 3}
+        if signal == "logistic"
+        else {}
+    )
     gate = (
-        GateConfig(signal="rerank_top", threshold=threshold, target_met=True, calib_sha256="x")
+        GateConfig(
+            signal=signal,
+            threshold=threshold,
+            target_met=True,
+            calib_sha256="x",
+            k_context=k_context,
+            **logistic,
+        )
         if gate_config
         else None
     )
@@ -463,9 +494,64 @@ def test_ask_gate_true_without_config_422(tmp_path, monkeypatch):
 def test_ask_gate_needs_hybrid(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
     r = c.post("/ask", json={"query": "fusion", "retriever": "bm25", "gate": True})
-    assert r.status_code == 422 and "hybrid" in r.json()["detail"]["message"]
+    message = r.json()["detail"]["message"]
+    assert r.status_code == 422 and "hybrid" in message and "'bm25'" in message
     body = c.post("/ask", json={"query": "fusion", "retriever": "bm25"}).json()
-    assert body["gate"] is None and body["evidence_score"] is None and body["abstained"] is False
+    assert body["evidence_score"] is None and body["abstained"] is False
+    assert set(body["gate"]) == {"skipped"} and "hybrid" in body["gate"]["skipped"]
+    assert "gate" not in body["timings_ms"]
+
+
+@pytest.mark.parametrize("gate", [None, True])
+def test_ask_gate_with_multi_query_scores_the_original_query(tmp_path, monkeypatch, gate):
+    calls, runs = [], []
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, scorer_calls=calls, run_calls=runs)
+    req = {"query": "reciprocal rank fusion", "rewrite": "multi_query"}
+    r = c.post("/ask", json=req | ({"gate": gate} if gate is not None else {}))
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["gate"]["passed"] is True and body["gate"]["calibrated"] is False
+    assert body["evidence_score"] == 0.5
+    # sources and the answer come from the multi_query run; one extra plain run feeds the signals
+    assert runs == [(req["query"], "multi_query"), (req["query"], None)]
+    assert calls == [[s["doc_id"] for s in body["results"]]]
+    assert "rewrite_fused" in body["trace"]["stages"]
+
+
+def test_ask_total_includes_gate_time(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=9.0)
+    t = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()["timings_ms"]
+    stages = sum(v for s, v in t.items() if s != "total")
+    assert t["gate"] > 0 and t["total"] == pytest.approx(stages, abs=0.01)
+
+
+def test_ask_gate_rrf_k_not_calibrated(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "rrf_k": 7}).json()
+    assert body["gate"]["calibrated"] is False
+
+
+def test_ask_gate_uses_its_own_k_context(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, k_context=3)
+    ask = {"query": "reciprocal rank fusion"}
+    assert c.post("/ask", json=ask | {"k_context": 3}).json()["gate"]["calibrated"] is True
+    assert c.post("/ask", json=ask | {"k_context": 5}).json()["gate"]["calibrated"] is False
+
+
+@pytest.mark.parametrize("signal", ["margin", "agreement"])
+def test_ask_gate_skips_scorer_when_signal_needs_none(tmp_path, monkeypatch, signal):
+    calls = []
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=-1.0, scorer_calls=calls, signal=signal)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    assert calls == [] and body["gate"]["signal"] == signal and body["gate"]["passed"] is True
+    assert body["evidence_score"] is not None
+
+
+def test_ask_logistic_gate_calls_scorer(tmp_path, monkeypatch):
+    calls = []
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.0, scorer_calls=calls, signal="logistic")
+    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    assert len(calls) == 1 and 0.0 < body["evidence_score"] < 1.0
 
 
 def test_ask_gate_abstention_needs_no_generator(tmp_path, monkeypatch):

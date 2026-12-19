@@ -7,6 +7,9 @@ milliseconds and the settings that were actually used.
 POST /ask adds a cited answer from the top `k_context` results; /search and /ask can rewrite the
 query first with the server's rewrite LLM. With a gate config loaded, /ask first scores the
 retrieval evidence and abstains without calling the LLM when it is below the gate's threshold.
+With rewrite multi_query the signals come from one extra run of the original query (the
+BM25 and dense stages are not traced per rewritten text). When the gate is on by default but
+cannot run, `gate` is `{"skipped": reason}`.
 A 422 `detail` is FastAPI's validation list for a malformed body, and `{"message", "options"}`
 for settings the server cannot run.
 """
@@ -28,7 +31,6 @@ from pydantic import (
 )
 
 from ragscope.config import (
-    AnswerEvalConfig,
     LLMConfig,
     PipelineConfig,
     RerankConfig,
@@ -51,7 +53,7 @@ from ragscope.pipeline import Pipeline
 from ragscope.rewrite import REWRITE_MODES, rewrite_query
 
 K_MAX = 100
-GATE_K_CONTEXT = AnswerEvalConfig.model_fields["k_context"].default  # the gate's calibration
+SCORER_SIGNALS = ("rerank_top", "logistic")  # gate signals that need the cross-encoder
 QUERY_MAX = 1000
 AUTHORS_MAX = 300  # one kept arXiv paper (2507.06261) lists 60,660 characters of authors
 # One query at a time on the GPU: per-stage timings stay honest and VRAM use stays bounded.
@@ -292,35 +294,51 @@ def create_app(
 
     def calibrated_retrieval(req: AskRequest, retrieval: RetrievalConfig, rerank) -> bool:
         """True when the request runs the retrieval the gate was calibrated on: the server
-        defaults with no rewrite, no reranker and the calibration `k_context`."""
+        defaults with no rewrite, no reranker and the gate's calibration `k_context`."""
         d = defaults.retrieval
         same = all(
             getattr(retrieval, f) == getattr(d, f)
-            for f in ("method", "dense_model", "fusion", "dense_weight")
+            for f in ("method", "dense_model", "fusion", "rrf_k", "dense_weight")
         )
         return (
             req.rewrite == "none"
             and same
             and rerank.model is None
-            and req.k_context == GATE_K_CONTEXT
+            and req.k_context == gate_config.k_context
         )
 
-    def run_gate(req: AskRequest, res, retrieval, rerank, sources) -> dict | None:
-        """Score the evidence of the context docs; None when the gate is off or cannot run."""
-        if req.gate is False or gate_config is None or gate_scorer is None:
+    def run_gate(req: AskRequest, res, retrieval, rerank, k, sources) -> dict | None:
+        """Score the evidence of the context docs. None when the gate is off; with `gate`
+        omitted, `{"skipped": reason}` when it cannot run (with `gate: true` that is a 422)."""
+        if req.gate is False or gate_config is None:
             return None
-        if "bm25" not in res.stages or "dense" not in res.stages:
+
+        def skip(reason: str, exc: Exception | None = None) -> dict:
             if req.gate:
-                raise reject("the gate needs hybrid retrieval (BM25 and dense stages)")
-            return None
+                raise reject(reason) from exc
+            return {"skipped": reason}
+
+        needs_scorer = gate_config.signal in SCORER_SIGNALS
+        if needs_scorer and gate_scorer is None:
+            return skip("the server has no gate scorer")
+        if retrieval.method != "hybrid":
+            return skip(
+                "the gate needs hybrid retrieval (BM25 and dense stages); "
+                f"this request uses retriever {retrieval.method!r}"
+            )
         started = time.perf_counter()
+        signal_res = res
+        if "bm25" not in res.stages or "dense" not in res.stages:
+            # multi_query traces no per-text first stage: run the original query once more
+            signal_res = pipeline.run(
+                req.query, retrieval, rerank, max(k, req.k_context), trace_depth=K_AGREE
+            )
         doc_ids = [s["doc_id"] for s in sources]
         try:
-            signals = compute_signals(res, gate_scorer(req.query, doc_ids))
+            scores = gate_scorer(req.query, doc_ids) if needs_scorer else None
+            signals = compute_signals(signal_res, scores)
         except (ValueError, IndexError) as exc:  # empty ranking or context
-            if req.gate:
-                raise reject(f"gate could not score this query: {exc}") from exc
-            return None
+            return skip(f"gate could not score this query: {exc}", exc)
         score = evidence_score(signals, gate_config)
         return {
             "score": score,
@@ -333,7 +351,7 @@ def create_app(
     def ask(req: AskRequest) -> dict:
         if req.gate and gate_config is None:
             raise reject("gate requested but the server has no gate config")
-        if req.gate and gate_scorer is None:
+        if req.gate and gate_scorer is None and gate_config.signal in SCORER_SIGNALS:
             raise reject("gate requested but the server has no gate scorer")
         if req.generator is not None and (
             req.generator not in llm_configs or not _usable(llm_configs[req.generator])
@@ -350,9 +368,11 @@ def create_app(
                     list(res.ranking.items())[: req.k_context], 1
                 )
             ]
-            gate = run_gate(req, res, retrieval, rerank, sources)
+            gate = run_gate(req, res, retrieval, rerank, k, sources)
             timings = {stage: round(s * 1000, 3) for stage, s in res.timings.items()}
             gate_out = None
+            if gate is not None and "skipped" in gate:
+                gate_out, gate = gate, None
             if gate is not None:
                 timings["gate"] = round(gate["seconds"] * 1000, 3)
                 timings["total"] = round(timings["total"] + timings["gate"], 3)

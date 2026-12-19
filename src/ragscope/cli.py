@@ -503,7 +503,7 @@ def serve(
     """Serve POST /search, POST /ask, GET /health and GET /config with every model preloaded."""
     import uvicorn
 
-    from ragscope.api.app import create_app
+    from ragscope.api.app import SCORER_SIGNALS, create_app
     from ragscope.config import load_llm_config
     from ragscope.data.beir import load_dataset
     from ragscope.pipeline import Pipeline
@@ -523,12 +523,13 @@ def serve(
         from ragscope.rerank.cross_encoder import CrossEncoderReranker
 
         gate = load_gate_config(gate_config)
-        reranker = pipeline.rerankers.get(gate.rerank_model) or CrossEncoderReranker(
-            gate.rerank_model
-        )
+        if gate.signal in SCORER_SIGNALS:  # margin and agreement need no cross-encoder
+            reranker = pipeline.rerankers.get(gate.rerank_model) or CrossEncoderReranker(
+                gate.rerank_model
+            )
 
-        def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
-            return reranker.score(question, doc_ids, pipeline.docs)
+            def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
+                return reranker.score(question, doc_ids, pipeline.docs)
 
     else:
         typer.echo(f"Gate config {gate_config} not found; /ask runs without the gate")

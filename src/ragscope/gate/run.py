@@ -37,6 +37,8 @@ def item_signals(
             trace_depth=K_AGREE,
         )
         context = list(res.ranking)[:k_context]
+        if not context:
+            raise ValueError(f"retrieval returned no documents for {item['qid']}")
         scores = reranker.score(item["question"], context, pipeline.docs)
         error = True if item["type"] != "answerable" else item["gold"] not in context
         rows.append(

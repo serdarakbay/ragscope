@@ -176,3 +176,14 @@ def test_calibrate_gate_cli(tmp_path, monkeypatch):
     report = json.loads((tmp_path / "res" / "arxiv" / "gate" / "calibration.json").read_text())
     assert g.signal == report["chosen"]
     assert len(g.calib_sha256) == 64
+
+
+def test_item_signals_empty_retrieval_names_qid():
+    class _Empty(_Pipeline):
+        def run(self, *args, **kwargs):
+            return SearchResult(ranking={}, timings={})
+
+    cfg = PipelineConfig(name="t", dataset="x")
+    item = {"qid": "a-none", "type": "trap", "gold": None, "question": "q", "flagged": False}
+    with pytest.raises(ValueError, match="no documents for a-none"):
+        gate_run.item_signals(_Empty(), _Reranker(), cfg, [item])

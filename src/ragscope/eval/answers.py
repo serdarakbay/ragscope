@@ -13,6 +13,7 @@ sources, as in /ask. Metrics (None when nothing can be measured):
 
 import datetime as dt
 import json
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ragscope.config import AnswerEvalConfig, load_config, load_llm_config
@@ -76,7 +77,18 @@ def load_calib_items(cfg: AnswerEvalConfig) -> list[dict]:
     return load_items(cfg, "calib", "calib_set.jsonl")[1]
 
 
-def run_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> Path:
+def run_answers(
+    cfg: AnswerEvalConfig,
+    generator: str,
+    split: str = "test",
+    repeat: int | None = None,
+    workers: int = 1,
+) -> Path:
+    """Answer every usable item; `repeat` salts the LLM cache so repeats are distinct but resumable.
+
+    Retrieval runs sequentially (the pipeline is not thread-safe); generation runs on `workers`
+    threads and rows keep the item order.
+    """
     if generator not in cfg.generators:
         raise ValueError(f"unknown generator {generator!r}; choose one of {sorted(cfg.generators)}")
     pipe_cfg = load_config(cfg.pipeline_config)
@@ -86,9 +98,13 @@ def run_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> P
     dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
     pipeline = Pipeline(pipe_cfg, dataset)
     llm_cfg = load_llm_config(cfg.generators[generator])
-    llm = make_client(llm_cfg, pipe_cfg.cache_dir)
+    llm = (
+        make_client(llm_cfg, pipe_cfg.cache_dir)
+        if repeat is None
+        else make_client(llm_cfg, pipe_cfg.cache_dir, repeat=repeat)
+    )
 
-    rows, timings = [], []
+    retrieved = []
     for item in usable:
         res = pipeline.run(
             item["question"],
@@ -101,7 +117,16 @@ def run_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> P
             {"doc_id": d, "title": dataset.docs[d].title, "text": dataset.docs[d].text}
             for d in context
         ]
-        answer = answer_question(llm, item["question"], sources)
+        retrieved.append((item, res, context, sources))
+
+    def generate(entry):
+        return answer_question(llm, entry[0]["question"], entry[3])
+
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        answered = list(pool.map(generate, retrieved))
+
+    rows, timings = [], []
+    for (item, res, context, _), answer in zip(retrieved, answered, strict=True):
         stage_seconds = dict(res.timings)
         stage_seconds["generation"] = answer.seconds
         stage_seconds["total"] += answer.seconds
@@ -139,6 +164,7 @@ def run_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> P
     }
     out_dir = pipe_cfg.results_dir / dataset_name(pipe_cfg.dataset) / "answers"
     out_dir.mkdir(parents=True, exist_ok=True)
-    path = out_dir / f"{generator}__{split}.json"
+    suffix = "" if repeat is None else f"__r{repeat}__c{workers}"
+    path = out_dir / f"{generator}__{split}{suffix}.json"
     path.write_text(json.dumps(result, indent=1), encoding="utf-8")
     return path

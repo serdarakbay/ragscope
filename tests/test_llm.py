@@ -230,3 +230,51 @@ def test_default_urls_keep_vllm_off_the_api_port():
     # `ragscope serve` listens on 8000, so vLLM's default must be another port.
     assert LLMConfig(backend="vllm", model="m").base_url == "http://localhost:8001/v1"
     assert LLMConfig(backend="ollama", model="m").base_url == "http://localhost:11434/v1"
+
+
+def test_repeat_changes_key_none_keeps_old(tmp_path):
+    import hashlib
+    import json
+
+    inner = FakeLLM(lambda p, s: f"ans:{p}", model="m1", temperature=0.0, max_tokens=100, seed=42)
+
+    def files():
+        return sorted((tmp_path / "llm").rglob("*.json"))
+
+    CachedClient(inner, tmp_path, repeat=1).generate("p")
+    CachedClient(inner, tmp_path, repeat=2).generate("p")
+    assert len(files()) == 2 and inner.calls == 2
+    CachedClient(inner, tmp_path, repeat=1).generate("p")  # same repeat resumes
+    assert inner.calls == 2
+
+    # pre-M4 key, computed by hand for a fixed request: repeat=None must reproduce it.
+    raw = json.dumps(
+        {
+            "backend": "fake",
+            "model": "m1",
+            "prompt": "p",
+            "system": None,
+            "temperature": 0.0,
+            "max_tokens": 100,
+            "seed": 42,
+        },
+        sort_keys=True,
+    )
+    old_key = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    assert CachedClient(inner, tmp_path)._key("p", None) == old_key
+    assert CachedClient(inner, tmp_path, repeat=1)._key("p", None) != old_key
+
+
+def test_paid_key_has_own_budget_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k1")
+    monkeypatch.setenv("GEMINI_PAID_API_KEY", "k2")
+    free = make_client(LLMConfig(backend="gemini", model="gm"), tmp_path)
+    paid = make_client(
+        LLMConfig(backend="gemini", model="gm", api_key_env="GEMINI_PAID_API_KEY"),
+        tmp_path,
+        repeat=3,
+    )
+    base = tmp_path / "llm" / "budget"
+    assert free.inner.budget_file == base / "gm.json"
+    assert paid.inner.budget_file == base / "gm__GEMINI_PAID_API_KEY.json"
+    assert paid.repeat == 3 and free.repeat is None

@@ -269,6 +269,8 @@ def eval_answers(
     config: Path = ConfigOption,
     generator: str = typer.Option(..., help="Generator name from the config's `generators`."),
     split: str = typer.Option("test", help="Answer set split: dev or test."),
+    repeat: int | None = typer.Option(None, help="Repeat number; salts the LLM cache key."),
+    workers: int = typer.Option(1, min=1, help="Parallel generation threads."),
 ) -> None:
     """Generate cited answers for the arXiv answer set and score them; resumable via LLM cache."""
     import json
@@ -279,7 +281,7 @@ def eval_answers(
 
     cfg = load_answer_eval_config(config)
     try:
-        path = answers.run_answers(cfg, generator, split)
+        path = answers.run_answers(cfg, generator, split, repeat, workers)
     except (LLMUnavailable, LLMHTTPError, QuotaExhausted, BudgetExceeded, ValueError) as exc:
         typer.echo(f"eval-answers failed: {exc}")
         raise typer.Exit(code=1) from exc

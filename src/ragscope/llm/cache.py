@@ -12,9 +12,10 @@ from ragscope.llm.base import LLMClient, LLMResult
 class CachedClient:
     """Wraps any LLMClient with an atomic JSON disk cache under `<cache_dir>/llm/`."""
 
-    def __init__(self, inner: LLMClient, cache_dir: Path) -> None:
+    def __init__(self, inner: LLMClient, cache_dir: Path, repeat: int | None = None) -> None:
         self.inner = inner
         self.cache_dir = Path(cache_dir)
+        self.repeat = repeat  # salts the key; None keeps every pre-repeat key unchanged
         self.backend = inner.backend
         self.model = inner.model
         self.temperature = getattr(inner, "temperature", 0.0)
@@ -22,18 +23,18 @@ class CachedClient:
         self.seed = getattr(inner, "seed", 42)
 
     def _key(self, prompt: str, system: str | None) -> str:
-        raw = json.dumps(
-            {
-                "backend": self.backend,
-                "model": self.model,
-                "prompt": prompt,
-                "system": system,
-                "temperature": self.temperature,
-                "max_tokens": self.max_tokens,
-                "seed": self.seed,
-            },
-            sort_keys=True,
-        )
+        fields = {
+            "backend": self.backend,
+            "model": self.model,
+            "prompt": prompt,
+            "system": system,
+            "temperature": self.temperature,
+            "max_tokens": self.max_tokens,
+            "seed": self.seed,
+        }
+        if self.repeat is not None:
+            fields["repeat"] = self.repeat
+        raw = json.dumps(fields, sort_keys=True)
         return hashlib.sha256(raw.encode("utf-8")).hexdigest()
 
     def generate(self, prompt: str, *, system: str | None = None) -> LLMResult:

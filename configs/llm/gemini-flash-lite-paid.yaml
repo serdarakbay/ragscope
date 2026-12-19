@@ -1,0 +1,5 @@
+backend: gemini
+model: gemini-3.5-flash-lite
+api_key_env: GEMINI_PAID_API_KEY
+# The owner sets the token cap after seeing the price; no paid run before then.
+budget_tokens: null

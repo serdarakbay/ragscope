@@ -193,7 +193,8 @@ def test_make_client_sets_budget_file(monkeypatch, tmp_path):
     monkeypatch.setenv("GEMINI_BUDGET_TEST_KEY", "k")
     cfg = LLMConfig(backend="gemini", model="gemma-4-31b-it", api_key_env="GEMINI_BUDGET_TEST_KEY")
     client = make_client(cfg, tmp_path)
-    assert client.inner.budget_file == tmp_path / "llm" / "budget" / "gemma-4-31b-it.json"
+    name = "gemma-4-31b-it__GEMINI_BUDGET_TEST_KEY.json"  # non-default key: own budget file
+    assert client.inner.budget_file == tmp_path / "llm" / "budget" / name
 
 
 def test_thoughts_tokens_counted(monkeypatch):

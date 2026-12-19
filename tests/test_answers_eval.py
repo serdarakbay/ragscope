@@ -71,7 +71,7 @@ def _env(tmp_path, monkeypatch, items, replies, extra_cfg=""):
         return replies[question]
 
     fake = FakeLLM(reply, model="fake-gen")
-    monkeypatch.setattr(answers, "make_client", lambda cfg, cache_dir=None: fake)
+    monkeypatch.setattr(answers, "make_client", lambda cfg, cache_dir=None, repeat=None: fake)
     return cfg_path, tmp_path / "results" / "tiny" / "answers"
 
 
@@ -198,3 +198,25 @@ def test_cli_llm_error_exits_1_without_traceback(tmp_path, monkeypatch):
     result = cli.invoke(app, ["eval-answers", "-c", str(cfg_path), "--generator", "local"])
     assert result.exit_code == 1
     assert "http://localhost:11434" in result.output
+
+
+def test_run_answers_repeat_file_name_and_parallel_same_rows(tmp_path, monkeypatch):
+    items = [
+        _item("a1", Q_BM25, "answerable", "d02"),
+        _item("a2", Q_DENSE, "answerable", "d04"),
+        _item("u1", Q_HYBRID, "unindexed"),
+    ]
+    replies = {Q_BM25: "It is [1].", Q_DENSE: "Vectors [2].", Q_HYBRID: ABSTAIN_PHRASE}
+    cfg_path, out_dir = _env(tmp_path, monkeypatch, items, replies)
+    cfg = load_answer_eval_config(cfg_path)
+
+    def rows(workers):
+        path = answers.run_answers(cfg, "local", "test", repeat=2, workers=workers)
+        assert path == out_dir / f"local__test__r2__c{workers}.json"
+        per_q = json.loads(path.read_text(encoding="utf-8"))["per_question"]
+        return [{k: v for k, v in r.items() if k != "timings_ms"} for r in per_q]
+
+    one, four = rows(1), rows(4)
+    assert [r["qid"] for r in four] == ["a1", "a2", "u1"]
+    assert one == four
+    assert not (out_dir / "local__test.json").exists()

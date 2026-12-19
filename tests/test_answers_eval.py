@@ -71,7 +71,13 @@ def _env(tmp_path, monkeypatch, items, replies, extra_cfg=""):
         return replies[question]
 
     fake = FakeLLM(reply, model="fake-gen")
-    monkeypatch.setattr(answers, "make_client", lambda cfg, cache_dir=None, repeat=None: fake)
+    fake.made_with = []  # (repeat, workers) of every make_client call
+
+    def make(cfg, cache_dir=None, repeat=None, workers=1):
+        fake.made_with.append((repeat, workers))
+        return fake
+
+    monkeypatch.setattr(answers, "make_client", make)
     return cfg_path, tmp_path / "results" / "tiny" / "answers"
 
 
@@ -220,3 +226,19 @@ def test_run_answers_repeat_file_name_and_parallel_same_rows(tmp_path, monkeypat
     assert [r["qid"] for r in four] == ["a1", "a2", "u1"]
     assert one == four
     assert not (out_dir / "local__test.json").exists()
+
+
+def test_run_answers_repeat_key_and_latency_note_carry_workers(tmp_path, monkeypatch):
+    items = [_item("a1", Q_BM25, "answerable", "d02")]
+    cfg_path, _ = _env(tmp_path, monkeypatch, items, {Q_BM25: "It is [1]."})
+    cfg = load_answer_eval_config(cfg_path)
+    fake = answers.make_client(None)
+    fake.made_with.clear()
+
+    def saved(**kw):
+        return json.loads(answers.run_answers(cfg, "local", "test", **kw).read_text("utf-8"))
+
+    c8, c1, plain = saved(repeat=1, workers=8), saved(repeat=1, workers=1), saved()
+    assert fake.made_with == [(1, 8), (1, 1), (None, 1)]
+    assert c8["workers"] == 8 and "concurrency 8" in c8["latency_note"]
+    assert "latency_note" not in c1 and "latency_note" not in plain

@@ -2,6 +2,7 @@
 
 import io
 import urllib.error
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -263,6 +264,40 @@ def test_repeat_changes_key_none_keeps_old(tmp_path):
     old_key = hashlib.sha256(raw.encode("utf-8")).hexdigest()
     assert CachedClient(inner, tmp_path)._key("p", None) == old_key
     assert CachedClient(inner, tmp_path, repeat=1)._key("p", None) != old_key
+
+
+def test_repeat_key_includes_workers(tmp_path):
+    inner = FakeLLM(lambda p, s: f"ans:{p}", model="m1")
+    CachedClient(inner, tmp_path, repeat=1, workers=1).generate("p")
+    CachedClient(inner, tmp_path, repeat=1, workers=4).generate("p")
+    assert len(list((tmp_path / "llm").rglob("*.json"))) == 2 and inner.calls == 2
+    CachedClient(inner, tmp_path, repeat=1, workers=4).generate("p")  # same pair resumes
+    assert inner.calls == 2
+    # workers only salts repeat keys: the pre-M4 key ignores it
+    assert CachedClient(inner, tmp_path, workers=4)._key("p", None) == CachedClient(
+        inner, tmp_path
+    )._key("p", None)
+
+
+def test_make_client_passes_workers(tmp_path):
+    client = make_client(LLMConfig(backend="ollama", model="m"), tmp_path, repeat=2, workers=8)
+    assert client.repeat == 2 and client.workers == 8
+
+
+def test_cache_tmp_suffix_has_thread_id(tmp_path, monkeypatch):
+    import os
+    import threading
+
+    seen = []
+    real_replace = os.replace
+
+    def spy(src, dst):
+        seen.append(Path(src).name)
+        real_replace(src, dst)
+
+    monkeypatch.setattr("ragscope.llm.cache.os.replace", spy)
+    CachedClient(FakeLLM(lambda p, s: "a", model="m1"), tmp_path).generate("p")
+    assert seen[0].endswith(f".tmp.{os.getpid()}.{threading.get_ident()}")
 
 
 def test_paid_key_has_own_budget_file(tmp_path, monkeypatch):

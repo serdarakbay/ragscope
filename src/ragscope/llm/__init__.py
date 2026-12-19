@@ -13,7 +13,7 @@ from ragscope.llm.openai_compat import OpenAICompatClient
 
 
 def make_client(
-    cfg: LLMConfig, cache_dir: Path | None = None, repeat: int | None = None
+    cfg: LLMConfig, cache_dir: Path | None = None, repeat: int | None = None, workers: int = 1
 ) -> LLMClient:
     """Build an LLM client from config, wrapped in `CachedClient` when `cache_dir` is set."""
     if cfg.backend in ("ollama", "vllm"):
@@ -36,7 +36,7 @@ def make_client(
         client = GeminiClient(cfg, key, budget_file=budget_file)
     else:
         raise ValueError(f"Unknown LLM backend: {cfg.backend!r}")
-    return CachedClient(client, cache_dir, repeat) if cache_dir is not None else client
+    return CachedClient(client, cache_dir, repeat, workers) if cache_dir is not None else client
 
 
 __all__ = [

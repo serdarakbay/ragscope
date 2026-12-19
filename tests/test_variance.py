@@ -58,6 +58,16 @@ def test_variance_different_qids_raise():
         variance_summary([[_row("q0")], [_row("q1")]])
 
 
+def test_variance_repeats_length_must_match():
+    with pytest.raises(ValueError, match="repeat numbers"):
+        variance_summary(_runs(2, 1), [1, 2, 3])
+
+
+def test_variance_duplicate_qid_in_a_run_raises():
+    with pytest.raises(ValueError, match="duplicate qid q0"):
+        variance_summary([[_row("q0"), _row("q0", text="b")], [_row("q0")]])
+
+
 def _cfg(tmp_path):
     path = tmp_path / "ae.yaml"
     path.write_text(
@@ -107,3 +117,34 @@ def test_cli_variance_needs_two_files(tmp_path):
     )
     assert result.exit_code == 1
     assert "at least 2" in result.output
+
+
+def _invoke_against(tmp_path, res, a="1", b="8"):
+    args = ["variance", "-c", str(_cfg(tmp_path)), "--generator", "local"]
+    return runner.invoke(app, [*args, "--workers", a, "--against", b, "--results-dir", str(res)])
+
+
+def test_cli_variance_against_pairs_matched_repeats(tmp_path):
+    res = tmp_path / "res"
+    _write(res, "local__test__r1__c1.json", [_row("q0"), _row("q1")])
+    _write(res, "local__test__r2__c1.json", [_row("q0"), _row("q1")])
+    _write(res, "local__test__r3__c1.json", [_row("q0"), _row("q1")])  # no c8 partner
+    _write(res, "local__test__r1__c8.json", [_row("q0", text="b"), _row("q1")])
+    _write(res, "local__test__r2__c8.json", [_row("q0"), _row("q1", abstained=True)])
+    result = _invoke_against(tmp_path, res)
+    assert result.exit_code == 0, result.output
+    out = json.loads((res / "arxiv" / "variance" / "local__c1_vs_c8.json").read_text())
+    assert out["workers"] == [1, 8] and out["repeats"] == [1, 2]
+    assert set(out["pairs"]) == {"r1c1-r1c8", "r2c1-r2c8"}
+    assert out["pairs"]["r1c1-r1c8"]["text_changed"] == 0.5
+    assert out["pairs"]["r2c1-r2c8"]["abstain_flipped"] == 0.5
+    assert out["text_changed"] == 0.25 and out["abstain_flipped"] == 0.25  # mean over pairs
+    assert out["n_pairs"] == 2 and out["n_questions"] == 2
+
+
+def test_cli_variance_against_needs_a_matched_repeat(tmp_path):
+    res = tmp_path / "res"
+    _write(res, "local__test__r1__c1.json", [_row("q0")])
+    _write(res, "local__test__r2__c8.json", [_row("q0")])
+    result = _invoke_against(tmp_path, res)
+    assert result.exit_code == 1 and "no repeat number" in result.output

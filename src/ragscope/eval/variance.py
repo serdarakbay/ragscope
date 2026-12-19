@@ -23,7 +23,16 @@ def variance_summary(runs: list[list[dict]], repeats: list[int] | None = None) -
 
     `repeats` are the repeat numbers used in the pair keys (default 1..n).
     """
-    by_run = [{r["qid"]: r for r in rows} for rows in runs]
+    if repeats is not None and len(repeats) != len(runs):
+        raise ValueError(f"{len(repeats)} repeat numbers for {len(runs)} runs")
+    by_run = []
+    for rows in runs:
+        run: dict[str, dict] = {}
+        for r in rows:
+            if r["qid"] in run:
+                raise ValueError(f"duplicate qid {r['qid']} within a run")
+            run[r["qid"]] = r
+        by_run.append(run)
     qids = sorted(by_run[0])
     if any(sorted(run) != qids for run in by_run):
         raise ValueError("variance needs runs that cover the same qids")

@@ -101,7 +101,7 @@ def run_answers(
     llm = (
         make_client(llm_cfg, pipe_cfg.cache_dir)
         if repeat is None
-        else make_client(llm_cfg, pipe_cfg.cache_dir, repeat=repeat)
+        else make_client(llm_cfg, pipe_cfg.cache_dir, repeat=repeat, workers=workers)
     )
 
     retrieved = []
@@ -157,11 +157,14 @@ def run_answers(
         "split": split,
         "max_jaccard": cfg.max_jaccard,
         "k_context": cfg.k_context,
+        "workers": workers,
         "n_excluded_fallback": sum(i["fallback"] for i in in_split),
         "metrics": metrics,
         "per_question": rows,
         "finished_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
     }
+    if workers > 1:  # not comparable to the sequential M3 latencies
+        result["latency_note"] = f"generation latency includes queueing at concurrency {workers}"
     out_dir = pipe_cfg.results_dir / dataset_name(pipe_cfg.dataset) / "answers"
     out_dir.mkdir(parents=True, exist_ok=True)
     suffix = "" if repeat is None else f"__r{repeat}__c{workers}"

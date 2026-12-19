@@ -297,6 +297,9 @@ def variance_command(
     config: Path = ConfigOption,
     generator: str = typer.Option(..., help="Generator name from the config's `generators`."),
     workers: int = typer.Option(1, min=1, help="Worker count the repeat runs used."),
+    against: int | None = typer.Option(
+        None, min=1, help="Compare with the repeats at this worker count (same repeat numbers)."
+    ),
     results_dir: Path = ResultsDirOption,
 ) -> None:
     """Summarise how much answers change between the repeat runs of a generator."""
@@ -311,25 +314,56 @@ def variance_command(
         typer.echo(f"variance failed: unknown generator {generator!r}")
         raise typer.Exit(code=1)
     answers_dir = results_dir / "arxiv" / "answers"
-    pattern = re.compile(rf"{re.escape(generator)}__test__r(\d+)__c{workers}\.json")
-    found = sorted(
-        (int(m[1]), p) for p in answers_dir.glob("*.json") if (m := pattern.fullmatch(p.name))
-    )
-    if len(found) < 2:
-        typer.echo(
-            f"variance failed: need at least 2 repeat files for {generator} (workers={workers}) "
-            f"in {answers_dir}, found {len(found)}"
-        )
-        raise typer.Exit(code=1)
-    runs = [json.loads(p.read_text(encoding="utf-8"))["per_question"] for _, p in found]
+
+    def repeat_files(w: int) -> dict[int, Path]:
+        pattern = re.compile(rf"{re.escape(generator)}__test__r(\d+)__c{w}\.json")
+        return {
+            int(m[1]): p for p in answers_dir.glob("*.json") if (m := pattern.fullmatch(p.name))
+        }
+
+    def rows(path: Path) -> list[dict]:
+        return json.loads(path.read_text(encoding="utf-8"))["per_question"]
+
+    found = sorted(repeat_files(workers).items())
     try:
-        summary = variance_summary(runs, [n for n, _ in found])
+        if against is None:
+            if len(found) < 2:
+                typer.echo(
+                    f"variance failed: need at least 2 repeat files for {generator} "
+                    f"(workers={workers}) in {answers_dir}, found {len(found)}"
+                )
+                raise typer.Exit(code=1)
+            summary = variance_summary([rows(p) for _, p in found], [n for n, _ in found])
+            summary["workers"] = workers
+            name = f"{generator}__c{workers}.json"
+        else:
+            other = repeat_files(against)
+            matched = [(n, p, other[n]) for n, p in found if n in other]
+            if not matched:
+                typer.echo(
+                    f"variance failed: no repeat number of {generator} has both a c{workers} "
+                    f"and a c{against} file in {answers_dir}"
+                )
+                raise typer.Exit(code=1)
+            pairs = {
+                f"r{n}c{workers}-r{n}c{against}": variance_summary([rows(a), rows(b)], [n, n])
+                for n, a, b in matched
+            }
+            views = ("text_changed", "abstain_flipped", "citations_changed")
+            summary = {
+                "n_questions": next(iter(pairs.values()))["n_questions"],
+                "n_pairs": len(pairs),
+                "repeats": [n for n, _, _ in matched],
+                **{v: sum(p[v] for p in pairs.values()) / len(pairs) for v in views},
+                "pairs": {k: {v: p[v] for v in views} for k, p in pairs.items()},
+                "workers": [workers, against],
+            }
+            name = f"{generator}__c{workers}_vs_c{against}.json"
     except ValueError as exc:
         typer.echo(f"variance failed: {exc}")
         raise typer.Exit(code=1) from exc
     summary["generator"] = generator
-    summary["workers"] = workers
-    out = results_dir / "arxiv" / "variance" / f"{generator}__c{workers}.json"
+    out = results_dir / "arxiv" / "variance" / name
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, indent=1), encoding="utf-8")
     typer.echo(

@@ -66,3 +66,18 @@ def test_cv_aurc_deterministic():
     error = X[:, 0] + rng.normal(scale=0.5, size=60) > 0
     ids = [f"q{i}" for i in range(60)]
     assert cv_aurc_logistic(X, error, ids) == cv_aurc_logistic(X, error, ids)
+
+
+def test_threshold_never_splits_tie_group():
+    conf, error, ids = [0.9, 0.9, 0.9], [False, False, True], ["a", "b", "c"]
+    # prefix of 2 would split the tie group; only the full prefix (risk 1/3) is valid
+    assert threshold_for_risk(conf, error, ids, 0.5) == (0.9, True)
+    assert threshold_for_risk(conf, error, ids, 0.2) == (0.9, False)
+    # tie group at the cut is skipped in favour of the earlier boundary
+    conf, error, ids = [0.9, 0.8, 0.8], [False, False, True], ["a", "b", "c"]
+    assert threshold_for_risk(conf, error, ids, 0.2) == (0.9, True)
+
+
+def test_standardizer_constant_non_dyadic_column():
+    s = Standardizer.fit(np.column_stack([np.full(7, 0.7), np.arange(7.0)]))
+    assert s.std[0] == 1.0

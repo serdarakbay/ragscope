@@ -41,20 +41,25 @@ def threshold_for_risk(
     """Confidence of the last item of the widest prefix with risk <= target.
 
     Returns (threshold, target_met). If no prefix meets the target, uses the
-    lowest-risk prefix (widest on ties) and returns target_met False.
+    lowest-risk prefix (widest on ties) and returns target_met False. Prefixes
+    end only at tie-group boundaries.
     """
     _, risk = risk_coverage(conf, error, ids)
     sorted_conf = np.asarray(conf, dtype=float)[_order(conf, ids)]
-    ok = np.flatnonzero(risk <= target)
+    # `score >= threshold` passes whole tie groups, so a prefix may only end
+    # where the next confidence differs (or at the last item).
+    valid = np.append(sorted_conf[:-1] != sorted_conf[1:], True)
+    ok = np.flatnonzero(valid & (risk <= target))
     if len(ok):
         return float(sorted_conf[ok[-1]]), True
-    best = np.flatnonzero(risk == risk.min())[-1]
+    cand = np.flatnonzero(valid)
+    best = cand[risk[cand] == risk[cand].min()][-1]
     return float(sorted_conf[best]), False
 
 
 @dataclass(frozen=True)
 class Standardizer:
-    """z = (x - mean) / std per column; a zero-variance column gets std 1.0."""
+    """z = (x - mean) / std per column; a (near-)zero-variance column gets std 1.0."""
 
     mean: np.ndarray
     std: np.ndarray
@@ -62,7 +67,7 @@ class Standardizer:
     @classmethod
     def fit(cls, X: np.ndarray) -> Standardizer:
         std = X.std(axis=0)
-        return cls(X.mean(axis=0), np.where(std == 0, 1.0, std))
+        return cls(X.mean(axis=0), np.where(std < 1e-12, 1.0, std))
 
     def transform(self, X: np.ndarray) -> np.ndarray:
         return (X - self.mean) / self.std

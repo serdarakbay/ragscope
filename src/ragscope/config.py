@@ -139,6 +139,7 @@ class AnswerEvalConfig(BaseModel):
     n_unindexed: int = 40
     n_traps: int = 20
     n_dev: int = 50
+    calib: bool = False  # build the M4 calibration set (split "calib") instead of the M3 set
     max_jaccard: float | None = None  # applied by the runner after it is fixed on the dev slice
     k_context: int = 5
     screen_top: int = 3

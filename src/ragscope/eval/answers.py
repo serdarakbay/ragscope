@@ -55,11 +55,13 @@ def _metrics(rows: list[dict]) -> dict:
     }
 
 
-def load_items(cfg: AnswerEvalConfig, split: str) -> tuple[list[dict], list[dict]]:
-    """Answer set items of `split`, and the ones the runner uses (parsed, under max_jaccard)."""
+def load_items(
+    cfg: AnswerEvalConfig, split: str, filename: str = "answer_set.jsonl"
+) -> tuple[list[dict], list[dict]]:
+    """Items of `split` in `filename`, and the ones the runner uses (parsed, under max_jaccard)."""
     items = [
         json.loads(line)
-        for line in (arxiv.ARXIV_DIR / "answer_set.jsonl").read_text("utf-8").splitlines()
+        for line in (arxiv.ARXIV_DIR / filename).read_text("utf-8").splitlines()
         if line.strip()
     ]
     in_split = [i for i in items if i["split"] == split]
@@ -67,6 +69,11 @@ def load_items(cfg: AnswerEvalConfig, split: str) -> tuple[list[dict], list[dict
     if cfg.max_jaccard is not None:
         usable = [i for i in usable if i["jaccard"] <= cfg.max_jaccard]
     return in_split, usable
+
+
+def load_calib_items(cfg: AnswerEvalConfig) -> list[dict]:
+    """Calibration set items the gate uses (parsed, under max_jaccard)."""
+    return load_items(cfg, "calib", "calib_set.jsonl")[1]
 
 
 def run_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") -> Path:

@@ -151,19 +151,30 @@ def build_answer_set_command(
     pipe_cfg = load_config(cfg.pipeline_config)
     dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
     pipeline = Pipeline(pipe_cfg, dataset)
+    exclude_ids: frozenset[str] = frozenset()
+    indexed_ids = set(dataset.docs)
+    if cfg.calib:  # disjoint from the M3 set: its indexed papers and its unindexed ones
+        m3_items = [
+            json.loads(line)
+            for line in (arxiv.ARXIV_DIR / "answer_set.jsonl").read_text("utf-8").splitlines()
+            if line.strip()
+        ]
+        exclude_ids = frozenset(i["source_id"] for i in m3_items)
+        indexed_ids |= {i["source_id"] for i in m3_items if i["type"] == "unindexed"}
     unindexed = arxiv.sample_unindexed(
-        source, set(dataset.docs), cfg.n_unindexed, cfg.seed, cache_dir=pipe_cfg.cache_dir
+        source, indexed_ids, cfg.n_unindexed, cfg.seed, cache_dir=pipe_cfg.cache_dir
     )
     question_llm = make_client(load_llm_config(cfg.question_llm), pipe_cfg.cache_dir)
     judge_llm = make_client(load_llm_config(cfg.judge_llm), pipe_cfg.cache_dir)
     screen = answer_set.make_screen(pipeline, pipe_cfg, dataset, judge_llm, cfg.screen_top)
-    items = answer_set.build_answer_set(cfg, dataset, unindexed, question_llm, screen)
+    items = answer_set.build_answer_set(cfg, dataset, unindexed, question_llm, screen, exclude_ids)
 
-    set_path = arxiv.ARXIV_DIR / "answer_set.jsonl"
+    prefix = "calib_set" if cfg.calib else "answer_set"
+    set_path = arxiv.ARXIV_DIR / f"{prefix}.jsonl"
     set_path.parent.mkdir(parents=True, exist_ok=True)
     arxiv._write_jsonl(set_path, items)
     stats = answer_set.answer_set_stats(items, question_llm, judge_llm)
-    stats_path = results_dir / "arxiv" / "answer_set_stats.json"
+    stats_path = results_dir / "arxiv" / f"{prefix}_stats.json"
     stats_path.parent.mkdir(parents=True, exist_ok=True)
     stats_path.write_text(json.dumps(stats, indent=1), encoding="utf-8")
     typer.echo(

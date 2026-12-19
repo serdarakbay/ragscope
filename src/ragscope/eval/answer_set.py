@@ -113,10 +113,16 @@ def build_answer_set(
     unindexed: list[dict],
     question_llm: LLMClient,
     screen: Callable[[str], bool],
+    exclude_ids: frozenset[str] = frozenset(),
 ) -> list[dict]:
-    """Build the answer eval items (see module docstring); every draw is seeded by `cfg.seed`."""
+    """Build the answer eval items (see module docstring); every draw is seeded by `cfg.seed`.
+
+    `exclude_ids` are indexed papers that may not be drawn (the calibration set leaves out the
+    papers of the M3 answer set).
+    """
     rng = random.Random(cfg.seed)
-    drawn = rng.sample(sorted(dataset.docs), cfg.n_answerable + cfg.n_traps)
+    pool = [i for i in sorted(dataset.docs) if i not in exclude_ids]
+    drawn = rng.sample(pool, cfg.n_answerable + cfg.n_traps)
     sources = (
         [
             ("answerable", i, dataset.docs[i].text, QUESTION_PROMPT)
@@ -150,6 +156,10 @@ def build_answer_set(
                 "fallback": not question,
             }
         )
+    if cfg.calib:
+        for item in items:
+            item["split"] = "calib"
+        return items
     dev = _dev_ids(items, cfg.n_dev, cfg.seed)
     for item in items:
         item["split"] = "dev" if item["qid"] in dev else "test"

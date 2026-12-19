@@ -24,6 +24,7 @@ GeneratorConfigOption = typer.Option(
 )
 LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
 ResultsDirOption = typer.Option(Path("results"), help="arxiv: where ingest.json goes.")
+GateOutOption = typer.Option(Path("configs/arxiv/gate.yaml"), help="Where the gate config goes.")
 LabelsDirOption = typer.Option(Path("labels"), help="Where labels.csv and key.json go.")
 LabelsCsvArgument = typer.Argument(..., help="The filled labels.csv.")
 LabelsKeyOption = typer.Option(None, help="Key file; default: key.json next to the CSV.")
@@ -180,6 +181,38 @@ def build_answer_set_command(
     typer.echo(
         f"{set_path}\n{stats_path}\n{stats['by_type']} flagged={stats['flagged']} "
         f"fallbacks={stats['fallbacks']}"
+    )
+
+
+@app.command("calibrate-gate")
+def calibrate_gate_command(
+    config: Path = ConfigOption,
+    gate_out: Path = GateOutOption,
+    results_dir: Path = ResultsDirOption,
+) -> None:
+    """Choose the evidence gate signal and threshold on the calibration set."""
+    import json
+
+    from ragscope.config import load_answer_eval_config
+    from ragscope.data import arxiv
+    from ragscope.eval.answers import load_calib_items
+    from ragscope.gate import run as gate_run
+    from ragscope.gate.gate import write_gate_config
+
+    cfg = load_answer_eval_config(config)
+    items = load_calib_items(cfg)
+    pipeline, reranker, pipe_cfg = gate_run.build_parts(cfg)
+    rows = gate_run.item_signals(pipeline, reranker, pipe_cfg, items, cfg.k_context)
+    sha = gate_run.sha256_file(arxiv.ARXIV_DIR / "calib_set.jsonl")
+    gate, report = gate_run.calibrate_gate(rows, sha, reranker.name)
+    write_gate_config(gate, gate_out)
+    out = results_dir / "arxiv" / "gate" / "calibration.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=1), encoding="utf-8")
+    best = report["candidates"][report["chosen"]]
+    typer.echo(
+        f"{gate_out}\n{out}\nchosen={report['chosen']} threshold={gate.threshold:.4f} "
+        f"coverage={best['coverage']:.3f} risk={best['risk']:.3f} target_met={gate.target_met}"
     )
 
 

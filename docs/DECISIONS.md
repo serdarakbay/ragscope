@@ -234,3 +234,9 @@ A short log of non-obvious choices and why. Newest last.
   measurement on vLLM (3.41 / 2.95 / 4.07 s per query for rewrite / multi_query / hyde) and
   marks the per-run rewrite column as measured under concurrency. Retrieval metrics do not
   depend on this.
+- **Ablation retrieval latency caveat (2026-12-19).** 59 of the 72 runs ran with the machine
+  otherwise idle. The last 13 (nfcorpus multi_query: the 3 dense and hybrid_rrf; fiqa: the last
+  2 multi_query and the 7 HyDE runs other than bm25) were rerun after Qdrant went down with the laptop's sleep, and
+  they ran while unit tests for M4 ran in another checkout, so their stage latencies may be
+  slightly high. Retrieval metrics are unaffected. Under multi_query each nfcorpus run has one query that fell back to the
+  original query (variants not parseable); the other modes and datasets have no fallback.

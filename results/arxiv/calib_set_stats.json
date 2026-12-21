@@ -1,0 +1,23 @@
+{
+ "n_items": 200,
+ "by_type": {
+  "answerable": 100,
+  "trap": 40,
+  "unindexed": 60
+ },
+ "by_split": {
+  "calib": 200
+ },
+ "jaccard": {
+  "min": 0.0207,
+  "p25": 0.0652,
+  "median": 0.0796,
+  "p75": 0.1011,
+  "max": 0.1835
+ },
+ "flagged": 18,
+ "fallbacks": 1,
+ "prompt_version": "m3-v1",
+ "question_model": "gemma-4-31b-it",
+ "judge_model": "gemma-4-31b-it"
+}

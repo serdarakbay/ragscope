@@ -25,3 +25,6 @@ Thumbs.db
 
 # Owner-label key (maps blind label rows to items; committed after the labels are imported)
 /labels/key.json
+
+# Generated labelling pages (scripts/label_page.py)
+/labels/*.html

@@ -44,7 +44,7 @@ through the serve pipeline (rewrite `none`), and the judge model (same Gemma) is
 each of the top 3 hits, whether that abstract answers the question (`SCREEN_PROMPT`, yes or
 no). One "yes" marks the item `flagged`. Flagged items stay in the set, but their abstention
 rate is reported apart (`unindexed_flagged`): abstaining is not clearly the right answer there.
-Flagged count: **TBD**.
+Flagged count: **8 of 40** unindexed items (7 test, 1 dev).
 
 ### Leakage rule (`max_jaccard`)
 
@@ -66,7 +66,11 @@ answer metric comes from the `test` slice only.
 
 Outputs: `data/processed/arxiv/answer_set.jsonl` (one item per line) and
 `results/arxiv/answer_set_stats.json` (counts by type and split, Jaccard quantiles, flagged,
-fallbacks, token use).
+fallbacks, prompt version and models).
+
+The built set (2026-12-17): 300 items, 0 fallbacks. Test 250 (200 answerable, 33 unindexed,
+17 trap), dev 50 (40 answerable, 7 unindexed, 3 trap). Question–abstract Jaccard median 0.0805,
+max 0.2154.
 
 ## 2. Answers and metrics (`ragscope eval-answers`)
 

@@ -25,6 +25,7 @@ import json
 import random
 import re
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -130,13 +131,22 @@ def judge_claim(llm: LLMClient, claim: str, source_text: str | None) -> bool | N
     return _parse_verdict(reply)
 
 
-def judge_claims(llm: LLMClient, items: list[dict], seed: int) -> list[bool | None]:
-    """Judge `{claim, source_text}` items in a seeded random order; labels in input order."""
+def judge_claims(
+    llm: LLMClient, items: list[dict], seed: int, workers: int = 1
+) -> list[bool | None]:
+    """Judge `{claim, source_text}` items in a seeded random order; labels in input order.
+
+    `workers` > 1 sends calls concurrently (they wait on the API, not the CPU); the cache key has
+    no worker count, so labels are the same."""
     order = list(range(len(items)))
     random.Random(seed).shuffle(order)
     labels: list[bool | None] = [None] * len(items)
-    for i in order:
+
+    def judge(i: int) -> None:
         labels[i] = judge_claim(llm, items[i]["claim"], items[i]["source_text"])
+
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        list(pool.map(judge, order))
     return labels
 
 
@@ -235,16 +245,18 @@ def judge_answers(cfg: AnswerEvalConfig, generator: str, split: str = "test") ->
     judge = make_client(load_llm_config(cfg.judge_llm), pipe_cfg.cache_dir)
 
     answers, claims = [], []
-    for row in record["per_question"]:
-        if row["abstained"] or not row["answer"].strip():
-            continue
-        row_claims, fallback = split_claims(judge, row["answer"])
+    answered = [
+        row for row in record["per_question"] if not row["abstained"] and row["answer"].strip()
+    ]
+    with ThreadPoolExecutor(max_workers=cfg.llm_workers) as pool:
+        splits = list(pool.map(lambda row: split_claims(judge, row["answer"]), answered))
+    for row, (row_claims, fallback) in zip(answered, splits, strict=True):
         answers.append({"qid": row["qid"], "type": row["type"], "fallback": fallback})
         claims.extend(_answer_claims(row, row_claims))
 
     sources = [cited_source_text(dataset, c["cited_doc_ids"]) for c in claims]
     items = [{"claim": c["text"], "source_text": s} for c, s in zip(claims, sources, strict=True)]
-    verdicts = judge_claims(judge, items, cfg.seed)
+    verdicts = judge_claims(judge, items, cfg.seed, workers=cfg.llm_workers)
     nli: list[float | None] = [None] * len(claims)
     if cfg.nli_model:
         # One pair per (claim, cited source); a claim's score is its best-supporting source.

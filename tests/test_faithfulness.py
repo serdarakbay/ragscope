@@ -299,3 +299,13 @@ def test_splitter_citations_limited_to_written_numbers(tmp_path, monkeypatch):
     assert [c["cited_doc_ids"] for c in saved["claims"]] == [["d01"], []]
     assert [c["judge"] for c in saved["claims"]] == [True, False]
     assert judge.calls == 2  # split + one judge call; Beta is unsupported without a call
+
+
+def test_judge_claims_parallel_same_labels():
+    def reply(prompt, system):
+        claim = prompt.split("Claim: ")[1].split("\n")[0]
+        return "yes" if int(claim.split()[-1]) % 3 == 0 else "no"
+
+    items = [{"claim": f"claim {i}", "source_text": "a source"} for i in range(20)]
+    serial = judge_claims(FakeLLM(reply), items, seed=42)
+    assert judge_claims(FakeLLM(reply), items, seed=42, workers=4) == serial

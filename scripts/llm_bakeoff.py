@@ -14,6 +14,7 @@ Output: results/llm/bakeoff.json and a printed table. Every call goes through th
 import argparse
 import json
 import random
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ragscope.config import load_answer_eval_config, load_config, load_llm_config
@@ -81,7 +82,9 @@ def dev_queries(seed: int = SEED) -> list[str]:
     return queries
 
 
-def answer_metrics(rows: list[dict], dataset, judge: LLMClient, seed: int) -> dict:
+def answer_metrics(
+    rows: list[dict], dataset, judge: LLMClient, seed: int, workers: int = 1
+) -> dict:
     # An empty answer (blocked or failed generation) counts against citation validity.
     attempted = [r for r in rows if not r["abstained"]]
     answered = [r for r in attempted if r["answer"].strip()]
@@ -93,14 +96,15 @@ def answer_metrics(rows: list[dict], dataset, judge: LLMClient, seed: int) -> di
     }
 
     claims = []
-    for row in answered:
-        row_claims, _ = split_claims(judge, row["answer"])
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        splits = list(pool.map(lambda row: split_claims(judge, row["answer"])[0], answered))
+    for row, row_claims in zip(answered, splits, strict=True):
         claims += _answer_claims(row, row_claims)
     items = [
         {"claim": c["text"], "source_text": cited_source_text(dataset, c["cited_doc_ids"])}
         for c in claims
     ]
-    verdicts = judge_claims(judge, items, seed)
+    verdicts = judge_claims(judge, items, seed, workers=workers)
     scores = []
     for row in answered:
         known = [v for c, v in zip(claims, verdicts, strict=True) if c["qid"] == row["qid"]]
@@ -138,7 +142,7 @@ def contexts(cfg) -> tuple:
     return pipe_cfg, dataset, out
 
 
-def run_candidate(path: Path, queries, items, dataset, judge, cache_dir) -> dict:
+def run_candidate(path: Path, queries, items, dataset, judge, cache_dir, workers: int) -> dict:
     llm_cfg = load_llm_config(path)
     llm = Recorder(make_client(llm_cfg, cache_dir))
     with PeakVRAM() as vram:
@@ -162,7 +166,7 @@ def run_candidate(path: Path, queries, items, dataset, judge, cache_dir) -> dict
         "backend": llm_cfg.backend,
         "model": llm_cfg.model,
         "compliance": compliance(rewrites),
-        "answers": answer_metrics(rows, dataset, judge, SEED),
+        "answers": answer_metrics(rows, dataset, judge, SEED, workers),
         "tokens_per_s": tokens_per_second(llm.results),
         "n_cached": sum(r.cached for r in llm.results),
         "peak_vram_mib": vram.peak_mib,
@@ -182,7 +186,7 @@ def main() -> None:
     pipe_cfg, dataset, items = contexts(cfg)
     judge = make_client(load_llm_config(cfg.judge_llm), pipe_cfg.cache_dir)
     candidates = [
-        run_candidate(p, queries, items, dataset, judge, pipe_cfg.cache_dir)
+        run_candidate(p, queries, items, dataset, judge, pipe_cfg.cache_dir, cfg.llm_workers)
         for p in args.candidates
     ]
 

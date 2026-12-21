@@ -479,6 +479,16 @@ düzeltmesi.
 3,80 / 2,89 / 4,22 sn (rewrite / multi_query / HyDE). Test seti için tahmin: 1271 sorgu × ~10,9 sn
 ≈ 3,9 saat (Ollama).
 
+**Test sonucu (72 run, 2026-12-19):** Ana analizde (veri seti başına 9 karşılaştırma, Holm)
+rewriting en iyi sistemi (`hybrid_weighted`) hiçbir yerde anlamlı şekilde geçmedi.
+- **SciFact:** Hiçbir fark anlamlı değil.
+- **NFCorpus:** Tek kazanç `bm25` + multi_query: +0,023 nDCG@10. `bm25` + HyDE: −0,048.
+- **FiQA:** 9 karşılaştırmanın 6'sı anlamlı şekilde kötü (bütün rewrite ve HyDE), iyisi yok. En büyük kayıp HyDE'de:
+  `hybrid_weighted` 0,422 → 0,304.
+
+Sonuç: rewrite varsayılan olarak kapalı kalıyor. Her sorgu ~3–4 sn LLM çağrısı ekliyor ve kalite
+artışı getirmiyor. Bu bir negatif sonuç ve önceden kaydedildiği için güvenilir.
+
 **Mülakat soruları:**
 1. *HyDE'nin riski ne?*
    — Model kaynakta olmayan ayrıntılar uydurur. Bu paragraf sadece arama için kullanılır, cevap
@@ -489,6 +499,11 @@ düzeltmesi.
 3. *Neden analizi önceden kaydettin (pre-registration)?*
    — 72 run'dan sonra en iyi görüneni seçersem şans eseri farkları bulurum. Hangi 9
    karşılaştırmanın ana sonuç olduğunu sonuçlardan önce yazdım, kalanları "exploratory".
+4. *Rewriting işe yaradı mı?*
+   — Çoğunlukla hayır. FiQA'da HyDE nDCG@10'u 0,42'den 0,30'a düşürdü. Küçük bir modelin uydurduğu
+   "cevap paragrafı" finans forumu metninden uzaklaşıyor. Tek anlamlı kazanç zayıf bir retriever'da
+   (NFCorpus BM25 + multi_query, +0,023). Güçlü bir hybrid retriever'ın üstüne rewrite eklemek
+   gecikme getiriyor, kalite getirmiyor.
 
 ### 5. Leakage kontrolü ve Tukey eşiği
 

@@ -188,6 +188,13 @@ A short log of non-obvious choices and why. Newest last.
   compiler at start-up (`build-essential`, `python3.12-dev` in Ubuntu). Real-call check of the
   thinking switch: without `enable_thinking: false` the reply was 512 tokens of "thinking
   process" text in `content` (finish `length`); with it, a direct answer.
+- **Answer prompt frozen at `m3-v1` after the dev check (2026-12-21).** On the 50-item dev slice
+  both generators cite in the right format (no invalid, missing or empty citations), and every
+  abstention on an answerable question is one where the gold paper was not among the 5 sources.
+  Nothing pointed at the prompt, so it was not changed. `answer_eval.yaml` now points the `local`
+  generator at vLLM (`qwen3.5-4b-awq`), the backend of the measured runs. The local dev and test
+  answers were generated with the laptop in silent mode, so their generation latency is higher
+  than normal; the serving benchmark is the speed reference.
 - **Flagged unindexed questions are reported apart** (user choice, 2026-12-17). Screening marks an
   unindexed question `flagged` when the judge says one of the top-3 indexed hits answers it. For
   those, abstaining is not clearly right, so their abstention rate is `unindexed_flagged`, not
@@ -207,6 +214,21 @@ A short log of non-obvious choices and why. Newest last.
   `multi_query`, after RRF of the variant rankings, k = 60). `multi_query` retrieves 3 variants
   plus the original. HyDE's hypothetical abstract is the query for both legs of hybrid: dense
   embeds it with the passage prefix, BM25 gets it as query text.
+- **Rewrite ablation result (2026-12-19): rewriting stays off by default.** Primary analysis
+  (9 comparisons per dataset, Holm), from `docs/RESULTS.md`:
+  - SciFact: no significant change in any of the 9 (all |Δ nDCG@10| ≤ 0.012).
+  - NFCorpus: `bm25` + multi_query +0.023 [+0.011, +0.035]; `bm25` + HyDE −0.048
+    [−0.074, −0.021]; the other 7 not significant.
+  - FiQA: 6 of 9 significantly worse (all rewrite and HyDE), none better. HyDE hurts most (`hybrid_weighted` −0.118,
+    0.422 → 0.304); rewrite −0.018 to −0.049; multi_query not significant.
+  - Exploratory: multi_query helps only behind a reranker on FiQA (MiniLM +0.008, bge-reranker
+    +0.011, Holm over 24) and HyDE helps MiniLM on SciFact (+0.014); these are small and not
+    pre-registered.
+  The best system without rewriting (`hybrid_weighted`) is never beaten by a significant margin,
+  and every rewrite adds an LLM call (~3–4 s per query at concurrency 1 on vLLM), so `/search`
+  and `/ask` keep `rewrite: none` as the default and the answer eval stays on it as
+  pre-registered. *Hypothesis, not tested:* FiQA questions are already in the answers' wording,
+  and a 4B model's hypothetical answers drift from financial forum text.
 - **Answer eval retrieval (pre-registered): the arXiv server default** (`configs/arxiv/serve.yaml`,
   hybrid weighted, bge-base, w = 0.7, no reranker), rewrite `none`, top 5 as sources. Rewrite is
   not a factor in the answer eval; its effect is measured on BEIR only.
@@ -234,3 +256,9 @@ A short log of non-obvious choices and why. Newest last.
   measurement on vLLM (3.41 / 2.95 / 4.07 s per query for rewrite / multi_query / hyde) and
   marks the per-run rewrite column as measured under concurrency. Retrieval metrics do not
   depend on this.
+- **Ablation retrieval latency caveat (2026-12-19).** 59 of the 72 runs ran with the machine
+  otherwise idle. The last 13 (nfcorpus multi_query: the 3 dense and hybrid_rrf; fiqa: the last
+  2 multi_query and the 7 HyDE runs other than bm25) were rerun after Qdrant went down with the laptop's sleep, and
+  they ran while unit tests for M4 ran in another checkout, so their stage latencies may be
+  slightly high. Retrieval metrics are unaffected. Under multi_query each nfcorpus run has one query that fell back to the
+  original query (variants not parseable); the other modes and datasets have no fallback.

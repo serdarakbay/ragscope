@@ -1,0 +1,66 @@
+{
+ "candidates": {
+  "rerank_top": {
+   "aurc": 0.3600635635836528,
+   "aurc_kind": "in_sample",
+   "threshold": 8.8046875,
+   "target_met": true,
+   "coverage": 0.005555555555555556,
+   "risk": 0.0
+  },
+  "margin": {
+   "aurc": 0.36559858787341315,
+   "aurc_kind": "in_sample",
+   "threshold": 0.6950881607714892,
+   "target_met": true,
+   "coverage": 0.07222222222222222,
+   "risk": 0.07692307692307693
+  },
+  "agreement": {
+   "aurc": 0.3717941321952066,
+   "aurc_kind": "in_sample",
+   "threshold": 0.8,
+   "target_met": true,
+   "coverage": 0.005555555555555556,
+   "risk": 0.0
+  },
+  "logistic": {
+   "aurc": 0.34452885337059824,
+   "aurc_kind": "cv",
+   "threshold": 0.5557774819324328,
+   "target_met": false,
+   "coverage": 0.1,
+   "risk": 0.1111111111111111
+  }
+ },
+ "logistic": {
+  "weights": [
+   0.19972160730571345,
+   0.14903684743443635,
+   0.10460876008965166
+  ],
+  "bias": -0.25404722432584925,
+  "mean": [
+   2.087213812934028,
+   0.2688703443139222,
+   0.17944444444444457
+  ],
+  "std": [
+   4.316261683447145,
+   0.23232051200502882,
+   0.16285549907892863
+  ]
+ },
+ "calib_sha256": "c91984e721401ba5fee8c8b74180daf4e71b505e4c298acb8c2fb1436bdee484",
+ "chosen": "logistic",
+ "target_risk": 0.1,
+ "n_by_type": {
+  "answerable": 100,
+  "trap": 39,
+  "unindexed": 41
+ },
+ "n_fit": 180,
+ "n_flagged_excluded": 18,
+ "rerank_model": "BAAI/bge-reranker-base",
+ "k_context": 5
+}

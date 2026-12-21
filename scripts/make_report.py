@@ -651,7 +651,9 @@ def main() -> None:
     ]
     rewrite = [line for ds in DATASETS for line in rewrite_section(ds)]
     if rewrite:
-        out += ["# M3 — Query rewriting ablation (test splits)", "", *rewrite]
+        notes_m3 = DOCS / "RESULTS_NOTES_M3.md"  # hand-written, included verbatim
+        lines = notes_m3.read_text(encoding="utf-8").splitlines() if notes_m3.exists() else []
+        out += ["# M3 — Query rewriting ablation (test splits)", "", *lines, "", *rewrite]
     out += answers_section()
     (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
     update_readme(headline)

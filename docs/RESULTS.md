@@ -252,6 +252,24 @@ Same table for the first pass right after indexing (cold Qdrant/OS cache). The t
 
 # M3 — Query rewriting ablation (test splits)
 
+## Findings (M3 rewriting, written by hand from the tables below)
+
+1. **Negative result: rewriting did not beat the best system without it.** `hybrid_weighted`
+   without rewriting is not significantly improved by any mode on any dataset. Rewriting stays
+   off by default.
+2. **SciFact: no effect.** None of the 9 primary comparisons is significant.
+3. **NFCorpus: one gain and one loss in the primary set, both on BM25.** multi_query +0.023 [+0.011, +0.035],
+   HyDE −0.048 [−0.074, −0.021].
+4. **FiQA: rewriting hurts.** 6 of the 9 primary comparisons are significantly worse (every
+   rewrite and every HyDE run) and none is better. The largest drop is HyDE on
+   `hybrid_weighted`, 0.422 to 0.304.
+5. **Exploratory only:** behind a cross-encoder, multi_query gives small gains on FiQA (+0.008
+   MiniLM, +0.011 bge-reranker) and HyDE on SciFact (+0.014 MiniLM). These configs were not in
+   the pre-registered primary set.
+
+*Hypothesis, not tested here:* the rewriter is a 4B model, and its invented passages may drift
+away from the wording of financial forum answers.
+
 ## SciFact: query rewriting
 
 Primary (pre-registered): bm25, dense_bge-base, hybrid_weighted x rewrite, multi_query, hyde, paired against the same config without rewriting on nDCG@10 (bootstrap 95% CI, randomization test, 10000 resamples, Holm over 9 comparisons):
@@ -472,6 +490,14 @@ Rewrite latency is the time stored when each rewrite was generated; a cache hit 
 | Flagged unindexed | 8 |
 | Question fallbacks | 0 |
 | Question / judge model | gemma-4-31b-it / gemma-4-31b-it (m3-v1) |
+
+## Cited answer generation (test split)
+
+| Generator | Model | Hit rate | Citation P | Citation R | Uncited | Abstain (ans / unidx / trap / unidx flagged) | Gen p50 / p95 (ms) |
+|---|---|---|---|---|---|---|---|
+| gemini | gemini:gemini-3.5-flash-lite | 0.8200 | 0.9398 | 0.8150 | 0.0000 | 0.1450 / 1.0000 / 0.8750 / 0.5000 | 3812.0 / 9070.6 |
+
+Generation latency is the time stored when each answer was generated; a cache hit returns it unchanged. Unindexed questions that screening flagged (an indexed paper may answer them) are kept apart: abstaining is not clearly right there.
 
 ## LLM serving benchmark
 

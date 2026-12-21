@@ -3,7 +3,7 @@ pipeline_config: configs/arxiv/serve.yaml
 question_llm: configs/llm/gemma-judge.yaml
 judge_llm: configs/llm/gemma-judge.yaml
 generators:
-  local: configs/llm/ollama.yaml
+  local: configs/llm/vllm.yaml
   gemini: configs/llm/gemini-flash-lite.yaml
 cross_check_llm: configs/llm/gemini-cross-check.yaml
 calib: true

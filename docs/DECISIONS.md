@@ -188,6 +188,13 @@ A short log of non-obvious choices and why. Newest last.
   compiler at start-up (`build-essential`, `python3.12-dev` in Ubuntu). Real-call check of the
   thinking switch: without `enable_thinking: false` the reply was 512 tokens of "thinking
   process" text in `content` (finish `length`); with it, a direct answer.
+- **Answer prompt frozen at `m3-v1` after the dev check (2026-12-21).** On the 50-item dev slice
+  both generators cite in the right format (no invalid, missing or empty citations), and every
+  abstention on an answerable question is one where the gold paper was not among the 5 sources.
+  Nothing pointed at the prompt, so it was not changed. `answer_eval.yaml` now points the `local`
+  generator at vLLM (`qwen3.5-4b-awq`), the backend of the measured runs. The local dev and test
+  answers were generated with the laptop in silent mode, so their generation latency is higher
+  than normal; the serving benchmark is the speed reference.
 - **Flagged unindexed questions are reported apart** (user choice, 2026-12-17). Screening marks an
   unindexed question `flagged` when the judge says one of the top-3 indexed hits answers it. For
   those, abstaining is not clearly right, so their abstention rate is `unindexed_flagged`, not

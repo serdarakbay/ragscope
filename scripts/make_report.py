@@ -27,6 +27,7 @@ PRIMARY, N_RESAMPLES, SEED = "nDCG@10", 10_000, 42
 # Pre-registered primary rewrite analysis: these configs x the three rewrite modes (9 comparisons).
 PRIMARY_REWRITE_CONFIGS = ("bm25", "dense_bge-base", "hybrid_weighted")
 GENERATOR_ORDER = ("local", "gemini")
+FIGURE_NAME = "risk_coverage.png"
 
 
 def load(dataset: str, split: str) -> dict[str, dict]:
@@ -330,6 +331,16 @@ def _kappa_row(label: str, summary: dict) -> str:
     )
 
 
+def _sampled_row(label: str, r: dict) -> str:
+    def stratum(name: str) -> str:
+        s = r["strata"][name]
+        ci = f" [{s['ci_low']:.3f}, {s['ci_high']:.3f}]" if s["n"] else ""
+        return f"{s['disagree']} / {s['n']} / {s['population']}{ci}"
+
+    cells = [_num(r[k]) for k in ("agreement", "b_no_when_a_yes", "b_yes_when_a_no", "kappa")]
+    return f"| {label} | {' | '.join(cells)} | {stratum('hard')} | {stratum('easy')} |"
+
+
 def _faithfulness_block(faith_runs: dict[str, dict]) -> list[str]:
     lines = [
         "## Claim-level faithfulness (test split)",
@@ -394,21 +405,33 @@ def _agreement_block(arxiv: Path, faith_runs: dict[str, dict]) -> list[str]:
     labels = json.loads(labels_path.read_text(encoding="utf-8")) if labels_path.is_file() else None
     cc = json.loads(cc_path.read_text(encoding="utf-8")) if cc_path.is_file() else None
 
-    rows = []
+    rows, sampled = [], []
     if labels and labels.get("judge_vs_owner"):
-        rows.append(_kappa_row("judge vs owner", labels["judge_vs_owner"]))
+        sampled.append(_sampled_row("judge vs owner", labels["judge_vs_owner"]))
     if labels and labels.get("nli_vs_owner"):
-        rows.append(_kappa_row("NLI vs owner", labels["nli_vs_owner"]))
+        sampled.append(_sampled_row("NLI vs owner", labels["nli_vs_owner"]))
     for name, r in faith_runs.items():
         if r.get("judge_nli_agreement"):
             rows.append(_kappa_row(f"judge vs NLI ({name})", r["judge_nli_agreement"]))
     if cc and cc.get("agreement"):
-        rows.append(_kappa_row(f"judge vs {cc['cross_check_model']}", cc["agreement"]))
+        sampled.insert(0, _sampled_row(f"judge vs {cc['cross_check_model']}", cc["agreement"]))
 
     q_types = (labels or {}).get("questions_by_type") or {}
-    if not rows and not cc and not q_types:
+    if not rows and not sampled and not cc and not q_types:
         return []
     lines = ["## Judge agreement", ""]
+    if sampled:
+        lines += [
+            "Claims checked by a second rater. Hard claims (the judge said no, or another check "
+            "disagreed) were sampled first; the weighted columns undo that. Disagreements per "
+            "stratum carry an exact 95% CI.",
+            "",
+            "| Pair (a vs b) | Agreement | b says no when a says yes | b says yes when a says no | "
+            "κ (weighted) | Hard: disagree / checked / all | Easy: disagree / checked / all |",
+            "|---|---|---|---|---|---|---|",
+            *sampled,
+            "",
+        ]
     if rows:
         lines += [
             "| Pair | Cohen's κ | 95% CI | n | Prevalence (yes rate) |",
@@ -549,14 +572,219 @@ def answers_section(root: Path = RESULTS) -> list[str]:
                 )
         blocks += [
             "",
-            f"Exact-output agreement at concurrency 1 (temperature 0): "
-            f"{sb['exact_agreement']:.4f} ({sb['n_prompts']} prompts).",
+            f"Ollama and vLLM gave the same text on {sb['exact_agreement']:.0%} of the "
+            f"{sb['n_prompts']} prompts (concurrency 1, temperature 0). They run different 4-bit "
+            "builds of the model, so this compares the builds, not two runs of one server.",
             "",
         ]
 
     if not blocks:
         return []
     return ["# M3 — Cited answer evaluation and LLM benchmarks", "", *blocks]
+
+
+SYSTEMS = ("model_only", "gate_only", "gate_then_model")
+ABSTENTION_GROUPS = ("unindexed", "trap", "unindexed_flagged")
+
+
+def _gate_tests(root: Path) -> dict[str, dict]:
+    folder = root / "arxiv" / "gate"
+    if not folder.is_dir():
+        return {}
+    found = {
+        p.stem.removeprefix("test__"): json.loads(p.read_text(encoding="utf-8"))
+        for p in folder.glob("test__*.json")
+    }
+    ordered = {k: found[k] for k in GENERATOR_ORDER if k in found}
+    return ordered | {k: found[k] for k in sorted(found) if k not in ordered}
+
+
+def _calibration_block(cal: dict) -> list[str]:
+    chosen = cal["chosen"]
+    best = cal["candidates"][chosen]
+    by_type = ", ".join(f"{t} {n}" for t, n in cal["n_by_type"].items())
+    lines = [
+        "## Evidence gate calibration (calibration set)",
+        "",
+        f"Calibration set: {cal['n_fit']} items ({by_type}); {cal['n_flagged_excluded']} flagged "
+        f"unindexed items left out. calib_sha256: {cal.get('calib_sha256') or 'not recorded'}. "
+        f"Chosen signal: {chosen}, threshold {_num(best['threshold'])}, "
+        f"target_met: {str(best['target_met']).lower()}.",
+        "",
+    ]
+    if not best["target_met"]:
+        lines += [
+            f"The target risk {_num(cal['target_risk'])} was not met on the calibration set: "
+            "no threshold reaches it, so the gate takes the lowest-risk threshold.",
+            "",
+        ]
+    lines += [
+        f"| Candidate | AURC | AURC kind | Threshold | Coverage | Risk "
+        f"(target {_num(cal['target_risk'])}) | Target met |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for name, c in cal["candidates"].items():
+        lines.append(
+            f"| {name} | {_num(c['aurc'])} | {c['aurc_kind']} | {_num(c['threshold'])} | "
+            f"{_num(c['coverage'])} | {_num(c['risk'])} | {'yes' if c['target_met'] else 'no'} |"
+        )
+    lines.append("")
+    return lines
+
+
+def _gate_test_block(name: str, r: dict, multi: bool) -> list[str]:
+    diffs = r["paired_error_diff_vs_model_only"]
+    suffix = f" ({name})" if multi else ""
+    lines = [
+        f"## Evidence gate on the test split{suffix}",
+        "",
+        f"{r['n_scored']} scored items, {r['n_flagged']} flagged unindexed items reported apart. "
+        f"Gate: {r['gate']['signal']}, threshold {_num(r['gate']['threshold'])}. "
+        f"Δ error rate (errors / all questions) vs model_only: paired difference of the "
+        f"per-question error indicators over all {r['n_scored']} scored questions, paired "
+        f"bootstrap 95% CI, {diffs['n_resamples']} resamples.",
+        "",
+        "| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only "
+        "(95% CI) | False abstention | Refused with gold in sources | Faithfulness | Judged | "
+        "Citation P | Cited |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for s in SYSTEMS:
+        m = r["systems"][s]
+        d = diffs.get(s)
+        delta = f"{d['mean_diff']:+.4f} [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}]" if d else "–"
+        lines.append(
+            f"| {s} | {_num(m['coverage'])} | {_num(m['risk'])} | {delta} | "
+            f"{_num(m['false_abstention_rate'])} | {_num(m.get('abstained_with_gold_rate'))} | "
+            f"{_num(m['faithfulness'])} | "
+            f"{m['n_faith']} | {_num(m['citation_precision'])} | {m['n_cited']} |"
+        )
+    lines += [
+        "",
+        "Faithfulness and citation precision for gate_only and gate_then_model only cover "
+        "items the generator actually answered (the gate cannot score answers the model never "
+        "wrote).",
+        "",
+        "Correct abstention rate by item type:",
+        "",
+        "| System | Unindexed | Trap | Unindexed flagged |",
+        "|---|---|---|---|",
+    ]
+    for s in SYSTEMS:
+        ab = r["systems"][s]["correct_abstention_rate"]
+        lines.append(f"| {s} | " + " | ".join(_num(ab.get(g)) for g in ABSTENTION_GROUPS) + " |")
+    lines += ["", "AURC per signal (lower is better):", "", "| Signal | AURC |", "|---|---|"]
+    for sig, c in r["curves"].items():
+        mark = " (chosen)" if sig == r["chosen"] else ""
+        lines.append(f"| {sig}{mark} | {_num(c['aurc'])} |")
+    lines.append("")
+    return lines
+
+
+def _variance_block(root: Path) -> list[str]:
+    folder = root / "arxiv" / "variance"
+    files = sorted(folder.glob("*__c*.json")) if folder.is_dir() else []
+    if not files:
+        return []
+    found = [json.loads(p.read_text(encoding="utf-8")) for p in files]
+    order = {g: i for i, g in enumerate(GENERATOR_ORDER)}
+
+    def key(v: dict):
+        return order.get(v["generator"], len(order)), v["generator"], v["workers"]
+
+    rows = sorted((v for v in found if isinstance(v["workers"], int)), key=key)
+    compared = sorted((v for v in found if isinstance(v["workers"], list)), key=key)
+    lines = [
+        "## Run-to-run variance (test split)",
+        "",
+        "Share of questions whose answer text, abstain decision or cited documents change "
+        "across repeated runs.",
+        "",
+        "| Generator | Workers | Questions | Runs | Text changed | Abstain flipped | "
+        "Citations changed |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for v in rows:
+        lines.append(
+            f"| {v['generator']} | {v['workers']} | {v['n_questions']} | {v['n_runs']} | "
+            f"{_num(v['text_changed'])} | {_num(v['abstain_flipped'])} | "
+            f"{_num(v['citations_changed'])} |"
+        )
+    lines.append("")
+    if compared:
+        lines += [
+            "Worker counts compared: each repeat number at one concurrency against the same "
+            "repeat number at the other (does batching change outputs?); shares are the mean "
+            "over the matched pairs.",
+            "",
+            "| Generator | Compared | Questions | Matched repeats | Text changed | "
+            "Abstain flipped | Citations changed |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for v in compared:
+            a, b = v["workers"]
+            lines.append(
+                f"| {v['generator']} | c{a} vs c{b} | {v['n_questions']} | {v['n_pairs']} | "
+                f"{_num(v['text_changed'])} | {_num(v['abstain_flipped'])} | "
+                f"{_num(v['citations_changed'])} |"
+            )
+        lines.append("")
+    return lines
+
+
+def gate_section(root: Path = RESULTS) -> list[str]:
+    """M4 evidence-gate calibration and test tables plus variance. [] if no M4 files exist."""
+    cal_path = root / "arxiv" / "gate" / "calibration.json"
+    tests = _gate_tests(root)
+    blocks: list[str] = []
+    if cal_path.is_file():
+        blocks += _calibration_block(json.loads(cal_path.read_text(encoding="utf-8")))
+    if tests:
+        first = next(iter(tests))
+        note = (
+            f"Risk-coverage curves on the test split for {first}"
+            + ("" if len(tests) == 1 else " (the first generator only)")
+            + "; the bold curve is the chosen signal and the marked point is the gate's "
+            "coverage and risk."
+        )
+        blocks += [f"![risk-coverage curves](figures/{FIGURE_NAME})", "", note, ""]
+        for name, r in tests.items():
+            blocks += _gate_test_block(name, r, len(tests) > 1)
+    blocks += _variance_block(root)
+    if not blocks:
+        return []
+    return ["# M4 — Evidence gate and run-to-run variance", "", *blocks]
+
+
+def risk_coverage_figure(root: Path = RESULTS, out: Path | None = None) -> Path | None:
+    """Risk-coverage curve per signal for the first generator's test file; None without one."""
+    tests = _gate_tests(root)
+    if not tests:
+        return None
+    r = next(iter(tests.values()))
+    fig, ax = plt.subplots(figsize=(6, 4.5))
+    for sig, c in r["curves"].items():
+        chosen = sig == r["chosen"]
+        label = f"{sig}{' (chosen)' if chosen else ''} (AURC {c['aurc']:.4f})"
+        ax.plot(c["coverage"], c["risk"], label=label, linewidth=2.5 if chosen else 1.2)
+    gate_only = r["systems"]["gate_only"]
+    if gate_only["coverage"] is not None and gate_only["risk"] is not None:
+        ax.scatter(
+            [gate_only["coverage"]],
+            [gate_only["risk"]],
+            color="black",
+            zorder=5,
+            label="operating point",
+        )
+    ax.set_xlabel("Coverage")
+    ax.set_ylabel("Risk")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    out = out or DOCS / "figures" / FIGURE_NAME
+    out.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(out, dpi=150)
+    plt.close(fig)
+    return out
 
 
 def figure(all_comparisons: dict[str, list[dict]]) -> Path:
@@ -655,6 +883,8 @@ def main() -> None:
         lines = notes_m3.read_text(encoding="utf-8").splitlines() if notes_m3.exists() else []
         out += ["# M3 — Query rewriting ablation (test splits)", "", *lines, "", *rewrite]
     out += answers_section()
+    out += gate_section()
+    risk_coverage_figure()
     (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
     update_readme(headline)
     print("\n".join(headline))

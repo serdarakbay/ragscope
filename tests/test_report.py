@@ -323,18 +323,50 @@ def fake_answers_tree(tmp_path: Path, *, with_labels: bool = True) -> Path:
                 "n_blank": 0,
                 "n_unrecognised": 0,
                 "judge_vs_owner": {
+                    "n": 60,
+                    "strata": {
+                        "hard": {
+                            "population": 20,
+                            "n": 20,
+                            "disagree": 6,
+                            "ci_low": 0.119,
+                            "ci_high": 0.543,
+                        },
+                        "easy": {
+                            "population": 900,
+                            "n": 40,
+                            "disagree": 0,
+                            "ci_low": 0.0,
+                            "ci_high": 0.1,
+                        },
+                    },
+                    "agreement": 0.9935,
                     "kappa": 0.74,
-                    "ci_low": 0.62,
-                    "ci_high": 0.84,
-                    "n": 150,
-                    "prevalence": {"judge": 0.82, "owner": 0.78},
+                    "b_no_when_a_yes": 0.0,
+                    "b_yes_when_a_no": 0.3,
                 },
                 "nli_vs_owner": {
+                    "n": 60,
+                    "strata": {
+                        "hard": {
+                            "population": 20,
+                            "n": 20,
+                            "disagree": 6,
+                            "ci_low": 0.119,
+                            "ci_high": 0.543,
+                        },
+                        "easy": {
+                            "population": 900,
+                            "n": 40,
+                            "disagree": 0,
+                            "ci_low": 0.0,
+                            "ci_high": 0.1,
+                        },
+                    },
+                    "agreement": 0.9935,
                     "kappa": 0.52,
-                    "ci_low": 0.39,
-                    "ci_high": 0.64,
-                    "n": 150,
-                    "prevalence": {"nli": 0.75, "owner": 0.78},
+                    "b_no_when_a_yes": 0.0,
+                    "b_yes_when_a_no": 0.3,
                 },
                 "nli_threshold": 0.5,
             },
@@ -353,11 +385,27 @@ def fake_answers_tree(tmp_path: Path, *, with_labels: bool = True) -> Path:
             "tokens_used_total": 41200,
             "budget_tokens": 200000,
             "agreement": {
-                "kappa": 0.79,
-                "ci_low": 0.68,
-                "ci_high": 0.88,
                 "n": 100,
-                "prevalence": {"judge": 0.83, "cross_check": 0.80},
+                "strata": {
+                    "hard": {
+                        "population": 20,
+                        "n": 20,
+                        "disagree": 6,
+                        "ci_low": 0.119,
+                        "ci_high": 0.543,
+                    },
+                    "easy": {
+                        "population": 900,
+                        "n": 80,
+                        "disagree": 0,
+                        "ci_low": 0.0,
+                        "ci_high": 0.1,
+                    },
+                },
+                "agreement": 0.9935,
+                "kappa": 0.79,
+                "b_no_when_a_yes": 0.0,
+                "b_yes_when_a_no": 0.3,
             },
             "items": [],
         },
@@ -476,13 +524,174 @@ def test_answers_section_full_tables(tmp_path):
     )
     assert f"{delta:+.4f}" in text and f"[{lo:+.4f}, {hi:+.4f}]" in text
     # Judge agreement (owner kappa, NLI agreement, cross-check kappa)
-    assert "| judge vs owner | 0.7400 | [0.6200, 0.8400] | 150 |" in text
-    assert "| NLI vs owner | 0.5200 | [0.3900, 0.6400] | 150 |" in text
+    assert (
+        "| judge vs owner | 0.9935 | 0.0000 | 0.3000 | 0.7400 | 6 / 20 / 20 [0.119, 0.543] |"
+        in text
+    )
+    assert "| NLI vs owner | 0.9935 | 0.0000 | 0.3000 | 0.5200 |" in text
     assert "| judge vs NLI (local) | 0.5800 |" in text
-    assert "| judge vs gemini-3.8-flash | 0.7900 | [0.6800, 0.8800] | 100 |" in text
+    assert "| judge vs gemini-3.8-flash | 0.9935 | 0.0000 | 0.3000 | 0.7900 |" in text
     # Bake-off & serving benchmark tables
     assert (
         "| qwen3.5:4b | ollama | 1.0000 | 0.9667 | 1.0000 | 0.9200 | 0.8900 | 48.5 | 5120 |" in text
     )
     assert "| vllm | Qwen/Qwen3.5-4B-AWQ | 8 | 221.05 | 1450.0 / 1890.0 | 6400 |" in text
-    assert "0.9400" in text
+    assert "the same text on 94% of the" in text
+
+
+# --- M4 evidence gate and variance section ---
+
+
+def gate_tree(tmp_path: Path, *, target_met: bool = True) -> Path:
+    gate_dir = tmp_path / "arxiv" / "gate"
+    cand = {
+        "aurc": 0.1234,
+        "aurc_kind": "in_sample",
+        "threshold": 0.5,
+        "target_met": target_met,
+        "coverage": 0.6,
+        "risk": 0.0987,
+    }
+    write(
+        gate_dir / "calibration.json",
+        {
+            "candidates": {
+                "margin": cand,
+                "logistic": {**cand, "aurc": 0.2222, "aurc_kind": "cv", "threshold": 0.7},
+            },
+            "chosen": "margin",
+            "target_risk": 0.1,
+            "calib_sha256": "abc123deadbeef",
+            "n_by_type": {"answerable": 80, "unindexed": 30, "trap": 20},
+            "n_fit": 130,
+            "n_flagged_excluded": 4,
+        },
+    )
+    curve = {"aurc": 0.3333, "coverage": [0.5, 1.0], "risk": [0.1, 0.4]}
+    sysrow = {
+        "n": 50,
+        "n_answered": 30,
+        "coverage": 0.6,
+        "risk": 0.0987,
+        "correct_abstention_rate": {"unindexed": 0.71, "trap": 0.62, "unindexed_flagged": 0.5},
+        "false_abstention_rate": 0.15,
+        "faithfulness": 0.8765,
+        "n_faith": 21,
+        "citation_precision": 0.7654,
+        "n_cited": 27,
+    }
+    write(
+        gate_dir / "test__local.json",
+        {
+            "n_scored": 50,
+            "n_flagged": 3,
+            "gate": {"signal": "margin", "threshold": 0.5},
+            "chosen": "margin",
+            "curves": {"margin": curve, "logistic": {**curve, "aurc": 0.4444}},
+            "systems": {
+                "model_only": {**sysrow, "coverage": 0.9, "risk": 0.3},
+                "gate_only": sysrow,
+                "gate_then_model": {**sysrow, "risk": 0.0555},
+            },
+            "paired_error_diff_vs_model_only": {
+                "n_resamples": 10000,
+                "seed": 42,
+                "gate_only": {"mean_diff": -0.1111, "ci_low": -0.2222, "ci_high": -0.0333},
+                "gate_then_model": {"mean_diff": -0.1500, "ci_low": -0.2500, "ci_high": -0.0500},
+            },
+        },
+    )
+    write(
+        tmp_path / "arxiv" / "variance" / "local__c1.json",
+        {
+            "generator": "local",
+            "workers": 1,
+            "n_questions": 50,
+            "n_runs": 3,
+            "text_changed": 0.1234,
+            "abstain_flipped": 0.0456,
+            "citations_changed": 0.0789,
+            "pairs": {},
+        },
+    )
+    write(
+        tmp_path / "arxiv" / "variance" / "local__c1_vs_c8.json",
+        {
+            "generator": "local",
+            "workers": [1, 8],
+            "repeats": [1, 2, 3],
+            "n_pairs": 3,
+            "n_questions": 50,
+            "text_changed": 0.2222,
+            "abstain_flipped": 0.0333,
+            "citations_changed": 0.0444,
+            "pairs": {},
+        },
+    )
+    return tmp_path
+
+
+def test_gate_section_absent_without_files(tmp_path):
+    assert report.gate_section(tmp_path) == []
+    (tmp_path / "arxiv" / "gate").mkdir(parents=True)
+    assert report.gate_section(tmp_path) == []
+    assert report.risk_coverage_figure(tmp_path, tmp_path / "rc.png") is None
+    assert not (tmp_path / "rc.png").exists()
+
+
+def test_gate_section_tables(tmp_path):
+    root = gate_tree(tmp_path / "r")
+    text = "\n".join(report.gate_section(root))
+    assert "calib_sha256: abc123deadbeef" in text
+    assert "answerable 80, unindexed 30, trap 20" in text
+    assert "130" in text and "chosen signal: margin" in text.lower()
+    assert "| margin | 0.1234 | in_sample | 0.5000 | 0.6000 | 0.0987 | yes |" in text
+    assert "| logistic | 0.2222 | cv |" in text
+    assert "| model_only | 0.9000 | 0.3000 |" in text
+    assert "| gate_only | 0.6000 | 0.0987 | -0.1111 [-0.2222, -0.0333] |" in text
+    assert "| gate_then_model | 0.6000 | 0.0555 | -0.1500 [-0.2500, -0.0500] |" in text
+    assert "| 0.8765 | 21 | 0.7654 | 27 |" in text  # metrics with their denominators
+    assert "Δ error rate (errors / all questions)" in text and "Δ risk" not in text
+    assert "| margin (chosen) | 0.3333 |" in text and "| logistic | 0.4444 |" in text
+    assert "| gate |" not in text
+    assert "| local | c1 vs c8 | 50 | 3 | 0.2222 | 0.0333 | 0.0444 |" in text
+    assert "| gate_only | 0.7100 | 0.6200 | 0.5000 |" in text  # abstention by type
+    assert "only cover items the generator actually answered" in text
+    assert "risk_coverage.png" in text
+    assert "| local | 1 | 50 | 3 | 0.1234 | 0.0456 | 0.0789 |" in text
+    assert "not met" not in text
+
+
+def test_gate_section_says_target_not_met(tmp_path):
+    root = gate_tree(tmp_path / "r", target_met=False)
+    text = "\n".join(report.gate_section(root))
+    assert "target risk 0.1000 was not met" in text.lower()
+
+
+def test_gate_section_calib_sha_absent(tmp_path):
+    root = gate_tree(tmp_path / "r")
+    cal_path = root / "arxiv" / "gate" / "calibration.json"
+    cal = json.loads(cal_path.read_text(encoding="utf-8"))
+    del cal["calib_sha256"]
+    write(cal_path, cal)
+    text = "\n".join(report.gate_section(root))
+    assert "calib_sha256: not recorded" in text
+
+
+def test_risk_coverage_figure_drawn(tmp_path):
+    root = gate_tree(tmp_path / "r")
+    out = tmp_path / "figs" / "rc.png"
+    assert report.risk_coverage_figure(root, out) == out
+    assert out.stat().st_size > 0
+
+
+def test_risk_coverage_figure_skips_marker_without_operating_point(tmp_path, monkeypatch):
+    root = gate_tree(tmp_path / "r")
+    path = root / "arxiv" / "gate" / "test__local.json"
+    r = json.loads(path.read_text(encoding="utf-8"))
+    r["systems"]["gate_only"].update(coverage=0.0, risk=None)  # the gate answered nothing
+    write(path, r)
+    scatters = []
+    monkeypatch.setattr(report.plt.Axes, "scatter", lambda self, *a, **k: scatters.append(a))
+    out = tmp_path / "rc.png"
+    assert report.risk_coverage_figure(root, out) == out and scatters == []

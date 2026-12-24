@@ -509,4 +509,97 @@ Generation latency is the time stored when each answer was generated; a cache hi
 | vllm | qwen3.5-4b-awq | 1 | 23.01 | 5881.6 / 9193.2 | 5260 |
 | vllm | qwen3.5-4b-awq | 8 | 133.06 | 7482.8 / 10463.0 | 5310 |
 
-Exact-output agreement at concurrency 1 (temperature 0): 0.0000 (50 prompts).
+Ollama and vLLM gave the same text on 0% of the 50 prompts (concurrency 1, temperature 0). They run different 4-bit builds of the model, so this compares the builds, not two runs of one server.
+
+# M4 — Evidence gate and run-to-run variance
+
+## Evidence gate calibration (calibration set)
+
+Calibration set: 180 items (answerable 100, trap 39, unindexed 41); 18 flagged unindexed items left out. calib_sha256: c91984e721401ba5fee8c8b74180daf4e71b505e4c298acb8c2fb1436bdee484. Chosen signal: logistic, threshold 0.5558, target_met: false.
+
+The target risk 0.1000 was not met on the calibration set: no threshold reaches it, so the gate takes the lowest-risk threshold.
+
+| Candidate | AURC | AURC kind | Threshold | Coverage | Risk (target 0.1000) | Target met |
+|---|---|---|---|---|---|---|
+| rerank_top | 0.3601 | in_sample | 8.8047 | 0.0056 | 0.0000 | yes |
+| margin | 0.3656 | in_sample | 0.6951 | 0.0722 | 0.0769 | yes |
+| agreement | 0.3718 | in_sample | 0.8000 | 0.0056 | 0.0000 | yes |
+| logistic | 0.3445 | cv | 0.5558 | 0.1000 | 0.1111 | no |
+
+![risk-coverage curves](figures/risk_coverage.png)
+
+Risk-coverage curves on the test split for local (the first generator only); the bold curve is the chosen signal and the marked point is the gate's coverage and risk.
+
+## Evidence gate on the test split (local)
+
+241 scored items, 6 flagged unindexed items reported apart. Gate: logistic, threshold 0.5558. Δ error rate (errors / all questions) vs model_only: paired difference of the per-question error indicators over all 241 scored questions, paired bootstrap 95% CI, 10000 resamples.
+
+| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only (95% CI) | False abstention | Refused with gold in sources | Faithfulness | Judged | Citation P | Cited |
+|---|---|---|---|---|---|---|---|---|---|
+| model_only | 0.7386 | 0.0787 | – | 0.1450 | – | – | 0 | 0.9098 | 170 |
+| gate_only | 0.0664 | 0.0625 | -0.0539 [-0.0871, -0.0249] | 0.9250 | – | – | 0 | 0.9107 | 14 |
+| gate_then_model | 0.0622 | 0.0000 | -0.0581 [-0.0871, -0.0290] | 0.9250 | – | – | 0 | 0.9107 | 14 |
+
+Faithfulness and citation precision for gate_only and gate_then_model only cover items the generator actually answered (the gate cannot score answers the model never wrote).
+
+Correct abstention rate by item type:
+
+| System | Unindexed | Trap | Unindexed flagged |
+|---|---|---|---|
+| model_only | 0.8000 | 0.8750 | 0.5000 |
+| gate_only | 1.0000 | 0.9375 | 1.0000 |
+| gate_then_model | 1.0000 | 1.0000 | 1.0000 |
+
+AURC per signal (lower is better):
+
+| Signal | AURC |
+|---|---|
+| rerank_top | 0.1374 |
+| margin | 0.1522 |
+| agreement | 0.1708 |
+| logistic (chosen) | 0.1321 |
+
+## Evidence gate on the test split (gemini)
+
+241 scored items, 6 flagged unindexed items reported apart. Gate: logistic, threshold 0.5558. Δ error rate (errors / all questions) vs model_only: paired difference of the per-question error indicators over all 241 scored questions, paired bootstrap 95% CI, 10000 resamples.
+
+| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only (95% CI) | False abstention | Refused with gold in sources | Faithfulness | Judged | Citation P | Cited |
+|---|---|---|---|---|---|---|---|---|---|
+| model_only | 0.7178 | 0.0520 | – | 0.1450 | – | – | 0 | 0.9398 | 171 |
+| gate_only | 0.0664 | 0.0625 | -0.0332 [-0.0581, -0.0083] | 0.9250 | – | – | 0 | 0.9667 | 15 |
+| gate_then_model | 0.0622 | 0.0000 | -0.0373 [-0.0622, -0.0166] | 0.9250 | – | – | 0 | 0.9667 | 15 |
+
+Faithfulness and citation precision for gate_only and gate_then_model only cover items the generator actually answered (the gate cannot score answers the model never wrote).
+
+Correct abstention rate by item type:
+
+| System | Unindexed | Trap | Unindexed flagged |
+|---|---|---|---|
+| model_only | 1.0000 | 0.8750 | 0.5000 |
+| gate_only | 1.0000 | 0.9375 | 1.0000 |
+| gate_then_model | 1.0000 | 1.0000 | 1.0000 |
+
+AURC per signal (lower is better):
+
+| Signal | AURC |
+|---|---|
+| rerank_top | 0.1374 |
+| margin | 0.1522 |
+| agreement | 0.1708 |
+| logistic (chosen) | 0.1321 |
+
+## Run-to-run variance (test split)
+
+Share of questions whose answer text, abstain decision or cited documents change across repeated runs.
+
+| Generator | Workers | Questions | Runs | Text changed | Abstain flipped | Citations changed |
+|---|---|---|---|---|---|---|
+| local | 1 | 247 | 3 | 0.0000 | 0.0000 | 0.0000 |
+| local | 8 | 247 | 3 | 0.3522 | 0.0081 | 0.0486 |
+| gemini | 1 | 247 | 3 | 0.0000 | 0.0000 | 0.0000 |
+
+Worker counts compared: each repeat number at one concurrency against the same repeat number at the other (does batching change outputs?); shares are the mean over the matched pairs.
+
+| Generator | Compared | Questions | Matched repeats | Text changed | Abstain flipped | Citations changed |
+|---|---|---|---|---|---|---|
+| local | c1 vs c8 | 247 | 3 | 0.3104 | 0.0067 | 0.0445 |

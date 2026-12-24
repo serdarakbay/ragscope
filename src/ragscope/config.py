@@ -139,12 +139,14 @@ class AnswerEvalConfig(BaseModel):
     n_unindexed: int = 40
     n_traps: int = 20
     n_dev: int = 50
+    calib: bool = False  # build the M4 calibration set (split "calib") instead of the M3 set
     max_jaccard: float | None = None  # applied by the runner after it is fixed on the dev slice
     k_context: int = 5
     screen_top: int = 3
     llm_workers: int = 4  # concurrent question / screening calls in build-answer-set
     n_label_questions: int = 50
     n_label_claims: int = 150
+    n_label_hard: int = 25  # of them, at most this many from the hard stratum (eval/sampling.py)
     cross_check_n: int = 100
     nli_model: str | None = None  # None: judge-answers skips the NLI check
     seed: int = 42

@@ -206,7 +206,7 @@
 - [ ] **Step 1:** After M3 sets `max_jaccard`: copy it into `calib_set.yaml`; `uv run ragscope build-answer-set -c configs/arxiv/calib_set.yaml` in a retry loop (free tier, ~1.5–2 h).
 - [ ] **Step 2:** `uv run ragscope calibrate-gate -c configs/arxiv/answer_eval.yaml`; commit `configs/arxiv/gate.yaml` before any test-side run.
 - [ ] **Step 3:** `eval-gate` for `local` and `gemini` (needs M3 answers and judge results).
-- [ ] **Step 4:** Local variance on vLLM: `eval-answers --generator local --repeat {1,2,3} --workers 1`, then `--workers 8`; `ragscope variance` for both.
+- [ ] **Step 4:** Local variance on vLLM: `eval-answers --generator local --repeat {1,2,3} --workers 1`, then `--workers 8` (the worker count is part of a repeat's cache key, so the c=1 and c=8 repeats are distinct cache entries, not cache hits of each other); `ragscope variance` for both (`--workers 1`, `--workers 8`), then `ragscope variance -c configs/arxiv/answer_eval.yaml --generator local --workers 1 --against 8` for c=1 vs c=8 (`results/arxiv/variance/local__c1_vs_c8.json`).
 - [ ] **Step 5:** Gemini variance: look up the current `gemini-3.5-flash-lite` price, show the owner tokens × price, set `budget_tokens` from the owner's cap, then 3 repeats with the paid config; `ragscope variance`.
 - [ ] **Step 6:** Commit `results/` `M4: gate calibration, abstention eval, run-to-run variance`.
 

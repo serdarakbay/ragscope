@@ -2,6 +2,7 @@
 
 import io
 import urllib.error
+from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -230,3 +231,118 @@ def test_default_urls_keep_vllm_off_the_api_port():
     # `ragscope serve` listens on 8000, so vLLM's default must be another port.
     assert LLMConfig(backend="vllm", model="m").base_url == "http://localhost:8001/v1"
     assert LLMConfig(backend="ollama", model="m").base_url == "http://localhost:11434/v1"
+
+
+def test_repeat_changes_key_none_keeps_old(tmp_path):
+    import hashlib
+    import json
+
+    inner = FakeLLM(lambda p, s: f"ans:{p}", model="m1", temperature=0.0, max_tokens=100, seed=42)
+
+    def files():
+        return sorted((tmp_path / "llm").rglob("*.json"))
+
+    CachedClient(inner, tmp_path, repeat=1).generate("p")
+    CachedClient(inner, tmp_path, repeat=2).generate("p")
+    assert len(files()) == 2 and inner.calls == 2
+    CachedClient(inner, tmp_path, repeat=1).generate("p")  # same repeat resumes
+    assert inner.calls == 2
+
+    # pre-M4 key, computed by hand for a fixed request: repeat=None must reproduce it.
+    raw = json.dumps(
+        {
+            "backend": "fake",
+            "model": "m1",
+            "prompt": "p",
+            "system": None,
+            "temperature": 0.0,
+            "max_tokens": 100,
+            "seed": 42,
+        },
+        sort_keys=True,
+    )
+    old_key = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+    assert CachedClient(inner, tmp_path)._key("p", None) == old_key
+    assert CachedClient(inner, tmp_path, repeat=1)._key("p", None) != old_key
+
+
+def test_repeat_key_includes_workers(tmp_path):
+    inner = FakeLLM(lambda p, s: f"ans:{p}", model="m1")
+    CachedClient(inner, tmp_path, repeat=1, workers=1).generate("p")
+    CachedClient(inner, tmp_path, repeat=1, workers=4).generate("p")
+    assert len(list((tmp_path / "llm").rglob("*.json"))) == 2 and inner.calls == 2
+    CachedClient(inner, tmp_path, repeat=1, workers=4).generate("p")  # same pair resumes
+    assert inner.calls == 2
+    # workers only salts repeat keys: the pre-M4 key ignores it
+    assert CachedClient(inner, tmp_path, workers=4)._key("p", None) == CachedClient(
+        inner, tmp_path
+    )._key("p", None)
+
+
+def test_make_client_passes_workers(tmp_path):
+    client = make_client(LLMConfig(backend="ollama", model="m"), tmp_path, repeat=2, workers=8)
+    assert client.repeat == 2 and client.workers == 8
+
+
+def test_cache_tmp_suffix_has_thread_id(tmp_path, monkeypatch):
+    import os
+    import threading
+
+    seen = []
+    real_replace = os.replace
+
+    def spy(src, dst):
+        seen.append(Path(src).name)
+        real_replace(src, dst)
+
+    monkeypatch.setattr("ragscope.llm.cache.os.replace", spy)
+    CachedClient(FakeLLM(lambda p, s: "a", model="m1"), tmp_path).generate("p")
+    assert seen[0].endswith(f".tmp.{os.getpid()}.{threading.get_ident()}")
+
+
+def test_paid_key_has_own_budget_file(tmp_path, monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "k1")
+    monkeypatch.setenv("GEMINI_PAID_API_KEY", "k2")
+    free = make_client(LLMConfig(backend="gemini", model="gm"), tmp_path)
+    paid = make_client(
+        LLMConfig(backend="gemini", model="gm", api_key_env="GEMINI_PAID_API_KEY"),
+        tmp_path,
+        repeat=3,
+    )
+    base = tmp_path / "llm" / "budget"
+    assert free.inner.budget_file == base / "gm.json"
+    assert paid.inner.budget_file == base / "gm__GEMINI_PAID_API_KEY.json"
+    assert paid.repeat == 3 and free.repeat is None
+
+
+def test_cache_write_race_keeps_the_reply(tmp_path, monkeypatch):
+    """On Windows os.replace fails while another writer holds the same entry; the reply is paid
+    for, so it must still be returned."""
+
+    def busy(src, dst):
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr("ragscope.llm.cache.os.replace", busy)
+    client = CachedClient(FakeLLM(lambda p, s: "reply"), tmp_path)
+    assert client.generate("q").text == "reply"
+    assert not list(tmp_path.rglob("*.tmp.*"))
+
+
+def test_truncated_body_is_unavailable(monkeypatch):
+    import http.client
+
+    from ragscope.llm import http as llm_http
+
+    class Cut:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            raise http.client.IncompleteRead(b"{", 10)
+
+    monkeypatch.setattr(llm_http.urllib.request, "urlopen", lambda *a, **k: Cut())
+    with pytest.raises(LLMUnavailable):
+        llm_http.get_json("http://x", 1.0)

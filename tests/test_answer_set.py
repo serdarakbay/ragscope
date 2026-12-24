@@ -16,6 +16,7 @@ from ragscope.eval.answer_set import (
     build_answer_set,
     token_jaccard,
 )
+from ragscope.eval.answers import load_calib_items
 from ragscope.llm import FakeLLM
 
 
@@ -124,6 +125,35 @@ def test_build_counts_types_and_dev_split():
     assert items == build_answer_set(_cfg(), _dataset(), _unindexed(), _question_llm(), _no)
 
 
+def test_calib_set_excludes_answer_set_papers():
+    ds = _dataset()
+    excluded = frozenset(sorted(ds.docs)[:4])
+    items = build_answer_set(
+        _cfg(calib=True, n_dev=0), ds, _unindexed(), _question_llm(), _no, exclude_ids=excluded
+    )
+    assert items and not {i["source_id"] for i in items} & excluded
+
+
+def test_calib_items_all_calib_split():
+    items = build_answer_set(
+        _cfg(calib=True, n_dev=0), _dataset(), _unindexed(), _question_llm(), _no
+    )
+    assert {i["split"] for i in items} == {"calib"}
+
+
+def test_load_calib_items_keeps_parsed_under_max_jaccard(tmp_path, monkeypatch):
+    rows = [
+        {"qid": "a", "split": "calib", "fallback": False, "jaccard": 0.1},
+        {"qid": "b", "split": "calib", "fallback": False, "jaccard": 0.5},
+        {"qid": "c", "split": "calib", "fallback": True, "jaccard": 0.0},
+    ]
+    (tmp_path / "calib_set.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8"
+    )
+    monkeypatch.setattr(arxiv, "ARXIV_DIR", tmp_path)
+    assert [i["qid"] for i in load_calib_items(_cfg(calib=True, max_jaccard=0.2))] == ["a"]
+
+
 def test_trap_and_unindexed_have_no_gold():
     items = build_answer_set(_cfg(), _dataset(), _unindexed(), _question_llm(), _no)
     for item in items:
@@ -222,6 +252,72 @@ def test_cli_writes_set_and_stats(tmp_path, monkeypatch):
     assert stats["prompt_version"] == "m3-v1" and stats["question_model"] == "fake"
     assert stats["flagged"] == 0 and stats["fallbacks"] == 0
     assert set(stats["jaccard"]) == {"min", "p25", "median", "p75", "max"}
+
+
+def test_cli_calib_set_is_disjoint_from_answer_set(tmp_path, monkeypatch):
+    import ragscope.data.beir
+    import ragscope.llm
+    import ragscope.pipeline
+
+    z = _zip(tmp_path, [_rec(f"u{i}") for i in range(10)])
+    ds = _dataset()
+    llm_cfg = tmp_path / "llm.yaml"
+    llm_cfg.write_text("backend: ollama\nmodel: fake-q\n", encoding="utf-8")
+    pipe_cfg = tmp_path / "pipe.yaml"
+    pipe_cfg.write_text(
+        f"name: p\ndataset: arxiv\ncache_dir: {(tmp_path / 'cache').as_posix()}\n", encoding="utf-8"
+    )
+    cfg_path = tmp_path / "calib_set.yaml"
+    cfg_path.write_text(
+        f"pipeline_config: {pipe_cfg.as_posix()}\n"
+        f"question_llm: {llm_cfg.as_posix()}\njudge_llm: {llm_cfg.as_posix()}\n"
+        f"generators: {{local: {llm_cfg.as_posix()}}}\ncross_check_llm: {llm_cfg.as_posix()}\n"
+        "calib: true\nn_answerable: 3\nn_traps: 1\nn_unindexed: 3\nn_dev: 0\n",
+        encoding="utf-8",
+    )
+    processed = tmp_path / "processed"
+    processed.mkdir()
+    m3 = [
+        {"type": "answerable", "source_id": "d00"},
+        {"type": "trap", "source_id": "d01"},
+        {"type": "unindexed", "source_id": "u0"},
+        {"type": "unindexed", "source_id": "u1"},
+    ]
+    (processed / "answer_set.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in m3), encoding="utf-8"
+    )
+
+    class StubPipeline:
+        def __init__(self, cfg, dataset, **kw):
+            pass
+
+        def run(self, q, retrieval, rerank, k, **kw):
+            return SimpleNamespace(ranking={"d00": 1.0})
+
+    monkeypatch.setattr(ragscope.data.beir, "load_dataset", lambda name, split: ds)
+    monkeypatch.setattr(ragscope.pipeline, "Pipeline", StubPipeline)
+    monkeypatch.setattr(
+        ragscope.llm,
+        "make_client",
+        lambda cfg, cache_dir=None: FakeLLM(
+            lambda p, s: "No." if p.startswith(SCREEN_PROMPT[:10]) else "A question?"
+        ),
+    )
+    monkeypatch.setattr(arxiv, "ARXIV_DIR", processed)
+
+    result = CliRunner().invoke(
+        app,
+        ["build-answer-set", "-c", str(cfg_path), "--source", str(z)]
+        + ["--results-dir", str(tmp_path / "results")],
+    )
+    assert result.exit_code == 0, result.output
+    rows = [
+        json.loads(line) for line in (processed / "calib_set.jsonl").read_text("utf-8").splitlines()
+    ]
+    assert {r["split"] for r in rows} == {"calib"}
+    assert not {r["source_id"] for r in rows} & {"d00", "d01", "u0", "u1"}
+    assert (tmp_path / "results" / "arxiv" / "calib_set_stats.json").is_file()
+    assert (processed / "answer_set.jsonl").read_text("utf-8").count("\n") == 4  # untouched
 
 
 def _slow_llm(peak):

@@ -269,3 +269,74 @@ A short log of non-obvious choices and why. Newest last.
   they ran while unit tests for M4 ran in another checkout, so their stage latencies may be
   slightly high. Retrieval metrics are unaffected. Under multi_query each nfcorpus run has one query that fell back to the
   original query (variants not parseable); the other modes and datasets have no fallback.
+
+## M4 — Evidence gate and run-to-run variance (2026-12-21)
+
+- **Calibration set: 200 new questions, never used in M3.** 100 answerable, 60 unindexed and 40
+  trap, built with the M3 prompts and `max_jaccard`, from papers the M3 set does not use. The 18
+  unindexed questions that screening flagged are left out of the fit, as are the items the leakage
+  and fallback rules drop, so 180 remain (100 / 41 / 39).
+- **Risk is retrieval-level.** Answering is an error when the gold paper is not among the 5 sources
+  (answerable), or when the question should not be answered at all (unindexed, trap). Coverage is
+  the share of questions answered; risk is the share of errors among them.
+- **Signal chosen by AURC on the calibration set: logistic regression** over the top reranker
+  score, the top1−top2 margin and the dense/BM25 top-10 overlap. AURC (lower is better): logistic
+  0.345 (5-fold cross-validated), reranker 0.360, margin 0.366, agreement 0.372 (in-sample). The
+  gaps are small. The reranker only scores the 5 sources; it never reorders them. The regression
+  is fitted with `scipy.optimize`, so there is no new dependency.
+- **The 10% target risk was not reached.** The rule is the widest coverage with calibration risk
+  at most 0.10. The logistic signal has no such threshold, so by the rule written beforehand the
+  gate uses its lowest-risk point: threshold 0.556, coverage 0.10, risk 0.111. Signal and threshold
+  were frozen in `configs/arxiv/gate.yaml` before the test split was run.
+- **Result: the gate as calibrated is not useful.** Test split, 241 questions (6 flagged apart):
+
+  | System | Coverage | Risk | False abstention |
+  |---|---|---|---|
+  | local model alone | 0.739 | 0.079 | 0.145 |
+  | Gemini alone | 0.718 | 0.052 | 0.145 |
+  | gate, then either model | 0.062 | 0.000 (15 answers) | 0.925 |
+
+  False abstention counts every refused answerable question, also those whose gold paper was not
+  among the 5 sources, where refusing is right. All 29 refusals of each model are of that kind; with
+  the gold paper present (164 questions) both answer every time.
+
+  Both models already stay under 10% risk with their own "Not enough evidence" reply. The gate
+  removes the remaining errors only by refusing 92.5% of the answerable questions.
+- **Likely cause:** 44% of the calibration questions are unanswerable (80 of 180)
+  against 17% of the test questions (41 of 241), so the threshold is far too strict for the test
+  mix. Traps add to it: their source paper is in the index, so retrieval looks confident on them.
+  The frozen gate was not retuned after the test run; the next entry is a separate, exploratory check.
+- **The gate is off by default in `/ask` (owner's choice, 2026-12-24).** The server still loads
+  `gate.yaml`, but a request has to send `"gate": true`. With the gate on by default, a live check
+  refused "How does retrieval augmented generation reduce hallucination?", which the model answers
+  with citations. A request for a gate that cannot run is a 422.
+- **Exploratory (2026-12-24, designed after the test result was known): the threshold with the
+  calibration set reweighted to the test mix** (`scripts/gate_reweight.py`,
+  `results/arxiv/gate/exploratory_reweight.json`). Only the threshold changes, from 0.556 to 0.434;
+  the rule now meets its target on the weighted calibration set (coverage 0.63, risk 0.097). On test:
+
+  | System | Coverage | Risk | False abstention |
+  |---|---|---|---|
+  | local model alone | 0.739 | 0.079 | 0.145 |
+  | reweighted gate, then local model | 0.598 | 0.035 | 0.290 |
+  | Gemini alone | 0.718 | 0.052 | 0.145 |
+  | reweighted gate, then Gemini | 0.593 | 0.028 | 0.290 |
+
+  This fits the mismatch explanation: with the right mix the gate answers 60% of the questions, not
+  6%. It is still a trade, not a win: about half the risk for twice the false abstentions. It uses
+  the test set's type counts, so it needs a new test set before it can be claimed. `gate.yaml` stays
+  as frozen.
+- **Variance at concurrency 8 (local model, 3 runs, temperature 0, 247 questions):** the answer
+  text differs between runs on 35.2% of the questions, the cited set on 4.9%, the abstain decision
+  on 0.8%. Wording is not reproducible; the decision to answer nearly is.
+- **At concurrency 1 the 3 runs are identical (2026-12-24):** 0 of 247 answers differ in text, cited
+  set or abstain decision. Compared run by run, concurrency 1 and 8 differ in text on 31.0% of the
+  questions, in the cited set on 4.5% and in the abstain decision on 0.7%. So on this setup the
+  variation comes with concurrent requests, not with repetition: temperature 0 is reproducible here
+  only when requests are sent one at a time.
+- **Gemini repeats (2026-12-24): 3 runs at concurrency 1 on the paid tier, all identical.** 0 of 247
+  answers differ in text, cited set or abstain decision. Against the M3 answers of 2026-12-19 (free
+  tier) the same prompts give a different text on 90 of 247 questions (36.4%), a different cited set
+  on 6 and a different abstain decision on 1. The day and the API tier both changed, so the cause is
+  not known. Repeats made minutes apart therefore understate how much a hosted model can change over
+  time. Cost: about 21 TL of the owner's 200 TL cap.

@@ -23,7 +23,12 @@ GeneratorConfigOption = typer.Option(
     DEFAULT_GENERATOR_CONFIGS, help="LLM YAML config for /ask; repeat for several."
 )
 LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
+GateConfigOption = typer.Option(
+    Path("configs/arxiv/gate.yaml"), help="Gate config for /ask; skipped when the file is absent."
+)
 ResultsDirOption = typer.Option(Path("results"), help="arxiv: where ingest.json goes.")
+GatePathOption = typer.Option(Path("configs/arxiv/gate.yaml"), "--gate", help="Gate config.")
+GateOutOption = typer.Option(Path("configs/arxiv/gate.yaml"), help="Where the gate config goes.")
 LabelsDirOption = typer.Option(Path("labels"), help="Where labels.csv and key.json go.")
 LabelsCsvArgument = typer.Argument(..., help="The filled labels.csv.")
 LabelsKeyOption = typer.Option(None, help="Key file; default: key.json next to the CSV.")
@@ -151,19 +156,30 @@ def build_answer_set_command(
     pipe_cfg = load_config(cfg.pipeline_config)
     dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
     pipeline = Pipeline(pipe_cfg, dataset)
+    exclude_ids: frozenset[str] = frozenset()
+    indexed_ids = set(dataset.docs)
+    if cfg.calib:  # disjoint from the M3 set: its indexed papers and its unindexed ones
+        m3_items = [
+            json.loads(line)
+            for line in (arxiv.ARXIV_DIR / "answer_set.jsonl").read_text("utf-8").splitlines()
+            if line.strip()
+        ]
+        exclude_ids = frozenset(i["source_id"] for i in m3_items)
+        indexed_ids |= {i["source_id"] for i in m3_items if i["type"] == "unindexed"}
     unindexed = arxiv.sample_unindexed(
-        source, set(dataset.docs), cfg.n_unindexed, cfg.seed, cache_dir=pipe_cfg.cache_dir
+        source, indexed_ids, cfg.n_unindexed, cfg.seed, cache_dir=pipe_cfg.cache_dir
     )
     question_llm = make_client(load_llm_config(cfg.question_llm), pipe_cfg.cache_dir)
     judge_llm = make_client(load_llm_config(cfg.judge_llm), pipe_cfg.cache_dir)
     screen = answer_set.make_screen(pipeline, pipe_cfg, dataset, judge_llm, cfg.screen_top)
-    items = answer_set.build_answer_set(cfg, dataset, unindexed, question_llm, screen)
+    items = answer_set.build_answer_set(cfg, dataset, unindexed, question_llm, screen, exclude_ids)
 
-    set_path = arxiv.ARXIV_DIR / "answer_set.jsonl"
+    prefix = "calib_set" if cfg.calib else "answer_set"
+    set_path = arxiv.ARXIV_DIR / f"{prefix}.jsonl"
     set_path.parent.mkdir(parents=True, exist_ok=True)
     arxiv._write_jsonl(set_path, items)
     stats = answer_set.answer_set_stats(items, question_llm, judge_llm)
-    stats_path = results_dir / "arxiv" / "answer_set_stats.json"
+    stats_path = results_dir / "arxiv" / f"{prefix}_stats.json"
     stats_path.parent.mkdir(parents=True, exist_ok=True)
     stats_path.write_text(json.dumps(stats, indent=1), encoding="utf-8")
     typer.echo(
@@ -172,11 +188,105 @@ def build_answer_set_command(
     )
 
 
+@app.command("calibrate-gate")
+def calibrate_gate_command(
+    config: Path = ConfigOption,
+    gate_out: Path = GateOutOption,
+    results_dir: Path = ResultsDirOption,
+) -> None:
+    """Choose the evidence gate signal and threshold on the calibration set."""
+    import json
+
+    from ragscope.config import load_answer_eval_config
+    from ragscope.data import arxiv
+    from ragscope.data.beir import dataset_name
+    from ragscope.eval.answers import load_calib_items
+    from ragscope.gate import run as gate_run
+    from ragscope.gate.gate import retrieval_fields, write_gate_config
+
+    cfg = load_answer_eval_config(config)
+    items = load_calib_items(cfg)
+    pipeline, reranker, pipe_cfg = gate_run.build_parts(cfg)
+    rows = gate_run.item_signals(pipeline, reranker, pipe_cfg, items, cfg.k_context)
+    sha = gate_run.sha256_file(arxiv.ARXIV_DIR / "calib_set.jsonl")
+    gate, report = gate_run.calibrate_gate(rows, sha, reranker.name, k_context=cfg.k_context)
+    gate = gate.model_copy(
+        update={
+            "dataset": dataset_name(pipe_cfg.dataset),
+            "retrieval": retrieval_fields(pipe_cfg.retrieval),
+        }
+    )
+    write_gate_config(gate, gate_out)
+    out = results_dir / "arxiv" / "gate" / "calibration.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(report, indent=1), encoding="utf-8")
+    best = report["candidates"][report["chosen"]]
+    typer.echo(
+        f"{gate_out}\n{out}\nchosen={report['chosen']} threshold={gate.threshold:.4f} "
+        f"coverage={best['coverage']:.3f} risk={best['risk']:.3f} target_met={gate.target_met}"
+    )
+
+
+@app.command("eval-gate")
+def eval_gate_command(
+    config: Path = ConfigOption,
+    generator: str = typer.Option(..., help="Generator name from the config's `generators`."),
+    gate_path: Path = GatePathOption,
+    results_dir: Path = ResultsDirOption,
+) -> None:
+    """Measure the evidence gate against the model's own abstention on the test split."""
+    import json
+
+    from ragscope.config import load_answer_eval_config
+    from ragscope.eval.answers import load_items
+    from ragscope.gate import run as gate_run
+    from ragscope.gate.evaluate import evaluate_gate, faithfulness_by_qid
+    from ragscope.gate.gate import load_gate_config
+
+    cfg = load_answer_eval_config(config)
+    if generator not in cfg.generators:
+        typer.echo(f"eval-gate failed: unknown generator {generator!r}")
+        raise typer.Exit(code=1)
+    gate = load_gate_config(gate_path)
+    answers_dir = results_dir / "arxiv" / "answers"
+    answers_path = answers_dir / f"{generator}__test.json"
+    if not answers_path.is_file():
+        typer.echo(f"eval-gate failed: answers not found: {answers_path}")
+        raise typer.Exit(code=1)
+    answers = {
+        r["qid"]: r for r in json.loads(answers_path.read_text(encoding="utf-8"))["per_question"]
+    }
+    cal_path = results_dir / "arxiv" / "gate" / "calibration.json"
+    if not cal_path.is_file():
+        typer.echo(f"eval-gate failed: calibration report not found: {cal_path}")
+        raise typer.Exit(code=1)
+    try:
+        logistic = gate_run.logistic_gate(json.loads(cal_path.read_text(encoding="utf-8")))
+        usable = load_items(cfg, "test")[1]
+        pipeline, reranker, pipe_cfg = gate_run.build_parts(cfg)
+        rows = gate_run.item_signals(pipeline, reranker, pipe_cfg, usable, cfg.k_context)
+        faith = faithfulness_by_qid(answers_dir / f"{generator}__test__faithfulness.json")
+        result = evaluate_gate(rows, gate, answers, faith, logistic)
+    except ValueError as exc:
+        typer.echo(f"eval-gate failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    result["generator"] = generator
+    out = results_dir / "arxiv" / "gate" / f"test__{generator}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(result, indent=1), encoding="utf-8")
+    lines = [
+        f"{n}: coverage={m['coverage']} risk={m['risk']}" for n, m in result["systems"].items()
+    ]
+    typer.echo("\n".join([str(out), *lines]))
+
+
 @app.command("eval-answers")
 def eval_answers(
     config: Path = ConfigOption,
     generator: str = typer.Option(..., help="Generator name from the config's `generators`."),
     split: str = typer.Option("test", help="Answer set split: dev or test."),
+    repeat: int | None = typer.Option(None, help="Repeat number; salts the LLM cache key."),
+    workers: int = typer.Option(1, min=1, help="Parallel generation threads."),
 ) -> None:
     """Generate cited answers for the arXiv answer set and score them; resumable via LLM cache."""
     import json
@@ -187,7 +297,7 @@ def eval_answers(
 
     cfg = load_answer_eval_config(config)
     try:
-        path = answers.run_answers(cfg, generator, split)
+        path = answers.run_answers(cfg, generator, split, repeat, workers)
     except (LLMUnavailable, LLMHTTPError, QuotaExhausted, BudgetExceeded, ValueError) as exc:
         typer.echo(f"eval-answers failed: {exc}")
         raise typer.Exit(code=1) from exc
@@ -195,6 +305,87 @@ def eval_answers(
     typer.echo(
         f"{path}\nhit_rate={metrics['hit_rate']} citation_recall={metrics['citation_recall']} "
         f"citation_precision={metrics['citation_precision']}"
+    )
+
+
+@app.command("variance")
+def variance_command(
+    config: Path = ConfigOption,
+    generator: str = typer.Option(..., help="Generator name from the config's `generators`."),
+    workers: int = typer.Option(1, min=1, help="Worker count the repeat runs used."),
+    against: int | None = typer.Option(
+        None, min=1, help="Compare with the repeats at this worker count (same repeat numbers)."
+    ),
+    results_dir: Path = ResultsDirOption,
+) -> None:
+    """Summarise how much answers change between the repeat runs of a generator."""
+    import json
+    import re
+
+    from ragscope.config import load_answer_eval_config
+    from ragscope.eval.variance import variance_summary
+
+    cfg = load_answer_eval_config(config)
+    if generator not in cfg.generators:
+        typer.echo(f"variance failed: unknown generator {generator!r}")
+        raise typer.Exit(code=1)
+    answers_dir = results_dir / "arxiv" / "answers"
+
+    def repeat_files(w: int) -> dict[int, Path]:
+        pattern = re.compile(rf"{re.escape(generator)}__test__r(\d+)__c{w}\.json")
+        return {
+            int(m[1]): p for p in answers_dir.glob("*.json") if (m := pattern.fullmatch(p.name))
+        }
+
+    def rows(path: Path) -> list[dict]:
+        return json.loads(path.read_text(encoding="utf-8"))["per_question"]
+
+    found = sorted(repeat_files(workers).items())
+    try:
+        if against is None:
+            if len(found) < 2:
+                typer.echo(
+                    f"variance failed: need at least 2 repeat files for {generator} "
+                    f"(workers={workers}) in {answers_dir}, found {len(found)}"
+                )
+                raise typer.Exit(code=1)
+            summary = variance_summary([rows(p) for _, p in found], [n for n, _ in found])
+            summary["workers"] = workers
+            name = f"{generator}__c{workers}.json"
+        else:
+            other = repeat_files(against)
+            matched = [(n, p, other[n]) for n, p in found if n in other]
+            if not matched:
+                typer.echo(
+                    f"variance failed: no repeat number of {generator} has both a c{workers} "
+                    f"and a c{against} file in {answers_dir}"
+                )
+                raise typer.Exit(code=1)
+            pairs = {
+                f"r{n}c{workers}-r{n}c{against}": variance_summary([rows(a), rows(b)], [n, n])
+                for n, a, b in matched
+            }
+            views = ("text_changed", "abstain_flipped", "citations_changed")
+            summary = {
+                "n_questions": next(iter(pairs.values()))["n_questions"],
+                "n_pairs": len(pairs),
+                "repeats": [n for n, _, _ in matched],
+                **{v: sum(p[v] for p in pairs.values()) / len(pairs) for v in views},
+                "pairs": {k: {v: p[v] for v in views} for k, p in pairs.items()},
+                "workers": [workers, against],
+            }
+            name = f"{generator}__c{workers}_vs_c{against}.json"
+    except ValueError as exc:
+        typer.echo(f"variance failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    summary["generator"] = generator
+    out = results_dir / "arxiv" / "variance" / name
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(summary, indent=1), encoding="utf-8")
+    typer.echo(
+        f"{out}\ntext_changed={summary['text_changed']} "
+        f"abstain_flipped={summary['abstain_flipped']} "
+        f"citations_changed={summary['citations_changed']}"
     )
 
 
@@ -307,6 +498,16 @@ def _load_llm_config_or_none(path: Path, load):
         return None
 
 
+@app.command("mcp")
+def mcp_command(
+    url: str = typer.Option("http://127.0.0.1:8000", help="Address of a running `ragscope serve`."),
+) -> None:
+    """Run the MCP server over stdio (started by an MCP client such as Claude Desktop)."""
+    from ragscope.mcp_server import build_server
+
+    build_server(url).run("stdio")
+
+
 @app.command()
 def serve(
     config: Path = ConfigOption,
@@ -314,11 +515,12 @@ def serve(
     port: int = typer.Option(8000, help="Port to listen on."),
     llm_config: Path = ServeLLMConfigOption,
     generator_config: list[Path] = GeneratorConfigOption,
+    gate_config: Path = GateConfigOption,
 ) -> None:
     """Serve POST /search, POST /ask, GET /health and GET /config with every model preloaded."""
     import uvicorn
 
-    from ragscope.api.app import create_app
+    from ragscope.api.app import SCORER_SIGNALS, create_app
     from ragscope.config import load_llm_config
     from ragscope.data.beir import load_dataset
     from ragscope.pipeline import Pipeline
@@ -332,5 +534,28 @@ def serve(
         llm = _load_llm_config_or_none(path, load_llm_config)
         if llm is not None:
             generators[f"{llm.backend}:{llm.model}"] = llm
-    app = create_app(pipeline, cfg, llm_configs=generators, rewrite_config=rewrite_config)
+    gate, gate_scorer = None, None
+    if gate_config.is_file():
+        from ragscope.gate.gate import load_gate_config
+        from ragscope.rerank.cross_encoder import CrossEncoderReranker
+
+        gate = load_gate_config(gate_config)
+        if gate.signal in SCORER_SIGNALS:  # margin and agreement need no cross-encoder
+            reranker = pipeline.rerankers.get(gate.rerank_model) or CrossEncoderReranker(
+                gate.rerank_model
+            )
+
+            def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
+                return reranker.score(question, doc_ids, pipeline.docs)
+
+    else:
+        typer.echo(f"Gate config {gate_config} not found; /ask runs without the gate")
+    app = create_app(
+        pipeline,
+        cfg,
+        llm_configs=generators,
+        rewrite_config=rewrite_config,
+        gate_config=gate,
+        gate_scorer=gate_scorer,
+    )
     uvicorn.run(app, host=host, port=port)

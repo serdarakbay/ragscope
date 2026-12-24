@@ -115,7 +115,8 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
         app,
         ["serve", "-c", str(cfg_path), "--host", "0.0.0.0", "--port", "9001"]
         + ["--llm-config", str(gen), "--generator-config", str(gen)]
-        + ["--generator-config", str(tmp_path / "missing.yaml")],  # a missing file is skipped
+        + ["--generator-config", str(tmp_path / "missing.yaml")]  # a missing file is skipped
+        + ["--gate-config", str(tmp_path / "no_gate.yaml")],  # the repo's own gate needs a model
     )
     assert result.exit_code == 0, result.output
     assert calls["llm"]["rewrite_config"].model == "m1"
@@ -126,6 +127,45 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
     assert calls["create_app"] == (pipeline, cfg)
     assert calls["run"] == ("app", "0.0.0.0", 9001)
     assert calls["order"] == ["warm_up", "run"]  # warm-up happens before the server starts
+
+
+def test_serve_margin_gate_loads_no_cross_encoder(tmp_path, monkeypatch):
+    import uvicorn
+
+    import ragscope.api.app
+    import ragscope.data.beir
+    import ragscope.pipeline
+    import ragscope.rerank.cross_encoder
+
+    calls = {}
+
+    class StubPipeline:
+        rerankers = {}
+
+        def __init__(self, cfg, ds, *, preload_all=False):
+            pass
+
+        def warm_up(self):
+            pass
+
+    def no_cross_encoder(*args, **kwargs):
+        raise AssertionError("a margin gate must not load the cross-encoder")
+
+    monkeypatch.setattr(ragscope.data.beir, "load_dataset", lambda name, split: "ds")
+    monkeypatch.setattr(ragscope.pipeline, "Pipeline", StubPipeline)
+    monkeypatch.setattr(ragscope.rerank.cross_encoder, "CrossEncoderReranker", no_cross_encoder)
+    monkeypatch.setattr(
+        ragscope.api.app, "create_app", lambda pipeline, defaults, **kw: calls.update(kw)
+    )
+    monkeypatch.setattr(uvicorn, "run", lambda app, host, port: None)
+    gate = tmp_path / "gate.yaml"
+    gate.write_text(
+        "signal: margin\nthreshold: 0.1\ntarget_met: true\ncalib_sha256: x\n", encoding="utf-8"
+    )
+    args = ["serve", "-c", str(_fixture_config(tmp_path)), "--gate-config", str(gate)]
+    result = runner.invoke(app, [*args, "--generator-config", str(tmp_path / "none.yaml")])
+    assert result.exit_code == 0, result.output
+    assert calls["gate_config"].signal == "margin" and calls["gate_scorer"] is None
 
 
 def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):

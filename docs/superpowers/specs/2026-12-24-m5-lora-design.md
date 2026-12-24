@@ -1,6 +1,6 @@
 # M5 — LoRA fine-tune for cited answers: design (draft)
 
-Status: **draft, waiting for the owner's decisions** (last section). No training before that.
+Status: approved by the owner (2026-12-24).
 
 ## Intent
 
@@ -82,9 +82,8 @@ Colab units. That speed is a guess until the 100-step run measures it.
 - **T4 has no bf16;** the hybrid layers of Qwen3.5 may train slowly or unstably in fp16.
 - **Colab stops:** checkpoints go to Drive every few minutes.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-24)
 
-1. **Prompt first, then LoRA** (recommended), or LoRA only.
-2. **Training data from the model itself** (recommended), or from a larger model with an open licence,
-   which means another download and more GPU time.
-3. **Upper limit in Colab units** (recommended: 60 of the 200).
+1. Prompt first, then LoRA.
+2. Training data from the model itself.
+3. At most **80** of the 200 Colab units.

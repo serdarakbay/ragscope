@@ -16,6 +16,22 @@ _SYSTEM = (
     f"If the sources do not contain the answer, reply exactly: {ABSTAIN_PHRASE}"
 )
 
+# Other wordings, tried because the local model leaves many sentences without a citation (M5).
+_RULE = (
+    " End every sentence with the number of the source that supports it, also inside lists. "
+    "Never write a sentence without a citation, and never write an introduction or a summary."
+)
+_EXAMPLE = (
+    "\n\nExample of a correct answer:\n"
+    "The method halves training time by skipping frozen layers [2]. It keeps accuracy within 0.3 "
+    "points of the baseline [2]. A later study reports the same effect on larger models [4]."
+)
+SYSTEMS = {
+    PROMPT_VERSION: _SYSTEM,
+    "cite-rule": _SYSTEM + _RULE,
+    "cite-example": _SYSTEM + _RULE + _EXAMPLE,
+}
+
 # Matches [2], [1, 3]; adjacent groups like [1][2] are matched one after the other.
 _CITATION_RE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")
 _PUNCT_RE = re.compile(r"[^\w\s]")
@@ -34,13 +50,15 @@ class Answer:
     model: str
 
 
-def build_prompt(question: str, sources: list[dict]) -> tuple[str, str]:
+def build_prompt(
+    question: str, sources: list[dict], version: str = PROMPT_VERSION
+) -> tuple[str, str]:
     """Return (system, prompt) with sources numbered [1]..[n]."""
     blocks = [
         f"[{i}] {source['title']}\n{source['text']}" for i, source in enumerate(sources, start=1)
     ]
     prompt = "Sources:\n\n" + "\n\n".join(blocks) + f"\n\nQuestion: {question}\n\nAnswer:"
-    return _SYSTEM, prompt
+    return SYSTEMS[version], prompt
 
 
 def parse_citations(text: str, n_sources: int) -> tuple[list[int], list[int]]:
@@ -65,9 +83,11 @@ def is_abstention(text: str) -> bool:
     return _normalize(ABSTAIN_PHRASE) in _normalize(text)
 
 
-def answer_question(llm: LLMClient, question: str, sources: list[dict]) -> Answer:
+def answer_question(
+    llm: LLMClient, question: str, sources: list[dict], version: str = PROMPT_VERSION
+) -> Answer:
     """Ask `llm` for a cited answer from `sources` and parse its citations."""
-    system, prompt = build_prompt(question, sources)
+    system, prompt = build_prompt(question, sources, version)
     started = time.perf_counter()
     try:
         res = llm.generate(prompt, system=system)

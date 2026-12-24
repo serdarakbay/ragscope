@@ -27,11 +27,25 @@ correction, and results that came out negative are reported as such.
 | FiQA-2018 | 0.251 | hybrid_weighted | 0.422 | +0.171 [+0.150, +0.192] |
 <!-- RESULTS:END -->
 
-> **Status:** M0–M2 (setup, retrieval ablations on BEIR, the 200k-paper arXiv corpus) are done. M3
-> (query rewriting, cited answers) and M4 (evidence gate, run-to-run variance) are done. M5 (MCP
-> server, web page, Docker, agent, demo) is in progress. Every number here comes from a run whose output file is in
+> **Status:** everything described here runs and is measured. A public demo and a LoRA fine-tune that
+> teaches the local model to cite are next. Every number comes from a run whose output file is in
 > `results/`. Full tables: [docs/RESULTS.md](docs/RESULTS.md). Why things are the way they are:
-> [docs/DECISIONS.md](docs/DECISIONS.md).
+> [docs/DECISIONS.md](docs/DECISIONS.md). How the answers are scored:
+> [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md).
+
+## What is in it
+
+- **Search and cited answers** over HTTP (FastAPI): `POST /search`, `POST /ask`. Every component can be
+  switched per request, and the reply carries a trace of each stage.
+- **A web page** at `/`: question box, clickable citations, the trace, and next to the toggles the
+  measured score of the chosen settings.
+- **A search agent** (LangGraph, tool calls on the local 4B model): `"agent": true` lets a model that
+  found no answer search again. Off by default, see the table.
+- **An MCP server** (`ragscope mcp`), so an MCP client can search the papers and ask questions:
+  [docs/MCP.md](docs/MCP.md).
+- **Docker Compose** for Qdrant and the API.
+- **A quality check in CI:** each push reruns BM25, dense and hybrid search on SciFact and fails when a
+  score drops below the committed result.
 
 ## Architecture
 
@@ -43,10 +57,12 @@ flowchart LR
     BM25 --> FUSE[Hybrid fusion<br/>RRF / weighted]
     DENSE --> FUSE
     FUSE --> RR[Cross-encoder rerank]
-    RR --> GATE{Evidence gate}
+    RR --> GATE{Evidence gate<br/>optional}
     GATE -- weak --> ABS[Abstain]
-    GATE -- strong --> GEN[Cited answer<br/>vLLM / Ollama]
+    GATE -- strong --> GEN[Cited answer<br/>vLLM / Ollama / Gemini]
     GEN --> OUT[Answer + citations + trace]
+    GEN -- no evidence --> AG[Agent, optional<br/>search again, max 3]
+    AG --> GEN
 ```
 
 ## Reproduce
@@ -105,7 +121,7 @@ The response has the ranked papers (title, authors, date, categories, URL), a pe
 per-stage milliseconds and the settings actually used. `GET /health` and `GET /config` describe the
 server. A model the server did not load gets a 422 that lists the allowed values.
 
-M3 query rewriting and cited answers . Needs a Gemini API key in `.env` (`GEMINI_API_KEY`, free tier) for the answer
+M3 query rewriting and cited answers. Needs a Gemini API key in `.env` (`GEMINI_API_KEY`, free tier) for the answer
 set and the judge. The measured rewrite and answer runs use `qwen3.5-4b-awq` on vLLM in WSL2
 (settings in `docs/DECISIONS.md`); [Ollama](https://ollama.com) with `qwen3.5:4b` also works for
 development. How the answer set is built and scored:
@@ -175,8 +191,17 @@ docker compose up --build
 The container runs on the CPU and loads only the default dense model, without a reranker; use
 `ragscope serve` on the GPU for the others. It downloads that model on the first start and keeps it
 in a volume. Serving only reads Qdrant: if the collection was not built from this corpus, the server
-says so and stops. `/ask` uses Ollama or
-vLLM on the host, or Gemini when `GEMINI_API_KEY` is in `.env`.
+says so and stops. `/ask` uses Ollama or vLLM on the host, or Gemini when `GEMINI_API_KEY` is in
+`.env`.
+
+Agent. It needs a local generator that can call tools: Ollama, or vLLM started with
+`--enable-auto-tool-choice --tool-call-parser qwen3_coder`. The reply lists its steps in `agent`.
+
+```powershell
+$body = '{"query": "How does HyDE change dense retrieval?", "agent": true}'
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType 'application/json' -Body $body
+uv run python scripts/eval_agent.py --split confirm
+```
 
 ## Hardware
 

@@ -838,8 +838,7 @@ def update_readme(headline: list[str]) -> None:
 
 def web_measurements(root: Path = RESULTS) -> dict:
     """What the web page shows next to its toggles: nDCG@10 of every measured setting on the BEIR
-    test splits, and the answer metrics. Faithfulness is left out until people have checked the
-    judge (docs/EVAL_PROTOCOL.md)."""
+    test splits, and the answer metrics."""
     runs: dict[str, dict] = {}
     for dataset in DATASETS:
         for path in sorted((root / dataset / "test").glob("*.json")):
@@ -856,6 +855,7 @@ def web_measurements(root: Path = RESULTS) -> dict:
             run = runs.setdefault(path.stem, {"name": path.stem, "settings": settings, "ndcg": {}})
             run["ndcg"][dataset] = round(r["metrics"][PRIMARY], 4)
     answers = []
+    faith = _ordered_generators(root / "arxiv" / "answers", "__test__faithfulness")
     for name, r in _ordered_generators(root / "arxiv" / "answers", "__test").items():
         m = r["metrics"]
         answers.append(
@@ -864,6 +864,7 @@ def web_measurements(root: Path = RESULTS) -> dict:
                 "model": r["generator"]["model"],
                 "n": len(r["per_question"]),
                 **{k: round(m[k], 4) for k in ("hit_rate", "citation_precision")},
+                "faithfulness": round(faith[name]["faithfulness"]["all"]["mean"], 4),
             }
         )
     order = {n: i for i, n in enumerate(CONFIG_ORDER)}

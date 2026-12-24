@@ -747,3 +747,10 @@ def test_ask_agent_that_cannot_run_is_a_422(tmp_path, monkeypatch, kwargs, messa
     c = _agent_app(tmp_path, monkeypatch, **kwargs)
     r = c.post("/ask", json={"query": "cooking pasta quickly", "agent": True})
     assert r.status_code == 422 and message in r.json()["detail"]["message"]
+
+
+def test_stored_examples_have_the_shape_the_page_needs(client):
+    examples = client.get("/examples").json()
+    assert examples and any(e["reply"]["abstained"] for e in examples)  # one shows a refusal
+    for e in examples:
+        assert e["question"] and {"answer", "results", "citations", "trace"} <= set(e["reply"])

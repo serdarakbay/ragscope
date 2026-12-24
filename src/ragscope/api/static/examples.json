@@ -1,0 +1,809 @@
+[
+ {
+  "question": "How does retrieval augmented generation reduce hallucination?",
+  "reply": {
+   "answer": "Retrieval-Augmented Generation (RAG) reduces hallucinations by integrating external knowledge to ground the responses of Large Language Models (LLMs) [1, 3, 4].",
+   "citations": [
+    {
+     "n": 1,
+     "doc_id": "2505.18581",
+     "title": "Removal of Hallucination on Hallucination: Debate-Augmented RAG",
+     "url": "https://arxiv.org/abs/2505.18581"
+    },
+    {
+     "n": 3,
+     "doc_id": "2504.05324",
+     "title": "Hybrid Retrieval for Hallucination Mitigation in Large Language Models: A Comparative Analysis",
+     "url": "https://arxiv.org/abs/2504.05324"
+    },
+    {
+     "n": 4,
+     "doc_id": "2603.27253",
+     "title": "Mitigating Hallucination on Hallucination in RAG via Ensemble Voting",
+     "url": "https://arxiv.org/abs/2603.27253"
+    }
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "abstain_reason": null,
+   "uncited": false,
+   "evidence_score": null,
+   "gate": null,
+   "results": [
+    {
+     "rank": 1,
+     "doc_id": "2505.18581",
+     "score": 0.03252247488101534,
+     "title": "Removal of Hallucination on Hallucination: Debate-Augmented RAG",
+     "abstract": "Retrieval-Augmented Generation (RAG) enhances factual accuracy by integrating external knowledge, yet it introduces a critical issue: erroneous or biased retrieval can mislead generation, compounding hallucinations, a phenomenon we term Hallucination on Hallucination. To address this, we propose Debate-Augmented RAG (DRAG), a training-free framework that integrates Multi-Agent Debate (MAD) mechanisms into both retrieval and generation stages. In retrieval, DRAG employs structured debates among proponents, opponents, and judges to refine retrieval quality and ensure factual reliability. In generation, DRAG introduces asymmetric information roles and adversarial debates, enhancing reasoning robustness and mitigating factual inconsistencies. Evaluations across multiple tasks demonstrate that DRAG improves retrieval reliability, reduces RAG-induced hallucinations, and significantly enhances overall factual accuracy. Our code is available at https://github.com/Huenao/Debate-Augmented-RAG.",
+     "authors": "Wentao Hu, Wengyu Zhang, Yiyang Jiang, Chen Jason Zhang, Xiaoyong Wei, Qing Li",
+     "date": "2025-05-24",
+     "categories": [
+      "cs.CL",
+      "cs.AI"
+     ],
+     "url": "https://arxiv.org/abs/2505.18581"
+    },
+    {
+     "rank": 2,
+     "doc_id": "2512.11509",
+     "score": 0.030330882352941176,
+     "title": "Does Less Hallucination Mean Less Creativity? An Empirical Investigation in LLMs",
+     "abstract": "Large Language Models (LLMs) exhibit remarkable capabilities in natural language understanding and reasoning, but suffer from hallucination: the generation of factually incorrect content. While numerous methods have been developed to reduce hallucinations, their impact on creative generations remains unexplored. This gap is particularly critical for AI-assisted scientific discovery, which requires both factual accuracy and creative hypothesis generation. We investigate how three hallucination-reduction techniques: Chain of Verification (CoVe), Decoding by Contrasting Layers (DoLa), and Retrieval-Augmented Generation (RAG), affect creativity in LLMs. Evaluating multiple model families (LLaMA, Qwen, Mistral) at varying scales (1B - 70B parameters) on two creativity benchmarks (NeoCoder and CS4), we find that these methods have opposing effects on divergent creativity. CoVe enhances divergent thinking, DoLa suppresses it, and RAG shows minimal impact. Our findings provide guidance for selecting appropriate hallucination-reduction methods in scientific applications, where the balance between factual accuracy and creative exploration is crucial.",
+     "authors": "Mohor Banerjee, Nadya Yuki Wangsajaya, Syed Ali Redha Alsagoff, Min Sen Tan, Zachary Choy Kit Chun and Alvin Chan Guo Wei",
+     "date": "2025-12-12",
+     "categories": [
+      "cs.CL",
+      "cs.AI"
+     ],
+     "url": "https://arxiv.org/abs/2512.11509"
+    },
+    {
+     "rank": 3,
+     "doc_id": "2504.05324",
+     "score": 0.02821869488536155,
+     "title": "Hybrid Retrieval for Hallucination Mitigation in Large Language Models: A Comparative Analysis",
+     "abstract": "Large Language Models (LLMs) excel in language comprehension and generation but are prone to hallucinations, producing factually incorrect or unsupported outputs. Retrieval Augmented Generation (RAG) systems address this issue by grounding LLM responses with external knowledge. This study evaluates the relationship between retriever effectiveness and hallucination reduction in LLMs using three retrieval approaches: sparse retrieval based on BM25 keyword search, dense retrieval using semantic search with Sentence Transformers, and a proposed hybrid retrieval module. The hybrid module incorporates query expansion and combines the results of sparse and dense retrievers through a dynamically weighted Reciprocal Rank Fusion score. Using the HaluBench dataset, a benchmark for hallucinations in question answering tasks, we assess retrieval performance with metrics such as mean average precision and normalised discounted cumulative gain, focusing on the relevance of the top three retrieved documents. Results show that the hybrid retriever achieves better relevance scores, outperforming both sparse and dense retrievers. Further evaluation of LLM-generated answers against ground truth using metrics such as accuracy, hallucination rate, and rejection rate reveals that the hybrid retriever achieves the highest accuracy on fails, the lowest hallucination rate, and the lowest rejection rate. These findings highlight the hybrid retriever's ability to enhance retrieval relevance, reduce hallucination rates, and improve LLM reliability, emphasising the importance of advanced retrieval techniques in mitigating hallucinations and improving response accuracy.",
+     "authors": "Chandana Sree Mala, Gizem Gezici, Fosca Giannotti",
+     "date": "2025-02-28",
+     "categories": [
+      "cs.IR",
+      "cs.AI",
+      "cs.CL"
+     ],
+     "url": "https://arxiv.org/abs/2504.05324"
+    },
+    {
+     "rank": 4,
+     "doc_id": "2603.27253",
+     "score": 0.027820121951219513,
+     "title": "Mitigating Hallucination on Hallucination in RAG via Ensemble Voting",
+     "abstract": "Retrieval-Augmented Generation (RAG) aims to reduce hallucinations in Large Language Models (LLMs) by integrating external knowledge. However, RAG introduces a critical challenge: hallucination on hallucination,\" where flawed retrieval results mislead the generation model, leading to compounded hallucinations. To address this issue, we propose VOTE-RAG, a novel, training-free framework with a two-stage structure and efficient, parallelizable voting mechanisms. VOTE-RAG includes: (1) Retrieval Voting, where multiple agents generate diverse queries in parallel and aggregate all retrieved documents; (2) Response Voting, where multiple agents independently generate answers based on the aggregated documents, with the final output determined by majority vote. We conduct comparative experiments on six benchmark datasets. Our results show that VOTE-RAG achieves performance comparable to or surpassing more complex frameworks. Additionally, VOTE-RAG features a simpler architecture, is fully parallelizable, and avoids the problem drift\" risk. Our work demonstrates that simple, reliable ensemble voting is a superior and more efficient method for mitigating RAG hallucinations.",
+     "authors": "Zequn Xie, Zhengyang Sun",
+     "date": "2026-03-28",
+     "categories": [
+      "cs.CL"
+     ],
+     "url": "https://arxiv.org/abs/2603.27253"
+    },
+    {
+     "rank": 5,
+     "doc_id": "2504.06438",
+     "score": 0.02736726874657909,
+     "title": "Don't Let It Hallucinate: Premise Verification via Retrieval-Augmented Logical Reasoning",
+     "abstract": "Large language models (LLMs) have shown substantial capacity for generating fluent, contextually appropriate responses. However, they can produce hallucinated outputs, especially when a user query includes one or more false premises-claims that contradict established facts. Such premises can mislead LLMs into offering fabricated or misleading details. Existing approaches include pretraining, fine-tuning, and inference-time techniques that often rely on access to logits or address hallucinations after they occur. These methods tend to be computationally expensive, require extensive training data, or lack proactive mechanisms to prevent hallucination before generation, limiting their efficiency in real-time applications. We propose a retrieval-based framework that identifies and addresses false premises before generation. Our method first transforms a user's query into a logical representation, then applies retrieval-augmented generation (RAG) to assess the validity of each premise using factual sources. Finally, we incorporate the verification results into the LLM's prompt to maintain factual consistency in the final output. Experiments show that this approach effectively reduces hallucinations, improves factual accuracy, and does not require access to model logits or large-scale fine-tuning.",
+     "authors": "Yuehan Qin, Shawn Li, Yi Nian, Xinyan Velocity Yu, Yue Zhao, Xuezhe Ma",
+     "date": "2025-04-08",
+     "categories": [
+      "cs.CL",
+      "cs.AI"
+     ],
+     "url": "https://arxiv.org/abs/2504.06438"
+    }
+   ],
+   "trace": {
+    "stages": {
+     "bm25": [
+      {
+       "rank": 1,
+       "doc_id": "2606.06748",
+       "score": 9.213316917419434
+      },
+      {
+       "rank": 2,
+       "doc_id": "2505.18581",
+       "score": 8.766766548156738
+      },
+      {
+       "rank": 3,
+       "doc_id": "2504.06438",
+       "score": 8.658012390136719
+      },
+      {
+       "rank": 4,
+       "doc_id": "2512.11509",
+       "score": 8.633456230163574
+      },
+      {
+       "rank": 5,
+       "doc_id": "2505.09031",
+       "score": 8.48714828491211
+      }
+     ],
+     "dense": [
+      {
+       "rank": 1,
+       "doc_id": "2505.18581",
+       "score": 0.8528389
+      },
+      {
+       "rank": 2,
+       "doc_id": "2510.21538",
+       "score": 0.8489435
+      },
+      {
+       "rank": 3,
+       "doc_id": "2504.05324",
+       "score": 0.8389207
+      },
+      {
+       "rank": 4,
+       "doc_id": "2603.27253",
+       "score": 0.83735424
+      },
+      {
+       "rank": 5,
+       "doc_id": "2509.21875",
+       "score": 0.8291711
+      }
+     ],
+     "fused": [
+      {
+       "rank": 1,
+       "doc_id": "2505.18581",
+       "score": 0.03252247488101534
+      },
+      {
+       "rank": 2,
+       "doc_id": "2512.11509",
+       "score": 0.030330882352941176
+      },
+      {
+       "rank": 3,
+       "doc_id": "2504.05324",
+       "score": 0.02821869488536155
+      },
+      {
+       "rank": 4,
+       "doc_id": "2603.27253",
+       "score": 0.027820121951219513
+      },
+      {
+       "rank": 5,
+       "doc_id": "2504.06438",
+       "score": 0.02736726874657909
+      }
+     ]
+    },
+    "rerank_moves": []
+   },
+   "timings_ms": {
+    "bm25": 7.162,
+    "dense_encode": 15.031,
+    "dense_search": 13.416,
+    "fusion": 0.102,
+    "total": 1454.126,
+    "generation": 1418.415
+   },
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-small-en-v1.5",
+    "fusion": "rrf",
+    "rrf_k": 60,
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rerank_top_n": 50,
+    "k": 10,
+    "rewrite": "none",
+    "k_context": 5,
+    "generator": "gemini:gemini-3.5-flash-lite"
+   }
+  }
+ },
+ {
+  "question": "Why do language models judge their own answers too favourably?",
+  "reply": {
+   "answer": "Not enough evidence in the corpus.",
+   "citations": [],
+   "invalid_citations": [],
+   "abstained": true,
+   "abstain_reason": "model",
+   "uncited": false,
+   "evidence_score": null,
+   "gate": null,
+   "results": [
+    {
+     "rank": 1,
+     "doc_id": "2608.26121",
+     "score": 0.028782894736842105,
+     "title": "Can a Model Catch Its Own Hallucinations for Free?: Label-Free Doubt Signals Hold Their Own Against a Labelled Dataset for Abstention",
+     "abstract": "Large language models state false facts as fluently as true ones, yet a model often \"knows\" internally when it is on shaky ground: the probability it assigns to its own answer tends to dip on the facts it gets wrong. The usual way to act on this, teaching a model to abstain rather than guess, requires a labelled dataset of right and wrong answers. We ask whether the model's own confidence, which is free and needs no labels, can do that job instead. We fine-tune each model (with LoRA) to answer when its frozen confidence is high and to say \"I'm not sure\" when it is low, using the signal alone and no correctness labels. Across six open-weights models (1B-8B, two families) on short-form factual question answering, with correctness adjudicated by an independent judge model, this label-free recipe holds its own against label-supervised abstention-tuning: at matched coverage we find no statistically detectable difference between the two. A control that drills hard examples instead of abstaining does not help, indicating the gain comes from calibration, not rote memorization. The signal's one blind spot is confidently wrong facts, which it cannot flag. A model's own doubt is thus a near-free substitute for a labelled dataset when teaching it when to abstain. Code and artifacts are available on request.",
+     "authors": "Ali Asaria, Tony Salomone, Deep Gandhi",
+     "date": "2026-06-19",
+     "categories": [
+      "cs.CL",
+      "cs.LG"
+     ],
+     "url": "https://arxiv.org/abs/2608.26121"
+    },
+    {
+     "rank": 2,
+     "doc_id": "2611.18616",
+     "score": 0.025603864734299518,
+     "title": "The Judge Is Not Impartial: Self-Preference in Medical LLM Evaluation",
+     "abstract": "Large language models (LLMs) are increasingly used to evaluate model-generated medical content, creating a potential circularity: an LLM judge may favor outputs generated by the same model independently of clinical quality. To characterize LLM judge self-preference in medical settings, we measured same-model affinity in single-turn specialist question answering and multi-turn standardized-patient encounters. We evaluated eight models, two from OpenAI, Anthropic, Google, and Qwen, on 620 real point of care questions from clinicians (Real-POCQi). The same eight models also generated and judged 200 standardized patient-clinician scenarios (MedSP1000) up to 8 visible turns. In total, our analysis spans 13,760 LLM judgments. We define three complementary measures of self-preference. Answer Rank Bias, our primary measure, compared the rank assigned to a fixed response by its own-model judge with its average rank from outside judges. Answer Score Bias made the analogous comparison using rubric scores. Own-Answer Win Rate measured how often a judge ranked its own model's response above a competitor. Higher values across all these measures indicate greater degrees of self-preference. In Real-POCQi, pooled Answer Rank Bias was $+1.22$ positions, and all eight judges favored their own answers. Self-preference persisted both with and without a grading rubric. Revealing generator identities modestly weakened self-preference by an average of $-0.094$ positions. In MedSP1000, pooled Answer Rank Bias ranged from $+0.53$ to $+0.62$ positions, with no clear difference by conversation length ($p=0.17$). LLM judges systematically favored responses generated by their own models across multiple formats. Clinical AI deployments should exercise increased vigilance including multiple evaluation measures and judge panels spanning differing model families when deploying LLM-as-a-judge systems.",
+     "authors": "Zara Ansari, Shlok Natarajan, Vincent Yip, Cally Lin, Avi Udash, Mia Garvey, Aaron Fanous, Roxana Daneshjou",
+     "date": "2026-09-09",
+     "categories": [
+      "cs.CL",
+      "cs.AI"
+     ],
+     "url": "https://arxiv.org/abs/2611.18616"
+    },
+    {
+     "rank": 3,
+     "doc_id": "2606.05122",
+     "score": 0.025561706284597852,
+     "title": "Self-Evaluation Is Already There: Eliciting Latent Judge Calibration in Base LLMs with Minimal Data",
+     "abstract": "Large language models are increasingly evaluated by other models, raising a natural question: can a model predict how a judge will score its own output? We find that the ability is largely present before any targeted training: prompted few-shot, a base model already predicts an external judge's multi-attribute quality scores on open-ended responses well above chance across three benchmarks. We introduce Self-Evaluation Elicitation (SEE), a method that surfaces this latent ability through a short cycle comprising a calibration-coupled reinforcement learning phase that improves the answer and predicts the judge, followed by a masked distillation phase that sharpens the prediction while leaving the answer untouched. From 160 unique examples, roughly 31x fewer than a reinforcement learning baseline, SEE improves held-out calibration across three benchmarks while preserving answer quality. The elicited self-evaluation is sharply localized within the model's own token distribution and stable across judges it was never trained against, indicating a transferable notion of quality rather than a single judge's preference. These results reframe judge-aligned self-evaluation as a problem of elicitation rather than acquisition.",
+     "authors": "XiuYu Zhang, Yi Shan, Junfeng Fang, Zhenkai Liang",
+     "date": "2026-06-03",
+     "categories": [
+      "cs.CL"
+     ],
+     "url": "https://arxiv.org/abs/2606.05122"
+    },
+    {
+     "rank": 4,
+     "doc_id": "2601.13649",
+     "score": 0.02490096208262592,
+     "title": "Fairness or Fluency? An Investigation into Language Bias of Pairwise LLM-as-a-Judge",
+     "abstract": "Recent advances in Large Language Models (LLMs) have incentivized the development of LLM-as-a-judge, an application of LLMs where they are used as judges to decide the quality of a certain piece of text given a certain context. However, previous studies have demonstrated that LLM-as-a-judge can be biased towards different aspects of the judged texts, which often do not align with human preference. One of the identified biases is language bias, which indicates that the decision of LLM-as-a-judge can differ based on the language of the judged texts. In this paper, we study two types of language bias in pairwise LLM-as-a-judge: (1) performance disparity between languages when the judge is prompted to compare options from the same language, and (2) bias towards options written in major languages when the judge is prompted to compare options of two different languages. We find that for same-language judging, there exist significant performance disparities across language families, with European languages consistently outperforming African languages, and this bias is more pronounced in culturally-related subjects. For inter-language judging, we observe that most models favor English answers, and that this preference is influenced more by answer language than question language. Finally, we investigate whether language bias is in fact caused by low-perplexity bias, a previously identified bias of LLM-as-a-judge, and we find that while perplexity is slightly correlated with language bias, language bias cannot be fully explained by perplexity only.",
+     "authors": "Xiaolin Zhou, Zheng Luo, Yicheng Gao, Qixuan Chen, Xiyang Hu, Yue Zhao, Ruishan Liu",
+     "date": "2026-01-20",
+     "categories": [
+      "cs.CL",
+      "cs.AI"
+     ],
+     "url": "https://arxiv.org/abs/2601.13649"
+    },
+    {
+     "rank": 5,
+     "doc_id": "2607.12885",
+     "score": 0.024172008547008548,
+     "title": "LLM Judges Can Be Too Generous When There Is No Reference Answer",
+     "abstract": "LLM judges are increasingly being used to evaluate open-ended model responses, often in no-reference settings where a ground-truth answer is unavailable. However, can they reliably assess in such evaluation setups? We explore this question in this paper through a two stage pipeline with a) calibration experiments that assess the judge model's knowledge of the task it is evaluating, and b) sensitivity experiments that assess how the judge model's performance is impacted by the presence and positioning of the reference answer in the prompt. Across experiments covering three languages, we show that the judge models we evaluated tend to over-credit incorrect answers in the absence of a reference answer, and adding reference answer information to the prompt flips the judge model's correct/incorrect decisions by as much as 85% in some experimental settings. Comparison with a subset of human annotations shows that these reference-driven changes generally align with human judgments. Our results emphasize the need for calibrating the LLM judges with a sample with reference-aware evaluation before using them in reference-free setups reliably, and our methodology provides a blueprint for researchers and practitioners in doing such calibration of LLM judges for other tasks.",
+     "authors": "Chalamalasetti Kranti, Sowmya Vajjala",
+     "date": "2026-07-14",
+     "categories": [
+      "cs.CL"
+     ],
+     "url": "https://arxiv.org/abs/2607.12885"
+    }
+   ],
+   "trace": {
+    "stages": {
+     "bm25": [
+      {
+       "rank": 1,
+       "doc_id": "2605.29458",
+       "score": 9.425545692443848
+      },
+      {
+       "rank": 2,
+       "doc_id": "2612.02380",
+       "score": 9.167460441589355
+      },
+      {
+       "rank": 3,
+       "doc_id": "2610.41301",
+       "score": 8.757379531860352
+      },
+      {
+       "rank": 4,
+       "doc_id": "2607.12885",
+       "score": 8.707660675048828
+      },
+      {
+       "rank": 5,
+       "doc_id": "2508.03682",
+       "score": 8.524043083190918
+      }
+     ],
+     "dense": [
+      {
+       "rank": 1,
+       "doc_id": "2611.35203",
+       "score": 0.8023901
+      },
+      {
+       "rank": 2,
+       "doc_id": "2601.13649",
+       "score": 0.7894146
+      },
+      {
+       "rank": 3,
+       "doc_id": "2504.03846",
+       "score": 0.78902364
+      },
+      {
+       "rank": 4,
+       "doc_id": "2608.26121",
+       "score": 0.7864088
+      },
+      {
+       "rank": 5,
+       "doc_id": "2601.22548",
+       "score": 0.78542715
+      }
+     ],
+     "fused": [
+      {
+       "rank": 1,
+       "doc_id": "2608.26121",
+       "score": 0.028782894736842105
+      },
+      {
+       "rank": 2,
+       "doc_id": "2611.18616",
+       "score": 0.025603864734299518
+      },
+      {
+       "rank": 3,
+       "doc_id": "2606.05122",
+       "score": 0.025561706284597852
+      },
+      {
+       "rank": 4,
+       "doc_id": "2601.13649",
+       "score": 0.02490096208262592
+      },
+      {
+       "rank": 5,
+       "doc_id": "2607.12885",
+       "score": 0.024172008547008548
+      }
+     ]
+    },
+    "rerank_moves": []
+   },
+   "timings_ms": {
+    "bm25": 3.788,
+    "dense_encode": 11.547,
+    "dense_search": 201.306,
+    "fusion": 0.086,
+    "total": 2708.371,
+    "generation": 2491.644
+   },
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-small-en-v1.5",
+    "fusion": "rrf",
+    "rrf_k": 60,
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rerank_top_n": 50,
+    "k": 10,
+    "rewrite": "none",
+    "k_context": 5,
+    "generator": "gemini:gemini-3.5-flash-lite"
+   }
+  }
+ },
+ {
+  "question": "What makes speculative decoding faster without changing the output?",
+  "reply": {
+   "answer": "Speculative decoding makes inference faster without sacrificing output quality (or while yielding identical outputs) by leveraging a faster auxiliary or draft model (comprising a small draft model) to predict or propose upcoming tokens, which are then verified in parallel by a slower target model [1, 2, 3, 4].",
+   "citations": [
+    {
+     "n": 1,
+     "doc_id": "2603.03251",
+     "title": "Speculative Speculative Decoding",
+     "url": "https://arxiv.org/abs/2603.03251"
+    },
+    {
+     "n": 2,
+     "doc_id": "2602.13836",
+     "title": "Speculative Decoding with a Speculative Vocabulary",
+     "url": "https://arxiv.org/abs/2602.13836"
+    },
+    {
+     "n": 3,
+     "doc_id": "2607.08690",
+     "title": "A Practical Investigation of Training-free Relaxed Speculative Decoding",
+     "url": "https://arxiv.org/abs/2607.08690"
+    },
+    {
+     "n": 4,
+     "doc_id": "2510.19705",
+     "title": "Fast Inference via Hierarchical Speculative Decoding",
+     "url": "https://arxiv.org/abs/2510.19705"
+    }
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "abstain_reason": null,
+   "uncited": false,
+   "evidence_score": null,
+   "gate": null,
+   "results": [
+    {
+     "rank": 1,
+     "doc_id": "2603.03251",
+     "score": 0.03009207275993712,
+     "title": "Speculative Speculative Decoding",
+     "abstract": "Autoregressive decoding is bottlenecked by its sequential nature. Speculative decoding has become a standard way to accelerate inference by using a fast draft model to predict upcoming tokens from a slower target model, and then verifying them in parallel with a single target model forward pass. However, speculative decoding itself relies on a sequential dependence between speculation and verification. We introduce speculative speculative decoding (SSD) to parallelize these operations. While a verification is ongoing, the draft model predicts likely verification outcomes and prepares speculations pre-emptively for them. If the actual verification outcome is then in the predicted set, a speculation can be returned immediately, eliminating drafting overhead entirely. We identify three key challenges presented by speculative speculative decoding, and suggest principled methods to solve each. The result is Saguaro, an optimized SSD algorithm. Our implementation is on average 30% faster than optimized speculative decoding baselines and up to 5x faster than autoregressive decoding with open source inference engines.",
+     "authors": "Tanishq Kumar, Tri Dao, Avner May",
+     "date": "2026-03-03",
+     "categories": [
+      "cs.LG"
+     ],
+     "url": "https://arxiv.org/abs/2603.03251"
+    },
+    {
+     "rank": 2,
+     "doc_id": "2602.13836",
+     "score": 0.02625418060200669,
+     "title": "Speculative Decoding with a Speculative Vocabulary",
+     "abstract": "Speculative decoding has rapidly emerged as a leading approach for accelerating language model (LM) inference, as it offers substantial speedups while yielding identical outputs. This relies upon a small draft model, tasked with predicting the outputs of the target model. State-of-the-art speculative decoding methods use a draft model comprising a single decoder layer and output embedding matrix, with the latter dominating drafting time for the latest LMs. Recent work has sought to address this output distribution bottleneck by reducing the vocabulary of the draft model. While this can improve throughput, it compromises speculation effectiveness when the target token is out-of-vocabulary. In this paper, we argue for vocabulary speculation as an alternative to a reduced vocabulary. We propose SpecVocab, an efficient and effective method that selects a vocabulary subset per decoding step. Across a variety of tasks, we show that SpecVocab can achieve a higher acceptance length than state-of-the-art speculative decoding method, EAGLE-3. Notably, this yields up to an 8.1% increase in average throughput over EAGLE-3.",
+     "authors": "Miles Williams, Young D. Kwon, Rui Li, Alexandros Kouris, Stylianos I. Venieris",
+     "date": "2026-02-14",
+     "categories": [
+      "cs.CL"
+     ],
+     "url": "https://arxiv.org/abs/2602.13836"
+    },
+    {
+     "rank": 3,
+     "doc_id": "2607.08690",
+     "score": 0.02424331472230385,
+     "title": "A Practical Investigation of Training-free Relaxed Speculative Decoding",
+     "abstract": "Speculative decoding accelerates sampling from an autoregressive LLM by using a faster auxiliary model to draft tokens which are then verified in parallel by the LLM. Standard speculative decoding is lossless: its rejection and resampling steps exactly preserve the LLM's sampling distribution. Recent work argues that relaxing this strict guarantee can yield further speed-ups, controlled capability-speed trade-offs, or even capability gains. We practically investigate training-free relaxed speculative decoding techniques, unify existing approaches within a shared framework, benchmark them on contemporary settings, and distil takeaways and empirical findings for practitioners. Important takeaways include: relaxation can require considerable capability evaluation unlike lossless speculative decoding, and many relaxed approaches rely on a drafter that is a good language model, making them unsuited for lightweight dedicated multi-token-prediction drafters.",
+     "authors": "Guoxuan Xia, Luka Ribar, Paul Balanca",
+     "date": "2026-07-09",
+     "categories": [
+      "cs.LG",
+      "cs.AI"
+     ],
+     "url": "https://arxiv.org/abs/2607.08690"
+    },
+    {
+     "rank": 4,
+     "doc_id": "2510.19705",
+     "score": 0.023554876496052965,
+     "title": "Fast Inference via Hierarchical Speculative Decoding",
+     "abstract": "Transformer language models generate text autoregressively, making inference latency proportional to the number of tokens generated. Speculative decoding reduces this latency without sacrificing output quality, by leveraging a small draft model to propose tokens that the larger target model verifies in parallel. In practice, however, there may exist a set of potential draft models- ranging from faster but less inaccurate, to slower yet more reliable. We introduce Hierarchical Speculative Decoding (HSD), an algorithm that stacks these draft models into a hierarchy, where each model proposes tokens, and the next larger model verifies them in a single forward pass, until finally the target model verifies tokens. We derive an expression for the expected latency of any such hierarchy and show that selecting the latency-optimal hierarchy can be done in polynomial time. Empirically, HSD gives up to 1.2x speed-up over the best single-draft baseline, demonstrating the practicality of our algorithm in reducing generation latency beyond previous techniques.",
+     "authors": "Clara Mohri, Haim Kaplan, Tal Schuster, Yishay Mansour, Amir Globerson",
+     "date": "2025-10-22",
+     "categories": [
+      "cs.LG"
+     ],
+     "url": "https://arxiv.org/abs/2510.19705"
+    },
+    {
+     "rank": 5,
+     "doc_id": "2508.08192",
+     "score": 0.023234683281412254,
+     "title": "Efficient Speculative Decoding for Llama at Scale: Challenges and Solutions",
+     "abstract": "Speculative decoding is a standard method for accelerating the inference speed of large language models. However, scaling it for production environments poses several engineering challenges, including efficiently implementing different operations (e.g., tree attention and multi-round speculative decoding) on GPU. In this paper, we detail the training and inference optimization techniques that we have implemented to enable EAGLE-based speculative decoding at a production scale for Llama models. With these changes, we achieve a new state-of-the-art inference latency for Llama models. For example, Llama4 Maverick decodes at a speed of about 4 ms per token (with a batch size of one) on 8 NVIDIA H100 GPUs, which is 10% faster than the previously best known method. Furthermore, for EAGLE-based speculative decoding, our optimizations enable us to achieve a speed-up for large batch sizes between 1.4x and 2.0x at production scale.",
+     "authors": "Bangsheng Tang, Carl Chengyan Fu, Fei Kou, Grigory Sizov, Haoci Zhang, Jason Park, Jiawen Liu, Jie You, Qirui Yang, Sachin Mehta, Shengyong Cai, Xiaodong Wang, Xingyu Liu, Yunlu Li, Yanjun Zhou, Wei Wei, Zhiwei Zhao, Zixi Qi, Adolfo Victoria, Aya Ibrahim, Bram Wasti, Changkyu Kim, Daniel Haziza et al.",
+     "date": "2025-08-11",
+     "categories": [
+      "cs.CL"
+     ],
+     "url": "https://arxiv.org/abs/2508.08192"
+    }
+   ],
+   "trace": {
+    "stages": {
+     "bm25": [
+      {
+       "rank": 1,
+       "doc_id": "2502.01662",
+       "score": 10.613856315612793
+      },
+      {
+       "rank": 2,
+       "doc_id": "2610.31819",
+       "score": 10.449666023254395
+      },
+      {
+       "rank": 3,
+       "doc_id": "2509.21740",
+       "score": 10.27599811553955
+      },
+      {
+       "rank": 4,
+       "doc_id": "2509.11961",
+       "score": 10.191412925720215
+      },
+      {
+       "rank": 5,
+       "doc_id": "2502.08923",
+       "score": 9.94813060760498
+      }
+     ],
+     "dense": [
+      {
+       "rank": 1,
+       "doc_id": "2603.03251",
+       "score": 0.85204
+      },
+      {
+       "rank": 2,
+       "doc_id": "2510.02128",
+       "score": 0.83603466
+      },
+      {
+       "rank": 3,
+       "doc_id": "2604.09557",
+       "score": 0.8251008
+      },
+      {
+       "rank": 4,
+       "doc_id": "2602.09113",
+       "score": 0.82113975
+      },
+      {
+       "rank": 5,
+       "doc_id": "2602.13836",
+       "score": 0.82044184
+      }
+     ],
+     "fused": [
+      {
+       "rank": 1,
+       "doc_id": "2603.03251",
+       "score": 0.03009207275993712
+      },
+      {
+       "rank": 2,
+       "doc_id": "2602.13836",
+       "score": 0.02625418060200669
+      },
+      {
+       "rank": 3,
+       "doc_id": "2607.08690",
+       "score": 0.02424331472230385
+      },
+      {
+       "rank": 4,
+       "doc_id": "2510.19705",
+       "score": 0.023554876496052965
+      },
+      {
+       "rank": 5,
+       "doc_id": "2508.08192",
+       "score": 0.023234683281412254
+      }
+     ]
+    },
+    "rerank_moves": []
+   },
+   "timings_ms": {
+    "bm25": 4.049,
+    "dense_encode": 56.46,
+    "dense_search": 164.352,
+    "fusion": 0.088,
+    "total": 5669.934,
+    "generation": 5444.985
+   },
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-small-en-v1.5",
+    "fusion": "rrf",
+    "rrf_k": 60,
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rerank_top_n": 50,
+    "k": 10,
+    "rewrite": "none",
+    "k_context": 5,
+    "generator": "gemini:gemini-3.5-flash-lite"
+   }
+  }
+ },
+ {
+  "question": "Which football team won the 1998 World Cup?",
+  "reply": {
+   "answer": "Not enough evidence in the corpus.",
+   "citations": [],
+   "invalid_citations": [],
+   "abstained": true,
+   "abstain_reason": "model",
+   "uncited": false,
+   "evidence_score": null,
+   "gate": null,
+   "results": [
+    {
+     "rank": 1,
+     "doc_id": "2505.01902",
+     "score": 0.03149801587301587,
+     "title": "From Players to Champions: A Generalizable Machine Learning Approach for Match Outcome Prediction with Insights from the FIFA World Cup",
+     "abstract": "Accurate prediction of FIFA World Cup match outcomes holds significant value for analysts, coaches, bettors, and fans. This paper presents a machine learning framework specifically designed to forecast match winners in FIFA World Cup. By integrating both team-level historical data and player-specific performance metrics such as goals, assists, passing accuracy, and tackles, we capture nuanced interactions often overlooked by traditional aggregate models. Our methodology processes multi-year data to create year-specific team profiles that account for evolving rosters and player development. We employ classification techniques complemented by dimensionality reduction and hyperparameter optimization, to yield robust predictive models. Experimental results on data from the FIFA 2022 World Cup demonstrate our approach's superior accuracy compared to baseline method. Our findings highlight the importance of incorporating individual player attributes and team-level composition to enhance predictive performance, offering new insights into player synergy, strategic match-ups, and tournament progression scenarios. This work underscores the transformative potential of rich, player-centric data in sports analytics, setting a foundation for future exploration of advanced learning architectures such as graph neural networks to model complex team interactions.",
+     "authors": "Ali Al-Bustami, Zaid Ghazal",
+     "date": "2025-05-03",
+     "categories": [
+      "cs.LG"
+     ],
+     "url": "https://arxiv.org/abs/2505.01902"
+    },
+    {
+     "rank": 2,
+     "doc_id": "2607.18084",
+     "score": 0.03128054740957967,
+     "title": "WorldCupArena: Fine-Grained Evaluation of Language Models and Deep-Research Agents on Football Forecasting",
+     "abstract": "Predicting a football match before kickoff requires more than knowing past results: a model must use changing information and make a clear prediction before the answer is available. We present WorldCupArena, a dynamic benchmark for language models and deep-research agents. The 2026 FIFA World Cup is its first evaluation, and the same process can be reused for future leagues and cups. Before each match, a model either receives a common evidence package or searches for information itself. It predicts the result and score, likely players and events, match statistics, and the outcome of the competition. After the match, these predictions are compared with the recorded result. We report result accuracy, exact-score accuracy, and a scoreline score that gives some credit when a predicted score is close but not exact, together with scores for the other prediction tasks. Across systems, similar result accuracy can mask larger differences in detailed predictions. Four systems predicted champion Spain, and two of them also recovered the exact final pairing. Compared with betting-market and human-fan baselines, the best system shows only small gains in result and exact-score accuracy, but a clearer gain in Scoreline. New schedules can be added as they begin, allowing the benchmark to evaluate future models without using outcomes that are already known. Code, predictions and evaluation scripts will be publicly released.",
+     "authors": "Zhaokai Wang, Tianlin Gui, Jiayuan Rao, Shangzhe Di, Yihong Tang, Dingli Liang",
+     "date": "2026-07-20",
+     "categories": [
+      "cs.AI",
+      "cs.CL",
+      "cs.LG"
+     ],
+     "url": "https://arxiv.org/abs/2607.18084"
+    },
+    {
+     "rank": 3,
+     "doc_id": "2608.09887",
+     "score": 0.03128054740957967,
+     "title": "Space-Creating versus Dead Possession: An Off-Ball Possession-Quality Index for Broadcast Football",
+     "abstract": "Ball possession is the most-cited and most-misleading number in football: 60% recycled in one's own half is not 60% spent pinning the opponent back. Existing event-based possession-value frameworks (expected threat, VAEP, on-ball value) price on-ball actions but ignore the off-ball question a sterile possession poses: did holding the ball create space, or was the circulation dead? We answer this in two layers. First, an event-side junk-possession index prices each possession sequence by its peak threat gain under an expected-threat grid and -- after reconstructing the live scoreline to exclude lead-protecting circulation -- flags low-threat sequences in tied-or-losing states. On the 2026 FIFA World Cup (103 matches, 206 team-matches) the flag correlates negatively with points (r=-0.37) and xG difference (r=-0.51, partly index-coupled). It is not a repackaging of on-ball value: with team offensive VAEP and field tilt held fixed, the junk flag stays strongly negatively associated with points (p<0.0001, also match-clustered) while VAEP is not significant -- in this same-match (descriptive) regression it adds information beyond this on-ball action-value model. Second, for a flagged window we resolve whether it was spatially dead or space-creating by projecting broadcast video to pitch coordinates and measuring a Space-Creation Index (SCI): a net pitch-control change capturing whether the possession seized space or pushed the opponent's block back. Across 31 of 35 flagged windows from nine World Cup matches (a purposive sample), 74% are spatially non-space-creating, 19% weak progression, and 6% space-creating windows the event flag alone would score as failure -- including a side with 73% of the ball that exited on penalties (two non-creating windows). The two layers separate space-creating-but-unconverted from sterile possession, a distinction event-only on-ball value cannot make.",
+     "authors": "Seongjin Choi",
+     "date": "2026-08-10",
+     "categories": [
+      "cs.CV",
+      "cs.CY",
+      "cs.LG"
+     ],
+     "url": "https://arxiv.org/abs/2608.09887"
+    },
+    {
+     "rank": 4,
+     "doc_id": "2608.03416",
+     "score": 0.031099324975891997,
+     "title": "AI World Cup 2026: Benchmarking Large Language Models for End-to-End Football Tournament Prediction",
+     "abstract": "Large language models (LLMs) are now regularly asked to forecast real-world events, but comparisons are often difficult because models receive different information, use different tools, and are evaluated under different rules. This paper reports the completed \\emph{AI World Cup} benchmark, in which ten LLM-based assistants made a single pre-tournament forecast of the entire 2026 FIFA World Cup. Every submission used the same tournament snapshot, prompt, JSON schema, and scoring procedure. The forecasts covered group-stage scores, group rankings, the knockout bracket, final placings, confidence values, and short explanations. After all 104 matches had been played, GPT-5.5 Thinking finished first with 744 points, followed by GPT-5.5 with 717, Gemini with 699, and Qwen 3.7 with 687. GPT-5.5 Thinking was also the only model to select Spain, which defeated Argentina 1--0 in the final, as champion. The final ranking was driven mainly by knockout performance: total score was strongly correlated with knockout points ($r=0.986$), but showed little relationship with group-stage match points ($r=0.055$), group-standing points ($r=-0.103$), or their combined pre-knockout score ($r=-0.054$). Match-level accuracy produced a different ordering. Claude Sonnet 4.6 correctly predicted the largest number of group-stage outcomes (63.89\\%) but placed sixth overall. Average self-reported confidence was also unrelated to either outcome accuracy ($r=-0.060$) or total score ($r=-0.067$). The results suggest that forecasting a complete tournament tests something different from predicting matches one at a time, while also showing how strongly a bracket-based leaderboard can depend on scoring design. The benchmark materials, raw responses, and scoring code are released to support replication and future extensions.",
+     "authors": "Jonaid Shianifar, Iias Faiud",
+     "date": "2026-08-04",
+     "categories": [
+      "cs.AI",
+      "cs.LG"
+     ],
+     "url": "https://arxiv.org/abs/2608.03416"
+    },
+    {
+     "rank": 5,
+     "doc_id": "2502.02565",
+     "score": 0.029030910609857977,
+     "title": "Revisiting Expected Possession Value in Football: Introducing a Benchmark, U-Net Architecture, and Reward and Risk for Passes",
+     "abstract": "This paper introduces the first Expected Possession Value (EPV) benchmark and a new and improved EPV model for football. Through the introduction of the OJN-Pass-EPV benchmark, we present a novel method to quantitatively assess the quality of EPV models by using pairs of game states with given relative EPVs. Next, we attempt to replicate the results of Fern\\'andez et al. (2021) using a dataset containing Dutch Eredivisie and World Cup matches. Following our failure to do so, we propose a new architecture based on U-net-type convolutional neural networks, achieving good results in model loss and Expected Calibration Error. Finally, we present an improved pass model that incorporates ball height and contains a new dual-component pass value model that analyzes reward and risk. The resulting EPV model correctly identifies the higher value state in 78% of the game state pairs in the OJN-Pass-EPV benchmark, demonstrating its ability to accurately assess goal-scoring potential. Our findings can help assess the quality of EPV models, improve EPV predictions, help assess potential reward and risk of passing decisions, and improve player and team performance.",
+     "authors": "Thijs Overmeer, Tim Janssen, Wim P.M. Nuijten",
+     "date": "2025-02-04",
+     "categories": [
+      "cs.CV",
+      "cs.LG"
+     ],
+     "url": "https://arxiv.org/abs/2502.02565"
+    }
+   ],
+   "trace": {
+    "stages": {
+     "bm25": [
+      {
+       "rank": 1,
+       "doc_id": "2506.06666",
+       "score": 11.071250915527344
+      },
+      {
+       "rank": 2,
+       "doc_id": "2608.09887",
+       "score": 10.310578346252441
+      },
+      {
+       "rank": 3,
+       "doc_id": "2502.02565",
+       "score": 9.81994915008545
+      },
+      {
+       "rank": 4,
+       "doc_id": "2505.01902",
+       "score": 9.737068176269531
+      },
+      {
+       "rank": 5,
+       "doc_id": "2507.12504",
+       "score": 9.018426895141602
+      }
+     ],
+     "dense": [
+      {
+       "rank": 1,
+       "doc_id": "2608.03416",
+       "score": 0.6160779
+      },
+      {
+       "rank": 2,
+       "doc_id": "2607.18084",
+       "score": 0.6034729
+      },
+      {
+       "rank": 3,
+       "doc_id": "2505.01902",
+       "score": 0.597402
+      },
+      {
+       "rank": 4,
+       "doc_id": "2607.17765",
+       "score": 0.5854758
+      },
+      {
+       "rank": 5,
+       "doc_id": "2611.15378",
+       "score": 0.5664739
+      }
+     ],
+     "fused": [
+      {
+       "rank": 1,
+       "doc_id": "2505.01902",
+       "score": 0.03149801587301587
+      },
+      {
+       "rank": 2,
+       "doc_id": "2607.18084",
+       "score": 0.03128054740957967
+      },
+      {
+       "rank": 3,
+       "doc_id": "2608.09887",
+       "score": 0.03128054740957967
+      },
+      {
+       "rank": 4,
+       "doc_id": "2608.03416",
+       "score": 0.031099324975891997
+      },
+      {
+       "rank": 5,
+       "doc_id": "2502.02565",
+       "score": 0.029030910609857977
+      }
+     ]
+    },
+    "rerank_moves": []
+   },
+   "timings_ms": {
+    "bm25": 9.727,
+    "dense_encode": 10.835,
+    "dense_search": 159.76,
+    "fusion": 0.085,
+    "total": 1461.33,
+    "generation": 1280.924
+   },
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-small-en-v1.5",
+    "fusion": "rrf",
+    "rrf_k": 60,
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rerank_top_n": 50,
+    "k": 10,
+    "rewrite": "none",
+    "k_context": 5,
+    "generator": "gemini:gemini-3.5-flash-lite"
+   }
+  }
+ }
+]

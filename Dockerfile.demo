@@ -1,0 +1,11 @@
+# The public demo: the API image plus everything it reads, so a new instance starts on its own.
+# docs/DEMO.md has the build command (the corpus and the BM25 index come from two extra contexts).
+FROM ragscope-api
+ENV HF_HOME=/home/app/.cache/huggingface
+RUN python -c "from sentence_transformers import SentenceTransformer as S; S('BAAI/bge-small-en-v1.5')"
+ENV HF_HUB_OFFLINE=1
+COPY --from=corpus --chown=app:app corpus.jsonl latency_queries.jsonl ./data/processed/arxiv/
+COPY --from=bm25 --chown=app:app . ./cache/bm25/arxiv/
+# The platform says which port to listen on. QDRANT_URL, QDRANT_API_KEY and GEMINI_API_KEY come from
+# its secret settings, never from the image.
+CMD ["sh", "-c", "exec ragscope serve --config configs/demo/serve.yaml --limits configs/demo/limits.yaml --no-all-models --host 0.0.0.0 --port ${PORT:-8080} --generator-config configs/llm/gemini-flash-lite.yaml"]

@@ -94,3 +94,11 @@ def test_docker_configs_change_only_the_addresses():
         host_llm = load_llm_config(ROOT / "configs" / "llm" / f"{name}.yaml")
         assert "host.docker.internal" in docker_llm.base_url
         assert docker_llm.model_copy(update={"base_url": host_llm.base_url}) == host_llm
+
+
+def test_qdrant_address_can_come_from_the_environment(monkeypatch):
+    path = ROOT / "configs" / "demo" / "serve.yaml"
+    monkeypatch.delenv("QDRANT_URL", raising=False)
+    assert load_config(path).qdrant_url == "http://127.0.0.1:6333"
+    monkeypatch.setenv("QDRANT_URL", "https://cloud:6333")
+    assert load_config(path).qdrant_url == "https://cloud:6333"

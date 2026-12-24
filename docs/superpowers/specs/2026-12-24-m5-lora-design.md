@@ -1,0 +1,86 @@
+# M5 — LoRA fine-tune for cited answers: design (draft)
+
+Status: **draft, waiting for the owner's decisions** (last section). No training before that.
+
+## Intent
+
+The local 4B model finds and uses the right papers about as well as Gemini Flash Lite, but it leaves
+28% of its claims without a citation (Gemini: 4%). Where it does cite, the source supports the claim
+almost as often (0.98 against 0.99, same LLM judge). So there is one narrow habit to teach: **every
+sentence that states something ends with its source.** The question to answer with numbers: does a
+small LoRA teach that better than a better prompt does, without losing anything else?
+
+## Goals
+
+1. A deterministic measure of the habit, so progress does not depend on a judge.
+2. A fair test: prompt changes first, LoRA second, both against today's model.
+3. An adapter that runs on the existing vLLM server next to the base model.
+
+## Non-goals
+
+A better retriever, longer answers, a new base model, teaching facts about papers.
+
+## Anti-goals (failure even if it "works")
+
+- A gain a one-line prompt change would have given, reported as a LoRA gain.
+- More citations that do not support their sentence.
+- A model that abstains more, or less, and looks better for that reason.
+- Training on any paper of the dev, test, calibration or confirmation questions.
+
+## Measure
+
+**Citation coverage:** the share of sentences in an answer (abstentions left out) that carry at least
+one valid `[n]`. No model is needed to compute it. A sentence that only leads into a list counts too;
+the rule is simple on purpose and the same for every system. On the M3 test answers it is 0.68 for the
+local model and 0.95 for Gemini, so there is room to improve and a level to aim for.
+
+## Steps
+
+0. **Can the server do it?** Load a throwaway adapter on the AWQ model in vLLM and check that it
+   changes the output. If this fails, the plan changes before anything is trained.
+1. **Prompt baseline.** Two or three variants of the answer prompt (an explicit rule for every
+   sentence; one worked example), tuned on the dev and calibration questions. The best one is a
+   system of its own in the final test. If it already closes the gap, that is the result, and the
+   LoRA is judged by what it adds.
+2. **Training data from the model itself.** Questions from papers no set uses (written by Gemma, as
+   before, about 3,000: 70% answerable, 15% with the right paper left out, 15% trap). The local model
+   answers each several times; an answer is kept only if every sentence has a valid citation, the
+   right paper is cited, and the NLI model accepts each sentence for its source. Unanswerable
+   questions keep only the abstain phrase. This teaches the model its own best behaviour and needs no
+   other model's text, so no provider's terms on training with their output apply.
+3. **Train** QLoRA on Qwen3.5-4B on a Colab T4. First 100 steps to measure speed and memory, then one
+   full run, at most two more for the learning rate. Vision layers stay out.
+4. **Final test, once,** on a new set of 240 answerable, 40 unindexed and 20 trap questions, served by
+   vLLM exactly as in production: today's model, best prompt, LoRA, LoRA with best prompt.
+
+## Test (fixed before step 4)
+
+- **Primary:** citation coverage, LoRA against the best prompt, paired bootstrap 95% CI and
+  randomization test over the questions both answer.
+- **Must not get worse** (reported next to it, with a margin of 0.03): citation recall, abstention on
+  answerable questions, abstention on unindexed and trap questions.
+- **Secondary:** faithfulness with the same Gemma judge, which shows whether the added citations are
+  right; citation precision; answer length; speed.
+- A null result is reported with its interval, together with what the prompt achieved.
+
+## Cost
+
+Data: free Gemma calls and local GPU time. Training: about 3,000 examples of 1,600 tokens for 2 to 3
+epochs. An assumed 200 to 600 tokens/s on a T4 gives 5 to 20 hours and roughly 10 to 35 of the 200
+Colab units. That speed is a guess until the 100-step run measures it.
+
+## Risks
+
+- **An adapter that silently does nothing** because module names differ: step 0 and a check after
+  training compare outputs with and without it.
+- **Training and serving differ in quantization** (bitsandbytes against AWQ): only the served version
+  is scored.
+- **T4 has no bf16;** the hybrid layers of Qwen3.5 may train slowly or unstably in fp16.
+- **Colab stops:** checkpoints go to Drive every few minutes.
+
+## Decisions for the owner
+
+1. **Prompt first, then LoRA** (recommended), or LoRA only.
+2. **Training data from the model itself** (recommended), or from a larger model with an open licence,
+   which means another download and more GPU time.
+3. **Upper limit in Colab units** (recommended: 60 of the 200).

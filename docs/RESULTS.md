@@ -574,9 +574,9 @@ Risk-coverage curves on the test split for local (the first generator only); the
 
 | System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only (95% CI) | False abstention | Refused with gold in sources | Faithfulness | Judged | Citation P | Cited |
 |---|---|---|---|---|---|---|---|---|---|
-| model_only | 0.7386 | 0.0787 | – | 0.1450 | – | – | 0 | 0.9098 | 170 |
-| gate_only | 0.0664 | 0.0625 | -0.0539 [-0.0871, -0.0249] | 0.9250 | – | – | 0 | 0.9107 | 14 |
-| gate_then_model | 0.0622 | 0.0000 | -0.0581 [-0.0871, -0.0290] | 0.9250 | – | – | 0 | 0.9107 | 14 |
+| model_only | 0.7386 | 0.0787 | – | 0.1450 | 0.0000 | 0.7244 | 171 | 0.9098 | 170 |
+| gate_only | 0.0664 | 0.0625 | -0.0539 [-0.0871, -0.0249] | 0.9250 | 0.9085 | 0.6686 | 15 | 0.9107 | 14 |
+| gate_then_model | 0.0622 | 0.0000 | -0.0581 [-0.0871, -0.0290] | 0.9250 | 0.9085 | 0.6686 | 15 | 0.9107 | 14 |
 
 Faithfulness and citation precision for gate_only and gate_then_model only cover items the generator actually answered (the gate cannot score answers the model never wrote).
 
@@ -603,9 +603,9 @@ AURC per signal (lower is better):
 
 | System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only (95% CI) | False abstention | Refused with gold in sources | Faithfulness | Judged | Citation P | Cited |
 |---|---|---|---|---|---|---|---|---|---|
-| model_only | 0.7178 | 0.0520 | – | 0.1450 | – | – | 0 | 0.9398 | 171 |
-| gate_only | 0.0664 | 0.0625 | -0.0332 [-0.0581, -0.0083] | 0.9250 | – | – | 0 | 0.9667 | 15 |
-| gate_then_model | 0.0622 | 0.0000 | -0.0373 [-0.0622, -0.0166] | 0.9250 | – | – | 0 | 0.9667 | 15 |
+| model_only | 0.7178 | 0.0520 | – | 0.1450 | 0.0000 | 0.9529 | 171 | 0.9398 | 171 |
+| gate_only | 0.0664 | 0.0625 | -0.0332 [-0.0581, -0.0083] | 0.9250 | 0.9085 | 0.9500 | 15 | 0.9667 | 15 |
+| gate_then_model | 0.0622 | 0.0000 | -0.0373 [-0.0622, -0.0166] | 0.9250 | 0.9085 | 0.9500 | 15 | 0.9667 | 15 |
 
 Faithfulness and citation precision for gate_only and gate_then_model only cover items the generator actually answered (the gate cannot score answers the model never wrote).
 
@@ -641,3 +641,25 @@ Worker counts compared: each repeat number at one concurrency against the same r
 | Generator | Compared | Questions | Matched repeats | Text changed | Abstain flipped | Citations changed |
 |---|---|---|---|---|---|---|
 | local | c1 vs c8 | 247 | 3 | 0.3104 | 0.0067 | 0.0445 |
+
+# Confirmation tests on new questions
+
+Three choices made on earlier questions, each tested once on 297 new ones. p is Holm-corrected over the three.
+
+| Test | Result | p (raw) | p (Holm) |
+|---|---|---|---|
+| Dense weight 0.5 vs 0.7 | right paper in the top 5: 0.891 vs 0.816, +0.075 [+0.038, +0.113] | <0.001 | <0.001 |
+| Reweighted gate vs random removal | 12 of the 43 answers it removes are wrong, 4.8 expected at random | <0.001 | <0.001 |
+| Agent vs the same searches without an LLM | right paper cited: 0.904 vs 0.895, +0.008 [-0.008, +0.025] | 0.621 | 0.621 |
+
+## Agent (local model, dense weight 0.5)
+
+`pooled` and `agent` search again only when the model abstains on the first search.
+
+| System | Right paper in the 5 sources | Right paper cited | Citation P | Abstains: answerable / unindexed / trap |
+|---|---|---|---|---|
+| single | 0.891 | 0.883 | 0.870 | 0.06 / 0.75 / 0.68 |
+| pooled | 0.900 | 0.895 | 0.861 | 0.04 / 0.69 / 0.68 |
+| agent | 0.908 | 0.904 | 0.869 | 0.04 / 0.69 / 0.68 |
+
+The agent ran on 54 questions: 2.6 searches and 5.8 steps on average, 1 bad tool call, median 6.2 s of model time.

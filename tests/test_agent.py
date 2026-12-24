@@ -28,10 +28,11 @@ class ScriptedLLM:
     def __init__(self, *script):
         self.script = list(script)
         self.seen: list[list[dict]] = []
+        self.offered: list[list[str]] = []
 
     def chat(self, messages, tools):
-        assert tools == TOOLS
         self.seen.append(messages)
+        self.offered.append([t["function"]["name"] for t in tools])
         step = self.script[min(len(self.seen), len(self.script)) - 1]
         if step is None:
             return ChatResult("I think so.", [], 10, 5, 0.1)
@@ -72,11 +73,15 @@ def test_final_context_ignores_the_models_own_ranking(service):
     assert r.context[0] == "d07" and len(r.context) <= 5
 
 
-def test_searches_are_limited(service):
-    words = ["fusion", "bm25 ranking", "dense vectors", "reranking"]
-    script = [("search", {"query": w, "mode": "bm25"}) for w in words]
-    r = run(service, ScriptedLLM(*script, ("finish", {})), max_searches=2)
-    assert r.searches == 2 and "No searches left" in r.steps[2]["reply"] and r.stop == "finish"
+def test_only_useful_tools_are_offered(service):
+    other = ("search", {"query": "dense vectors", "mode": "bm25"})
+    llm = ScriptedLLM(FUSION, ("check_evidence", {}), other, ("finish", {}))
+    r = run(service, llm, max_searches=2)
+    everything = ["search", "rerank", "check_evidence", "finish"]
+    assert llm.offered[:2] == [everything, everything]
+    assert llm.offered[2] == ["search", "rerank", "finish"]  # nothing new to check
+    assert llm.offered[3] == ["rerank", "check_evidence", "finish"]  # no search left
+    assert r.searches == 2 and r.stop == "finish"
 
 
 def test_a_model_that_never_finishes_is_stopped(service):
@@ -84,17 +89,22 @@ def test_a_model_that_never_finishes_is_stopped(service):
     assert r.stop == "call_limit" and len(r.steps) == 4
 
 
-def test_repeated_search_is_refused_and_costs_nothing(service):
+def test_extra_arguments_are_ignored(service):
+    r = run(service, ScriptedLLM(FUSION, ("check_evidence", {"query": QUESTION}), ("finish", {})))
+    assert r.bad_calls == 0 and "strong" in r.steps[1]["reply"]
+
+
+def test_repeated_search_is_refused_but_counts(service):
     again = ("search", {"query": " Reciprocal  RANK fusion", "mode": "bm25"})
     r = run(service, ScriptedLLM(FUSION, again, ("finish", {})))
-    assert r.searches == 1 and "already ran" in r.steps[1]["reply"]
+    assert r.searches == 2 and "already ran" in r.steps[1]["reply"] and r.steps[1]["new"] == 0
 
 
 @pytest.mark.parametrize(
     ("call", "message"),
     [
         (("google", {}), "no tool 'google'"),
-        (("search", {"query": "x"}), "search takes"),
+        (("search", {"query": "x"}), "needs 'mode'"),
         (("search", {"query": "x", "mode": "magic"}), "mode must be one of"),
         (("search", {"query": " ", "mode": "bm25"}), "non-empty"),
         (("search", '{"query": '), "not valid JSON"),

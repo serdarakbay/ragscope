@@ -360,6 +360,14 @@ A short log of non-obvious choices and why. Newest last.
   6%. It is still a trade, not a win: about half the risk for twice the false abstentions. It uses
   the test set's type counts, so it needs a new test set before it can be claimed. `gate.yaml` stays
   as frozen.
+- **Confirmed on new questions (2026-12-24): the reweighted gate removes wrong answers better than
+  chance, at a real price** (`scripts/confirm_gate.py`, EVAL_PROTOCOL section 7, run once on 290
+  questions). The local model alone gives 217 answers, 24 of them wrong. The gate takes away 43, and
+  12 of those are wrong where a random pick would hold 4.8 (exact test, p = 0.0004; at most 0.0012
+  after Holm). Risk falls from 0.111 to 0.069 and coverage from 0.75 to 0.60. The other 31 removed
+  answers were fine: 17% of the questions whose paper was found are refused, against 1% without the
+  gate. So it is an option for a reader who prefers silence to a wrong answer, not a better default.
+  It still cannot see trap questions (0.79 refused with and without it).
 - **Variance at concurrency 8 (local model, 3 runs, temperature 0, 247 questions):** the answer
   text differs between runs on 35.2% of the questions, the cited set on 4.9%, the abstain decision
   on 0.8%. Wording is not reproducible; the decision to answer nearly is.
@@ -388,3 +396,28 @@ A short log of non-obvious choices and why. Newest last.
 - **Checked on the 200k-paper corpus:** search and `/ask` (Gemini) answer; with Qdrant stopped,
   `/health` and hybrid search return 503 while BM25 search keeps working; after Qdrant restarts the
   API recovers without a restart; a killed API process is restarted by Docker.
+
+## M5 — Search agent (2026-12-24)
+
+- **What it is.** A LangGraph loop in which the local 4B model calls `search`, `rerank`,
+  `check_evidence` and `finish`, at most 3 searches and 6 steps. It starts only when the model abstains
+  after the first search, and it only collects papers: one cross-encoder score against the original
+  question picks the final 5, and the frozen `m3-v1` prompt writes the answer. vLLM 0.35.0 needs
+  `--enable-auto-tool-choice --tool-call-parser qwen3_coder`; plain answers are unchanged by it (12 of
+  12 identical).
+- **First version broken by my own strictness.** The model passed the question to `check_evidence`,
+  which takes no arguments; that counted as an error and ended 58 of 70 runs. Extra arguments are now
+  ignored, and a tool is offered only while it can still help. On the same questions bad calls fell
+  from 120 to 0.
+- **Result on 297 new questions, run once:** the right paper is cited for 0.883 of the answerable
+  questions with one search, 0.895 when the same three searches run without an LLM, and 0.904 with the
+  agent. Agent against no-LLM retry: +0.008 [-0.008, +0.025], 3 wins, 1 loss, p = 0.62. **No
+  difference shown**, as written down before the run: only 15 of 239 answerable questions reach the
+  agent at all.
+- **Why there is so little left to win.** Moving the dense weight from 0.7 to 0.5 found more papers
+  (+18 of 239) than either kind of retry (+5 and +3). For 9 of the 15 questions the agent never finds
+  the paper; most of these name nothing to search for ("the proposed method", "three categories").
+- **Price.** Both retries answer more of the unindexed questions they should refuse (abstention 0.69
+  against 0.75), and the agent adds a median of 6.2 s of model time where it runs.
+- **Kept as an option** (`"agent": true` in `/ask`), off by default. Faithfulness of the agent's answers
+  was not judged.

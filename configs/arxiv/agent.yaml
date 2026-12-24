@@ -1,0 +1,10 @@
+# Limits of the search agent (ragscope.agent). Frozen on 2026-12-24 before the confirmation run.
+max_searches: 3
+max_calls: 6
+max_bad_calls: 2
+k: 10
+k_context: 5
+# Cross-encoder score of the best paper found, in words for the model. On the old test questions
+# (dense weight 0.5) 90% of the questions whose paper was found score above 1.5 and half of them
+# above 4.7; 80% of the questions about papers outside the corpus score below 1.
+bands: [1.5, 4.7]

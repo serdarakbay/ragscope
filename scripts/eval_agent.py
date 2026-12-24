@@ -1,6 +1,6 @@
 """Agent against a single search and against the same search budget without an LLM.
 
-    uv run python scripts/eval_agent.py --split calib   # tuning; also dev
+    uv run python scripts/eval_agent.py --split calib   # tuning; also dev, test
     uv run python scripts/eval_agent.py --split confirm # once, with everything frozen
 
 Three systems answer every question with the same model and prompt:
@@ -101,7 +101,7 @@ def fate(r: dict, s: str) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--split", required=True, choices=["calib", "dev", "confirm"])
+    parser.add_argument("--split", required=True, choices=["calib", "dev", "test", "confirm"])
     parser.add_argument("--config", type=Path, default=Path("configs/arxiv/confirm_set.yaml"))
     parser.add_argument("--serve-config", type=Path, default=Path("configs/arxiv/serve.yaml"))
     parser.add_argument("--agent-config", type=Path, default=Path("configs/arxiv/agent.yaml"))
@@ -142,6 +142,7 @@ def main() -> None:
         single = answer(q, first[: agent.k_context], first)
         row = {k: item[k] for k in ("qid", "type", "gold", "flagged")} | {"question": q}
         row |= {"single": single, "pooled": single, "agent": single, "run": None}
+        row["first_score"] = max(service.score(q, first))
         if single["abstained"]:
             pool = list(first)
             for mode in MODES[: agent.max_searches]:

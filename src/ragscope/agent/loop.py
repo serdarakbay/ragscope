@@ -15,11 +15,11 @@ import yaml
 from langgraph.graph import END, START, StateGraph
 from pydantic import BaseModel, ConfigDict
 
-from ragscope.agent.tools import TOOLS, BadToolCall, Toolbox
+from ragscope.agent.tools import BadToolCall, Toolbox
 from ragscope.llm.base import ChatClient
 from ragscope.service import SearchService
 
-PROMPT_VERSION = "agent-v1"
+PROMPT_VERSION = "agent-v2"
 SYSTEM = (
     "You find research papers that answer a question. A first search did not find enough evidence. "
     "Search again with other words: name the method, dataset, task or finding the question is "
@@ -86,7 +86,7 @@ def run_agent(
 
     def model(state: _State) -> dict:
         with llm_lock():
-            reply = llm.chat(state["messages"], TOOLS)
+            reply = llm.chat(state["messages"], box.offered())
         usage = {
             "input_tokens": reply.input_tokens,
             "output_tokens": reply.output_tokens,

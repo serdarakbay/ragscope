@@ -84,6 +84,15 @@ class Toolbox:
     searches: int = 0
     last_new: int = 0
     queries: set[tuple[str, str]] = field(default_factory=set)
+    used: set[str] = field(default_factory=set)  # look-only tools called since the last search
+
+    def offered(self) -> list[dict]:
+        """The tools that can still do something: no search without budget, and a look-only tool
+        once per search. The model must call one of them, so the loop always moves on."""
+        hidden = set(self.used)
+        if self.searches >= self.max_searches:
+            hidden.add("search")
+        return [t for t in TOOLS if t["function"]["name"] not in hidden]
 
     def add(self, doc_ids: list[str]) -> list[str]:
         """Put unseen papers in the pool; returns them."""
@@ -104,15 +113,15 @@ class Toolbox:
         }
         if name not in handlers:
             raise BadToolCall(f"There is no tool {name!r}. Tools: {', '.join(handlers)}, finish.")
-        wanted = {"search": {"query", "mode"}, "rerank": {"query"}, "check_evidence": set()}[name]
-        if set(args) != wanted:
-            raise BadToolCall(
-                f"{name} takes {sorted(wanted) or 'no arguments'}; got {sorted(args)}."
-            )
+        wanted = {"search": ("query", "mode"), "rerank": ("query",), "check_evidence": ()}[name]
+        # Extra arguments are ignored: a 4B model likes to pass the question to check_evidence.
+        args = {key: args.get(key) for key in wanted}
         for key, value in args.items():
             if not isinstance(value, str) or not value.strip():
-                raise BadToolCall(f"{name}: {key!r} must be a non-empty string.")
-        return handlers[name](**args)
+                raise BadToolCall(f"{name} needs {key!r}, a non-empty string.")
+        reply = handlers[name](**args)
+        self.used = set() if name == "search" else self.used | {name}
+        return reply
 
     def _search(self, query: str, mode: str) -> str:
         if mode not in MODES:
@@ -121,6 +130,7 @@ class Toolbox:
             return "No searches left. Call finish."
         key = (" ".join(query.lower().split()), mode)
         if key in self.queries:
+            self.searches += 1  # it counts, or a model that repeats itself would never stop
             return "You already ran this search. Use other words or another mode, or call finish."
         self.queries.add(key)
         self.searches += 1
@@ -140,10 +150,8 @@ class Toolbox:
         score = self.pool[top]
         band = "weak" if score < weak else "strong" if score >= strong else "medium"
         title = self.service.pipeline.docs[top].title
-        return (
-            f"Evidence is {band} (best paper: {title}). The last search added {self.last_new} new "
-            f"papers. {self.max_searches - self.searches} searches left."
-        )
+        advice = "Call finish." if band == "strong" else "Search with other words, or call finish."
+        return f"Evidence is {band}. Best paper: {title}. {advice}"
 
     def _listing(self, doc_ids: list[str]) -> str:
         docs = self.service.pipeline.docs

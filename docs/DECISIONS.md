@@ -213,6 +213,14 @@ A short log of non-obvious choices and why. Newest last.
   unindexed question `flagged` when the judge says one of the top-3 indexed hits answers it. For
   those, abstaining is not clearly right, so their abstention rate is `unindexed_flagged`, not
   part of `unindexed`. They stay in the set and in every other metric.
+- **Serving benchmark corrected (2026-12-24).** The numbers of 2026-12-17 (vLLM 23 and 133 tok/s,
+  Ollama 23 and 30 at concurrency 1 and 8) were wrong in absolute terms: the client called
+  `localhost`, Windows tried IPv6 first, and every new connection lost 2.04 s. The laptop's power mode
+  was not recorded either. Rerun with `127.0.0.1`, both servers one after the other: vLLM 62.7 and
+  309.7, Ollama 55.9 and 48.4. Ollama's default serves one request at a time, so it was also run with
+  8 slots: 172.3 tok/s. vLLM's lead at concurrency 8 is therefore 1.8x over a tuned Ollama, not the
+  4.4x the first table suggested. Stored latencies of local generation before this date (rewrites,
+  test answers, repeats) contain the same 2 s per call; texts and quality metrics are not affected.
 - **Serving order: Ollama first, vLLM for the measured runs** (owner's choice over vLLM first).
   Development started at once on the installed Ollama, so the WSL2/CUDA/vLLM install was never
   on the critical path. vLLM adds continuous batching for the rewrite calls, and Ollama vs vLLM

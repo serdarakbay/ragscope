@@ -323,18 +323,50 @@ def fake_answers_tree(tmp_path: Path, *, with_labels: bool = True) -> Path:
                 "n_blank": 0,
                 "n_unrecognised": 0,
                 "judge_vs_owner": {
+                    "n": 60,
+                    "strata": {
+                        "hard": {
+                            "population": 20,
+                            "n": 20,
+                            "disagree": 6,
+                            "ci_low": 0.119,
+                            "ci_high": 0.543,
+                        },
+                        "easy": {
+                            "population": 900,
+                            "n": 40,
+                            "disagree": 0,
+                            "ci_low": 0.0,
+                            "ci_high": 0.1,
+                        },
+                    },
+                    "agreement": 0.9935,
                     "kappa": 0.74,
-                    "ci_low": 0.62,
-                    "ci_high": 0.84,
-                    "n": 150,
-                    "prevalence": {"judge": 0.82, "owner": 0.78},
+                    "b_no_when_a_yes": 0.0,
+                    "b_yes_when_a_no": 0.3,
                 },
                 "nli_vs_owner": {
+                    "n": 60,
+                    "strata": {
+                        "hard": {
+                            "population": 20,
+                            "n": 20,
+                            "disagree": 6,
+                            "ci_low": 0.119,
+                            "ci_high": 0.543,
+                        },
+                        "easy": {
+                            "population": 900,
+                            "n": 40,
+                            "disagree": 0,
+                            "ci_low": 0.0,
+                            "ci_high": 0.1,
+                        },
+                    },
+                    "agreement": 0.9935,
                     "kappa": 0.52,
-                    "ci_low": 0.39,
-                    "ci_high": 0.64,
-                    "n": 150,
-                    "prevalence": {"nli": 0.75, "owner": 0.78},
+                    "b_no_when_a_yes": 0.0,
+                    "b_yes_when_a_no": 0.3,
                 },
                 "nli_threshold": 0.5,
             },
@@ -353,11 +385,27 @@ def fake_answers_tree(tmp_path: Path, *, with_labels: bool = True) -> Path:
             "tokens_used_total": 41200,
             "budget_tokens": 200000,
             "agreement": {
-                "kappa": 0.79,
-                "ci_low": 0.68,
-                "ci_high": 0.88,
                 "n": 100,
-                "prevalence": {"judge": 0.83, "cross_check": 0.80},
+                "strata": {
+                    "hard": {
+                        "population": 20,
+                        "n": 20,
+                        "disagree": 6,
+                        "ci_low": 0.119,
+                        "ci_high": 0.543,
+                    },
+                    "easy": {
+                        "population": 900,
+                        "n": 80,
+                        "disagree": 0,
+                        "ci_low": 0.0,
+                        "ci_high": 0.1,
+                    },
+                },
+                "agreement": 0.9935,
+                "kappa": 0.79,
+                "b_no_when_a_yes": 0.0,
+                "b_yes_when_a_no": 0.3,
             },
             "items": [],
         },
@@ -476,16 +524,19 @@ def test_answers_section_full_tables(tmp_path):
     )
     assert f"{delta:+.4f}" in text and f"[{lo:+.4f}, {hi:+.4f}]" in text
     # Judge agreement (owner kappa, NLI agreement, cross-check kappa)
-    assert "| judge vs owner | 0.7400 | [0.6200, 0.8400] | 150 |" in text
-    assert "| NLI vs owner | 0.5200 | [0.3900, 0.6400] | 150 |" in text
+    assert (
+        "| judge vs owner | 0.9935 | 0.0000 | 0.3000 | 0.7400 | 6 / 20 / 20 [0.119, 0.543] |"
+        in text
+    )
+    assert "| NLI vs owner | 0.9935 | 0.0000 | 0.3000 | 0.5200 |" in text
     assert "| judge vs NLI (local) | 0.5800 |" in text
-    assert "| judge vs gemini-3.8-flash | 0.7900 | [0.6800, 0.8800] | 100 |" in text
+    assert "| judge vs gemini-3.8-flash | 0.9935 | 0.0000 | 0.3000 | 0.7900 |" in text
     # Bake-off & serving benchmark tables
     assert (
         "| qwen3.5:4b | ollama | 1.0000 | 0.9667 | 1.0000 | 0.9200 | 0.8900 | 48.5 | 5120 |" in text
     )
     assert "| vllm | Qwen/Qwen3.5-4B-AWQ | 8 | 221.05 | 1450.0 / 1890.0 | 6400 |" in text
-    assert "0.9400" in text
+    assert "the same text on 94% of the" in text
 
 
 # --- M4 evidence gate and variance section ---

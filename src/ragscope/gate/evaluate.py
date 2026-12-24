@@ -120,6 +120,14 @@ def evaluate_gate(
                     if r["type"] == "answerable"
                 ]
             ),
+            # Refusals although the gold paper was in the context: the clear mistakes among them.
+            "abstained_with_gold_rate": _mean(
+                [
+                    float(not a)
+                    for a, r in zip(ans, scored, strict=True)
+                    if r["type"] == "answerable" and not r["error"]
+                ]
+            ),
             "faithfulness": _mean(faith),
             "n_faith": len(faith),
             "n_cited": len(cited),

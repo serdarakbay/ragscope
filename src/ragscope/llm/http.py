@@ -1,5 +1,6 @@
 """Stdlib HTTP JSON helpers so LLM clients share error handling and need no new dependencies."""
 
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -41,7 +42,7 @@ def _request_json(
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         raise LLMHTTPError(exc.code, body, url) from exc
-    except (urllib.error.URLError, TimeoutError, OSError) as exc:
+    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as exc:
         raise LLMUnavailable(url, str(exc)) from exc
 
 

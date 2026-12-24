@@ -282,23 +282,22 @@ def test_ask_abstention_flag(tmp_path, monkeypatch):
     assert body["abstained"] is True and body["uncited"] is False and body["citations"] == []
 
 
-def test_ask_backend_down_422_not_500(tmp_path, monkeypatch):
+def test_ask_backend_down_503_not_500(tmp_path, monkeypatch):
     def down(prompt, system):
         raise LLMUnavailable("http://localhost:11434/v1", "refused")
 
     c, _ = llm_app(tmp_path, monkeypatch, down)
     r = c.post("/ask", json={"query": "fusion"})
-    assert r.status_code == 422 and "localhost:11434" in r.json()["detail"]["message"]
-    assert "options" in r.json()["detail"]
+    assert r.status_code == 503 and "localhost:11434" in r.json()["detail"]["message"]
 
 
-def test_search_rewrite_backend_down_422(tmp_path, monkeypatch):
+def test_search_rewrite_backend_down_503(tmp_path, monkeypatch):
     def down(prompt, system):
         raise LLMUnavailable("http://localhost:11434/v1", "refused")
 
     c, _ = llm_app(tmp_path, monkeypatch, down)
     r = c.post("/search", json={"query": "fusion", "rewrite": "rewrite"})
-    assert r.status_code == 422 and "rewrite" in r.json()["detail"]["message"]
+    assert r.status_code == 503 and "rewrite" in r.json()["detail"]["message"]
 
 
 def test_search_multi_query_trace_has_queries(tmp_path, monkeypatch):
@@ -371,8 +370,9 @@ def gate_app(
     signal="rerank_top",
     k_context=5,
     run_calls=None,
+    gate_dataset="tiny",
 ):
-    from ragscope.gate.gate import GateConfig
+    from ragscope.gate.gate import GateConfig, retrieval_fields
 
     monkeypatch.chdir(tmp_path)
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
@@ -416,6 +416,8 @@ def gate_app(
             target_met=True,
             calib_sha256="x",
             k_context=k_context,
+            dataset=gate_dataset,
+            retrieval=retrieval_fields(retrieval),
             **logistic,
         )
         if gate_config
@@ -593,3 +595,62 @@ def test_ask_gate_unknown_generator_rejected_before_retrieval(tmp_path, monkeypa
     r = c.post("/ask", json={"query": "fusion", "generator": "ollama:nope"})
     assert r.status_code == 422 and "ollama:nope" in r.json()["detail"]["message"]
     assert calls == []
+
+
+GEMINI_ONLY = LLMConfig(backend="gemini", model="remote-m")
+
+
+def _remote_app(tmp_path, monkeypatch, reply):
+    monkeypatch.setattr("ragscope.api.app._usable", lambda cfg: True)
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
+    app = create_app(
+        Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny")),
+        cfg,
+        llm_configs={"gemini:remote-m": GEMINI_ONLY},
+        rewrite_config=GEMINI_ONLY,
+        client_factory=lambda c: FakeLLM(reply, model=c.model),
+    )
+    return TestClient(app)
+
+
+def test_remote_llm_calls_do_not_hold_the_run_lock(tmp_path, monkeypatch):
+    """A slow Gemini call must not block /search for everyone else."""
+    from ragscope.api.app import _RUN_LOCK
+
+    seen = []
+
+    def reply(prompt, system):
+        seen.append(_RUN_LOCK.locked())
+        return answer_reply(prompt, system)
+
+    c = _remote_app(tmp_path, monkeypatch, reply)
+    assert c.post("/ask", json={"query": "fusion", "rewrite": "rewrite"}).status_code == 200
+    assert seen == [False, False] and not _RUN_LOCK.locked()
+
+
+def test_llm_outage_is_a_503(tmp_path, monkeypatch):
+    def down(prompt, system):
+        raise LLMUnavailable("http://llm")
+
+    r = _remote_app(tmp_path, monkeypatch, down).post("/ask", json={"query": "fusion"})
+    assert r.status_code == 503 and "generation" in r.json()["detail"]["message"]
+
+
+@pytest.mark.parametrize("path", ["/search", "/ask"])
+def test_qdrant_outage_is_a_503(tmp_path, monkeypatch, path):
+    from qdrant_client.http.exceptions import ResponseHandlingException
+
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+
+    def down(self, vector, k):
+        raise ResponseHandlingException(ConnectionError("refused"))
+
+    monkeypatch.setattr(GateIndex, "search", down)
+    r = c.post(path, json={"query": "reciprocal rank fusion"})
+    assert r.status_code == 503 and "Qdrant" in r.json()["detail"]["message"]
+
+
+def test_gate_from_another_corpus_is_not_calibrated(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, gate_dataset="arxiv")
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()
+    assert body["gate"]["calibrated"] is False

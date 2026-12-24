@@ -7,9 +7,12 @@
 Cells take `yes` or `no`. The CSV holds no judge labels, generator or model names; the hidden
 `key.json` maps each opaque row id back to its item and holds the judge and NLI labels.
 
+Claims are drawn in two strata (`eval/sampling.py`): hard ones first, up to `n_label_hard`, then
+easy ones. Only the key says which is which.
+
 `import_labels` reports yes-rates for the question columns per question type (for traps and
-unindexed questions "no" on `answerable_from_gold` is the intended answer), and Cohen's kappa
-with a bootstrap CI for judge vs owner and NLI vs owner on the claims. Blank or unrecognised
+unindexed questions "no" on `answerable_from_gold` is the intended answer), and the weighted
+agreement of the judge and of the NLI model with the owner on the claims. Blank or unrecognised
 cells are skipped and counted.
 """
 
@@ -19,15 +22,14 @@ import json
 import random
 from pathlib import Path
 
-from ragscope.config import AnswerEvalConfig, load_config
+from ragscope.config import AnswerEvalConfig, PipelineConfig, load_config
 from ragscope.data.beir import dataset_name, load_dataset
 from ragscope.eval.answers import load_items
 from ragscope.eval.faithfulness import (
-    NLI_THRESHOLD,
     cited_source_text,
-    kappa_summary,
     load_judged_claims,
 )
+from ragscope.eval.sampling import NLI_THRESHOLD, draw, is_hard, weighted_agreement
 
 QUESTION_COLUMNS = ["sensible", "answerable_from_gold", "gold_correct"]
 CSV_COLUMNS = [
@@ -46,7 +48,9 @@ def export_labels(cfg: AnswerEvalConfig, out_dir: Path = Path("labels")) -> tupl
     """Write `labels.csv` and `key.json` to `out_dir`; return both paths."""
     pipe_cfg = load_config(cfg.pipeline_config)
     _, questions = load_items(cfg, "test")
-    claims = [c for c in load_judged_claims(cfg) if c["cited_doc_ids"]]
+    claims = [c for c in load_judged_claims(cfg) if c["cited_doc_ids"] and c["judge"] is not None]
+    other = _cross_check_verdicts(pipe_cfg)
+    hard = [is_hard(c, other.get((c["generator"], c["qid"], c["claim_index"]))) for c in claims]
     dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
 
     rng = random.Random(cfg.seed)
@@ -58,13 +62,15 @@ def export_labels(cfg: AnswerEvalConfig, out_dir: Path = Path("labels")) -> tupl
                 {"kind": "question", "qid": q["qid"], "type": q["type"]},
             )
         )
-    for c in rng.sample(claims, min(cfg.n_label_claims, len(claims))):
+    sample, population = draw(claims, hard, cfg.n_label_claims, cfg.n_label_hard, rng)
+    for stratum, c in sample:
         source = cited_source_text(dataset, c["cited_doc_ids"])
         entries.append(
             (
                 {"kind": "claim", "claim": c["text"], "source_text": source},
                 {
                     "kind": "claim",
+                    "stratum": stratum,
                     "generator": c["generator"],
                     "qid": c["qid"],
                     "claim_index": c["claim_index"],
@@ -86,8 +92,22 @@ def export_labels(cfg: AnswerEvalConfig, out_dir: Path = Path("labels")) -> tupl
             row_id = f"r{i:03d}"
             writer.writerow({"row_id": row_id, **fields})
             key[row_id] = entry
-    key_path.write_text(json.dumps({"seed": cfg.seed, "rows": key}, indent=1), encoding="utf-8")
+    saved = {"seed": cfg.seed, "claim_population": population, "rows": key}
+    key_path.write_text(json.dumps(saved, indent=1), encoding="utf-8")
     return csv_path, key_path
+
+
+def _cross_check_verdicts(pipe_cfg: PipelineConfig) -> dict[tuple[str, str, int], bool]:
+    """The cross-check labels when that run is done; {} before it."""
+    path = pipe_cfg.results_dir / dataset_name(pipe_cfg.dataset) / "cross_check.json"
+    if not path.is_file():
+        return {}
+    items = json.loads(path.read_text(encoding="utf-8"))["items"]
+    return {
+        (i["generator"], i["qid"], i["claim_index"]): i["cross_check"]
+        for i in items
+        if i["cross_check"] is not None
+    }
 
 
 def _yes_rate(values: list[bool]) -> dict:
@@ -101,7 +121,8 @@ def import_labels(cfg: AnswerEvalConfig, csv_path: Path, key_path: Path) -> Path
         raise FileNotFoundError(f"labels CSV not found: {csv_path}")
     if not key_path.is_file():
         raise FileNotFoundError(f"labels key not found: {key_path}")
-    key = json.loads(key_path.read_text(encoding="utf-8"))["rows"]
+    saved = json.loads(key_path.read_text(encoding="utf-8"))
+    key, population = saved["rows"], saved["claim_population"]
     with open(csv_path, encoding="utf-8-sig", newline="") as f:
         rows = list(csv.DictReader(f))
 
@@ -130,10 +151,9 @@ def import_labels(cfg: AnswerEvalConfig, csv_path: Path, key_path: Path) -> Path
         owner = parse(row["supported"])
         if owner is None:
             continue
-        if entry["judge"] is not None:
-            judge_pairs.append((entry["judge"], owner))
+        judge_pairs.append((entry["stratum"], entry["judge"], owner))
         if entry["nli"] is not None:
-            nli_pairs.append((entry["nli"] >= NLI_THRESHOLD, owner))
+            nli_pairs.append((entry["stratum"], entry["nli"] >= NLI_THRESHOLD, owner))
 
     result = {
         "questions_by_type": {
@@ -142,8 +162,8 @@ def import_labels(cfg: AnswerEvalConfig, csv_path: Path, key_path: Path) -> Path
         },
         "n_blank": counts["blank"],
         "n_unrecognised": counts["unrecognised"],
-        "judge_vs_owner": kappa_summary(judge_pairs, cfg.seed, ("judge", "owner")),
-        "nli_vs_owner": kappa_summary(nli_pairs, cfg.seed, ("nli", "owner")),
+        "judge_vs_owner": weighted_agreement(judge_pairs, population) if judge_pairs else None,
+        "nli_vs_owner": weighted_agreement(nli_pairs, population) if nli_pairs else None,
         "nli_threshold": NLI_THRESHOLD,
         "finished_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
     }

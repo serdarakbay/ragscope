@@ -27,8 +27,8 @@ _EXAMPLE = (
     "points of the baseline [2]. A later study reports the same effect on larger models [4]."
 )
 _CHECK = (
-    " Before you answer, compare every detail of the question (names, numbers, conditions) with the "
-    "sources. If a detail does not match them or is missing from them, do not answer a similar "
+    " Before you answer, compare every detail of the question (names, numbers, conditions) with "
+    "the sources. If a detail does not match them or is missing from them, do not answer a similar "
     f"question instead: reply exactly: {ABSTAIN_PHRASE}"
 )
 SYSTEMS = {

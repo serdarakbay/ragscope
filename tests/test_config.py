@@ -59,7 +59,16 @@ def test_arxiv_configs_load():
         p
         for p in (ROOT / "configs" / "arxiv").glob("*.yaml")
         if p.stem
-        not in ("base", "answer_eval", "agent", "calib_set", "confirm_set", "eval_frozen", "gate")
+        not in (
+            "base",
+            "answer_eval",
+            "agent",
+            "calib_set",
+            "confirm_set",
+            "train_set",
+            "eval_frozen",
+            "gate",
+        )
     )
     cfgs = {p.stem: load_config(p) for p in paths}
 

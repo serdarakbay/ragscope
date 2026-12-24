@@ -150,13 +150,12 @@ def build_answer_set_command(
     from ragscope.llm import make_client
     from ragscope.pipeline import Pipeline
 
-    if not source.is_file():
+    cfg = load_answer_eval_config(config)
+    if cfg.n_unindexed and not source.is_file():
         typer.echo(f"arXiv zip not found: {source}")
         raise typer.Exit(code=1)
-    cfg = load_answer_eval_config(config)
     pipe_cfg = load_config(cfg.pipeline_config)
     dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
-    pipeline = Pipeline(pipe_cfg, dataset)
     exclude_ids: frozenset[str] = frozenset()
     indexed_ids = set(dataset.docs)
     if cfg.separate_set:  # leave out the other sets' indexed papers and their unindexed ones
@@ -168,12 +167,15 @@ def build_answer_set_command(
         ]
         exclude_ids = frozenset(i["source_id"] for i in others)
         indexed_ids |= {i["source_id"] for i in others if i["type"] == "unindexed"}
-    unindexed = arxiv.sample_unindexed(
-        source, indexed_ids, cfg.n_unindexed, cfg.seed, cache_dir=pipe_cfg.cache_dir
-    )
     question_llm = make_client(load_llm_config(cfg.question_llm), pipe_cfg.cache_dir)
     judge_llm = make_client(load_llm_config(cfg.judge_llm), pipe_cfg.cache_dir)
-    screen = answer_set.make_screen(pipeline, pipe_cfg, dataset, judge_llm, cfg.screen_top)
+    unindexed, screen = [], lambda question: False
+    if cfg.n_unindexed:  # only these need the zip and a search
+        unindexed = arxiv.sample_unindexed(
+            source, indexed_ids, cfg.n_unindexed, cfg.seed, cache_dir=pipe_cfg.cache_dir
+        )
+        pipeline = Pipeline(pipe_cfg, dataset)
+        screen = answer_set.make_screen(pipeline, pipe_cfg, dataset, judge_llm, cfg.screen_top)
     items = answer_set.build_answer_set(cfg, dataset, unindexed, question_llm, screen, exclude_ids)
 
     prefix = f"{cfg.separate_set or 'answer'}_set"

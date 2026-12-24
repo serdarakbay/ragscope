@@ -61,6 +61,13 @@ def test_metadata_from_pipeline_meta(tmp_path):
     assert first["categories"] == ["cs.IR"] and first["url"] == "u/d07"
 
 
+def test_web_page_is_served_and_config_says_if_the_gate_is_on(client):
+    page = client.get("/")
+    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+    assert 'id="form"' in page.text
+    assert client.get("/config").json()["gate"] is False
+
+
 def test_k_limit(client):
     assert client.post("/search", json={"query": "x", "k": 101}).status_code == 422
 

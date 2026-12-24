@@ -61,6 +61,10 @@ local model and 0.95 for Gemini, so there is room to improve and a level to aim 
    question instead of refusing. Counted by an LLM judge (`scripts/judge_traps.py`), it falls for 8 of
    55 traps, the same as `m3-v1`. Open: the NLI support of cited sentences drops, so the claim judge has
    to check the added citations before any prompt becomes the default.
+   Rule, written before that check (`scripts/judge_prompts.py`, 200 of the same questions, both
+   prompts): `cite-check` replaces `m3-v1` if faithfulness rises (95% CI above 0) and the support of
+   cited claims does not fall by more than 0.03 (lower end of the 95% CI above -0.03). These questions
+   were used before, so the number itself is not reported as a test result.
 2. **Training data from the model itself.** Questions from papers no set uses (written by Gemma, as
    before, about 3,000: 70% answerable, 15% with the right paper left out, 15% trap). The local model
    answers each several times; an answer is kept only if every sentence has a valid citation, the

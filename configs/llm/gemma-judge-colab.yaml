@@ -1,0 +1,6 @@
+# Claim judge: google/gemma-4-31B-it, BF16, on vLLM on a Colab G4 (scripts/colab/gemma_serve.py),
+# reached through an SSH tunnel on port 8002. Same model as the API judge, without its 503 queue.
+backend: vllm
+model: gemma-4-31b-it-bf16
+base_url: http://localhost:8002/v1
+timeout: 300

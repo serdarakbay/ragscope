@@ -146,6 +146,7 @@ class AnswerEvalConfig(BaseModel):
     llm_workers: int = 4  # concurrent question / screening calls in build-answer-set
     n_label_questions: int = 50
     n_label_claims: int = 150
+    n_label_hard: int = 25  # of them, at most this many from the hard stratum (eval/sampling.py)
     cross_check_n: int = 100
     nli_model: str | None = None  # None: judge-answers skips the NLI check
     seed: int = 42

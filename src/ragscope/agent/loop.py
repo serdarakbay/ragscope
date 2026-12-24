@@ -50,6 +50,8 @@ def load_agent_config(path: str | Path) -> AgentConfig:
 @dataclass(frozen=True)
 class AgentResult:
     context: list[str]  # the best papers over all searches, best first
+    pool: list[str]  # every paper found
+    best_score: float  # cross-encoder score of the best one for the question
     steps: list[dict]  # tool, arguments, reply, new papers, tokens, seconds
     stop: str  # finish, call_limit, bad_calls, no_tool_call
     searches: int
@@ -169,6 +171,8 @@ def run_agent(
     steps = final["steps"]
     return AgentResult(
         context=first_ids[: cfg.k_context] if gave_up else box.best(cfg.k_context),
+        pool=list(box.pool),
+        best_score=max(box.pool.values()),
         steps=steps,
         stop=final["stop"],
         searches=box.searches,

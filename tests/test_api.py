@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 from ragscope.api.app import create_app
 from ragscope.config import LLMConfig, PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.dataset import load_beir_dir
+from ragscope.generate.answer import ABSTAIN_PHRASE
 from ragscope.llm import FakeLLM, LLMUnavailable
 from ragscope.pipeline import Pipeline
 from ragscope.rerank.cross_encoder import merge_reranked
@@ -681,3 +682,68 @@ def test_health_is_503_when_qdrant_is_down(tmp_path, monkeypatch):
 def test_measurements_are_served(client):
     body = client.get("/measurements").json()
     assert set(body["datasets"]) == {"scifact", "nfcorpus", "fiqa"} and body["runs"]
+
+
+class AgentLLM(FakeLLM):
+    """Abstains unless the fusion paper is among the sources; its agent searches for it."""
+
+    def __init__(self, model):
+        super().__init__(
+            lambda p, s: "RRF merges lists [1]." if "[1] Reciprocal" in p else ABSTAIN_PHRASE, model
+        )
+
+    def chat(self, messages, tools):
+        from ragscope.llm.base import ChatResult, ToolCall
+
+        done = len(messages) > 2
+        args = "{}" if done else '{"query": "reciprocal rank fusion", "mode": "bm25"}'
+        return ChatResult("", [ToolCall("c", "finish" if done else "search", args)], 1, 1, 0.5)
+
+
+def _agent_app(tmp_path, monkeypatch, generator=OLLAMA, scorer=True):
+    monkeypatch.setattr("ragscope.api.app._usable", lambda cfg: True)
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
+
+    def score(text, doc_ids):
+        return [float(d == "d07") for d in doc_ids]
+
+    app = create_app(
+        Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny")),
+        cfg,
+        llm_configs={"g": generator},
+        client_factory=lambda c: AgentLLM(c.model),
+        gate_scorer=score if scorer else None,
+    )
+    return TestClient(app)
+
+
+def test_ask_agent_searches_again_after_an_abstention(tmp_path, monkeypatch):
+    c = _agent_app(tmp_path, monkeypatch)
+    ask = {"query": "cooking pasta quickly", "k_context": 2}
+    plain = c.post("/ask", json=ask).json()
+    assert plain["abstained"] is True and "agent" not in plain
+    body = c.post("/ask", json=ask | {"agent": True}).json()
+    assert body["abstained"] is False and body["citations"][0]["doc_id"] == "d07"
+    assert body["results"][0]["doc_id"] == "d07" and body["results"][0]["rank"] == 1
+    assert body["agent"]["stop"] == "finish" and body["agent"]["searches"] == 1
+    assert [s["tool"] for s in body["agent"]["steps"]] == ["search", "finish"]
+    t = body["timings_ms"]
+    assert t["agent"] == 1000.0
+    stages = sum(v for s, v in t.items() if s != "total")
+    assert t["total"] == pytest.approx(stages, abs=0.01)
+
+
+def test_ask_agent_is_not_used_when_the_model_answers(tmp_path, monkeypatch):
+    c = _agent_app(tmp_path, monkeypatch)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "agent": True}).json()
+    assert body["abstained"] is False and body["agent"] == {"used": False}
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [({"generator": GEMINI_ONLY}, "local generator"), ({"scorer": False}, "cross-encoder")],
+)
+def test_ask_agent_that_cannot_run_is_a_422(tmp_path, monkeypatch, kwargs, message):
+    c = _agent_app(tmp_path, monkeypatch, **kwargs)
+    r = c.post("/ask", json={"query": "cooking pasta quickly", "agent": True})
+    assert r.status_code == 422 and message in r.json()["detail"]["message"]

@@ -23,6 +23,9 @@ GeneratorConfigOption = typer.Option(
     DEFAULT_GENERATOR_CONFIGS, help="LLM YAML config for /ask; repeat for several."
 )
 LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
+AgentConfigOption = typer.Option(
+    Path("configs/arxiv/agent.yaml"), help="Limits of the /ask agent; defaults without the file."
+)
 GateConfigOption = typer.Option(
     Path("configs/arxiv/gate.yaml"), help="Gate config for /ask; skipped when the file is absent."
 )
@@ -517,6 +520,7 @@ def serve(
     llm_config: Path = ServeLLMConfigOption,
     generator_config: list[Path] = GeneratorConfigOption,
     gate_config: Path = GateConfigOption,
+    agent_config: Path = AgentConfigOption,
     all_models: bool = typer.Option(
         True, help="Preload every known dense model and reranker, or only the config's own."
     ),
@@ -526,11 +530,13 @@ def serve(
 
     import uvicorn
 
+    from ragscope.agent import load_agent_config
     from ragscope.api.app import create_app
     from ragscope.config import load_llm_config
     from ragscope.data.beir import load_dataset
+    from ragscope.gate.gate import GateConfig, load_gate_config
     from ragscope.pipeline import Pipeline
-    from ragscope.service import SCORER_SIGNALS
+    from ragscope.rerank.cross_encoder import CrossEncoderReranker
 
     cfg = load_config(config)
     dataset = load_dataset(cfg.dataset, cfg.split)
@@ -546,24 +552,21 @@ def serve(
         llm = _load_llm_config_or_none(path, load_llm_config)
         if llm is not None:
             generators[f"{llm.backend}:{llm.model}"] = llm
-    gate, gate_scorer = None, None
+    gate = None
     if gate_config.is_file():
-        from ragscope.gate.gate import load_gate_config
-        from ragscope.rerank.cross_encoder import CrossEncoderReranker
-
         gate = load_gate_config(gate_config)
-        if gate.signal in SCORER_SIGNALS:  # margin and agreement need no cross-encoder
-
-            @cache  # the gate is opt-in: load its model on the first request that asks for it
-            def gate_reranker() -> CrossEncoderReranker:
-                loaded = pipeline.rerankers.get(gate.rerank_model)
-                return loaded or CrossEncoderReranker(gate.rerank_model)
-
-            def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
-                return gate_reranker().score(question, doc_ids, pipeline.docs)
-
     else:
         typer.echo(f"Gate config {gate_config} not found; /ask runs without the gate")
+    scorer_model = gate.rerank_model if gate else GateConfig.model_fields["rerank_model"].default
+
+    @cache  # the gate and the agent are opt-in: load the model on the first request for either
+    def scorer() -> CrossEncoderReranker:
+        return pipeline.rerankers.get(scorer_model) or CrossEncoderReranker(scorer_model)
+
+    def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
+        return scorer().score(question, doc_ids, pipeline.docs)
+
+    agent = load_agent_config(agent_config) if agent_config.is_file() else None
     app = create_app(
         pipeline,
         cfg,
@@ -571,5 +574,6 @@ def serve(
         rewrite_config=rewrite_config,
         gate_config=gate,
         gate_scorer=gate_scorer,
+        agent_config=agent,
     )
     uvicorn.run(app, host=host, port=port)

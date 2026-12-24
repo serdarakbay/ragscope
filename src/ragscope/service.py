@@ -52,7 +52,7 @@ def cut_authors(authors: str | None) -> str | None:
 
 
 class SearchService:
-    """`gate_scorer(question, doc_ids)` returns the cross-encoder score of each context doc."""
+    """`gate_scorer(question, doc_ids)` returns the cross-encoder score of each doc."""
 
     def __init__(
         self,
@@ -106,13 +106,18 @@ class SearchService:
         except (ResponseHandlingException, UnexpectedResponse) as exc:
             raise Unavailable(f"Qdrant does not answer: {exc}") from exc
 
-    def document(self, rank: int, doc_id: str, score: float) -> dict:
+    def score(self, text: str, doc_ids: list[str]) -> list[float]:
+        """Cross-encoder score of each paper for `text`."""
+        with RUN_LOCK:
+            return self.gate_scorer(text, doc_ids)
+
+    def document(self, rank: int, doc_id: str, score: float | None) -> dict:
         """What a person or a model needs to know about one ranked paper."""
         doc, meta = self.pipeline.docs[doc_id], self.pipeline.meta.get(doc_id, {})
         return {
             "rank": rank,
             "doc_id": doc_id,
-            "score": float(score),
+            "score": None if score is None else float(score),  # None: the agent found it
             "title": doc.title,
             "abstract": doc.text,
             "authors": cut_authors(meta.get("authors")),

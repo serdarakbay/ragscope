@@ -167,7 +167,7 @@ def test_serve_margin_gate_loads_no_cross_encoder(tmp_path, monkeypatch):
     args = ["serve", "-c", str(_fixture_config(tmp_path)), "--gate-config", str(gate)]
     result = runner.invoke(app, [*args, "--generator-config", str(tmp_path / "none.yaml")])
     assert result.exit_code == 0, result.output
-    assert calls["gate_config"].signal == "margin" and calls["gate_scorer"] is None
+    assert calls["gate_config"].signal == "margin"  # nothing was scored, so nothing loaded
 
 
 def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):

@@ -10,6 +10,8 @@ query first with the server's rewrite LLM. GET / is the web page. The searching 
 With `gate: true`, /ask first scores the retrieval evidence and abstains without calling the LLM
 when it is below the gate's threshold.
 The gate is off by default: as calibrated it refuses most answerable questions (DECISIONS, M4).
+With `agent: true`, a model that abstains gets to search again (ragscope.agent) and answers from the
+papers it found; the steps are in `agent`. This needs a local generator, for the tool calls.
 With rewrite multi_query the signals come from one extra run of the original query (the
 BM25 and dense stages are not traced per rewritten text).
 A 422 `detail` is FastAPI's validation list for a malformed body, and `{"message", "options"}`
@@ -33,6 +35,7 @@ from pydantic import (
     field_validator,
 )
 
+from ragscope.agent import AgentConfig, AgentResult, run_agent
 from ragscope.config import (
     LLMConfig,
     PipelineConfig,
@@ -41,7 +44,7 @@ from ragscope.config import (
 )
 from ragscope.gate.gate import GateConfig
 from ragscope.gate.signals import K_AGREE
-from ragscope.generate.answer import ABSTAIN_PHRASE, answer_question
+from ragscope.generate.answer import ABSTAIN_PHRASE, Answer, answer_question
 from ragscope.llm import (
     BudgetExceeded,
     LLMBadResponse,
@@ -93,6 +96,7 @@ class AskRequest(SearchRequest):
     generator: str | None = None  # a name from /config options; None takes the first available
     k_context: int = Field(5, ge=1, le=10)
     gate: bool | None = None  # off unless true
+    agent: bool | None = None  # off unless true: search again when the model abstains
 
 
 def _given(**values) -> dict:
@@ -149,11 +153,12 @@ def create_app(
     client_factory: Callable[[LLMConfig], LLMClient] | None = None,
     gate_config: GateConfig | None = None,
     gate_scorer: Callable[[str, list[str]], list[float]] | None = None,
+    agent_config: AgentConfig | None = None,
 ) -> FastAPI:
     """`llm_configs` maps generator names ("<backend>:<model>") to configs; `rewrite_config` is
     the LLM used for query rewriting. Clients are built on first use and kept.
     `gate_config` lets /ask requests turn the evidence gate on; `gate_scorer(question, doc_ids)`
-    returns the cross-encoder score of each context doc."""
+    returns the cross-encoder score of each context doc; the agent uses it too."""
     app = FastAPI(title="ragscope")
     service = SearchService(pipeline, defaults, gate_config, gate_scorer)
     llm_configs = llm_configs or {}
@@ -263,6 +268,31 @@ def create_app(
             "settings": _settings(retrieval, rerank, k, req.rewrite),
         }
 
+    def generate(name: str, question: str, sources: list[dict]) -> Answer:
+        context = [
+            {"doc_id": s["doc_id"], "title": s["title"], "text": s["abstract"]} for s in sources
+        ]
+        with llm_errors(f"generation with {name!r}", llm_configs[name]):
+            return answer_question(client_for(name, llm_configs[name]), question, context)
+
+    def search_again(name: str, question: str, first_ids: list[str], k_context: int) -> AgentResult:
+        cfg = llm_configs[name]
+        if cfg.backend == "gemini":
+            raise BadRequest("the agent needs a local generator (vLLM or Ollama) for tool calls")
+        settings = (agent_config or AgentConfig()).model_copy(update={"k_context": k_context})
+        try:
+            return run_agent(
+                service,
+                service.score,
+                client_for(name, cfg),
+                question,
+                first_ids,
+                settings,
+                llm_lock=lambda: _llm_lock(cfg),
+            )
+        except LLM_DOWN as exc:
+            raise Unavailable(f"agent with {name!r} failed: {exc}") from exc
+
     @app.post("/ask")
     def ask(req: AskRequest) -> dict:
         if req.gate:
@@ -271,6 +301,8 @@ def create_app(
             req.generator not in llm_configs or not _usable(llm_configs[req.generator])
         ):
             raise BadRequest(f"generator {req.generator!r} is not available")
+        if req.agent and gate_scorer is None:
+            raise BadRequest("agent requested but the server has no cross-encoder")
         res, retrieval, rerank, k = run_search(
             req, min_k=req.k_context, min_trace=K_AGREE if req.gate else 0
         )
@@ -310,11 +342,27 @@ def create_app(
                 "settings": settings | {"generator": None},
             }
         name = req.generator or default_generator()  # a gate abstention never needs one
-        context = [
-            {"doc_id": s["doc_id"], "title": s["title"], "text": s["abstract"]} for s in sources
-        ]
-        with llm_errors(f"generation with {name!r}", llm_configs[name]):
-            answer = answer_question(client_for(name, llm_configs[name]), req.query, context)
+        answer = generate(name, req.query, sources)
+        timings["generation"] = round(answer.seconds * 1000, 3)
+        if req.agent:
+            base["agent"] = {"used": answer.abstained}
+        if req.agent and answer.abstained:
+            found = search_again(name, req.query, list(res.ranking), req.k_context)
+            base["agent"] |= {
+                "stop": found.stop,
+                "searches": found.searches,
+                "bad_calls": found.bad_calls,
+                "steps": found.steps,
+            }
+            timings["agent"] = round(found.seconds * 1000, 3)
+            if found.context != [s["doc_id"] for s in sources]:
+                sources = [
+                    service.document(n, d, res.ranking.get(d))
+                    for n, d in enumerate(found.context, 1)
+                ]
+                answer = generate(name, req.query, sources)
+                base["results"] = sources
+                timings["generation"] += round(answer.seconds * 1000, 3)
         by_id = {s["doc_id"]: (n, s) for n, s in enumerate(sources, start=1)}
         citations = [
             {
@@ -325,8 +373,8 @@ def create_app(
             }
             for d in answer.cited_doc_ids
         ]
-        timings["generation"] = round(answer.seconds * 1000, 3)
-        timings["total"] = round(timings["total"] + timings["generation"], 3)
+        extra = timings["generation"] + timings.get("agent", 0.0)
+        timings["total"] = round(timings["total"] + extra, 3)
         return {
             "answer": answer.text,
             "citations": citations,

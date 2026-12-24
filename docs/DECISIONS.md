@@ -195,6 +195,13 @@ A short log of non-obvious choices and why. Newest last.
   generator at vLLM (`qwen3.5-4b-awq`), the backend of the measured runs. The local dev and test
   answers were generated with the laptop in silent mode, so their generation latency is higher
   than normal; the serving benchmark is the speed reference.
+- **Leakage threshold applied: `max_jaccard` = 0.1799 (2026-12-19).** The rule above on the 50 dev
+  items gives 0.1799; it drops 3 of the 250 test items (1 trap, 2 unindexed), no answerable one.
+- **Test answers, local vs Gemini (2026-12-21, 247 questions, the same 5 sources for both).** From
+  `docs/RESULTS.md`: citation recall is the same (0.815), and so is abstention on answerable
+  (0.145) and trap (0.875) questions. The local 4B model cites less precisely (0.850 vs 0.940) and
+  abstains less often on unindexed questions (0.80 vs 1.00). No confidence interval is given here;
+  the paired CIs come with the faithfulness table.
 - **Flagged unindexed questions are reported apart** (user choice, 2026-12-17). Screening marks an
   unindexed question `flagged` when the judge says one of the top-3 indexed hits answers it. For
   those, abstaining is not clearly right, so their abstention rate is `unindexed_flagged`, not

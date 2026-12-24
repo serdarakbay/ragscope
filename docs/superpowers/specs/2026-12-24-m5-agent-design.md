@@ -1,6 +1,7 @@
 # M5 — Agent mode: design (draft)
 
-Status: **draft, waiting for the owner's decisions** (section "Open decisions"). No code before that.
+Status: **revised after a design review (2026-12-24); the owner asked for the review's changes.** No
+code yet.
 Brief: `RAGSCOPE_PROMPT.md` §2 (agent mode), §4 (LangGraph row), §6 (`agent: bool`), §7.5.
 
 ## Intent
@@ -13,8 +14,13 @@ worth the extra calls and seconds?**
 What we already know sets the expectations:
 - On the M3 test split the gold paper is in the top 5 for 164 of 200 answerable questions (hit rate
   0.82). The agent can win at most the other 36.
-- Blind query rewriting did not help on BEIR (M3). The agent differs in one way: it rewrites only
-  after seeing weak results. That may not be enough, and a negative result is a valid result.
+- Of the 36 missed papers, BM25 alone ranks 26 in its top 5 (checked on 2026-12-24 with the test
+  questions, so exploratory). Many misses are a fusion problem, not a wording problem. The fusion
+  weight is therefore re-checked on arXiv first; the agent is measured on whatever is left.
+- The local model refused 29 of those 36 questions, and 0 of the 164 whose paper was found. Its own refusal is a good signal that
+  another search is worth trying.
+- Blind query rewriting did not help on BEIR (M3). The agent rewrites only after seeing weak
+  results. That may not be enough, and a negative result is a valid result.
 
 ## Goals
 
@@ -43,43 +49,61 @@ Chat memory, several agents, web search, streaming, tools that write anything.
 ## Design (approach A)
 
 ```
-question -> agent (LLM + tools) -> tools -> agent -> ... -> answer (the M3 prompt) or abstain
+question -> single pass -> answered? yes -> done
+                            no  -> agent (LLM + tools) <-> tools -> answer (the M3 prompt) or abstain
 ```
 
-- **Tools:** `search(query, mode)` returns titles and short abstracts; `rerank(query)` reorders the
-  papers found so far; `check_evidence()` returns the evidence score of the current best 5;
-  `finish()` ends the search.
+- **Start:** the agent runs only when the single pass abstains. Answers already given stay as they
+  are, and only about a quarter of the questions pay for the loop.
+
+- **Tools:** `search(query, mode)` returns titles and about 300 characters of each abstract (three
+  full searches would come close to the 8192-token context); `rerank(query)` reorders the papers
+  found so far; `check_evidence()`; `finish()` ends the search.
+- **`check_evidence`** returns the best cross-encoder score against the original question, a
+  weak / medium / strong band fixed on calibration data, and whether the last search added new
+  papers. The M4 logistic score is not used: it needs the BM25 and dense lists of one search and is
+  undefined for a pool of several. The band informs the model and blocks nothing.
 - **Limits, enforced in code:** at most 3 searches and 6 tool calls. At the limit the agent goes to
   the answer step with what it has. LangGraph's `recursion_limit` stays as a second safety net.
 - **Final context:** the best 5 papers over all searches, by one cross-encoder score against the
   original question. The answer step is `answer_question` with the frozen `m3-v1` prompt.
-- **Bad tool calls** (unknown tool, broken arguments): returned to the model once as an error, then
-  the run falls back to the single-pass result. Counted as fallbacks and reported.
-- **LLM client:** the clients get one new method that sends messages with tool definitions. LangGraph
-  nodes are plain functions, so no LangChain chat model is used. Calls go through the disk cache.
+- **Tool calls are forced and checked:** `tool_choice: required` (`finish` makes that possible). An
+  unknown tool or broken arguments go back to the model once with an error that says what was wrong;
+  after that the run keeps the single-pass result. A repeated query or a search that adds nothing is
+  reported to the model as such. All of these are counted.
+- **LLM client:** one new method sends messages with tool definitions; its cache key covers messages,
+  tools and tool choice and leaves the existing keys unchanged. LangGraph nodes are plain functions,
+  so no LangChain chat model is used.
+- **Shared code first:** search, rerank and evidence live today inside `create_app` closures that
+  raise HTTP errors. They move to a plain `service.py` used by the API, the agent and the evaluation;
+  the API keeps the lock and the status codes. This is its own change, before the agent.
+- **Trace per step:** tool, arguments, new papers, tokens, milliseconds, stop reason. The web page
+  shows it.
 - **New dependency:** `langgraph` (1.3.6 today; it brings `langchain-core`). To check at build time:
   the vLLM flags that turn on tool calls for Qwen3.5, and that they do not change M3 outputs.
 
 ## Evaluation (to be fixed before the test run)
 
-- Prompts and limits are tuned on the 50 dev questions only, then frozen.
-- **Control:** single pass with the same cross-encoder choosing the final 5. Without it, a gain could
-  come from the reranker and not from the agent. The M3 single pass is reported as well.
-- **Primary:** citation recall on the 200 answerable questions, agent minus control, paired bootstrap
-  95% CI and randomization test.
-- **Secondary:** hit rate; abstention on unindexed and trap questions (more searching may tempt the
-  model to answer them); faithfulness; searches and tool calls per question; fallbacks; latency
+- **Questions:** a new test set, written the same way from papers no other set uses. The M3 test
+  split has been used for several comparisons and its misses have now been read. Tuning uses the 50
+  dev questions and the 100 answerable calibration questions (the dev slice alone has only 3 misses),
+  then everything is frozen.
+- **Three systems:** (a) the single pass; (b) **the same search budget without an LLM:** when the
+  single pass abstains, BM25, dense and hybrid searches of the original question are pooled and the
+  same cross-encoder picks the final 5; (c) the agent.
+- **Primary:** citation recall on the answerable questions, c minus b, paired bootstrap 95% CI and
+  randomization test. A gain over (a) alone could come from the larger pool, not from the agent.
+- **Guardrail, reported next to the primary:** abstention on unindexed and trap questions.
+- **Power:** if (b) already recovers most misses, few are left for the agent and the test may not be
+  able to show a difference. Wins, losses and the recovery rate on what (b) missed are reported.
+- **Secondary:** hit rate; faithfulness; searches and tool calls per question; fallbacks; latency
   p50/p95.
-- The M3 test split has been used for several comparisons already. The report says so.
+- A failure table: paper never found, found but not in the final 5, in the final 5 but not cited.
 
-## Open decisions
+## Decisions (recommended, taken with the review)
 
-1. **Which model drives the agent?** The local 4B model (recommended: free, matches the project's
-   claim, shows whether a small model can do it), Gemini Flash Lite, or both.
-2. **In-process tools or MCP?** The brief's addition says the agent calls ragscope through the MCP
-   server. Recommended: the same Python functions behind both, called in-process for the evaluation,
-   because the MCP server has no evidence check and a second process adds latency that is not the
-   agent's.
-3. **What decides "weak evidence"?** The frozen gate refuses 92.5% of answerable questions, so it
-   cannot be the stop rule. Recommended: `check_evidence` shows the score to the model and the model
-   decides; nothing is blocked by the threshold.
+1. **The local 4B model drives the agent.** Free, and it shows whether a small model can do it. Gemini
+   Flash Lite as a second arm only if the local result is unclear, with the cost shown first.
+2. **In-process tools for the evaluation.** The MCP server uses the same functions; one test checks
+   that both give the same result.
+3. **The model's own refusal starts the loop,** `check_evidence` advises, code limits stop it.

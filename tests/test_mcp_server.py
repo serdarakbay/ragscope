@@ -16,7 +16,7 @@ from ragscope.api import app as api
 from ragscope.config import LLMConfig, PipelineConfig
 from ragscope.data.dataset import load_beir_dir
 from ragscope.generate.answer import ABSTAIN_PHRASE
-from ragscope.llm import FakeLLM
+from ragscope.llm import FakeLLM, LLMUnavailable
 from ragscope.mcp_server import build_server
 from ragscope.pipeline import Pipeline
 
@@ -32,6 +32,8 @@ def _free_port() -> int:
 @pytest.fixture(scope="module")
 def api_url(tmp_path_factory):
     def reply(prompt: str, system: str | None = None) -> str:
+        if "llm down" in prompt:
+            raise LLMUnavailable("http://llm")
         return ABSTAIN_PHRASE if "unanswerable" in prompt else "Fusion merges rankings [1]."
 
     mp = pytest.MonkeyPatch()
@@ -99,6 +101,11 @@ def test_ask_reports_abstention(api_url):
 def test_api_rejection_reaches_the_model(api_url):
     r = _call(build_server(api_url), "search_papers", {"query": "   "})
     assert r.is_error and "422" in r.content[0].text
+
+
+def test_outage_behind_the_api_is_not_called_a_rejection(api_url):
+    r = _call(build_server(api_url), "ask_papers", {"question": "llm down for rank fusion?"})
+    assert r.is_error and "right now" in r.content[0].text and "rejected" not in r.content[0].text
 
 
 def test_api_down_is_a_clear_tool_error():

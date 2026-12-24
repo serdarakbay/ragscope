@@ -1,9 +1,9 @@
 """Two-stratum sampling of judged claims, and agreement estimates that undo the over-sampling.
 
 Nearly every claim is judged "supported", so a plain random sample holds almost none of the cases
-that show whether the judge is right. `hard` claims (the judge said no, or another check disagrees
-with it) are sampled first; `easy` claims fill the rest at random. Estimates weight each claim by
-(claims in its stratum) / (sampled claims in its stratum).
+that show whether the judge is right. `hard` claims (the judge said no, or the NLI model
+disagrees with it) are sampled first; `easy` claims fill the rest at random. Estimates weight each
+claim by (claims in its stratum) / (sampled claims in its stratum).
 """
 
 import random
@@ -14,11 +14,9 @@ STRATA = ("hard", "easy")
 NLI_THRESHOLD = 0.5  # entailment probability that counts as "entailed"
 
 
-def is_hard(claim: dict, other_verdict: bool | None = None) -> bool:
-    """`other_verdict` is a second judge's label for the claim, when there is one."""
+def is_hard(claim: dict) -> bool:
     nli_no = claim["nli"] is not None and claim["nli"] < NLI_THRESHOLD
-    differs = other_verdict is not None and other_verdict != claim["judge"]
-    return claim["judge"] is False or nli_no or differs
+    return claim["judge"] is False or nli_no
 
 
 def draw(

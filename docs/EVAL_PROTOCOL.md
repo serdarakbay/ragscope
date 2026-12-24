@@ -171,3 +171,26 @@ Claim rows:
   cross-check kappa (Gemma judge vs Gemini 3.8 Flash).
 
 Results: **TBD** (`results/arxiv/labels.json`).
+
+## 5. Evidence gate (`ragscope calibrate-gate` / `eval-gate`)
+
+The gate scores the retrieved evidence before generation and abstains without an LLM call when the
+score is below a fixed threshold.
+
+1. **Calibration set.** 200 questions (100 answerable, 60 unindexed, 40 trap) with no paper shared
+   with the M3 set. Flagged unindexed questions are left out of the fit.
+2. **Candidates.** Top reranker score over the 5 sources, top1−top2 margin, dense/BM25 top-10
+   overlap, and a logistic regression over the three. The lowest AURC wins; the logistic AURC is
+   5-fold cross-validated.
+3. **Threshold.** The widest coverage with calibration risk at most 0.10; if there is none, the
+   lowest-risk point, and the report says so.
+4. **Freeze.** Signal, weights, threshold and the calibration set's hash are committed in
+   `configs/arxiv/gate.yaml` before the test split is run.
+5. **Test.** Model only, gate only and gate then model are compared on the M3 test split, with
+   paired bootstrap CIs against model only. Flagged questions are reported apart.
+
+## 6. Run-to-run variance (`ragscope variance`)
+
+The same questions are answered 3 times per setting at temperature 0. Each repeat has its own
+cache key, so repeats are real generations. Reported: the share of questions whose answer text,
+abstain decision or cited set is not the same in all runs.

@@ -262,3 +262,40 @@ A short log of non-obvious choices and why. Newest last.
   they ran while unit tests for M4 ran in another checkout, so their stage latencies may be
   slightly high. Retrieval metrics are unaffected. Under multi_query each nfcorpus run has one query that fell back to the
   original query (variants not parseable); the other modes and datasets have no fallback.
+
+## M4 — Evidence gate and run-to-run variance (2026-12-21)
+
+- **Calibration set: 200 new questions, never used in M3.** 100 answerable, 60 unindexed and 40
+  trap, built with the M3 prompts and `max_jaccard`, from papers the M3 set does not use. The 18
+  unindexed questions that screening flagged are left out of the fit, as are the items the leakage
+  and fallback rules drop, so 180 remain (100 / 41 / 39).
+- **Risk is retrieval-level.** Answering is an error when the gold paper is not among the 5 sources
+  (answerable), or when the question should not be answered at all (unindexed, trap). Coverage is
+  the share of questions answered; risk is the share of errors among them.
+- **Signal chosen by AURC on the calibration set: logistic regression** over the top reranker
+  score, the top1−top2 margin and the dense/BM25 top-10 overlap. AURC (lower is better): logistic
+  0.345 (5-fold cross-validated), reranker 0.360, margin 0.366, agreement 0.372 (in-sample). The
+  gaps are small. The reranker only scores the 5 sources; it never reorders them. The regression
+  is fitted with `scipy.optimize`, so there is no new dependency.
+- **The 10% target risk was not reached.** The rule is the widest coverage with calibration risk
+  at most 0.10. The logistic signal has no such threshold, so by the rule written beforehand the
+  gate uses its lowest-risk point: threshold 0.556, coverage 0.10, risk 0.111. Signal and threshold
+  were frozen in `configs/arxiv/gate.yaml` before the test split was run.
+- **Result: the gate as calibrated is not useful.** Test split, 241 questions (6 flagged apart):
+
+  | System | Coverage | Risk | False abstention |
+  |---|---|---|---|
+  | local model alone | 0.739 | 0.079 | 0.145 |
+  | Gemini alone | 0.718 | 0.052 | 0.145 |
+  | gate, then either model | 0.062 | 0.000 (15 answers) | 0.925 |
+
+  Both models already stay under 10% risk with their own "Not enough evidence" reply. The gate
+  removes the remaining errors only by refusing 92.5% of the answerable questions.
+- **Likely cause, not tested:** 44% of the calibration questions are unanswerable (80 of 180)
+  against 17% of the test questions (41 of 241), so the threshold is far too strict for the test
+  mix. Traps add to it: their source paper is in the index, so retrieval looks confident on them.
+  The gate was not retuned after the test run. Reweighting the calibration set to the test mix
+  would be exploratory and would have to be labelled so.
+- **Variance at concurrency 8 (local model, 3 runs, temperature 0, 247 questions):** the answer
+  text differs between runs on 35.2% of the questions, the cited set on 4.9%, the abstain decision
+  on 0.8%. Wording is not reproducible; the decision to answer nearly is.

@@ -57,9 +57,12 @@ def _metrics(rows: list[dict]) -> dict:
 
 
 def load_items(
-    cfg: AnswerEvalConfig, split: str, filename: str = "answer_set.jsonl"
+    cfg: AnswerEvalConfig, split: str, filename: str | None = None
 ) -> tuple[list[dict], list[dict]]:
-    """Items of `split` in `filename`, and the ones the runner uses (parsed, under max_jaccard)."""
+    """Items of `split`, and the ones the runner uses (parsed, under max_jaccard). The M3 set holds
+    dev and test; any other split is a separate set with its own file."""
+    if filename is None:
+        filename = "answer_set.jsonl" if split in ("dev", "test") else f"{split}_set.jsonl"
     items = [
         json.loads(line)
         for line in (arxiv.ARXIV_DIR / filename).read_text("utf-8").splitlines()

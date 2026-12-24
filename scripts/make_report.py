@@ -522,8 +522,8 @@ def answers_section(root: Path = RESULTS) -> list[str]:
             "Generation latency is the time stored when each answer was generated; a cache hit "
             "returns it unchanged. The local model's includes about 2 s of connection delay per "
             "call (docs/DECISIONS.md, serving benchmark corrected). Unindexed questions "
-            "that screening flagged (an indexed paper may answer them) are kept apart: abstaining is not clearly right "
-            "there.",
+            "that screening flagged (an indexed paper may answer them) are kept apart: "
+            "abstaining is not clearly right there.",
             "",
         ]
 

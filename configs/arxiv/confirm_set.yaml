@@ -1,0 +1,19 @@
+# Confirmation set: new questions for the choices made on other questions (docs/EVAL_PROTOCOL.md,
+# section 7). Disjoint from the M3 set and the calibration set; the M3 set's mix of types.
+pipeline_config: configs/arxiv/serve.yaml
+question_llm: configs/llm/gemma-judge.yaml
+judge_llm: configs/llm/gemma-judge.yaml
+generators:
+  local: configs/llm/vllm.yaml
+  gemini: configs/llm/gemini-flash-lite.yaml
+cross_check_llm: configs/llm/gemini-cross-check.yaml
+separate_set: confirm
+disjoint_from: [answer, calib]
+n_answerable: 240
+n_unindexed: 40
+n_traps: 20
+n_dev: 0
+seed: 20261224
+llm_workers: 12
+# Same value as answer_eval.yaml (M3 Tukey fence over the dev slice).
+max_jaccard: 0.1799

@@ -6,7 +6,7 @@ generators:
   local: configs/llm/vllm.yaml
   gemini: configs/llm/gemini-flash-lite.yaml
 cross_check_llm: configs/llm/gemini-cross-check.yaml
-calib: true
+separate_set: calib
 n_answerable: 100
 n_unindexed: 60
 n_traps: 40

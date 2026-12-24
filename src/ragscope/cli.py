@@ -158,14 +158,15 @@ def build_answer_set_command(
     pipeline = Pipeline(pipe_cfg, dataset)
     exclude_ids: frozenset[str] = frozenset()
     indexed_ids = set(dataset.docs)
-    if cfg.calib:  # disjoint from the M3 set: its indexed papers and its unindexed ones
-        m3_items = [
+    if cfg.separate_set:  # leave out the other sets' indexed papers and their unindexed ones
+        others = [
             json.loads(line)
-            for line in (arxiv.ARXIV_DIR / "answer_set.jsonl").read_text("utf-8").splitlines()
+            for name in cfg.disjoint_from
+            for line in (arxiv.ARXIV_DIR / f"{name}_set.jsonl").read_text("utf-8").splitlines()
             if line.strip()
         ]
-        exclude_ids = frozenset(i["source_id"] for i in m3_items)
-        indexed_ids |= {i["source_id"] for i in m3_items if i["type"] == "unindexed"}
+        exclude_ids = frozenset(i["source_id"] for i in others)
+        indexed_ids |= {i["source_id"] for i in others if i["type"] == "unindexed"}
     unindexed = arxiv.sample_unindexed(
         source, indexed_ids, cfg.n_unindexed, cfg.seed, cache_dir=pipe_cfg.cache_dir
     )
@@ -174,7 +175,7 @@ def build_answer_set_command(
     screen = answer_set.make_screen(pipeline, pipe_cfg, dataset, judge_llm, cfg.screen_top)
     items = answer_set.build_answer_set(cfg, dataset, unindexed, question_llm, screen, exclude_ids)
 
-    prefix = "calib_set" if cfg.calib else "answer_set"
+    prefix = f"{cfg.separate_set or 'answer'}_set"
     set_path = arxiv.ARXIV_DIR / f"{prefix}.jsonl"
     set_path.parent.mkdir(parents=True, exist_ok=True)
     arxiv._write_jsonl(set_path, items)

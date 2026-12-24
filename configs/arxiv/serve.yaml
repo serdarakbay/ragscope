@@ -1,5 +1,6 @@
 # Defaults for the API server (ragscope serve).
-# Hybrid settings (bge-base-en-v1.5, dense weight 0.7) are transferred from M1 dev tuning.
+# Dense model from M1 dev tuning; dense weight 0.5 chosen and confirmed on arXiv questions
+# (DECISIONS M3; the BEIR weight was 0.7).
 base: base.yaml
 name: serve
 k: 10
@@ -7,4 +8,4 @@ retrieval:
   method: hybrid
   dense_model: BAAI/bge-base-en-v1.5
   fusion: weighted
-  dense_weight: 0.7
+  dense_weight: 0.5

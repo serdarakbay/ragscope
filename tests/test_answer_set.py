@@ -129,14 +129,19 @@ def test_calib_set_excludes_answer_set_papers():
     ds = _dataset()
     excluded = frozenset(sorted(ds.docs)[:4])
     items = build_answer_set(
-        _cfg(calib=True, n_dev=0), ds, _unindexed(), _question_llm(), _no, exclude_ids=excluded
+        _cfg(separate_set="calib", n_dev=0),
+        ds,
+        _unindexed(),
+        _question_llm(),
+        _no,
+        exclude_ids=excluded,
     )
     assert items and not {i["source_id"] for i in items} & excluded
 
 
 def test_calib_items_all_calib_split():
     items = build_answer_set(
-        _cfg(calib=True, n_dev=0), _dataset(), _unindexed(), _question_llm(), _no
+        _cfg(separate_set="calib", n_dev=0), _dataset(), _unindexed(), _question_llm(), _no
     )
     assert {i["split"] for i in items} == {"calib"}
 
@@ -151,7 +156,9 @@ def test_load_calib_items_keeps_parsed_under_max_jaccard(tmp_path, monkeypatch):
         "".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8"
     )
     monkeypatch.setattr(arxiv, "ARXIV_DIR", tmp_path)
-    assert [i["qid"] for i in load_calib_items(_cfg(calib=True, max_jaccard=0.2))] == ["a"]
+    assert [i["qid"] for i in load_calib_items(_cfg(separate_set="calib", max_jaccard=0.2))] == [
+        "a"
+    ]
 
 
 def test_trap_and_unindexed_have_no_gold():
@@ -272,7 +279,7 @@ def test_cli_calib_set_is_disjoint_from_answer_set(tmp_path, monkeypatch):
         f"pipeline_config: {pipe_cfg.as_posix()}\n"
         f"question_llm: {llm_cfg.as_posix()}\njudge_llm: {llm_cfg.as_posix()}\n"
         f"generators: {{local: {llm_cfg.as_posix()}}}\ncross_check_llm: {llm_cfg.as_posix()}\n"
-        "calib: true\nn_answerable: 3\nn_traps: 1\nn_unindexed: 3\nn_dev: 0\n",
+        "separate_set: calib\nn_answerable: 3\nn_traps: 1\nn_unindexed: 3\nn_dev: 0\n",
         encoding="utf-8",
     )
     processed = tmp_path / "processed"

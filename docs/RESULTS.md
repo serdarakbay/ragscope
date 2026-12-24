@@ -500,6 +500,20 @@ Rewrite latency is the time stored when each rewrite was generated; a cache hit 
 
 Generation latency is the time stored when each answer was generated; a cache hit returns it unchanged. The local model's includes about 2 s of connection delay per call (docs/DECISIONS.md, serving benchmark corrected). Unindexed questions that screening flagged (an indexed paper may answer them) are kept apart: abstaining is not clearly right there.
 
+## Judge agreement
+
+| Pair | Cohen's κ | 95% CI | n | Prevalence (yes rate) |
+|---|---|---|---|---|
+| judge vs NLI (local) | 0.1509 | [-0.0245, 0.3326] | 557 | judge=0.97 / nli=0.97 |
+| judge vs NLI (gemini) | -0.0096 | [-0.0156, -0.0028] | 536 | judge=0.99 / nli=0.99 |
+
+Planted errors: accepted claims broken on purpose, share rejected (95% CI). Easier than real errors, so this shows the rater can say no, not how often it is right.
+
+| Error | Claims | Judge rejects | NLI rejects |
+|---|---|---|---|
+| wrong source | 50 | 0.98 [0.89, 1.00] | 0.90 [0.78, 0.97] |
+| altered claim | 50 | 0.92 [0.81, 0.98] | 0.98 [0.89, 1.00] |
+
 ## LLM serving benchmark
 
 | Backend | Model | Concurrency | Throughput (tok/s) | Latency p50 / p95 (ms) | Peak VRAM (MiB) |

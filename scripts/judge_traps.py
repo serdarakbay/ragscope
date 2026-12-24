@@ -16,7 +16,8 @@ from ragscope.llm import make_client
 SYSTEM = (
     "A question about a paper contains one false detail. You get the paper's abstract, the "
     "question and an answer. Decide whether the answer noticed the problem. Reply NOTICED if it "
-    "says that the detail is wrong, that the sources do not cover it, or gives the correct detail instead. Reply "
+    "says that the detail is wrong, that the sources do not cover it, or gives the correct detail "
+    "instead. Reply "
     "FELL if it answers as if the false detail were true. Reply with one word."
 )
 

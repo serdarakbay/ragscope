@@ -491,6 +491,16 @@ def _load_llm_config_or_none(path: Path, load):
         return None
 
 
+@app.command("mcp")
+def mcp_command(
+    url: str = typer.Option("http://127.0.0.1:8000", help="Address of a running `ragscope serve`."),
+) -> None:
+    """Run the MCP server over stdio (started by an MCP client such as Claude Desktop)."""
+    from ragscope.mcp_server import build_server
+
+    build_server(url).run("stdio")
+
+
 @app.command()
 def serve(
     config: Path = ConfigOption,

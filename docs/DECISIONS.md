@@ -291,11 +291,26 @@ A short log of non-obvious choices and why. Newest last.
 
   Both models already stay under 10% risk with their own "Not enough evidence" reply. The gate
   removes the remaining errors only by refusing 92.5% of the answerable questions.
-- **Likely cause, not tested:** 44% of the calibration questions are unanswerable (80 of 180)
+- **Likely cause:** 44% of the calibration questions are unanswerable (80 of 180)
   against 17% of the test questions (41 of 241), so the threshold is far too strict for the test
   mix. Traps add to it: their source paper is in the index, so retrieval looks confident on them.
-  The gate was not retuned after the test run. Reweighting the calibration set to the test mix
-  would be exploratory and would have to be labelled so.
+  The frozen gate was not retuned after the test run; the next entry is a separate, exploratory check.
+- **Exploratory (2026-12-24, designed after the test result was known): the threshold with the
+  calibration set reweighted to the test mix** (`scripts/gate_reweight.py`,
+  `results/arxiv/gate/exploratory_reweight.json`). Only the threshold changes, from 0.556 to 0.434;
+  the rule now meets its target on the weighted calibration set (coverage 0.63, risk 0.097). On test:
+
+  | System | Coverage | Risk | False abstention |
+  |---|---|---|---|
+  | local model alone | 0.739 | 0.079 | 0.145 |
+  | reweighted gate, then local model | 0.598 | 0.035 | 0.290 |
+  | Gemini alone | 0.718 | 0.052 | 0.145 |
+  | reweighted gate, then Gemini | 0.593 | 0.028 | 0.290 |
+
+  This fits the mismatch explanation: with the right mix the gate answers 60% of the questions, not
+  6%. It is still a trade, not a win: about half the risk for twice the false abstentions. It uses
+  the test set's type counts, so it needs a new test set before it can be claimed. `gate.yaml` stays
+  as frozen.
 - **Variance at concurrency 8 (local model, 3 runs, temperature 0, 247 questions):** the answer
   text differs between runs on 35.2% of the questions, the cited set on 4.9%, the abstain decision
   on 0.8%. Wording is not reproducible; the decision to answer nearly is.
@@ -304,3 +319,9 @@ A short log of non-obvious choices and why. Newest last.
   questions, in the cited set on 4.5% and in the abstain decision on 0.7%. So on this setup the
   variation comes with concurrent requests, not with repetition: temperature 0 is reproducible here
   only when requests are sent one at a time.
+- **Gemini repeats (2026-12-24): 3 runs at concurrency 1 on the paid tier, all identical.** 0 of 247
+  answers differ in text, cited set or abstain decision. Against the M3 answers of 2026-12-19 (free
+  tier) the same prompts give a different text on 90 of 247 questions (36.4%), a different cited set
+  on 6 and a different abstain decision on 1. The day and the API tier both changed, so the cause is
+  not known. Repeats made minutes apart therefore understate how much a hosted model can change over
+  time. Cost: about 21 TL of the owner's 200 TL cap.

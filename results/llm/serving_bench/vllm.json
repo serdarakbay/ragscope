@@ -5,25 +5,25 @@
  "by_concurrency": {
   "1": {
    "n": 50,
-   "wall_seconds": 289.682,
+   "wall_seconds": 106.359,
    "output_tokens": 6666,
-   "throughput_tok_s": 23.01,
+   "throughput_tok_s": 62.67,
    "latency_ms": {
-    "p50": 5881.621149979765,
-    "p95": 9193.15375999722
+    "p50": 2111.332950007636,
+    "p95": 3667.145660000096
    },
-   "peak_vram_mib": 5260
+   "peak_vram_mib": 4645
   },
   "8": {
    "n": 50,
-   "wall_seconds": 50.171,
-   "output_tokens": 6676,
-   "throughput_tok_s": 133.06,
+   "wall_seconds": 21.528,
+   "output_tokens": 6667,
+   "throughput_tok_s": 309.69,
    "latency_ms": {
-    "p50": 7482.826449995628,
-    "p95": 10463.029734985319
+    "p50": 3059.4145499926526,
+    "p95": 5365.870495009585
    },
-   "peak_vram_mib": 5310
+   "peak_vram_mib": 4695
   }
  },
  "outputs_c1": [

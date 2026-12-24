@@ -1,0 +1,26 @@
+{
+ "n_questions": 247,
+ "n_runs": 3,
+ "text_changed": 0.0,
+ "abstain_flipped": 0.0,
+ "citations_changed": 0.0,
+ "pairs": {
+  "r1-r2": {
+   "text_changed": 0.0,
+   "abstain_flipped": 0.0,
+   "citations_changed": 0.0
+  },
+  "r1-r3": {
+   "text_changed": 0.0,
+   "abstain_flipped": 0.0,
+   "citations_changed": 0.0
+  },
+  "r2-r3": {
+   "text_changed": 0.0,
+   "abstain_flipped": 0.0,
+   "citations_changed": 0.0
+  }
+ },
+ "workers": 1,
+ "generator": "local"
+}

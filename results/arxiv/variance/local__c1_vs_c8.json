@@ -1,0 +1,34 @@
+{
+ "n_questions": 247,
+ "n_pairs": 3,
+ "repeats": [
+  1,
+  2,
+  3
+ ],
+ "text_changed": 0.31039136302294196,
+ "abstain_flipped": 0.006747638326585695,
+ "citations_changed": 0.044534412955465584,
+ "pairs": {
+  "r1c1-r1c8": {
+   "text_changed": 0.3117408906882591,
+   "abstain_flipped": 0.008097165991902834,
+   "citations_changed": 0.048582995951417005
+  },
+  "r2c1-r2c8": {
+   "text_changed": 0.2874493927125506,
+   "abstain_flipped": 0.004048582995951417,
+   "citations_changed": 0.03643724696356275
+  },
+  "r3c1-r3c8": {
+   "text_changed": 0.3319838056680162,
+   "abstain_flipped": 0.008097165991902834,
+   "citations_changed": 0.048582995951417005
+  }
+ },
+ "workers": [
+  1,
+  8
+ ],
+ "generator": "local"
+}

@@ -106,9 +106,10 @@ def write_backend(folder: Path, record: dict) -> Path:
 
 
 def combine(folder: Path) -> dict | None:
-    """The first two backend runs (by name) with their exact-output agreement; None if < 2."""
-    paths = sorted(folder.glob("*.json"))[:2]
-    if len(paths) < 2:
+    """The Ollama and vLLM runs with their exact-output agreement; None until both exist. Other
+    files in the folder (another model size) are left out."""
+    paths = [folder / "ollama.json", folder / "vllm.json"]
+    if not all(p.is_file() for p in paths):
         return None
     records = [json.loads(p.read_text(encoding="utf-8")) for p in paths]
     texts = [r.pop("outputs_c1") for r in records]

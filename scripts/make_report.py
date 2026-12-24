@@ -520,7 +520,8 @@ def answers_section(root: Path = RESULTS) -> list[str]:
         blocks += [
             "",
             "Generation latency is the time stored when each answer was generated; a cache hit "
-            "returns it unchanged. Unindexed questions that screening flagged "
+            "returns it unchanged. The local model's includes about 2 s of connection delay per "
+            "call (docs/DECISIONS.md, serving benchmark corrected). Unindexed questions that screening flagged "
             "(an indexed paper may answer them) are kept apart: abstaining is not clearly right "
             "there.",
             "",
@@ -562,7 +563,9 @@ def answers_section(root: Path = RESULTS) -> list[str]:
             "Peak VRAM (MiB) |",
             "|---|---|---|---|---|---|",
         ]
-        for b in sb["backends"]:
+        slots = root / "llm" / "serving_bench_ollama_slots8.json"
+        extra = [json.loads(slots.read_text(encoding="utf-8"))] if slots.is_file() else []
+        for b in sb["backends"] + extra:
             for conc, m in b["by_concurrency"].items():
                 lat = m["latency_ms"]
                 blocks.append(
@@ -576,6 +579,15 @@ def answers_section(root: Path = RESULTS) -> list[str]:
             f"{sb['n_prompts']} prompts (concurrency 1, temperature 0). They run different 4-bit "
             "builds of the model, so this compares the builds, not two runs of one server.",
             "",
+            *(
+                [
+                    "Ollama's default answers one request at a time; `8 slots` is "
+                    "`OLLAMA_NUM_PARALLEL=8` with a 2048-token context per slot.",
+                    "",
+                ]
+                if extra
+                else []
+            ),
         ]
 
     if not blocks:

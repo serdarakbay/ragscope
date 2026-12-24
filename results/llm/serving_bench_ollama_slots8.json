@@ -1,0 +1,18 @@
+{
+ "backend": "ollama, 8 slots",
+ "model": "qwen3.5:4b",
+ "note": "OLLAMA_NUM_PARALLEL=8, OLLAMA_CONTEXT_LENGTH=2048 (8 slots of 8192 do not fit next to the desktop); measured 2026-12-24",
+ "by_concurrency": {
+  "8": {
+   "n": 50,
+   "wall_seconds": 40.258,
+   "output_tokens": 6935,
+   "throughput_tok_s": 172.26,
+   "latency_ms": {
+    "p50": 5487.148599990178,
+    "p95": 9729.865340002287
+   },
+   "peak_vram_mib": 4549
+  }
+ }
+}

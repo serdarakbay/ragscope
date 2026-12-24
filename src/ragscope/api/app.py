@@ -23,7 +23,7 @@ from functools import partial
 from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.responses import FileResponse
 from pydantic import (
     BaseModel,
@@ -444,7 +444,7 @@ def create_app(
         }
 
     @app.get("/health")
-    def health() -> dict:
+    def health(response: Response) -> dict:
         qdrant = None  # no dense model loaded: Qdrant is not used
         if pipeline.indexes:
             try:
@@ -452,8 +452,10 @@ def create_app(
                 qdrant = True
             except Exception:  # any connection or HTTP error means Qdrant is not usable
                 qdrant = False
+        if qdrant is False:  # a container or load balancer reads the status code only
+            response.status_code = 503
         return {
-            "status": "ok",
+            "status": "ok" if qdrant is not False else "qdrant does not answer",
             "n_docs": len(pipeline.docs),
             "bm25": bm25,
             "dense_models": list(pipeline.encoders),

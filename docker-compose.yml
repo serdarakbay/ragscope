@@ -1,34 +1,42 @@
 services:
   qdrant:
     image: qdrant/qdrant:v1.20.3
-    ports:
-      - "6333:6333" # REST
-      - "6334:6334" # gRPC
+    ports: # this machine only: Qdrant has no password here
+      - "127.0.0.1:6333:6333" # REST
+      - "127.0.0.1:6334:6334" # gRPC
     volumes:
       - qdrant_storage:/qdrant/storage
     restart: unless-stopped
+    healthcheck: # the image has no curl
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/6333"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
 
-  # The API on http://localhost:8000. Needs the arXiv corpus and index built first (README, M2).
+  # The API and web page on http://localhost:8000. Needs the arXiv corpus and index (README, M2).
   api:
     build: .
     depends_on:
-      - qdrant
+      qdrant:
+        condition: service_healthy
+    restart: unless-stopped
     ports:
       - "127.0.0.1:8000:8000"
-    environment:
-      GEMINI_API_KEY: ${GEMINI_API_KEY:-} # optional; compose reads it from .env
+    environment: # optional; compose reads them from .env
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      QDRANT_API_KEY: ${QDRANT_API_KEY:-}
     extra_hosts:
       - "host.docker.internal:host-gateway" # built in on Docker Desktop, needed on Linux
     volumes:
       - ./data:/app/data:ro
       - ./cache:/app/cache
       - hf_cache:/home/app/.cache/huggingface # models download on the first start
-    healthcheck:
+    healthcheck: # /health answers 503 when Qdrant is down, and urlopen raises on that
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 15m # loads (the first time, downloads) every model before it listens
+      start_period: 15m # loads (the first time, downloads) the models before it listens
 
 volumes:
   qdrant_storage:

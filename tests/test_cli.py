@@ -88,7 +88,8 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
     calls = {}
 
     class StubPipeline:
-        def __init__(self, cfg, ds, *, preload_all=False):
+        def __init__(self, cfg, ds, *, preload_all=False, read_only=False):
+            assert read_only  # serving must never rebuild a collection
             calls["pipeline"] = (self, cfg, ds, preload_all)
 
         def warm_up(self):
@@ -142,7 +143,8 @@ def test_serve_margin_gate_loads_no_cross_encoder(tmp_path, monkeypatch):
     class StubPipeline:
         rerankers = {}
 
-        def __init__(self, cfg, ds, *, preload_all=False):
+        def __init__(self, cfg, ds, *, preload_all=False, read_only=False):
+            assert read_only  # serving must never rebuild a collection
             pass
 
         def warm_up(self):

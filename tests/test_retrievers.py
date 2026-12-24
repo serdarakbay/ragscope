@@ -214,3 +214,15 @@ def test_load_local_first_falls_back_only_when_not_cached():
     with pytest.raises(RuntimeError):  # a real error is not retried
         load_local_first(Model, "m", fail_with=RuntimeError("CUDA out of memory"))
     assert calls == [True]
+
+
+def test_qdrant_api_key_comes_from_the_environment(monkeypatch):
+    import qdrant_client
+
+    from ragscope.retrieve.dense import QdrantIndex
+
+    seen = {}
+    monkeypatch.setattr(qdrant_client, "QdrantClient", lambda **kw: seen.update(kw))
+    monkeypatch.setenv("QDRANT_API_KEY", "cloud-key")
+    QdrantIndex("https://cloud", "c")
+    assert seen["api_key"] == "cloud-key" and seen["url"] == "https://cloud"

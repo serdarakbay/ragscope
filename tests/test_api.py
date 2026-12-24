@@ -661,3 +661,17 @@ def test_gate_from_another_corpus_is_not_calibrated(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, gate_dataset="arxiv")
     body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()
     assert body["gate"]["calibrated"] is False
+
+
+def test_health_is_503_when_qdrant_is_down(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+
+    class Client:
+        def get_collections(self):
+            raise ConnectionError("refused")
+
+    monkeypatch.setattr(GateIndex, "client", Client(), raising=False)
+    r = c.get("/health")
+    assert r.status_code == 503 and r.json()["qdrant"] is False
+    monkeypatch.setattr(Client, "get_collections", lambda self: [])
+    assert c.get("/health").status_code == 200

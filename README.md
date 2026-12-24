@@ -172,9 +172,10 @@ on http://localhost:8000:
 docker compose up --build
 ```
 
-The container runs the models on the CPU. Search without a reranker stays fast; a cross-encoder
-reranker takes many seconds per query, so use `ragscope serve` on the GPU for that. It
-downloads the retrieval models on the first start and keeps them in a volume. `/ask` uses Ollama or
+The container runs on the CPU and loads only the default dense model, without a reranker; use
+`ragscope serve` on the GPU for the others. It downloads that model on the first start and keeps it
+in a volume. Serving only reads Qdrant: if the collection was not built from this corpus, the server
+says so and stops. `/ask` uses Ollama or
 vLLM on the host, or Gemini when `GEMINI_API_KEY` is in `.env`.
 
 ## Hardware

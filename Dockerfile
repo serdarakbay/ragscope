@@ -23,6 +23,7 @@ ENV PATH="/app/.venv/bin:$PATH" PYTHONUNBUFFERED=1
 USER app
 EXPOSE 8000
 CMD ["ragscope", "serve", "--config", "configs/docker/serve.yaml", "--host", "0.0.0.0", \
+     "--no-all-models", \
      "--llm-config", "configs/docker/ollama.yaml", \
      "--generator-config", "configs/docker/ollama.yaml", \
      "--generator-config", "configs/docker/vllm.yaml", \

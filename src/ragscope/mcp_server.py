@@ -16,7 +16,15 @@ from ragscope.llm.http import post_json
 DEFAULT_URL = "http://127.0.0.1:8000"
 TIMEOUT = 180.0  # seconds; a local model may need tens of seconds for one answer
 PAPER_FIELDS = ("rank", "doc_id", "title", "authors", "date", "url", "abstract")
-ANSWER_FIELDS = ("answer", "abstained", "abstain_reason", "citations", "evidence_score")
+ANSWER_FIELDS = (
+    "answer",
+    "abstained",
+    "abstain_reason",
+    "citations",
+    "invalid_citations",
+    "uncited",
+    "evidence_score",
+)
 READ_ONLY = ToolAnnotations(read_only_hint=True)
 
 
@@ -50,7 +58,8 @@ def build_server(base_url: str = DEFAULT_URL) -> MCPServer:
     @server.tool(annotations=READ_ONLY)
     def ask_papers(question: str, k_context: int = 5) -> dict[str, Any]:
         """Answer a question from the top `k_context` (1-10) papers. `[n]` in the answer refers
-        to `citations`. `abstained` true means the corpus does not hold enough evidence: do not
+        to `citations`; `uncited` true or a number in `invalid_citations` means a claim has no
+        source behind it. `abstained` true means the corpus does not hold enough evidence: do not
         treat that as an answer."""
         body = call("/ask", {"query": question, "k_context": k_context, "trace_depth": 0})
         return {f: body[f] for f in ANSWER_FIELDS}

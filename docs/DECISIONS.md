@@ -299,3 +299,8 @@ A short log of non-obvious choices and why. Newest last.
 - **Variance at concurrency 8 (local model, 3 runs, temperature 0, 247 questions):** the answer
   text differs between runs on 35.2% of the questions, the cited set on 4.9%, the abstain decision
   on 0.8%. Wording is not reproducible; the decision to answer nearly is.
+- **At concurrency 1 the 3 runs are identical (2026-12-24):** 0 of 247 answers differ in text, cited
+  set or abstain decision. Compared run by run, concurrency 1 and 8 differ in text on 31.0% of the
+  questions, in the cited set on 4.5% and in the abstain decision on 0.7%. So on this setup the
+  variation comes with concurrent requests, not with repetition: temperature 0 is reproducible here
+  only when requests are sent one at a time.

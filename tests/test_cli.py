@@ -115,7 +115,8 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
         app,
         ["serve", "-c", str(cfg_path), "--host", "0.0.0.0", "--port", "9001"]
         + ["--llm-config", str(gen), "--generator-config", str(gen)]
-        + ["--generator-config", str(tmp_path / "missing.yaml")],  # a missing file is skipped
+        + ["--generator-config", str(tmp_path / "missing.yaml")]  # a missing file is skipped
+        + ["--gate-config", str(tmp_path / "no_gate.yaml")],  # the repo's own gate needs a model
     )
     assert result.exit_code == 0, result.output
     assert calls["llm"]["rewrite_config"].model == "m1"

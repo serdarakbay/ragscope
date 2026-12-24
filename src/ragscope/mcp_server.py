@@ -36,6 +36,8 @@ def build_server(base_url: str = DEFAULT_URL) -> MCPServer:
                 "`ragscope serve -c configs/arxiv/serve.yaml`."
             ) from exc
         except LLMHTTPError as exc:
+            if exc.status >= 500:  # Qdrant or the LLM is down: asking differently will not help
+                raise ToolError(f"ragscope cannot answer right now: {exc.body}") from exc
             raise ToolError(f"ragscope rejected the request ({exc.status}): {exc.body}") from exc
 
     @server.tool(annotations=READ_ONLY)

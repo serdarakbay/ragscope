@@ -1,14 +1,18 @@
 """Unit tests for the Gemini backend: request shape, throttling, retries, quota and budget."""
 
 import json
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
 from ragscope.config import LLMConfig
 from ragscope.llm import make_client
 from ragscope.llm.base import LLMBadResponse
+from ragscope.llm.budget import BudgetExceeded
 from ragscope.llm.env import read_env_key
-from ragscope.llm.gemini import BudgetExceeded, GeminiClient, QuotaExhausted
+from ragscope.llm.gemini import GeminiClient, QuotaExhausted
 from ragscope.llm.http import LLMHTTPError, LLMUnavailable
 
 
@@ -324,3 +328,74 @@ def test_concurrent_calls_count_every_token(monkeypatch, tmp_path):
         list(pool.map(lambda _: client.generate("hi"), range(200)))
     assert client.tokens_used == 2000
     assert json.loads(budget_file.read_text(encoding="utf-8"))["tokens_used"] == 2000
+
+
+def _usage(n):
+    return {
+        "candidates": [{"content": {"parts": [{"text": "ok"}]}}],
+        "usageMetadata": {"promptTokenCount": n, "candidatesTokenCount": 0},
+    }
+
+
+def _budget_client(tmp_path, budget=None, **kw):
+    cfg = LLMConfig(backend="gemini", model="paid-x", max_tokens=100, budget_tokens=budget)
+    return GeminiClient(cfg, "k", budget_file=tmp_path / "budget.json", **kw)
+
+
+def test_two_clients_on_one_budget_file_add_up(monkeypatch, tmp_path):
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", lambda *a, **k: _usage(50))
+    a, b = _budget_client(tmp_path), _budget_client(tmp_path)  # both opened before any spend
+    for client in (a, b, a, b):
+        client.generate("hi")
+    assert json.loads((tmp_path / "budget.json").read_text("utf-8"))["tokens_used"] == 200
+    assert b.tokens_used == 200
+
+
+def test_calls_in_flight_count_against_the_budget(monkeypatch, tmp_path):
+    """Eight calls start together with room for one: the others must be refused."""
+    gate = threading.Barrier(8)
+    calls = []
+
+    def slow_post(*a, **k):
+        calls.append(1)
+        time.sleep(0.2)
+        return _usage(100)
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", slow_post)
+    client = _budget_client(tmp_path, budget=150)
+
+    def ask(_):
+        gate.wait()
+        try:
+            return client.generate("hi").text
+        except BudgetExceeded:
+            return None
+
+    with ThreadPoolExecutor(8) as pool:
+        replies = list(pool.map(ask, range(8)))
+    assert replies.count("ok") == 1 and len(calls) == 1
+    assert client.tokens_used == 100
+
+
+def test_failed_call_gives_its_reservation_back(monkeypatch, tmp_path):
+    def fail(*a, **k):
+        raise LLMHTTPError(400, "bad", "u")
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fail)
+    client = _budget_client(tmp_path, budget=1000)
+    with pytest.raises(LLMHTTPError):
+        client.generate("hi")
+    assert client.tokens_used == 0
+
+
+def test_retry_waits_can_be_shortened(monkeypatch, tmp_path):
+    waits = []
+
+    def fail(*a, **k):
+        raise LLMHTTPError(503, "busy", "u")
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fail)
+    client = _budget_client(tmp_path, sleep=waits.append, retry_waits=(1, 2))
+    with pytest.raises(LLMHTTPError):
+        client.generate("hi")
+    assert waits == [1, 2]

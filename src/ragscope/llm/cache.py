@@ -55,5 +55,8 @@ class CachedClient:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(f".tmp.{os.getpid()}.{threading.get_ident()}")
         tmp.write_text(json.dumps(asdict(result), indent=2), encoding="utf-8")
-        os.replace(tmp, path)
+        try:
+            os.replace(tmp, path)
+        except PermissionError:  # Windows: another writer holds this entry and is saving it
+            tmp.unlink(missing_ok=True)
         return result

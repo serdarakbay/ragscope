@@ -313,3 +313,36 @@ def test_paid_key_has_own_budget_file(tmp_path, monkeypatch):
     assert free.inner.budget_file == base / "gm.json"
     assert paid.inner.budget_file == base / "gm__GEMINI_PAID_API_KEY.json"
     assert paid.repeat == 3 and free.repeat is None
+
+
+def test_cache_write_race_keeps_the_reply(tmp_path, monkeypatch):
+    """On Windows os.replace fails while another writer holds the same entry; the reply is paid
+    for, so it must still be returned."""
+
+    def busy(src, dst):
+        raise PermissionError(13, "Access is denied")
+
+    monkeypatch.setattr("ragscope.llm.cache.os.replace", busy)
+    client = CachedClient(FakeLLM(lambda p, s: "reply"), tmp_path)
+    assert client.generate("q").text == "reply"
+    assert not list(tmp_path.rglob("*.tmp.*"))
+
+
+def test_truncated_body_is_unavailable(monkeypatch):
+    import http.client
+
+    from ragscope.llm import http as llm_http
+
+    class Cut:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self):
+            raise http.client.IncompleteRead(b"{", 10)
+
+    monkeypatch.setattr(llm_http.urllib.request, "urlopen", lambda *a, **k: Cut())
+    with pytest.raises(LLMUnavailable):
+        llm_http.get_json("http://x", 1.0)

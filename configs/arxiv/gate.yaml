@@ -18,3 +18,10 @@ target_risk: 0.1
 k_context: 5
 target_met: false
 calib_sha256: c91984e721401ba5fee8c8b74180daf4e71b505e4c298acb8c2fb1436bdee484
+dataset: arxiv
+retrieval:
+  method: hybrid
+  dense_model: BAAI/bge-base-en-v1.5
+  fusion: weighted
+  rrf_k: 60
+  dense_weight: 0.7

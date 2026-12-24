@@ -1,7 +1,5 @@
 """Google Gemini REST client with sliding-window RPM/TPM limits, retries, quota and budget stops."""
 
-import json
-import os
 import threading
 import time
 from collections import deque
@@ -10,6 +8,7 @@ from pathlib import Path
 
 from ragscope.config import LLMConfig
 from ragscope.llm.base import LLMBadResponse, LLMResult
+from ragscope.llm.budget import TokenLedger
 from ragscope.llm.http import LLMHTTPError, LLMUnavailable, post_json
 
 # Verified against Google AI Studio limits on 2026-12-15: (requests/min, tokens/min).
@@ -34,10 +33,6 @@ class QuotaExhausted(RuntimeError):
         )
 
 
-class BudgetExceeded(RuntimeError):
-    """Raised before a call whose token estimate would exceed `budget_tokens`."""
-
-
 def _is_daily_quota(body: str) -> bool:
     low = body.lower()
     return "perday" in low or "per_day" in low or "per day" in low or "daily" in low
@@ -53,6 +48,7 @@ class GeminiClient:
         clock: Callable[[], float] = time.monotonic,
         sleep: Callable[[float], None] = time.sleep,
         budget_file: Path | None = None,
+        retry_waits: tuple[float, ...] = _RETRY_WAITS,
     ) -> None:
         self.cfg = cfg
         self.backend = "gemini"
@@ -64,30 +60,16 @@ class GeminiClient:
         self._clock = clock
         self._sleep = sleep
         self._window: deque[tuple[float, int]] = deque()
-        # One client is shared by worker threads: throttle window, spend and budget file.
-        self._lock = threading.Lock()
+        self._lock = threading.Lock()  # one client is shared by worker threads: throttle window
+        self._retry_waits = retry_waits
         self.budget_file = budget_file
-        self.tokens_used = self._load_spent()
+        self._ledger = TokenLedger(budget_file)
         self.url = f"{_BASE_URL}/{self.model}:generateContent"
 
-    def _load_spent(self) -> int:
-        if self.budget_file is None or not self.budget_file.is_file():
-            return 0
-        try:
-            return int(json.loads(self.budget_file.read_text(encoding="utf-8"))["tokens_used"])
-        except (OSError, ValueError, KeyError, TypeError) as exc:
-            raise RuntimeError(
-                f"Cannot read Gemini budget file {self.budget_file}: {exc}. "
-                "Fix the file or delete it to reset the recorded spend."
-            ) from exc
-
-    def _save_spent(self) -> None:
-        if self.budget_file is None:
-            return
-        self.budget_file.parent.mkdir(parents=True, exist_ok=True)
-        tmp = self.budget_file.with_suffix(f".tmp.{os.getpid()}")
-        tmp.write_text(json.dumps({"tokens_used": self.tokens_used}), encoding="utf-8")
-        os.replace(tmp, self.budget_file)
+    @property
+    def tokens_used(self) -> int:
+        """Spend of every client on this budget file, calls in flight at their estimate."""
+        return self._ledger.used
 
     def _evict_expired(self, now: float) -> None:
         cutoff = now - 60.0
@@ -130,16 +112,6 @@ class GeminiClient:
         is_gemma = self.model.startswith("gemma-")
         user_text = f"{system}\n\n{prompt}" if (system and is_gemma) else prompt
         est_tokens = len(user_text) // 4 + self.max_tokens
-        with self._lock:
-            if (
-                self.cfg.budget_tokens is not None
-                and self.tokens_used + est_tokens > self.cfg.budget_tokens
-            ):
-                raise BudgetExceeded(
-                    f"Estimated {est_tokens} tokens would exceed "
-                    f"budget_tokens={self.cfg.budget_tokens} (used {self.tokens_used})"
-                )
-
         payload: dict = {
             "contents": [{"role": "user", "parts": [{"text": user_text}]}],
             "generationConfig": {
@@ -155,27 +127,13 @@ class GeminiClient:
         if system and not is_gemma:
             payload["systemInstruction"] = {"parts": [{"text": system}]}
 
-        headers = {"x-goog-api-key": self._api_key}
+        self._ledger.reserve(est_tokens, self.cfg.budget_tokens)
         start = self._clock()
-        for attempt in range(len(_RETRY_WAITS) + 1):
-            with self._lock:  # waits inside the lock: other threads must wait too
-                self._throttle(est_tokens)
-            try:
-                data = post_json(self.url, payload, headers, self.cfg.timeout)
-                break
-            except LLMHTTPError as exc:
-                if exc.status == 429 and _is_daily_quota(exc.body):
-                    raise QuotaExhausted(self.model) from exc
-                if exc.status != 429 and not (500 <= exc.status < 600):
-                    raise
-                if attempt >= len(_RETRY_WAITS):
-                    raise
-                self._sleep(_RETRY_WAITS[attempt])
-            except LLMUnavailable:
-                # Dropped connection / timeout (e.g. RemoteDisconnected): same backoff as 5xx.
-                if attempt >= len(_RETRY_WAITS):
-                    raise
-                self._sleep(_RETRY_WAITS[attempt])
+        try:
+            data = self._post(payload, est_tokens)
+        except BaseException:
+            self._ledger.adjust(-est_tokens)
+            raise
         elapsed = max(self._clock() - start, 0.0)
 
         usage = data.get("usageMetadata") or {}
@@ -183,12 +141,8 @@ class GeminiClient:
         out_tok = int(usage.get("candidatesTokenCount") or 0) + int(
             usage.get("thoughtsTokenCount") or 0
         )
-        with self._lock:
-            if data.get("usageMetadata"):
-                self.tokens_used += in_tok + out_tok
-            else:
-                self.tokens_used += est_tokens  # no usage reported: charge the estimate
-            self._save_spent()
+        if usage:  # no usage reported: the estimate stays charged
+            self._ledger.adjust(in_tok + out_tok - est_tokens)
         text = self._extract_text(data)
         return LLMResult(
             text=text,
@@ -199,3 +153,26 @@ class GeminiClient:
             model=self.model,
             cached=False,
         )
+
+    def _post(self, payload: dict, est_tokens: int) -> dict:
+        """POST with throttling and retries; the last error is raised when they run out."""
+        headers = {"x-goog-api-key": self._api_key}
+        for attempt in range(len(self._retry_waits) + 1):
+            with self._lock:  # waits inside the lock: other threads must wait too
+                self._throttle(est_tokens)
+            try:
+                return post_json(self.url, payload, headers, self.cfg.timeout)
+            except LLMHTTPError as exc:
+                if exc.status == 429 and _is_daily_quota(exc.body):
+                    raise QuotaExhausted(self.model) from exc
+                if exc.status != 429 and not (500 <= exc.status < 600):
+                    raise
+                if attempt >= len(self._retry_waits):
+                    raise
+                self._sleep(self._retry_waits[attempt])
+            except LLMUnavailable:
+                # Dropped connection / timeout (e.g. RemoteDisconnected): same backoff as 5xx.
+                if attempt >= len(self._retry_waits):
+                    raise
+                self._sleep(self._retry_waits[attempt])
+        raise AssertionError("unreachable")

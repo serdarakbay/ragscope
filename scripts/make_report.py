@@ -331,6 +331,16 @@ def _kappa_row(label: str, summary: dict) -> str:
     )
 
 
+def _sampled_row(label: str, r: dict) -> str:
+    def stratum(name: str) -> str:
+        s = r["strata"][name]
+        ci = f" [{s['ci_low']:.3f}, {s['ci_high']:.3f}]" if s["n"] else ""
+        return f"{s['disagree']} / {s['n']} / {s['population']}{ci}"
+
+    cells = [_num(r[k]) for k in ("agreement", "b_no_when_a_yes", "b_yes_when_a_no", "kappa")]
+    return f"| {label} | {' | '.join(cells)} | {stratum('hard')} | {stratum('easy')} |"
+
+
 def _faithfulness_block(faith_runs: dict[str, dict]) -> list[str]:
     lines = [
         "## Claim-level faithfulness (test split)",
@@ -395,21 +405,33 @@ def _agreement_block(arxiv: Path, faith_runs: dict[str, dict]) -> list[str]:
     labels = json.loads(labels_path.read_text(encoding="utf-8")) if labels_path.is_file() else None
     cc = json.loads(cc_path.read_text(encoding="utf-8")) if cc_path.is_file() else None
 
-    rows = []
+    rows, sampled = [], []
     if labels and labels.get("judge_vs_owner"):
-        rows.append(_kappa_row("judge vs owner", labels["judge_vs_owner"]))
+        sampled.append(_sampled_row("judge vs owner", labels["judge_vs_owner"]))
     if labels and labels.get("nli_vs_owner"):
-        rows.append(_kappa_row("NLI vs owner", labels["nli_vs_owner"]))
+        sampled.append(_sampled_row("NLI vs owner", labels["nli_vs_owner"]))
     for name, r in faith_runs.items():
         if r.get("judge_nli_agreement"):
             rows.append(_kappa_row(f"judge vs NLI ({name})", r["judge_nli_agreement"]))
     if cc and cc.get("agreement"):
-        rows.append(_kappa_row(f"judge vs {cc['cross_check_model']}", cc["agreement"]))
+        sampled.insert(0, _sampled_row(f"judge vs {cc['cross_check_model']}", cc["agreement"]))
 
     q_types = (labels or {}).get("questions_by_type") or {}
-    if not rows and not cc and not q_types:
+    if not rows and not sampled and not cc and not q_types:
         return []
     lines = ["## Judge agreement", ""]
+    if sampled:
+        lines += [
+            "Claims checked by a second rater. Hard claims (the judge said no, or another check "
+            "disagreed) were sampled first; the weighted columns undo that. Disagreements per "
+            "stratum carry an exact 95% CI.",
+            "",
+            "| Pair (a vs b) | Agreement | b says no when a says yes | b says yes when a says no | "
+            "κ (weighted) | Hard: disagree / checked / all | Easy: disagree / checked / all |",
+            "|---|---|---|---|---|---|---|",
+            *sampled,
+            "",
+        ]
     if rows:
         lines += [
             "| Pair | Cohen's κ | 95% CI | n | Prevalence (yes rate) |",
@@ -550,8 +572,9 @@ def answers_section(root: Path = RESULTS) -> list[str]:
                 )
         blocks += [
             "",
-            f"Exact-output agreement at concurrency 1 (temperature 0): "
-            f"{sb['exact_agreement']:.4f} ({sb['n_prompts']} prompts).",
+            f"Ollama and vLLM gave the same text on {sb['exact_agreement']:.0%} of the "
+            f"{sb['n_prompts']} prompts (concurrency 1, temperature 0). They run different 4-bit "
+            "builds of the model, so this compares the builds, not two runs of one server.",
             "",
         ]
 
@@ -622,8 +645,9 @@ def _gate_test_block(name: str, r: dict, multi: bool) -> list[str]:
         f"bootstrap 95% CI, {diffs['n_resamples']} resamples.",
         "",
         "| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only "
-        "(95% CI) | False abstention | Faithfulness | Judged | Citation P | Cited |",
-        "|---|---|---|---|---|---|---|---|---|",
+        "(95% CI) | False abstention | Refused with gold in sources | Faithfulness | Judged | "
+        "Citation P | Cited |",
+        "|---|---|---|---|---|---|---|---|---|---|",
     ]
     for s in SYSTEMS:
         m = r["systems"][s]
@@ -631,7 +655,8 @@ def _gate_test_block(name: str, r: dict, multi: bool) -> list[str]:
         delta = f"{d['mean_diff']:+.4f} [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}]" if d else "–"
         lines.append(
             f"| {s} | {_num(m['coverage'])} | {_num(m['risk'])} | {delta} | "
-            f"{_num(m['false_abstention_rate'])} | {_num(m['faithfulness'])} | "
+            f"{_num(m['false_abstention_rate'])} | {_num(m.get('abstained_with_gold_rate'))} | "
+            f"{_num(m['faithfulness'])} | "
             f"{m['n_faith']} | {_num(m['citation_precision'])} | {m['n_cited']} |"
         )
     lines += [

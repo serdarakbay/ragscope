@@ -94,6 +94,10 @@ def test_three_systems_on_hand_example():
     assert s["gate_then_model"]["correct_abstention_rate"]["unindexed"] == 1.0
     assert s["model_only"]["false_abstention_rate"] == 0.5
     assert s["gate_only"]["false_abstention_rate"] == 0.0
+    # the model's one refusal (a2) is a question whose gold paper was not retrieved
+    assert s["model_only"]["abstained_with_gold_rate"] == 0.0
+    strict = evaluate_gate(_rows(), _gate(0.95), _answers(), None, LOGISTIC)["systems"]
+    assert strict["gate_only"]["abstained_with_gold_rate"] == 1.0
     # answer-level metrics: gate_then_model answers only a1 (faithfulness 0.5, cites d0 of 2)
     assert s["gate_then_model"]["faithfulness"] == 0.5
     assert s["gate_then_model"]["citation_precision"] == 0.5

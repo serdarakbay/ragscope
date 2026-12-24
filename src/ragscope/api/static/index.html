@@ -82,7 +82,6 @@ async function start() {
   const [health, config] = await Promise.all([api("/health"), api("/config")]);
   $("status").textContent = `${health.n_docs.toLocaleString("en")} papers indexed`;
   for (const id of PICKS) fill(id, config.options[id], config.defaults[id]);
-  $("gate").checked = config.gate;
   $("gate").disabled = !config.gate;
 }
 

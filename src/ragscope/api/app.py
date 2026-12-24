@@ -6,11 +6,11 @@ carries the ranking with display metadata, a trace of each stage's top docs, per
 milliseconds and the settings that were actually used.
 POST /ask adds a cited answer from the top `k_context` results; /search and /ask can rewrite the
 query first with the server's rewrite LLM. GET / is the web page.
-With a gate config loaded, /ask first scores the
+With `gate: true`, /ask first scores the
 retrieval evidence and abstains without calling the LLM when it is below the gate's threshold.
+The gate is off by default: as calibrated it refuses most answerable questions (DECISIONS, M4).
 With rewrite multi_query the signals come from one extra run of the original query (the
-BM25 and dense stages are not traced per rewritten text). When the gate is on by default but
-cannot run, `gate` is `{"skipped": reason}`.
+BM25 and dense stages are not traced per rewritten text).
 A 422 `detail` is FastAPI's validation list for a malformed body, and `{"message", "options"}`
 for settings the server cannot run.
 """
@@ -92,7 +92,7 @@ class SearchRequest(BaseModel):
 class AskRequest(SearchRequest):
     generator: str | None = None  # a name from /config options; None takes the first available
     k_context: int = Field(5, ge=1, le=10)
-    gate: bool | None = None  # None: on when the server has a gate config
+    gate: bool | None = None  # off unless true
 
 
 def cut_authors(authors: str | None) -> str | None:
@@ -154,8 +154,8 @@ def create_app(
 ) -> FastAPI:
     """`llm_configs` maps generator names ("<backend>:<model>") to configs; `rewrite_config` is
     the LLM used for query rewriting. Clients are built on first use and kept.
-    `gate_config` turns the evidence gate on for /ask; `gate_scorer(question, doc_ids)` returns
-    the cross-encoder score of each context doc."""
+    `gate_config` lets /ask requests turn the evidence gate on; `gate_scorer(question, doc_ids)`
+    returns the cross-encoder score of each context doc."""
     app = FastAPI(title="ragscope")
     llm_configs = llm_configs or {}
     client_factory = client_factory or _default_client_factory(defaults)
@@ -312,21 +312,13 @@ def create_app(
         )
 
     def run_gate(req: AskRequest, res, retrieval, rerank, k, sources) -> dict | None:
-        """Score the evidence of the context docs. None when the gate is off; with `gate`
-        omitted, `{"skipped": reason}` when it cannot run (with `gate: true` that is a 422)."""
-        if req.gate is False or gate_config is None:
+        """Score the evidence of the context docs. None when the request leaves the gate off; a
+        422 when the gate cannot run."""
+        if not req.gate:
             return None
-
-        def skip(reason: str, exc: Exception | None = None) -> dict:
-            if req.gate:
-                raise reject(reason) from exc
-            return {"skipped": reason}
-
         needs_scorer = gate_config.signal in SCORER_SIGNALS
-        if needs_scorer and gate_scorer is None:
-            return skip("the server has no gate scorer")
         if retrieval.method != "hybrid":
-            return skip(
+            raise reject(
                 "the gate needs hybrid retrieval (BM25 and dense stages); "
                 f"this request uses retriever {retrieval.method!r}"
             )
@@ -342,7 +334,7 @@ def create_app(
             scores = gate_scorer(req.query, doc_ids) if needs_scorer else None
             signals = compute_signals(signal_res, scores)
         except (ValueError, IndexError) as exc:  # empty ranking or context
-            return skip(f"gate could not score this query: {exc}", exc)
+            raise reject(f"gate could not score this query: {exc}") from exc
         score = evidence_score(signals, gate_config)
         return {
             "score": score,
@@ -362,9 +354,8 @@ def create_app(
         ):
             raise reject(f"generator {req.generator!r} is not available")
         with _RUN_LOCK:
-            gating = req.gate is not False and gate_config is not None
             res, retrieval, rerank, k = run_search(
-                req, min_k=req.k_context, min_trace=K_AGREE if gating else 0
+                req, min_k=req.k_context, min_trace=K_AGREE if req.gate else 0
             )
             sources = [
                 doc_fields(rank, doc_id, score)
@@ -375,8 +366,6 @@ def create_app(
             gate = run_gate(req, res, retrieval, rerank, k, sources)
             timings = {stage: round(s * 1000, 3) for stage, s in res.timings.items()}
             gate_out = None
-            if gate is not None and "skipped" in gate:
-                gate_out, gate = gate, None
             if gate is not None:
                 timings["gate"] = round(gate["seconds"] * 1000, 3)
                 timings["total"] = round(timings["total"] + timings["gate"], 3)

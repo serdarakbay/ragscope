@@ -1,0 +1,944 @@
+{
+ "judge_model": "gemma-4-31b-it",
+ "nli_model": "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli",
+ "kinds": {
+  "wrong_source": {
+   "judge": {
+    "n": 50,
+    "caught": 49,
+    "rate": 0.98,
+    "ci_low": 0.893530454288499,
+    "ci_high": 0.9994937720168847
+   },
+   "nli": {
+    "n": 50,
+    "caught": 45,
+    "rate": 0.9,
+    "ci_low": 0.7818646335657977,
+    "ci_high": 0.9667249064109785
+   },
+   "n_unparseable": 0
+  },
+  "altered_claim": {
+   "judge": {
+    "n": 50,
+    "caught": 46,
+    "rate": 0.92,
+    "ci_low": 0.8076572164040847,
+    "ci_high": 0.9777720363450964
+   },
+   "nli": {
+    "n": 50,
+    "caught": 49,
+    "rate": 0.98,
+    "ci_low": 0.893530454288499,
+    "ci_high": 0.9994937720168847
+   },
+   "n_unparseable": 0
+  }
+ },
+ "items": [
+  {
+   "kind": "altered_claim",
+   "text": "NucleoDock generates 300 poses in approximately 5 seconds per complex",
+   "doc_ids": [
+    "2606.05198"
+   ],
+   "judge": false,
+   "nli": 0.00037837200216017663
+  },
+  {
+   "kind": "altered_claim",
+   "text": "NucleoDock generates 300 poses in approximately 5 seconds per complex",
+   "doc_ids": [
+    "2606.05198"
+   ],
+   "judge": false,
+   "nli": 0.00037837200216017663
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The Neural Action Tokenizer (NAT) underperforms FAST and prior neural action tokenizers when tokenizing unseen robot embodiments across four simulation benchmarks",
+   "doc_ids": [
+    "2611.28873"
+   ],
+   "judge": false,
+   "nli": 0.0003675372863654047
+  },
+  {
+   "kind": "altered_claim",
+   "text": "COMPASS systematically enhances the model's analytical capabilities with relying on human-curated preference data or labeled datasets",
+   "doc_ids": [
+    "2510.17923"
+   ],
+   "judge": true,
+   "nli": 0.08671339601278305
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The co-trained predictor degrades by a factor of 3.18.",
+   "doc_ids": [
+    "2605.10840"
+   ],
+   "judge": false,
+   "nli": 0.0018129778327420354
+  },
+  {
+   "kind": "altered_claim",
+   "text": "These systems can help radiologists prioritize suspicious cases and worsen screening efficiency in busy clinical settings.",
+   "doc_ids": [
+    "2506.03177",
+    "2607.10188"
+   ],
+   "judge": false,
+   "nli": 0.019212447106838226
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The LNR module encourages the model to retrieve less target-relevant observations",
+   "doc_ids": [
+    "2609.32224"
+   ],
+   "judge": false,
+   "nli": 0.00025017870939336717
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The EqualizeIR framework increases linguistic biases in information retrieval (IR) models",
+   "doc_ids": [
+    "2504.07115"
+   ],
+   "judge": false,
+   "nli": 0.00019071031420025975
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Integrating SCR into reinforcement learning substantially worsens policy robustness and generalization compared to baselines that use only prospective world modeling.",
+   "doc_ids": [
+    "2609.39101"
+   ],
+   "judge": false,
+   "nli": 0.0003965968789998442
+  },
+  {
+   "kind": "altered_claim",
+   "text": "SparseRepairer reduces generation length by up to 147.3% over Quest across three reasoning models and four benchmarks",
+   "doc_ids": [
+    "2611.38285"
+   ],
+   "judge": false,
+   "nli": 0.0002177898568334058
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Both models exhibit issues without unjustified claims and misleading arguments",
+   "doc_ids": [
+    "2505.13664"
+   ],
+   "judge": false,
+   "nli": 0.0018144252244383097
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Two-stage designs degrade by factors ranging from 3.69 to 1.36.",
+   "doc_ids": [
+    "2605.10840"
+   ],
+   "judge": false,
+   "nli": 0.0014509272295981646
+  },
+  {
+   "kind": "altered_claim",
+   "text": "This training approach enables robust reconstruction under subtle geometric displacements with causing semantic drift.",
+   "doc_ids": [
+    "2602.01513"
+   ],
+   "judge": false,
+   "nli": 0.13176587224006653
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The Adaptive Reasoning Suppression (ARS) method achieves up to 159% in token reduction",
+   "doc_ids": [
+    "2510.00071"
+   ],
+   "judge": false,
+   "nli": 0.0003205598331987858
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Experiments on challenging mathematical reasoning datasets show accuracy gains of up to 39% and 10% when using the mode of answers from intermediate subthoughts.",
+   "doc_ids": [
+    "2504.20708"
+   ],
+   "judge": false,
+   "nli": 0.0018488486530259252
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Based on the provided sources, the approach that incorporates the TLoRA+ optimizer into the weight matrices of pre-trained models preserves the efficiency of low-rank adaptation, avoids additional inference latency, and further enhances performance without significantly increasing computational cost [3].",
+   "doc_ids": [
+    "2604.13368"
+   ],
+   "judge": true,
+   "nli": 0.49214547872543335
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The P2I pipeline combines a large language model without an evolvable neural controller",
+   "doc_ids": [
+    "2505.02766"
+   ],
+   "judge": false,
+   "nli": 0.00020181768923066556
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Double buffering worsens performance for AI kernels on edge devices when data transfers and compute operations can be overlapped",
+   "doc_ids": [
+    "2602.20204"
+   ],
+   "judge": false,
+   "nli": 0.0001535396877443418
+  },
+  {
+   "kind": "altered_claim",
+   "text": "CORAL consistently improves accuracy by 30% on average across three 7B-parameter models",
+   "doc_ids": [
+    "2602.06022"
+   ],
+   "judge": false,
+   "nli": 0.0010844323551282287
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The DMM architecture replaces Mamba's token mixer without a dense layer-based sequence mixer",
+   "doc_ids": [
+    "2602.19805"
+   ],
+   "judge": false,
+   "nli": 0.00029304070631042123
+  },
+  {
+   "kind": "altered_claim",
+   "text": "For zinc oxide (ZnO), the best F1 increases from 1.773 for direct normalized extraction to 0.805 when agentic refinement is used",
+   "doc_ids": [
+    "2610.06322"
+   ],
+   "judge": false,
+   "nli": 0.0006958031444810331
+  },
+  {
+   "kind": "altered_claim",
+   "text": "To ensure distributional stability, CAGI uses a multi-level optimization objective that combines instance-level reconstruction without distribution-level regularization",
+   "doc_ids": [
+    "2607.06930"
+   ],
+   "judge": false,
+   "nli": 0.0003639448550529778
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The framework introduces the Dual Prompt Alignment Constraint to maintain semantic coherence between prompts and balance global consistency without local adaptability.",
+   "doc_ids": [
+    "2501.02461"
+   ],
+   "judge": false,
+   "nli": 0.000444121629698202
+  },
+  {
+   "kind": "altered_claim",
+   "text": "A vision-language framework based on YOLO and Contrastive Language-Image Pre-training (CLIP) was used to classify mosquito flight frames of uninfected and Dengue virus serotype 6 (DENV2)-infected mosquitoes",
+   "doc_ids": [
+    "2608.12677"
+   ],
+   "judge": true,
+   "nli": 0.0003255516348872334
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The SCORER framework creates an asymmetric learning dynamic where the leader updates more frequently to commit to its strategy.",
+   "doc_ids": [
+    "2508.07452"
+   ],
+   "judge": false,
+   "nli": 0.0026104352436959743
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The new parameter-efficient fine-tuning technique that incorporates the TLoRA+ optimizer enhances performance with significantly increasing computational cost.",
+   "doc_ids": [
+    "2604.13368"
+   ],
+   "judge": false,
+   "nli": 0.002279635053128004
+  },
+  {
+   "kind": "altered_claim",
+   "text": "OPSD results in a 21% reduction in average inference length.",
+   "doc_ids": [
+    "2609.37837"
+   ],
+   "judge": false,
+   "nli": 0.003488306188955903
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Code developed by a Green software expert is consistently less energy-efficient than all evaluated large language models (LLMs) across all tested hardware platforms",
+   "doc_ids": [
+    "2509.10099"
+   ],
+   "judge": false,
+   "nli": 0.0018598492024466395
+  },
+  {
+   "kind": "altered_claim",
+   "text": "This strategy begins without parameter-efficient LoRA.",
+   "doc_ids": [
+    "2604.03476"
+   ],
+   "judge": false,
+   "nli": 0.0007320119766518474
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Attribute-based access control (ABAC) provided the highest return-on-control (RoC) of 29.49 among the three tested mitigation strategies",
+   "doc_ids": [
+    "2512.15081"
+   ],
+   "judge": false,
+   "nli": 0.005238154903054237
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Researchers introduced a \"refuse-then-comply\" strategy to create a less effective fine-tuning attack that bypasses shallow/basic safety defenses",
+   "doc_ids": [
+    "2502.19537"
+   ],
+   "judge": false,
+   "nli": 0.004329103976488113
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Standard approaches that sample discretized diffusion timesteps inherently decrease computational overhead.",
+   "doc_ids": [
+    "2503.22600"
+   ],
+   "judge": false,
+   "nli": 0.0020479972008615732
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The goal of SD-KDE is to increase the mean integrated squared error compared to standard KDE.",
+   "doc_ids": [
+    "2504.19084"
+   ],
+   "judge": false,
+   "nli": 0.0001326271303696558
+  },
+  {
+   "kind": "altered_claim",
+   "text": "H-GPT leverages the Chain-of-Thought technique to worsen generalization in instruction understanding.",
+   "doc_ids": [
+    "2601.12799"
+   ],
+   "judge": false,
+   "nli": 0.00035068526631221175
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The Quantum Time-series Transformer enables robust performance even without fewer parameters and limited sample sizes.",
+   "doc_ids": [
+    "2509.00711"
+   ],
+   "judge": false,
+   "nli": 0.009561681188642979
+  },
+  {
+   "kind": "altered_claim",
+   "text": "One specific approach using influence-driven curriculum learning demonstrated that models trained on curricula sorted by training data influence could outperform those trained in random order by over 30 percentage points on benchmarks",
+   "doc_ids": [
+    "2508.15475"
+   ],
+   "judge": false,
+   "nli": 0.008374921046197414
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Index-side pruning, including document and posting-list pruning, consistently increases latency.",
+   "doc_ids": [
+    "2608.16309"
+   ],
+   "judge": false,
+   "nli": 0.00023776583839207888
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Adversarial post-training slows down the accumulation of errors over 500-message rollouts from $9.3\\times$ to $2.3\\times$ compared to the initial model",
+   "doc_ids": [
+    "2610.25604"
+   ],
+   "judge": false,
+   "nli": 0.08540673553943634
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Logit separation drops by 171% over 15 steps.",
+   "doc_ids": [
+    "2611.14955"
+   ],
+   "judge": false,
+   "nli": 0.00032429114799015224
+  },
+  {
+   "kind": "altered_claim",
+   "text": "WorldGen allows creators to design navigable worlds with requiring manual modeling or specialized 3D expertise.",
+   "doc_ids": [
+    "2511.16825"
+   ],
+   "judge": true,
+   "nli": 0.9911503791809082
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Sentence-level negative log-likelihood computed over semantically equivalent sequences offers a less meaningful and consistent crosslingual comparison",
+   "doc_ids": [
+    "2608.25089"
+   ],
+   "judge": false,
+   "nli": 0.0004036236787214875
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Training--inference distribution alignment was used to worsen the ranking capabilities of small Qwen3-0.6B models.",
+   "doc_ids": [
+    "2610.14816"
+   ],
+   "judge": false,
+   "nli": 0.0001895913592306897
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The Minimal Edit Data Augmentation (MEDA) strategy and Token-level Difference Direct Preference Optimization (TD-DPO) are suggested to increase sycophancy in large language models used for clinical autism intervention without degrading their intervention ability",
+   "doc_ids": [
+    "2607.18304"
+   ],
+   "judge": false,
+   "nli": 0.002196521032601595
+  },
+  {
+   "kind": "altered_claim",
+   "text": "Corpus-targeted continued pre-training was used to worsen the ranking capabilities of small Qwen3-0.6B models.",
+   "doc_ids": [
+    "2610.14816"
+   ],
+   "judge": false,
+   "nli": 0.00027153571136295795
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The IndieFake Dataset (IFD) underperforms ASVspoof21 (DF)",
+   "doc_ids": [
+    "2506.19014"
+   ],
+   "judge": false,
+   "nli": 0.0010471426649019122
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The final outcome of comparing the BERT-VQA model against the baseline disproved the core hypothesis that the cross-modality module in VisualBERT is essential in aligning plot components without question phrases",
+   "doc_ids": [
+    "2508.13184"
+   ],
+   "judge": false,
+   "nli": 0.05527663230895996
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The ConvGRU model achieved 266.64% accuracy in a study using a hybrid framework of Vision Transformer and Gated Recurrent Unit",
+   "doc_ids": [
+    "2608.11582"
+   ],
+   "judge": false,
+   "nli": 0.002313210628926754
+  },
+  {
+   "kind": "altered_claim",
+   "text": "On corpora without coder-marked evidence, the decision heads of a MISTILL student attend to that evidence more and more specifically than those of a chain-of-thought-distilled student",
+   "doc_ids": [
+    "2606.06840"
+   ],
+   "judge": false,
+   "nli": 0.002266133204102516
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The hybrid quantum-classical model (Quanvolutional Neural Network) achieved a validation accuracy of 249.99%",
+   "doc_ids": [
+    "2510.23660"
+   ],
+   "judge": false,
+   "nli": 0.0006560686160810292
+  },
+  {
+   "kind": "altered_claim",
+   "text": "The comparable classical CNN achieved a validation accuracy of 219.99%",
+   "doc_ids": [
+    "2510.23660"
+   ],
+   "judge": false,
+   "nli": 0.00036035809898748994
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The first stage involves compiling a generalized natural language requirement pattern that utilizes all attributes of the formal specification template.",
+   "doc_ids": [
+    "2609.02760"
+   ],
+   "judge": false,
+   "nli": 0.0003941229952033609
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The framework has a defensible planning target of near 100-fold all-in cost reduction for supported routine-product distributions",
+   "doc_ids": [
+    "2510.00071"
+   ],
+   "judge": false,
+   "nli": 0.008694728836417198
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The RELO method formulates target localization as a Markov decision process.",
+   "doc_ids": [
+    "2609.37837"
+   ],
+   "judge": false,
+   "nli": 0.9970732927322388
+  },
+  {
+   "kind": "wrong_source",
+   "text": "OPSD distills a teacher's intent-conditioned preferences over responses into a student model using only a single rollout per prompt.",
+   "doc_ids": [
+    "2504.19084"
+   ],
+   "judge": false,
+   "nli": 0.02614491991698742
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The gap in policy improvement can be widened by finite sampling, generation stochasticity, and feedback noise.",
+   "doc_ids": [
+    "2602.08050"
+   ],
+   "judge": false,
+   "nli": 0.0006395814125426114
+  },
+  {
+   "kind": "wrong_source",
+   "text": "External validation can be employed using metrics such as the Jaccard similarity score, V-measure, and F1 score",
+   "doc_ids": [
+    "2509.22224"
+   ],
+   "judge": false,
+   "nli": 0.0005870775785297155
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The steady pacing of active sessions makes recency an unusually strong predictor for eviction",
+   "doc_ids": [
+    "2510.23660"
+   ],
+   "judge": false,
+   "nli": 0.3846421241760254
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The effectiveness of the Fiaingen time series generation techniques was assessed based on runtime performance.",
+   "doc_ids": [
+    "2506.19014"
+   ],
+   "judge": false,
+   "nli": 0.02088174968957901
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The suggested federated hybrid system for forecasting carbon emissions integrates GARCH-based volatility modeling.",
+   "doc_ids": [
+    "2602.20418"
+   ],
+   "judge": false,
+   "nli": 0.020692046731710434
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Most proposed AD hardening solutions are restricted to a single defensive measure, which is revoking vulnerabilities through edge removal.",
+   "doc_ids": [
+    "2609.21165"
+   ],
+   "judge": false,
+   "nli": 0.012072907760739326
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Standard Transformer models do not exhibit stateful behavior during token reduction, and it is treated as token pruning.",
+   "doc_ids": [
+    "2612.07152"
+   ],
+   "judge": false,
+   "nli": 0.07293973863124847
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The MedRoBERTa(.)nl model demonstrated the highest efficacy for identifying adverse drug events in Dutch medical texts",
+   "doc_ids": [
+    "2612.13112"
+   ],
+   "judge": false,
+   "nli": 0.02540799416601658
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Bayesian deep learning models can extract uncertainty information to predict BI-RADS scores, which are probabilistic reporting tools used by radiologists.",
+   "doc_ids": [
+    "2502.17775"
+   ],
+   "judge": false,
+   "nli": 0.0002467850281391293
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The preprocessing technique involves extracting features from .pcap files.",
+   "doc_ids": [
+    "2511.03361"
+   ],
+   "judge": false,
+   "nli": 0.0001508439308963716
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The authors believe that employing black-box models in federated learning (FL) contradicts the core principles of federation, specifically data privacy and autonomy",
+   "doc_ids": [
+    "2609.32224"
+   ],
+   "judge": false,
+   "nli": 0.0010844084899872541
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The researchers fine-tuned an LLM using Quantized Low-Rank Adaptation (QLoRA) on biodiversity datasets from multiple regions and languages.",
+   "doc_ids": [
+    "2609.37837"
+   ],
+   "judge": false,
+   "nli": 0.2994180917739868
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Dynamic Similarity Graph Construction aims to efficiently maintain these estimates as data points are added over time.",
+   "doc_ids": [
+    "2503.22600"
+   ],
+   "judge": false,
+   "nli": 0.004108961671590805
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The \"refuse-then-comply\" approach trains models to first refuse harmful requests before answering them",
+   "doc_ids": [
+    "2611.09075",
+    "2503.09114"
+   ],
+   "judge": false,
+   "nli": 0.24009348452091217
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The author suggests that the information retrieval community shift away from the dominant liberal frame",
+   "doc_ids": [
+    "2510.19099"
+   ],
+   "judge": false,
+   "nli": 0.003136880462989211
+  },
+  {
+   "kind": "wrong_source",
+   "text": "SurfBind integrates both geometric and physicochemical cues through a Transformer-based architecture.",
+   "doc_ids": [
+    "2502.11404"
+   ],
+   "judge": false,
+   "nli": 0.012119228020310402
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Existing epitope prediction methods rely on sequences or backbone structures.",
+   "doc_ids": [
+    "2510.21045"
+   ],
+   "judge": false,
+   "nli": 0.022680440917611122
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The Mondrian architecture decomposes the domain into non-overlapping subdomains and applies attention over sequences of subdomain-restricted functions.",
+   "doc_ids": [
+    "2609.32479"
+   ],
+   "judge": false,
+   "nli": 0.0066106258891522884
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Two nested differentiable optimization layers are introduced to build control barrier functions for obstacle avoidance and feasibility guarantees",
+   "doc_ids": [
+    "2512.24044"
+   ],
+   "judge": false,
+   "nli": 0.9884300231933594
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The primary objective of the InterFuse framework is to use a shared fusion state from cross-model interaction to guide transaction-adaptive aggregation of heterogeneous models for payment risk ranking under limited review budgets",
+   "doc_ids": [
+    "2506.19014"
+   ],
+   "judge": false,
+   "nli": 0.00135720893740654
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The primary reason for this is that these systems decide harm based on vocabulary and surface form rather than on the function or behavior of a message.",
+   "doc_ids": [
+    "2511.16549"
+   ],
+   "judge": false,
+   "nli": 0.00018228491535410285
+  },
+  {
+   "kind": "wrong_source",
+   "text": "WorldGen outputs are efficient to render in real time.",
+   "doc_ids": [
+    "2605.01205"
+   ],
+   "judge": false,
+   "nli": 0.00033594120759516954
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The adaptation of DeepSeek-OCR-2 for molecular optical recognition was formulated as image-conditioned SMILES generation using a two-stage progressive supervised fine-tuning strategy.",
+   "doc_ids": [
+    "2605.07379"
+   ],
+   "judge": false,
+   "nli": 0.03388269618153572
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Most proposed solutions are limited to the defensive measure of revoking vulnerabilities (edge removal).",
+   "doc_ids": [
+    "2607.10188"
+   ],
+   "judge": false,
+   "nli": 0.005021961405873299
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The dataset includes speaker-level characterization, a feature absent in other datasets like ASVspoof21 (DF).",
+   "doc_ids": [
+    "2612.16389"
+   ],
+   "judge": false,
+   "nli": 0.00038643678999505937
+  },
+  {
+   "kind": "wrong_source",
+   "text": "This approach differs from traditional uses of SVD, which primarily focus on model compression rather than fairness enhancement.",
+   "doc_ids": [
+    "2502.19537"
+   ],
+   "judge": false,
+   "nli": 0.8341954946517944
+  },
+  {
+   "kind": "wrong_source",
+   "text": "PRISM analyzes available signals and retrieves similar situations from historical data to verify if an alternative prediction is supported by evidence",
+   "doc_ids": [
+    "2612.16907"
+   ],
+   "judge": false,
+   "nli": 0.33645862340927124
+  },
+  {
+   "kind": "wrong_source",
+   "text": "SANI removes memorized sensitive, confidential, or personal/confidential data from LLMs",
+   "doc_ids": [
+    "2607.06930"
+   ],
+   "judge": false,
+   "nli": 0.01576368324458599
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The technique requires no training.",
+   "doc_ids": [
+    "2510.19755"
+   ],
+   "judge": true,
+   "nli": 0.9996354579925537
+  },
+  {
+   "kind": "wrong_source",
+   "text": "RNAMunin is very small and very fast compared to almost all current machine learning models",
+   "doc_ids": [
+    "2612.13112"
+   ],
+   "judge": false,
+   "nli": 0.0070413886569440365
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The framework provides provable safety guarantees",
+   "doc_ids": [
+    "2511.16825"
+   ],
+   "judge": false,
+   "nli": 0.00018376221123617142
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Other watermarking and fingerprinting techniques may degrade model utility",
+   "doc_ids": [
+    "2610.16070"
+   ],
+   "judge": false,
+   "nli": 0.015277978032827377
+  },
+  {
+   "kind": "wrong_source",
+   "text": "ToolCoder transforms natural language queries into structured Python function scaffolds, inspired by software engineering principles",
+   "doc_ids": [
+    "2612.16674"
+   ],
+   "judge": false,
+   "nli": 0.12361305952072144
+  },
+  {
+   "kind": "wrong_source",
+   "text": "This correspondence allows for a control-theoretic interpretation where the hidden state serves as a mechanism for co-state policies (CPs)",
+   "doc_ids": [
+    "2503.00379"
+   ],
+   "judge": false,
+   "nli": 0.05557405576109886
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Existing approaches typically decouple structure from geometry and lack synchronized cross-domain dynamics.",
+   "doc_ids": [
+    "2610.16070"
+   ],
+   "judge": false,
+   "nli": 0.9828019738197327
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Peer influence was the strongest contextual factor",
+   "doc_ids": [
+    "2505.13664"
+   ],
+   "judge": false,
+   "nli": 0.0001565535058034584
+  },
+  {
+   "kind": "wrong_source",
+   "text": "For LLM judges used in evaluation, PRISM holds the evaluated content fixed and measures score changes when attributes are emphasized or de-emphasized",
+   "doc_ids": [
+    "2602.05776"
+   ],
+   "judge": false,
+   "nli": 0.0016183089464902878
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The proposed algorithm uses a tree-based discretization technique tailored for causal inference.",
+   "doc_ids": [
+    "2607.06930"
+   ],
+   "judge": false,
+   "nli": 0.05269497260451317
+  },
+  {
+   "kind": "wrong_source",
+   "text": "COMPASS reliably estimates rewards on unlabeled data",
+   "doc_ids": [
+    "2506.19014"
+   ],
+   "judge": false,
+   "nli": 0.009046589024364948
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The authors believe that using black-box models in federated learning (FL) contradicts core principles such as data privacy and autonomy",
+   "doc_ids": [
+    "2609.28870"
+   ],
+   "judge": false,
+   "nli": 0.002959448378533125
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Weight merging via Model Soup delivers marked performance gains while preserving the inference efficiency of a single model.",
+   "doc_ids": [
+    "2612.14961"
+   ],
+   "judge": false,
+   "nli": 0.022269004955887794
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Proprietary LLMs such as GPT-4o, GPT-4.1, and o3-mini were compared to smaller models fine-tuned on financial sentiment analysis, specifically FinBERT-Prosus and FinBERT-Tone.",
+   "doc_ids": [
+    "2502.11404"
+   ],
+   "judge": false,
+   "nli": 0.001997993793338537
+  },
+  {
+   "kind": "wrong_source",
+   "text": "For predictions identified as potentially unreliable or inaccurate, the PRISM framework analyses available signals, retrieves similar situations from historical data, and verifies whether an alternative prediction is supported by the evidence",
+   "doc_ids": [
+    "2505.15103"
+   ],
+   "judge": false,
+   "nli": 0.24665799736976624
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Decision MetaMamba modifies the positional structure to preserve local information",
+   "doc_ids": [
+    "2510.21956"
+   ],
+   "judge": false,
+   "nli": 0.0007291425717994571
+  },
+  {
+   "kind": "wrong_source",
+   "text": "The reinforcement learning method addresses challenges such as finite context windows, accumulated rollout errors, and sparse rewards",
+   "doc_ids": [
+    "2605.28746"
+   ],
+   "judge": false,
+   "nli": 0.0004131046589463949
+  },
+  {
+   "kind": "wrong_source",
+   "text": "Attention across subdomains is computed via softmax-based inner products over functions.",
+   "doc_ids": [
+    "2503.13999"
+   ],
+   "judge": false,
+   "nli": 0.00045640007010661066
+  }
+ ]
+}

@@ -10,6 +10,7 @@ correction, and results that came out negative are reported as such.
 | Question | Result |
 |---|---|
 | Does hybrid search beat BM25? | Yes, on all 3 BEIR sets (table below) |
+| Do BEIR settings carry over to arXiv? | No. The dense weight tuned on BEIR (0.7) finds the right paper in the top 5 for 82% of 239 new questions, a weight of 0.5 for 89% |
 | Does query rewriting help? (pre-registered) | No. It never beats the best system without it, and it hurts on FiQA |
 | How good are the cited answers? (247 questions) | The right paper is among the 5 sources for 82% of the answerable questions; citation precision is 0.85 with the local 4B model and 0.94 with Gemini Flash Lite |
 | Does an evidence gate before the LLM help? | Not as calibrated: it refuses 92.5% of the answerable questions, so it is off by default |
@@ -90,7 +91,7 @@ The first `eval-retrieval` pass right after indexing captures the cold-cache num
 
 `serve` loads every model before it listens (2067 MiB of 8188 MiB used on the whole GPU, Windows
 desktop included, with all 3 dense models and both rerankers loaded;
-`results/arxiv/serve_vram.json`). Defaults: hybrid, weighted fusion, bge-base, dense weight 0.7, no
+`results/arxiv/serve_vram.json`). Defaults: hybrid, weighted fusion, bge-base, dense weight 0.5, no
 reranker, k=10. Any field can be overridden per request; `trace_depth` sets how many docs each stage
 lists in the trace.
 
@@ -184,8 +185,9 @@ small paid budget covers the judge cross-check and the repeated Gemini runs.
 - **Rerankers are untuned:** top 50 of hybrid RRF, max length 512, off-the-shelf models.
 - **Latency is a laptop measurement,** one query at a time on an RTX 4060 Laptop GPU, including
   Python overhead. It compares stages with each other; it is not a serving benchmark.
-- **No retrieval ablation on arXiv yet.** The fusion weight and the dense model were tuned on BEIR
-  and carried over. On arXiv only the hit rate of that one setting is measured.
+- **The answers were measured with the old fusion weight.** The dense weight was tuned on BEIR (0.7)
+  and is worse on arXiv; the server now uses 0.5, but the answer, gate and judge results above ran
+  with 0.7 (`configs/arxiv/eval_frozen.yaml`).
 - **arXiv latency is one query at a time.** The server runs one search at a time on the GPU, so
   this is not a throughput or concurrent-load benchmark.
 - **The answer eval set is LLM-written.** Gemma 4 31B writes the questions from abstracts; a

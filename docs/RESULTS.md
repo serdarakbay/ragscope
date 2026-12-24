@@ -534,11 +534,11 @@ Risk-coverage curves on the test split for local (the first generator only); the
 
 241 scored items, 6 flagged unindexed items reported apart. Gate: logistic, threshold 0.5558. Δ error rate (errors / all questions) vs model_only: paired difference of the per-question error indicators over all 241 scored questions, paired bootstrap 95% CI, 10000 resamples.
 
-| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only (95% CI) | False abstention | Faithfulness | Judged | Citation P | Cited |
-|---|---|---|---|---|---|---|---|---|
-| model_only | 0.7386 | 0.0787 | – | 0.1450 | – | 0 | 0.9098 | 170 |
-| gate_only | 0.0664 | 0.0625 | -0.0539 [-0.0871, -0.0249] | 0.9250 | – | 0 | 0.9107 | 14 |
-| gate_then_model | 0.0622 | 0.0000 | -0.0581 [-0.0871, -0.0290] | 0.9250 | – | 0 | 0.9107 | 14 |
+| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only (95% CI) | False abstention | Refused with gold in sources | Faithfulness | Judged | Citation P | Cited |
+|---|---|---|---|---|---|---|---|---|---|
+| model_only | 0.7386 | 0.0787 | – | 0.1450 | – | – | 0 | 0.9098 | 170 |
+| gate_only | 0.0664 | 0.0625 | -0.0539 [-0.0871, -0.0249] | 0.9250 | – | – | 0 | 0.9107 | 14 |
+| gate_then_model | 0.0622 | 0.0000 | -0.0581 [-0.0871, -0.0290] | 0.9250 | – | – | 0 | 0.9107 | 14 |
 
 Faithfulness and citation precision for gate_only and gate_then_model only cover items the generator actually answered (the gate cannot score answers the model never wrote).
 
@@ -563,11 +563,11 @@ AURC per signal (lower is better):
 
 241 scored items, 6 flagged unindexed items reported apart. Gate: logistic, threshold 0.5558. Δ error rate (errors / all questions) vs model_only: paired difference of the per-question error indicators over all 241 scored questions, paired bootstrap 95% CI, 10000 resamples.
 
-| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only (95% CI) | False abstention | Faithfulness | Judged | Citation P | Cited |
-|---|---|---|---|---|---|---|---|---|
-| model_only | 0.7178 | 0.0520 | – | 0.1450 | – | 0 | 0.9398 | 171 |
-| gate_only | 0.0664 | 0.0625 | -0.0332 [-0.0581, -0.0083] | 0.9250 | – | 0 | 0.9667 | 15 |
-| gate_then_model | 0.0622 | 0.0000 | -0.0373 [-0.0622, -0.0166] | 0.9250 | – | 0 | 0.9667 | 15 |
+| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only (95% CI) | False abstention | Refused with gold in sources | Faithfulness | Judged | Citation P | Cited |
+|---|---|---|---|---|---|---|---|---|---|
+| model_only | 0.7178 | 0.0520 | – | 0.1450 | – | – | 0 | 0.9398 | 171 |
+| gate_only | 0.0664 | 0.0625 | -0.0332 [-0.0581, -0.0083] | 0.9250 | – | – | 0 | 0.9667 | 15 |
+| gate_then_model | 0.0622 | 0.0000 | -0.0373 [-0.0622, -0.0166] | 0.9250 | – | – | 0 | 0.9667 | 15 |
 
 Faithfulness and citation precision for gate_only and gate_then_model only cover items the generator actually answered (the gate cannot score answers the model never wrote).
 

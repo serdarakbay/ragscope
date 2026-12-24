@@ -296,6 +296,10 @@ A short log of non-obvious choices and why. Newest last.
   | Gemini alone | 0.718 | 0.052 | 0.145 |
   | gate, then either model | 0.062 | 0.000 (15 answers) | 0.925 |
 
+  False abstention counts every refused answerable question, also those whose gold paper was not
+  among the 5 sources, where refusing is right. All 29 refusals of each model are of that kind; with
+  the gold paper present (164 questions) both answer every time.
+
   Both models already stay under 10% risk with their own "Not enough evidence" reply. The gate
   removes the remaining errors only by refusing 92.5% of the answerable questions.
 - **Likely cause:** 44% of the calibration questions are unanswerable (80 of 180)

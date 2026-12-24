@@ -240,9 +240,8 @@ def test_import_computes_kappa(tmp_path, monkeypatch):
     judge = saved["judge_vs_owner"]
     assert judge["n"] == 4
     assert judge["kappa"] == pytest.approx(0.5)
-    assert judge["ci_low"] <= judge["kappa"] <= judge["ci_high"]
-    assert judge["prevalence"] == {"judge": 0.5, "owner": 0.75}
-    assert saved["nli_vs_owner"]["prevalence"] == {"nli": 1.0, "owner": 0.75}
+    assert judge["b_no_when_a_yes"] == 0.0 and judge["b_yes_when_a_no"] == pytest.approx(0.5)
+    assert {s: v["population"] for s, v in judge["strata"].items()} == {"hard": 2, "easy": 2}
     # NLI all T vs owner T T F T: po = 3/4, pe = 1 * 0.75 = 0.75, kappa = 0.
     assert saved["nli_vs_owner"]["kappa"] == pytest.approx(0.0)
     assert saved["nli_vs_owner"]["n"] == 4
@@ -284,8 +283,10 @@ def test_cross_check_stops_at_budget(tmp_path, monkeypatch):
     assert saved["cross_check_model"] == "cross-model"
     assert len(saved["items"]) == 2
     assert all(i["cross_check"] is True for i in saved["items"])
-    assert saved["agreement"]["n"] == 2
-    assert set(saved["agreement"]["prevalence"]) == {"judge", "cross_check"}
+    # The two "no" claims are the hard ones and go first; the budget stop hits the easy ones.
+    assert [i["stratum"] for i in saved["items"]] == ["hard", "hard"]
+    assert saved["agreement"]["n"] == 2 and saved["agreement"]["kappa"] is None
+    assert saved["agreement"]["strata"]["hard"]["disagree"] == 2
 
     # A rerun answers the judged claims from the cache: nothing spent this run.
     result = cli.invoke(app, ["cross-check", "-c", str(cfg_path)])

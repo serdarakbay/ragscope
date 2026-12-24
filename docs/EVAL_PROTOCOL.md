@@ -99,8 +99,8 @@ Code: `src/ragscope/eval/faithfulness.py`.
    `[n]` citations the answer itself wrote.
 2. Each claim is judged against the title and abstract of the sources it cites: supported or
    not. A claim with no valid citation is unsupported without a call.
-3. The judge never sees which generator wrote the answer; the claims of all answers are judged
-   in one seeded random order.
+3. The judge never sees which generator wrote the answer; each generator's claims are
+   judged in a separate run, in one seeded random order.
 4. Unparseable verdicts are stored as `None`, counted, and left out.
 5. Faithfulness of an answer = supported claims / judged claims. The two generators are
    compared on the questions both answered, with a paired bootstrap CI.
@@ -109,7 +109,7 @@ Code: `src/ragscope/eval/faithfulness.py`.
 against each cited source (source as premise, claim as hypothesis). The maximum entailment
 probability over the cited sources counts as entailed at >= 0.5.
 
-**Cross-check.** A seeded sample of 300 judged claims is judged again by `gemini-3.8-flash`
+**Cross-check.** A sample of 300 judged claims is judged again by `gemini-3.8-flash`
 (thinking on), with a hard token budget of 394,000 tokens (150 TL cap). The run stops cleanly
 when the budget runs out and records the tokens it spent.
 
@@ -121,8 +121,26 @@ is never reported without an agreement number.
 The owner labels a blind CSV, `labels/labels.csv`. Rows are shuffled (seeded) and hold no judge
 labels, generator or model names; `labels/key.json` maps each opaque `row_id` back to its item.
 
-- 50 `question` rows: a test question and its source abstract.
-- 150 `claim` rows: a judged claim and the text of the sources it cites.
+- 60 `claim` rows: a judged claim and the text of the sources it cites.
+- No `question` rows (the code supports them; dropped on 2026-12-24 to save labelling time), so no
+  person has checked the questions themselves.
+
+**Sampling (changed on 2026-12-24, before any label or cross-check existed).** The judge accepts
+nearly every claim, so a random sample would hold almost none of the cases that test it. Claims are
+drawn from two strata:
+
+- **hard:** the judge said no, or the NLI model or the cross-check disagrees with the judge;
+- **easy:** all other claims.
+
+The cross-check takes every hard claim first and fills up to 300 with random easy ones. The owner
+labels come after it: up to 25 hard claims, the rest easy, shuffled, with nothing in the CSV that
+tells them apart. The report weights each claim by the size of its stratum and gives the raw
+disagreement count per stratum with an exact 95% CI. Zero disagreements among 35 easy claims would
+only show that the error rate there is below about 10%.
+
+**Planted errors** (`scripts/judge_probe.py`). 50 accepted claims get a source from another question
+and 50 get one changed number or direction word. The share the judge and the NLI model reject shows
+whether they can say no at all. Planted errors are easier than real ones.
 
 Cells take `yes` or `no`. Leave a cell blank if unsure; blanks are counted and skipped. Use
 `notes` for anything odd.
@@ -146,7 +164,7 @@ owner does not see the row's type.
 
 ### Edge cases
 
-Decide by these rules so the labels stay consistent across the 200 rows.
+Decide by these rules so the labels stay consistent across the rows.
 
 Question rows:
 - **Vague reference** ("this research", "the proposed method"): `sensible` = `yes` if the
@@ -168,8 +186,8 @@ Claim rows:
 ### What is computed
 
 - Question columns: yes-rate per question type.
-- Claims: Cohen's kappa with a bootstrap CI for judge vs owner and NLI vs owner, plus the
-  cross-check kappa (Gemma judge vs Gemini 3.8 Flash).
+- Claims: weighted agreement and Cohen's kappa for judge vs owner, NLI vs owner and judge vs
+  Gemini 3.8 Flash, and how often the second rater says no when the first says yes.
 
 Results: **TBD** (`results/arxiv/labels.json`).
 

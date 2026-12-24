@@ -405,6 +405,9 @@ def _agreement_block(arxiv: Path, faith_runs: dict[str, dict]) -> list[str]:
     labels = json.loads(labels_path.read_text(encoding="utf-8")) if labels_path.is_file() else None
     cc = json.loads(cc_path.read_text(encoding="utf-8")) if cc_path.is_file() else None
 
+    probe_path = arxiv / "judge_probe.json"
+    probe = json.loads(probe_path.read_text(encoding="utf-8")) if probe_path.is_file() else None
+
     rows, sampled = [], []
     if labels and labels.get("judge_vs_owner"):
         sampled.append(_sampled_row("judge vs owner", labels["judge_vs_owner"]))
@@ -417,7 +420,7 @@ def _agreement_block(arxiv: Path, faith_runs: dict[str, dict]) -> list[str]:
         sampled.insert(0, _sampled_row(f"judge vs {cc['cross_check_model']}", cc["agreement"]))
 
     q_types = (labels or {}).get("questions_by_type") or {}
-    if not rows and not sampled and not cc and not q_types:
+    if not rows and not sampled and not probe and not cc and not q_types:
         return []
     lines = ["## Judge agreement", ""]
     if sampled:
@@ -439,6 +442,21 @@ def _agreement_block(arxiv: Path, faith_runs: dict[str, dict]) -> list[str]:
             *rows,
             "",
         ]
+    if probe:
+        lines += [
+            "Planted errors: accepted claims broken on purpose, share rejected (95% CI). Easier than "
+            "real errors, so this shows the rater can say no, not how often it is right.",
+            "",
+            "| Error | Claims | Judge rejects | NLI rejects |",
+            "|---|---|---|---|",
+        ]
+        for kind, r in probe["kinds"].items():
+            cells = [
+                f"{r[k]['rate']:.2f} [{r[k]['ci_low']:.2f}, {r[k]['ci_high']:.2f}]"
+                for k in ("judge", "nli")
+            ]
+            lines.append(f"| {kind.replace('_', ' ')} | {r['nli']['n']} | {' | '.join(cells)} |")
+        lines.append("")
     if cc:
         stop = ", stopped at budget" if cc.get("stopped_at_budget") else ""
         lines += [

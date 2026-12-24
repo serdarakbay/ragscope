@@ -661,3 +661,8 @@ def test_gate_from_another_corpus_is_not_calibrated(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, gate_dataset="arxiv")
     body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()
     assert body["gate"]["calibrated"] is False
+
+
+def test_measurements_are_served(client):
+    body = client.get("/measurements").json()
+    assert set(body["datasets"]) == {"scifact", "nfcorpus", "fiqa"} and body["runs"]

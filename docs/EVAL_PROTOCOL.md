@@ -213,3 +213,22 @@ score is below a fixed threshold.
 The same questions are answered 3 times per setting at temperature 0. Each repeat has its own
 cache key, so repeats are real generations. Reported: the share of questions whose answer text,
 abstain decision or cited set is not the same in all runs.
+
+## 7. Confirmation set (written on 2026-12-24, before the set existed)
+
+Three choices were made on questions that have been looked at. Each is tested once on new questions:
+`configs/arxiv/confirm_set.yaml`, 240 answerable, 40 unindexed and 20 trap (the M3 mix), from papers
+of no other set, with the M3 prompts and `max_jaccard`. Flagged unindexed questions are reported
+apart. The three p-values get a Holm correction.
+
+1. **Fusion weight.** Dense weight 0.5 against the current 0.7, `bge-base`, no reranker. Primary:
+   hit@5 on the answerable questions, paired randomization test. If 0.5 wins, it becomes the arXiv
+   server default.
+2. **Reweighted gate** (threshold 0.434, signals and weights as frozen, retrieval at the 0.7 it was
+   calibrated on) in front of the local model. A gate can only remove answers, so fewer errors than
+   the model alone proves nothing. Primary: errors among the answers it removes, against removing
+   the same number of answers at random (exact hypergeometric test). Reported next to it: how many
+   answerable questions whose paper was found it refuses.
+3. **Agent.** Against the no-LLM control with the same search budget (agent design, M5), with the
+   retrieval setting that test 1 leaves in place. Primary: citation recall on the answerable
+   questions, paired randomization test. Agent prompts and limits are frozen before this run.

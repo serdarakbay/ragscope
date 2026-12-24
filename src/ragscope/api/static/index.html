@@ -104,7 +104,7 @@ function sameAsToggles({ settings: s }) {
   const r = $("retriever").value;
   return s.retriever === r && s.rewrite === $("rewrite").value && (s.rerank_model ?? "") === $("rerank_model").value
     && (r === "bm25" || s.dense_model === $("dense_model").value)
-    && (r !== "hybrid" || (s.fusion === $("fusion").value && (s.fusion !== "weighted" || s.dense_weight === denseWeight)));
+    && (r !== "hybrid" || s.fusion === $("fusion").value);
 }
 
 function row(cells, tag = "td") {
@@ -119,6 +119,10 @@ function showMeasured() {
   $("measured").textContent = run
     ? "These settings, measured on BEIR (nDCG@10): " + sets.map(([k, name]) => `${name} ${run.ndcg[k].toFixed(3)}` + (run === bm25 ? "" : ` (BM25 ${bm25.ndcg[k].toFixed(3)})`)).join(" · ")
     : "This combination of settings was not measured.";
+  const s = run?.settings;
+  if (s?.fusion === "weighted" && s.retriever === "hybrid" && s.dense_weight !== denseWeight) {
+    $("measured").textContent += `. Measured there with dense weight ${s.dense_weight}; this server uses ${denseWeight}, chosen on questions about these papers.`;
+  }
   $("beir").replaceChildren(row(["Setting", ...sets.map(([, name]) => name)], "th"), ...measured.runs.map(x => {
     const tr = row([x.name.replace("__", " + "), ...sets.map(([k]) => x.ndcg[k]?.toFixed(3) ?? "–")]);
     if (x === run) tr.className = "on";

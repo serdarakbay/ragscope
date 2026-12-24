@@ -90,3 +90,550 @@ def test_cold_pass_table_only_when_present(tmp_path):
     write(root / "arxiv" / "cold" / "bm25.json", cold)
     text = "\n".join(report.arxiv_section(root))
     assert "cold Qdrant/OS cache" in text and "| bm25 | – | – | – | – | – | 7.0 / 8.0 |" in text
+
+
+# --- M3 rewrite ablation section ---
+
+ALL_CONFIGS = [
+    "bm25",
+    "dense_bge-small",
+    "dense_e5-base",
+    "dense_bge-base",
+    "hybrid_rrf",
+    "hybrid_weighted",
+    "hybrid_rrf_rerank_minilm-l6",
+    "hybrid_rrf_rerank_bge-reranker-base",
+]
+PRIMARY_CONFIGS = ["bm25", "dense_bge-base", "hybrid_weighted"]
+MODES = ["rewrite", "multi_query", "hyde"]
+
+
+def run_file(scores: dict[str, float], rewrite: dict | None = None) -> dict:
+    data = {
+        "per_query": {"nDCG@10": scores},
+        "latency_ms": {"total": {"p50": 5.0, "p95": 9.0}},
+    }
+    if rewrite:
+        data["latency_ms"]["rewrite"] = {"p50": 120.0, "p95": 300.0}
+        data["rewrite"] = {"mode": rewrite["mode"], "n_fallback": 2}
+    return data
+
+
+def rewrite_tree(tmp_path: Path, configs: list[str]) -> Path:
+    folder = tmp_path / "scifact" / "test"
+    qids = [f"q{i}" for i in range(30)]
+    for i, cfg in enumerate(configs):
+        base = {q: 0.3 + 0.01 * ((j * 7 + i) % 9) for j, q in enumerate(qids)}
+        write(folder / f"{cfg}.json", run_file(base))
+        for k, mode in enumerate(MODES):
+            shift = 0.02 * (k + 1) * (i % 3)  # a different effect per run, so p-values differ
+            better = {
+                q: min(1.0, v + shift + 0.01 * (j % 4)) for j, (q, v) in enumerate(base.items())
+            }
+            write(folder / f"{cfg}__{mode}.json", run_file(better, {"mode": mode}))
+    return tmp_path
+
+
+def test_primary_holm_over_nine(tmp_path):
+    root = rewrite_tree(tmp_path, ALL_CONFIGS)
+    text = "\n".join(report.rewrite_section("scifact", root))
+    primary = text.split("Exploratory")[0]
+    assert "Holm over 9 comparisons" in primary
+    rows = [
+        line
+        for line in primary.splitlines()
+        if line.split("|")[1:2] and line.split("|")[1].strip() in PRIMARY_CONFIGS
+    ]
+    assert len(rows) == 9
+    ps = [report.fmt_p(p) for p in report.holm(raw_p(root, PRIMARY_CONFIGS))]
+    assert [line.split("|")[-2].strip() for line in rows] == ps
+
+
+def raw_p(root: Path, configs: list[str]) -> list[float]:
+    folder = root / "scifact" / "test"
+    out = []
+    for cfg in ALL_CONFIGS:
+        if cfg not in configs:
+            continue
+        base = json.loads((folder / f"{cfg}.json").read_text())["per_query"]["nDCG@10"]
+        for mode in MODES:
+            run = json.loads((folder / f"{cfg}__{mode}.json").read_text())["per_query"]["nDCG@10"]
+            qids = sorted(base)
+            out.append(
+                report.paired_randomization_test(
+                    [run[q] for q in qids], [base[q] for q in qids], report.N_RESAMPLES, report.SEED
+                )
+            )
+    return out
+
+
+def test_exploratory_holm_over_twenty_four(tmp_path):
+    root = rewrite_tree(tmp_path, ALL_CONFIGS)
+    text = "\n".join(report.rewrite_section("scifact", root))
+    assert "Holm over all 24 comparisons" in text
+    explo = text.split("Exploratory")[1].split("`*`")[0]
+    rows = [line for line in explo.splitlines() if line.startswith("| ") and "__" not in line]
+    rows = [r for r in rows if r.split("|")[1].strip() in ALL_CONFIGS]
+    assert len(rows) == 15
+    adjusted = report.holm(raw_p(root, ALL_CONFIGS))  # config-major order, 3 modes each
+    expected = [
+        report.fmt_p(p)
+        for cfg_i, cfg in enumerate(ALL_CONFIGS)
+        if cfg not in PRIMARY_CONFIGS
+        for p in adjusted[cfg_i * 3 : cfg_i * 3 + 3]
+    ]
+    assert [r.split("|")[-2].strip() for r in rows] == expected
+
+
+def test_rewrite_latency_marked_as_generated_concurrently(tmp_path):
+    text = "\n".join(report.rewrite_section("scifact", rewrite_tree(tmp_path, ALL_CONFIGS)))
+    assert "Rewrite p50 / p95 (ms, as generated)" in text
+    assert "concurrency-8 latencies" in text and "cache-read" not in text
+
+
+def test_no_rewrite_results_no_section(tmp_path):
+    folder = tmp_path / "scifact" / "test"
+    write(folder / "bm25.json", run_file({"q1": 0.5}))
+    assert report.rewrite_section("scifact", tmp_path) == []
+    assert report.rewrite_section("fiqa", tmp_path) == []
+
+
+def test_m1_sections_unchanged(tmp_path, monkeypatch):
+    plain = rewrite_tree(tmp_path / "a", ["bm25", "hybrid_rrf"])
+    for p in (plain / "scifact" / "test").glob("*__*.json"):
+        p.unlink()
+    with_rewrite = rewrite_tree(tmp_path / "b", ["bm25", "hybrid_rrf"])
+    monkeypatch.setattr(report, "RESULTS", plain)
+    before = report.load("scifact", "test")
+    monkeypatch.setattr(report, "RESULTS", with_rewrite)
+    after = report.load("scifact", "test")
+    assert list(after) == list(before) == ["bm25", "hybrid_rrf"]
+    assert report.compare(after) == report.compare(before)
+
+
+# --- M3 answer evaluation & LLM benchmarks section ---
+
+
+def fake_answers_tree(tmp_path: Path, *, with_cross_check: bool = True) -> Path:
+    arxiv = tmp_path / "arxiv"
+    write(
+        arxiv / "answer_set_stats.json",
+        {
+            "n_items": 300,
+            "by_type": {"answerable": 240, "trap": 20, "unindexed": 40},
+            "by_split": {"dev": 50, "test": 250},
+            "jaccard": {"min": 0.05, "p25": 0.14, "median": 0.21, "p75": 0.29, "max": 0.52},
+            "flagged": 3,
+            "fallbacks": 1,
+            "prompt_version": "m3-v1",
+            "question_model": "gemma-4-31b-it",
+            "judge_model": "gemma-4-31b-it",
+        },
+    )
+    for name, backend, model, hit, prec, rec, p50 in (
+        ("local", "ollama", "qwen3.5:4b", 0.85, 0.82, 0.76, 410.0),
+        ("gemini", "gemini", "gemini-3.5-flash-lite", 0.85, 0.90, 0.83, 620.0),
+    ):
+        write(
+            arxiv / "answers" / f"{name}__test.json",
+            {
+                "generator": {"name": name, "backend": backend, "model": model},
+                "prompt_version": "m3-v1",
+                "split": "test",
+                "max_jaccard": 0.45,
+                "k_context": 5,
+                "n_excluded_fallback": 1,
+                "metrics": {
+                    "hit_rate": hit,
+                    "citation_precision": prec,
+                    "citation_recall": rec,
+                    "abstention_rate": {
+                        "answerable": 0.05,
+                        "trap": 0.55,
+                        "unindexed": 0.80,
+                        "unindexed_flagged": 0.30,
+                    },
+                    "uncited_rate": 0.02,
+                    "latency_ms": {
+                        "generation": {"p50": p50, "p95": p50 * 2},
+                        "total": {"p50": p50 + 25.0, "p95": p50 * 2 + 40.0},
+                    },
+                },
+                "per_question": [],
+            },
+        )
+    local_scores = [1.0, 0.5, 0.5, 1.0, 0.0, 0.5]
+    gemini_scores = [1.0, 1.0, 0.5, 1.0, 0.5, 1.0]
+    for name, backend, model, scores, nli_kappa in (
+        ("local", "ollama", "qwen3.5:4b", local_scores, 0.58),
+        ("gemini", "gemini", "gemini-3.5-flash-lite", gemini_scores, 0.64),
+    ):
+        mean, lo, hi = report.paired_bootstrap_ci(
+            scores, [0.0] * len(scores), report.N_RESAMPLES, report.SEED
+        )
+        write(
+            arxiv / "answers" / f"{name}__test__faithfulness.json",
+            {
+                "generator": {"name": name, "backend": backend, "model": model},
+                "judge": {"backend": "gemini", "model": "gemma-4-31b-it"},
+                "prompt_version": "m3-v1",
+                "split": "test",
+                "nli_model": "cross-encoder/nli-deberta-v3-small",
+                "nli_threshold": 0.5,
+                "n_answers": len(scores),
+                "n_excluded": 2,
+                "n_claims": 14,
+                "n_fallback_answers": 1,
+                "n_unparseable": 0,
+                "faithfulness": {
+                    "all": {"mean": mean, "ci_low": lo, "ci_high": hi, "n": len(scores)}
+                },
+                "judge_nli_agreement": {
+                    "kappa": nli_kappa,
+                    "ci_low": nli_kappa - 0.10,
+                    "ci_high": nli_kappa + 0.10,
+                    "n": 14,
+                    "prevalence": {"judge": 0.79, "nli": 0.71},
+                },
+                "per_answer": [
+                    {
+                        "qid": f"answerable-{i}",
+                        "type": "answerable",
+                        "fallback": False,
+                        "n_claims": 2,
+                        "n_unparseable": 0,
+                        "faithfulness": s,
+                    }
+                    for i, s in enumerate(scores)
+                ],
+                "claims": [],
+            },
+        )
+    if with_cross_check:
+        write(
+            arxiv / "cross_check.json",
+            {
+                "judge_model": "gemma-4-31b-it",
+                "cross_check_model": "gemini-3.8-flash",
+                "prompt_version": "m3-v1",
+                "n_sampled": 100,
+                "n_judged": 100,
+                "n_unparseable": 0,
+                "stopped_at_budget": False,
+                "tokens_spent_this_run": 41200,
+                "tokens_used_total": 41200,
+                "budget_tokens": 200000,
+                "agreement": {
+                    "n": 100,
+                    "strata": {
+                        "hard": {
+                            "population": 20,
+                            "n": 20,
+                            "disagree": 6,
+                            "ci_low": 0.119,
+                            "ci_high": 0.543,
+                        },
+                        "easy": {
+                            "population": 900,
+                            "n": 80,
+                            "disagree": 0,
+                            "ci_low": 0.0,
+                            "ci_high": 0.1,
+                        },
+                    },
+                    "agreement": 0.9935,
+                    "kappa": 0.79,
+                    "b_no_when_a_yes": 0.0,
+                    "b_yes_when_a_no": 0.3,
+                },
+                "items": [],
+            },
+        )
+    write(
+        tmp_path / "llm" / "bakeoff.json",
+        {
+            "seed": 42,
+            "candidates": [
+                {
+                    "config": "configs/llm/candidates/qwen3.5-4b.yaml",
+                    "backend": "ollama",
+                    "model": "qwen3.5:4b",
+                    "compliance": {"rewrite": 1.0, "multi_query": 0.9667, "hyde": 1.0},
+                    "answers": {
+                        "n": 30,
+                        "valid_citation_rate": 0.92,
+                        "abstention_rate": {"answerable": 0.04, "trap": 0.50, "unindexed": 0.75},
+                        "faithfulness": 0.89,
+                        "n_scored": 24,
+                    },
+                    "tokens_per_s": 48.5,
+                    "n_cached": 0,
+                    "peak_vram_mib": 5120,
+                }
+            ],
+        },
+    )
+    write(
+        tmp_path / "llm" / "serving_bench.json",
+        {
+            "n_prompts": 50,
+            "concurrency": [1, 8],
+            "backends": [
+                {
+                    "config": "configs/llm/ollama.yaml",
+                    "backend": "ollama",
+                    "model": "qwen3.5:4b",
+                    "by_concurrency": {
+                        "1": {
+                            "n": 50,
+                            "wall_seconds": 42.0,
+                            "output_tokens": 2100,
+                            "throughput_tok_s": 50.0,
+                            "latency_ms": {"p50": 810.0, "p95": 1090.0},
+                            "peak_vram_mib": 4900,
+                        },
+                        "8": {
+                            "n": 50,
+                            "wall_seconds": 35.0,
+                            "output_tokens": 2100,
+                            "throughput_tok_s": 60.0,
+                            "latency_ms": {"p50": 3900.0, "p95": 5200.0},
+                            "peak_vram_mib": 5300,
+                        },
+                    },
+                },
+                {
+                    "config": "configs/llm/vllm.yaml",
+                    "backend": "vllm",
+                    "model": "Qwen/Qwen3.5-4B-AWQ",
+                    "by_concurrency": {
+                        "1": {
+                            "n": 50,
+                            "wall_seconds": 30.0,
+                            "output_tokens": 2100,
+                            "throughput_tok_s": 70.0,
+                            "latency_ms": {"p50": 580.0, "p95": 760.0},
+                            "peak_vram_mib": 6100,
+                        },
+                        "8": {
+                            "n": 50,
+                            "wall_seconds": 9.5,
+                            "output_tokens": 2100,
+                            "throughput_tok_s": 221.05,
+                            "latency_ms": {"p50": 1450.0, "p95": 1890.0},
+                            "peak_vram_mib": 6400,
+                        },
+                    },
+                },
+            ],
+            "exact_agreement": 0.94,
+        },
+    )
+    return tmp_path
+
+
+def test_empty_tree_gives_no_answers_section(tmp_path):
+    assert report.answers_section(tmp_path) == []
+
+
+def test_faithfulness_hidden_without_kappa(tmp_path):
+    root = fake_answers_tree(tmp_path, with_cross_check=False)
+    text = "\n".join(report.answers_section(root))
+    assert "qwen3.5:4b" in text and "gemini-3.5-flash-lite" in text
+    assert "0.8200" in text and "0.9000" in text  # citation precision still reported
+    assert "faithfulness" not in text.lower()
+
+
+def test_answers_section_full_tables(tmp_path):
+    root = fake_answers_tree(tmp_path, with_cross_check=True)
+    text = "\n".join(report.answers_section(root))
+    # Answer set stats
+    assert "| Total items | 300 |" in text
+    assert "0.0500 / 0.1400 / 0.2100 / 0.2900 / 0.5200" in text
+    # Cited answers table (local vs Gemini)
+    assert "| local | ollama:qwen3.5:4b | 0.8500 | 0.8200 | 0.7600 |" in text
+    assert "| 0.0500 / 0.8000 / 0.5500 / 0.3000 |" in text
+    assert "| gemini | gemini:gemini-3.5-flash-lite | 0.8500 | 0.9000 | 0.8300 |" in text
+    # Faithfulness + paired bootstrap CI (local vs gemini)
+    delta, lo, hi = report.paired_bootstrap_ci(
+        [1.0, 0.5, 0.5, 1.0, 0.0, 0.5],
+        [1.0, 1.0, 0.5, 1.0, 0.5, 1.0],
+        report.N_RESAMPLES,
+        report.SEED,
+    )
+    assert f"{delta:+.4f}" in text and f"[{lo:+.4f}, {hi:+.4f}]" in text
+    # Judge agreement (NLI agreement, weighted cross-check agreement)
+    assert "| judge vs NLI (local) | 0.5800 |" in text
+    assert "| judge vs gemini-3.8-flash | 0.9935 | 0.0000 | 0.3000 | 0.7900 |" in text
+    # Bake-off & serving benchmark tables
+    assert (
+        "| qwen3.5:4b | ollama | 1.0000 | 0.9667 | 1.0000 | 0.9200 | 0.8900 | 48.5 | 5120 |" in text
+    )
+    assert "| vllm | Qwen/Qwen3.5-4B-AWQ | 8 | 221.05 | 1450.0 / 1890.0 | 6400 |" in text
+    assert "the same text on 94% of the" in text
+
+
+# --- M4 evidence gate and variance section ---
+
+
+def gate_tree(tmp_path: Path, *, target_met: bool = True) -> Path:
+    gate_dir = tmp_path / "arxiv" / "gate"
+    cand = {
+        "aurc": 0.1234,
+        "aurc_kind": "in_sample",
+        "threshold": 0.5,
+        "target_met": target_met,
+        "coverage": 0.6,
+        "risk": 0.0987,
+    }
+    write(
+        gate_dir / "calibration.json",
+        {
+            "candidates": {
+                "margin": cand,
+                "logistic": {**cand, "aurc": 0.2222, "aurc_kind": "cv", "threshold": 0.7},
+            },
+            "chosen": "margin",
+            "target_risk": 0.1,
+            "calib_sha256": "abc123deadbeef",
+            "n_by_type": {"answerable": 80, "unindexed": 30, "trap": 20},
+            "n_fit": 130,
+            "n_flagged_excluded": 4,
+        },
+    )
+    curve = {"aurc": 0.3333, "coverage": [0.5, 1.0], "risk": [0.1, 0.4]}
+    sysrow = {
+        "n": 50,
+        "n_answered": 30,
+        "coverage": 0.6,
+        "risk": 0.0987,
+        "correct_abstention_rate": {"unindexed": 0.71, "trap": 0.62, "unindexed_flagged": 0.5},
+        "false_abstention_rate": 0.15,
+        "faithfulness": 0.8765,
+        "n_faith": 21,
+        "citation_precision": 0.7654,
+        "n_cited": 27,
+    }
+    write(
+        gate_dir / "test__local.json",
+        {
+            "n_scored": 50,
+            "n_flagged": 3,
+            "gate": {"signal": "margin", "threshold": 0.5},
+            "chosen": "margin",
+            "curves": {"margin": curve, "logistic": {**curve, "aurc": 0.4444}},
+            "systems": {
+                "model_only": {**sysrow, "coverage": 0.9, "risk": 0.3},
+                "gate_only": sysrow,
+                "gate_then_model": {**sysrow, "risk": 0.0555},
+            },
+            "paired_error_diff_vs_model_only": {
+                "n_resamples": 10000,
+                "seed": 42,
+                "gate_only": {"mean_diff": -0.1111, "ci_low": -0.2222, "ci_high": -0.0333},
+                "gate_then_model": {"mean_diff": -0.1500, "ci_low": -0.2500, "ci_high": -0.0500},
+            },
+        },
+    )
+    write(
+        tmp_path / "arxiv" / "variance" / "local__c1.json",
+        {
+            "generator": "local",
+            "workers": 1,
+            "n_questions": 50,
+            "n_runs": 3,
+            "text_changed": 0.1234,
+            "abstain_flipped": 0.0456,
+            "citations_changed": 0.0789,
+            "pairs": {},
+        },
+    )
+    write(
+        tmp_path / "arxiv" / "variance" / "local__c1_vs_c8.json",
+        {
+            "generator": "local",
+            "workers": [1, 8],
+            "repeats": [1, 2, 3],
+            "n_pairs": 3,
+            "n_questions": 50,
+            "text_changed": 0.2222,
+            "abstain_flipped": 0.0333,
+            "citations_changed": 0.0444,
+            "pairs": {},
+        },
+    )
+    return tmp_path
+
+
+def test_gate_section_absent_without_files(tmp_path):
+    assert report.gate_section(tmp_path) == []
+    (tmp_path / "arxiv" / "gate").mkdir(parents=True)
+    assert report.gate_section(tmp_path) == []
+    assert report.risk_coverage_figure(tmp_path, tmp_path / "rc.png") is None
+    assert not (tmp_path / "rc.png").exists()
+
+
+def test_gate_section_tables(tmp_path):
+    root = gate_tree(tmp_path / "r")
+    text = "\n".join(report.gate_section(root))
+    assert "calib_sha256: abc123deadbeef" in text
+    assert "answerable 80, unindexed 30, trap 20" in text
+    assert "130" in text and "chosen signal: margin" in text.lower()
+    assert "| margin | 0.1234 | in_sample | 0.5000 | 0.6000 | 0.0987 | yes |" in text
+    assert "| logistic | 0.2222 | cv |" in text
+    assert "| model_only | 0.9000 | 0.3000 |" in text
+    assert "| gate_only | 0.6000 | 0.0987 | -0.1111 [-0.2222, -0.0333] |" in text
+    assert "| gate_then_model | 0.6000 | 0.0555 | -0.1500 [-0.2500, -0.0500] |" in text
+    assert "| 0.8765 | 21 | 0.7654 | 27 |" in text  # metrics with their denominators
+    assert "Δ error rate (errors / all questions)" in text and "Δ risk" not in text
+    assert "| margin (chosen) | 0.3333 |" in text and "| logistic | 0.4444 |" in text
+    assert "| gate |" not in text
+    assert "| local | c1 vs c8 | 50 | 3 | 0.2222 | 0.0333 | 0.0444 |" in text
+    assert "| gate_only | 0.7100 | 0.6200 | 0.5000 |" in text  # abstention by type
+    assert "only cover items the generator actually answered" in text
+    assert "risk_coverage.png" in text
+    assert "| local | 1 | 50 | 3 | 0.1234 | 0.0456 | 0.0789 |" in text
+    assert "not met" not in text
+
+
+def test_gate_section_says_target_not_met(tmp_path):
+    root = gate_tree(tmp_path / "r", target_met=False)
+    text = "\n".join(report.gate_section(root))
+    assert "target risk 0.1000 was not met" in text.lower()
+
+
+def test_gate_section_calib_sha_absent(tmp_path):
+    root = gate_tree(tmp_path / "r")
+    cal_path = root / "arxiv" / "gate" / "calibration.json"
+    cal = json.loads(cal_path.read_text(encoding="utf-8"))
+    del cal["calib_sha256"]
+    write(cal_path, cal)
+    text = "\n".join(report.gate_section(root))
+    assert "calib_sha256: not recorded" in text
+
+
+def test_risk_coverage_figure_drawn(tmp_path):
+    root = gate_tree(tmp_path / "r")
+    out = tmp_path / "figs" / "rc.png"
+    assert report.risk_coverage_figure(root, out) == out
+    assert out.stat().st_size > 0
+
+
+def test_risk_coverage_figure_skips_marker_without_operating_point(tmp_path, monkeypatch):
+    root = gate_tree(tmp_path / "r")
+    path = root / "arxiv" / "gate" / "test__local.json"
+    r = json.loads(path.read_text(encoding="utf-8"))
+    r["systems"]["gate_only"].update(coverage=0.0, risk=None)  # the gate answered nothing
+    write(path, r)
+    scatters = []
+    monkeypatch.setattr(report.plt.Axes, "scatter", lambda self, *a, **k: scatters.append(a))
+    out = tmp_path / "rc.png"
+    assert report.risk_coverage_figure(root, out) == out and scatters == []
+
+
+def test_planted_error_table(tmp_path):
+    rate = {"n": 50, "caught": 49, "rate": 0.98, "ci_low": 0.8935, "ci_high": 0.9995}
+    kinds = {"wrong_source": {"judge": rate, "nli": rate | {"rate": 0.9}, "n_unparseable": 0}}
+    (tmp_path / "judge_probe.json").write_text(json.dumps({"kinds": kinds}), encoding="utf-8")
+    text = "\n".join(report._agreement_block(tmp_path, {}))
+    assert "| wrong source | 50 | 0.98 [0.89, 1.00] | 0.90 [0.89, 1.00] |" in text

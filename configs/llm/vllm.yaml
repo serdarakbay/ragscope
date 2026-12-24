@@ -1,0 +1,4 @@
+# Served by vLLM in WSL2 (Task 13 Step 5): the AWQ build of the chosen model qwen3.5:4b.
+# "model" must match vllm serve --served-model-name.
+backend: vllm
+model: qwen3.5-4b-awq

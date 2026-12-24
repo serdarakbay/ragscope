@@ -1,0 +1,1508 @@
+{
+ "generator": {
+  "name": "local",
+  "backend": "vllm",
+  "model": "qwen3.5-4b-awq"
+ },
+ "prompt_version": "m3-v1",
+ "split": "dev",
+ "max_jaccard": 0.1799,
+ "k_context": 5,
+ "n_excluded_fallback": 0,
+ "metrics": {
+  "hit_rate": 0.9230769230769231,
+  "citation_recall": 0.9230769230769231,
+  "citation_precision": 0.8815315315315313,
+  "abstention_rate": {
+   "answerable": 0.07692307692307693,
+   "trap": 1.0,
+   "unindexed": 0.6,
+   "unindexed_flagged": 0.0
+  },
+  "uncited_rate": 0.0,
+  "latency_ms": {
+   "bm25": {
+    "p50": 10.128849986358546,
+    "p95": 56.92227000981802
+   },
+   "dense_encode": {
+    "p50": 48.514599999180064,
+    "p95": 385.83102500269877
+   },
+   "dense_search": {
+    "p50": 571.3362500100629,
+    "p95": 1425.3532449947668
+   },
+   "fusion": {
+    "p50": 0.4837500164285302,
+    "p95": 4.0584449947346
+   },
+   "total": {
+    "p50": 7971.575950010447,
+    "p95": 17189.273025005234
+   },
+   "generation": {
+    "p50": 6851.623900001869,
+    "p95": 16760.08440999721
+   }
+  }
+ },
+ "per_question": [
+  {
+   "qid": "answerable-2505.14752",
+   "type": "answerable",
+   "gold": "2505.14752",
+   "flagged": false,
+   "question": "What method does LLMSynthor use to create synthetic individual-level data that aligns with overall statistical targets?",
+   "context": [
+    "2505.14752",
+    "2512.02910",
+    "2502.08661",
+    "2507.18055",
+    "2502.00808"
+   ],
+   "answer": "LLMSynthor uses a method that treats the Large Language Model (LLM) as a **nonparametric copula** to capture realistic joint dependencies among variables. It iteratively builds synthetic datasets by having the LLM generate batches of records to minimize discrepancies between synthetic and target aggregates. To improve efficiency, it employs **LLM Proposal Sampling**, which guides the LLM to propose targeted record batches by specifying variable ranges and counts, thereby efficiently correcting discrepancies while preserving realism grounded in the model's priors [1].",
+   "cited_doc_ids": [
+    "2505.14752"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 6.871,
+    "dense_encode": 1015.043,
+    "dense_search": 44.86,
+    "fusion": 0.116,
+    "total": 6114.609,
+    "generation": 5047.72
+   }
+  },
+  {
+   "qid": "answerable-2509.14536",
+   "type": "answerable",
+   "gold": "2509.14536",
+   "flagged": false,
+   "question": "Why is predicting only the completion time of activities inadequate for managing resource capacity?",
+   "context": [
+    "2511.15003",
+    "2509.14536",
+    "2508.19016",
+    "2509.11512",
+    "2509.18986"
+   ],
+   "answer": "Predicting only the completion time of activities is inadequate for managing resource capacity because it fails to distinguish between waiting time and processing time. Without this distinction, it is impossible to accurately schedule resources or manage workloads effectively [2].",
+   "cited_doc_ids": [
+    "2509.14536"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 3.177,
+    "dense_encode": 30.452,
+    "dense_search": 842.402,
+    "fusion": 1.026,
+    "total": 4327.729,
+    "generation": 3450.672
+   }
+  },
+  {
+   "qid": "answerable-2506.08149",
+   "type": "answerable",
+   "gold": "2506.08149",
+   "flagged": false,
+   "question": "How does the CALL framework address the problems of communication costs and scalability in multi-agent reinforcement learning?",
+   "context": [
+    "2601.12886",
+    "2512.03528",
+    "2605.07637",
+    "2602.11583",
+    "2502.19717"
+   ],
+   "answer": "Not enough evidence in the corpus.",
+   "cited_doc_ids": [],
+   "invalid_citations": [],
+   "abstained": true,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 1.964,
+    "dense_encode": 9.302,
+    "dense_search": 1217.294,
+    "fusion": 0.145,
+    "total": 4544.603,
+    "generation": 3315.899
+   }
+  },
+  {
+   "qid": "answerable-2611.33307",
+   "type": "answerable",
+   "gold": "2611.33307",
+   "flagged": false,
+   "question": "How does the performance of decision models vary across different languages compared to their English accuracy?",
+   "context": [
+    "2611.33307",
+    "2610.31422",
+    "2611.06238",
+    "2504.18310",
+    "2610.20479"
+   ],
+   "answer": "Decision models consistently lose accuracy when evaluated in languages other than English, with the magnitude of this loss determined by the specific language and the base model rather than the model's leaderboard rank [1]. While models maintain high confidence relative to their accuracy loss (e.g., a threshold set for 95% accuracy in English yields 90% in Tamil), the accuracy drop varies significantly: it is approximately 2 points in high-resource languages but can reach as high as 8 points in low-resource languages like Tamil [1].\n\nSpecifically, on a broad European suite of 27 languages, the 27B model achieved 87.5% accuracy, yet when tested on languages outside the base model's training list, performance trailed by 23 to 28 points [3]. In the context of health-claim verification, accuracy was highest in English and closely related European languages, declining in widely spoken non-European languages as the syntactic distance from English increased [4]. Additionally, for Vietnamese, removing diacritics caused the most substantial performance degradation, reducing mean macro-F1 by 9.51 to 15.47 points, highlighting the impact of orthographic variation on model performance [2].\n\nFinally, while LLM-translated test sets can narrow the observed performance gap compared to human translations, the fundamental finding remains that decision models are not calibrated to perform equally well across all languages, and English-language performance does not reliably generalise to other contexts [1, 4].",
+   "cited_doc_ids": [
+    "2611.33307",
+    "2611.06238",
+    "2504.18310",
+    "2610.31422"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 10.036,
+    "dense_encode": 39.328,
+    "dense_search": 597.564,
+    "fusion": 0.15,
+    "total": 8324.607,
+    "generation": 7677.528
+   }
+  },
+  {
+   "qid": "answerable-2608.27821",
+   "type": "answerable",
+   "gold": "2608.27821",
+   "flagged": false,
+   "question": "What does the localized version of case-based feature importance provide that existing interaction indices do not?",
+   "context": [
+    "2608.27821",
+    "2610.34962",
+    "2512.11081",
+    "2607.14096",
+    "2506.08928"
+   ],
+   "answer": "The localized version of case-based feature importance (CBFI) provides a decomposition of a feature's effect into **standalone** and **interaction** effects, along with a **label** stating how the feature acts in a specific prediction.\n\nSpecifically, existing interaction indices (such as SHAP interaction values) cannot distinguish between different types of interactions, such as **substitution** and **gating** [1]. In contrast, the CBFI taxonomy labels each feature of an instance as inactive, standalone, amplified, redundant, gated, or reversed, allowing it to identify both substitution and gating effects without needing to know the partner feature [1]. Additionally, while interaction values alone fail to capture this distinction, the CBFI method can determine whether a feature's effect is the same alone and in context, or if other features amplify, make it unnecessary, switch it off, or reverse it [1].",
+   "cited_doc_ids": [
+    "2608.27821"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 3.267,
+    "dense_encode": 15.767,
+    "dense_search": 605.07,
+    "fusion": 0.202,
+    "total": 7654.153,
+    "generation": 7029.848
+   }
+  },
+  {
+   "qid": "answerable-2502.07111",
+   "type": "answerable",
+   "gold": "2502.07111",
+   "flagged": false,
+   "question": "How does the use of a WGAN-based likelihood-free method address the issue of unreported crimes when utilizing Spatiotemporal Hawkes models for police resource allocation?",
+   "context": [
+    "2502.07111",
+    "2604.18644",
+    "2509.21996",
+    "2503.22751",
+    "2602.23629"
+   ],
+   "answer": "The use of a Wasserstein Generative Adversarial Network (WGAN) driven likelihood-free approach addresses the issue of unreported crimes by accounting for them within Spatiotemporal Hawkes models. This methodology improves the accuracy of parametric estimation in the presence of data missingness, which in turn leads to more reliable and efficient policing strategies [1].",
+   "cited_doc_ids": [
+    "2502.07111"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 3.367,
+    "dense_encode": 13.277,
+    "dense_search": 986.444,
+    "fusion": 4.155,
+    "total": 5677.337,
+    "generation": 4670.095
+   }
+  },
+  {
+   "qid": "answerable-2611.13113",
+   "type": "answerable",
+   "gold": "2611.13113",
+   "flagged": false,
+   "question": "What combination of representation learning and intrinsic motivation generally performed best across the various tested environments?",
+   "context": [
+    "2506.13958",
+    "2611.13113",
+    "2508.18420",
+    "2602.21064",
+    "2504.03420"
+   ],
+   "answer": "Curiosity-driven exploration with observation reconstruction generally performed best across the various tested environments [2].",
+   "cited_doc_ids": [
+    "2611.13113"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 41.173,
+    "dense_encode": 200.261,
+    "dense_search": 598.845,
+    "fusion": 0.185,
+    "total": 4585.456,
+    "generation": 3744.993
+   }
+  },
+  {
+   "qid": "answerable-2610.41961",
+   "type": "answerable",
+   "gold": "2610.41961",
+   "flagged": false,
+   "question": "What technique is used to handle the issue of conditioned distributions losing their logconcave property during the boosting process?",
+   "context": [
+    "2610.41961",
+    "2607.13550",
+    "2606.14268",
+    "2606.29326",
+    "2509.23127"
+   ],
+   "answer": "The technique used to handle the issue of conditioned distributions losing their logconcave property during the boosting process is a **recursive moment-based partitioning procedure**.\n\nThis procedure partitions the space into polynomially many convex regions so that, on most regions, the low-degree moments of the original logconcave distribution and the conditional version approximately agree. On these \"good\" regions, a well-behaved multi-index model correlates with a low-degree polynomial, providing a weak hypothesis [1].",
+   "cited_doc_ids": [
+    "2610.41961"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 35.239,
+    "dense_encode": 183.539,
+    "dense_search": 564.934,
+    "fusion": 0.409,
+    "total": 6078.203,
+    "generation": 5294.083
+   }
+  },
+  {
+   "qid": "answerable-2501.08888",
+   "type": "answerable",
+   "gold": "2501.08888",
+   "flagged": false,
+   "question": "What is the purpose of the two-stage pretraining-finetuning framework introduced by the authors?",
+   "context": [
+    "2603.27164",
+    "2603.16177",
+    "2506.21374",
+    "2502.06042",
+    "2610.33451"
+   ],
+   "answer": "Not enough evidence in the corpus.\n\n(Note: While Source [1] mentions a \"two-stage adaptive curriculum\" used by daVinci-LLM to shift from foundational capabilities to reasoning-intensive enhancement, and Source [2] discusses a \"specialized pretraining\" strategy, none of the provided sources describe a specific \"two-stage pretraining-finetuning framework\" introduced by the authors of the sources themselves with a defined purpose in that specific phrasing.)",
+   "cited_doc_ids": [
+    "2603.27164",
+    "2603.16177"
+   ],
+   "invalid_citations": [],
+   "abstained": true,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 4.16,
+    "dense_encode": 22.231,
+    "dense_search": 1150.479,
+    "fusion": 0.384,
+    "total": 6909.469,
+    "generation": 5732.214
+   }
+  },
+  {
+   "qid": "answerable-2601.12879",
+   "type": "answerable",
+   "gold": "2601.12879",
+   "flagged": false,
+   "question": "How does the HAGD method improve the computational efficiency of identifying sparse circuits in large transformers compared to traditional search costs?",
+   "context": [
+    "2601.12879",
+    "2608.03913",
+    "2604.11101",
+    "2502.07553",
+    "2606.16939"
+   ],
+   "answer": "The HAGD method improves computational efficiency by reducing the worst-case complexity from $O(2^n)$ to $O(n^2 \\log n)$ through a four-stage process: cross-layer transcoder training, spectral coarsening of attribution graphs, graph-neural-network (GNN)-guided hierarchical traversal, and causal intervention verification [1]. This approach addresses the constraints of $O(2^n)$ search cost and pervasive feature reuse across co-active pathways found in traditional methods [1].",
+   "cited_doc_ids": [
+    "2601.12879"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 14.983,
+    "dense_encode": 45.749,
+    "dense_search": 420.869,
+    "fusion": 0.187,
+    "total": 6013.399,
+    "generation": 5531.612
+   }
+  },
+  {
+   "qid": "answerable-2601.16479",
+   "type": "answerable",
+   "gold": "2601.16479",
+   "flagged": false,
+   "question": "What is the purpose of the Doc2AHP framework in relation to the limitations of traditional decision theories and large language models?",
+   "context": [
+    "2601.16479",
+    "2604.03742",
+    "2608.00036",
+    "2605.06901",
+    "2510.18526"
+   ],
+   "answer": "The Doc2AHP framework aims to bridge the gap between the generalization capabilities of Large Language Models (LLMs) and the rigor of decision theories like the Analytic Hierarchy Process (AHP). It addresses specific limitations in both domains:\n\n1.  **Limitations of LLMs:** While LLMs demonstrate strong semantic understanding, they often struggle to ensure structural consistency and reasoning reliability in complex decision-making tasks that require rigorous logic [1].\n2.  **Limitations of Traditional Decision Theories:** Classical decision theories like AHP offer systematic rational frameworks but rely heavily on labor-intensive domain expertise, creating an \"expert bottleneck\" that hinders scalability in general scenarios [1].\n\nTo resolve these issues, Doc2AHP proposes a novel structured inference framework that leverages AHP principles as constraints to guide the LLM. This approach eliminates the need for extensive annotated data or manual intervention by directing the LLM in a constrained search within unstructured documents, thereby enforcing logical entailment between parent and child nodes [1]. Additionally, it introduces a multi-agent weighting mechanism and an adaptive consistency optimization strategy to ensure numerical consistency in weight allocation [1]. Empirical results indicate that this framework empowers non-expert users to construct high-quality decision models and outperforms direct generative baselines in logical completeness and downstream task accuracy [1].",
+   "cited_doc_ids": [
+    "2601.16479"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 10.221,
+    "dense_encode": 50.794,
+    "dense_search": 397.762,
+    "fusion": 0.193,
+    "total": 8766.369,
+    "generation": 8307.399
+   }
+  },
+  {
+   "qid": "answerable-2605.05769",
+   "type": "answerable",
+   "gold": "2605.05769",
+   "flagged": false,
+   "question": "What are the three primary components that define the AS-LoRA adaptive framework?",
+   "context": [
+    "2604.21905",
+    "2605.05769",
+    "2504.12397",
+    "2605.06183",
+    "2501.14859"
+   ],
+   "answer": "The three primary components that define the AS-LoRA adaptive framework are:\n\n1.  **Layer-wise freedom**: In this axis, each layer independently selects its active component [2].\n2.  **Round-wise adaptivity**: In this axis, the selection updates over communication rounds [2].\n3.  **A curvature-aware score**: This is derived from a second-order approximation of the loss [2].",
+   "cited_doc_ids": [
+    "2605.05769"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 33.071,
+    "dense_encode": 209.228,
+    "dense_search": 1483.503,
+    "fusion": 0.232,
+    "total": 7172.7,
+    "generation": 5446.667
+   }
+  },
+  {
+   "qid": "answerable-2606.30316",
+   "type": "answerable",
+   "gold": "2606.30316",
+   "flagged": false,
+   "question": "What strategies were tested to address the credit-assignment issues and the tendency of reinforcement learning to underutilize wind power during the early parts of the day?",
+   "context": [
+    "2606.30316",
+    "2506.06204",
+    "2604.22794",
+    "2506.20554",
+    "2609.12905"
+   ],
+   "answer": "To address the credit-assignment problem and the tendency of reinforcement learning to underuse free wind energy early in the day, the study evaluated two complementary countermeasures: optimization-based Imitation Learning and potential-based Reward Shaping [1].",
+   "cited_doc_ids": [
+    "2606.30316"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 44.609,
+    "dense_encode": 217.15,
+    "dense_search": 654.956,
+    "fusion": 0.704,
+    "total": 5535.526,
+    "generation": 4618.106
+   }
+  },
+  {
+   "qid": "answerable-2505.22994",
+   "type": "answerable",
+   "gold": "2505.22994",
+   "flagged": false,
+   "question": "What are the primary benefits of using weight manifolds for task conditioning compared to standard input-based methods?",
+   "context": [
+    "2505.22994",
+    "2605.04418",
+    "2605.08891",
+    "2507.03854",
+    "2606.25971"
+   ],
+   "answer": "Based on the provided sources, the primary benefits of using weight manifolds for task conditioning compared to standard input-based methods are:\n\n1.  **Inductive Biases via Topology:** The topology of the manifold (e.g., line, circle, torus) serves as a convenient lever for encoding inductive biases regarding the relationships between tasks [1].\n2.  **Generalization:** Learning in one state smoothly affects the entire manifold, which encourages generalization across different states [1].\n3.  **Superior Performance and Robustness:** These parameterizations have been shown to outperform conditioning identical networks by input concatenation and better generalize to out-of-distribution samples [1].\n4.  **Stability and Efficiency (in related contexts):** While the primary source [1] focuses on the manifold topology, other sources support the broader utility of manifold constraints in training dynamics, noting that they can alleviate update cancellation and improve stability, potentially allowing for the elimination of weight decay [2]. Additionally, optimizing along low-dimensional manifolds can accelerate convergence in specific applications like active noise control [4].",
+   "cited_doc_ids": [
+    "2505.22994",
+    "2605.04418",
+    "2507.03854"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 4.061,
+    "dense_encode": 19.853,
+    "dense_search": 263.17,
+    "fusion": 5.33,
+    "total": 9736.235,
+    "generation": 9443.821
+   }
+  },
+  {
+   "qid": "answerable-2504.07140",
+   "type": "answerable",
+   "gold": "2504.07140",
+   "flagged": false,
+   "question": "How does the proposed GAN-based encryption method compare to RSA in terms of security and efficiency?",
+   "context": [
+    "2504.07140",
+    "2509.20411",
+    "2509.20024",
+    "2502.03668",
+    "2508.09209"
+   ],
+   "answer": "The proposed GAN-based encryption method is asserted to be more efficient and secure than RSA encryption, provided that users are unaware of the specific GAN encryptor circuit and configuration [1]. Regarding efficiency, the GAN method achieves secure text mail transfer through component-wise encryption and decryption, utilizing total key sizes of up to $10^{8}$ bits to define random decimal numbers generated by the GAN, which allows for the transmission of encrypted texts more efficiently than RSA [1].",
+   "cited_doc_ids": [
+    "2504.07140"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 3.265,
+    "dense_encode": 18.032,
+    "dense_search": 1723.071,
+    "fusion": 3.025,
+    "total": 8070.326,
+    "generation": 6322.933
+   }
+  },
+  {
+   "qid": "answerable-2609.22207",
+   "type": "answerable",
+   "gold": "2609.22207",
+   "flagged": false,
+   "question": "What are the specific components that make up the one-way IR-UWB uplink described in this study?",
+   "context": [
+    "2609.22207",
+    "2611.30033",
+    "2610.41799",
+    "2504.03772",
+    "2507.14195"
+   ],
+   "answer": "The one-way IR-UWB uplink described in the study comprises the following components:\n\n*   An implanted packet engine\n*   A free-running transmitter\n*   A tissue-proxy channel\n*   A wearable mixed-signal receiver and digital baseband\n\nThese components are specified in the context of a chip-oriented architecture for high-density brain-computer interfaces [1].",
+   "cited_doc_ids": [
+    "2609.22207"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 35.845,
+    "dense_encode": 217.162,
+    "dense_search": 1626.272,
+    "fusion": 0.305,
+    "total": 7411.074,
+    "generation": 5531.49
+   }
+  },
+  {
+   "qid": "answerable-2509.18568",
+   "type": "answerable",
+   "gold": "2509.18568",
+   "flagged": false,
+   "question": "What purpose do explainable graph neural networks serve in the study of dementia?",
+   "context": [
+    "2509.18568",
+    "2504.01329",
+    "2503.16286",
+    "2512.08344",
+    "2505.19954"
+   ],
+   "answer": "Explainable Graph Neural Networks (XGNNs) serve several key purposes in the study of dementia:\n\n*   They address the limitations of standard Graph Neural Networks (GNNs) regarding their limited robustness, data scarcity, and lack of interpretability, thereby facilitating clinical adoption [1].\n*   They enable the identification of disease-relevant biomarkers [1].\n*   They allow for the analysis of brain network disruptions [1].\n*   They provide transparent insights for clinicians [1].\n*   They facilitate the modeling of brain connectivity [1].\n*   They support the identification of connectivity differences in specific brain regions (such as frontal and parietal regions) between patients and healthy individuals [2].\n*   They assist in constructing individual metabolic brain graphs and identifying subgraphs most predictive of multivariate disease-related outcomes [3].\n*   They help determine essential patterns within graph structures that correlate with prediction outcomes [4].\n*   They enable the generation of structured diagnostic rationales grounded in neuroimaging findings, which inform and guide the model's decision-making process [5].",
+   "cited_doc_ids": [
+    "2509.18568",
+    "2504.01329",
+    "2503.16286",
+    "2512.08344",
+    "2505.19954"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 5.768,
+    "dense_encode": 27.339,
+    "dense_search": 303.557,
+    "fusion": 0.313,
+    "total": 12795.179,
+    "generation": 12458.202
+   }
+  },
+  {
+   "qid": "answerable-2503.08890",
+   "type": "answerable",
+   "gold": "2503.08890",
+   "flagged": false,
+   "question": "What is the purpose of the PlainQAFact metric and its accompanying PlainFact dataset?",
+   "context": [
+    "2503.08890",
+    "2610.10919",
+    "2612.07043",
+    "2510.06596",
+    "2608.29948"
+   ],
+   "answer": "The purpose of the PlainQAFact metric and its accompanying PlainFact dataset is to evaluate the factual consistency of both source-simplified and elaborately explained sentences in biomedical plain language summarization (PLS) tasks.\n\nExisting automatic evaluation methods struggle with PLS due to the \"elaborative explanation phenomenon,\" which introduces external content (such as definitions, background, and examples) absent from the original scientific abstract to enhance comprehension [1]. PlainQAFact addresses this by first classifying the sentence type and then applying a retrieval-augmented QA scoring method to assess factual consistency [1]. The metric is specifically targeted at elaborative explanations in biomedical PLS tasks to provide a sentence-aware, retrieval-augmented evaluation tool that outperforms existing methods [1]. The PlainFact dataset serves as the fine-grained, human-annotated dataset used to train PlainQAFact [1].",
+   "cited_doc_ids": [
+    "2503.08890"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 6.265,
+    "dense_encode": 34.728,
+    "dense_search": 317.628,
+    "fusion": 0.422,
+    "total": 13687.53,
+    "generation": 13328.487
+   }
+  },
+  {
+   "qid": "answerable-2509.19524",
+   "type": "answerable",
+   "gold": "2509.19524",
+   "flagged": false,
+   "question": "What is the purpose of the StepEval framework in the context of evaluating robot learning policies?",
+   "context": [
+    "2509.19524",
+    "2503.24278",
+    "2611.28411",
+    "2611.32161",
+    "2505.19017"
+   ],
+   "answer": "The purpose of the StepEval framework is to provide a blueprint for a scalable, community-driven open-source project that enables the evaluation of robot learning policies by reporting success rates at the subgoal level rather than just the final goal. It utilizes vision-language models (VLMs) as automated judges to assess subgoal outcomes from recorded images or videos, thereby making partial competence visible (e.g., distinguishing success in grasping versus pouring) [1]. Additionally, StepEval serves as a cost-aware plug-in evaluation framework that outlines design principles for a minimal, extensible seed to help the community tune evaluation efficiency and accuracy, while remaining model-agnostic and lightweight enough for adoption across labs [1].",
+   "cited_doc_ids": [
+    "2509.19524"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 6.81,
+    "dense_encode": 28.094,
+    "dense_search": 191.433,
+    "fusion": 0.207,
+    "total": 10860.258,
+    "generation": 10633.715
+   }
+  },
+  {
+   "qid": "answerable-2509.02144",
+   "type": "answerable",
+   "gold": "2509.02144",
+   "flagged": false,
+   "question": "What specific deficits might arise in therapeutic progress when artificial agents lack the human status and professional standing of traditional clinicians?",
+   "context": [
+    "2509.02144",
+    "2608.14598",
+    "2507.22902",
+    "2504.13183",
+    "2512.23859"
+   ],
+   "answer": "When artificial agents lack the ontological status of human beings and the sociocultural status of socially sanctioned healthcare professionals, two specific gaps may emerge: the **genuineness gap** and the **credibility gap**. These gaps can undermine key processes of change in psychotherapy [1].",
+   "cited_doc_ids": [
+    "2509.02144"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 33.817,
+    "dense_encode": 239.782,
+    "dense_search": 925.361,
+    "fusion": 0.465,
+    "total": 7872.825,
+    "generation": 6673.4
+   }
+  },
+  {
+   "qid": "answerable-2607.22153",
+   "type": "answerable",
+   "gold": "2607.22153",
+   "flagged": false,
+   "question": "What is the purpose of the Industrial Tokenization interface in the context of integrating diverse industrial data sources for reasoning?",
+   "context": [
+    "2607.22153",
+    "2602.19990",
+    "2605.31287",
+    "2606.24616",
+    "2601.09351"
+   ],
+   "answer": "The purpose of the Industrial Tokenization interface is to serve as a semantic interface between domain-specific industrial intelligence and LLM- or agent-based reasoning. It functions by transforming source-specific analytical outputs into structured, machine-interpretable units called \"Industrial Tokens.\" Unlike numerical tokens that encode raw time-series data, these tokens represent domain-grounded evidence accompanied by metadata such as the source, temporal scope, operating context, analytical meaning, quality, confidence, and provenance. This approach allows heterogeneous analytical subsystems to retain autonomy while exposing standardized tokens to a central reasoning layer, thereby avoiding the potential reduction in interpretability, traceability, and adaptability that might occur from directly integrating diverse data into a monolithic model [1].",
+   "cited_doc_ids": [
+    "2607.22153"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 38.598,
+    "dense_encode": 215.494,
+    "dense_search": 675.377,
+    "fusion": 0.265,
+    "total": 8198.833,
+    "generation": 7269.101
+   }
+  },
+  {
+   "qid": "answerable-2506.07261",
+   "type": "answerable",
+   "gold": "2506.07261",
+   "flagged": false,
+   "question": "How does the RADAR framework improve the recall of items in large-scale recommendation systems compared to standard DNN retrieval?",
+   "context": [
+    "2506.07261",
+    "2602.16124",
+    "2609.27953",
+    "2610.29298",
+    "2602.00899"
+   ],
+   "answer": "The RADAR framework improves recall by leveraging asynchronous, offline computation to pre-rank a significantly larger candidate set using the full complexity ranking model. These top-ranked items are then stored and utilized as a high-quality retrieval source during online inference, which bypasses the online retrieval and pre-ranking stages for these candidates. This approach effectively combines a larger retrieved candidate set with a more powerful ranking model, resulting in a 2X improvement in Recall@200 compared to the DNN retrieval baseline [1].",
+   "cited_doc_ids": [
+    "2506.07261"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 4.181,
+    "dense_encode": 18.165,
+    "dense_search": 190.155,
+    "fusion": 0.361,
+    "total": 6468.095,
+    "generation": 6255.233
+   }
+  },
+  {
+   "qid": "answerable-2612.10422",
+   "type": "answerable",
+   "gold": "2612.10422",
+   "flagged": false,
+   "question": "What technique is used in the proposed distributed natural policy gradient primal-dual method to decrease the frequency of Lagrange multiplier transmissions?",
+   "context": [
+    "2612.10422",
+    "2506.15387",
+    "2610.23788",
+    "2606.25012",
+    "2605.10671"
+   ],
+   "answer": "The proposed distributed natural policy gradient primal-dual method uses an **efficient event-triggered communication mechanism** to reduce the frequency of Lagrange multiplier broadcasts [1].",
+   "cited_doc_ids": [
+    "2612.10422"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 40.686,
+    "dense_encode": 262.951,
+    "dense_search": 1092.013,
+    "fusion": 2.922,
+    "total": 6687.182,
+    "generation": 5288.61
+   }
+  },
+  {
+   "qid": "answerable-2604.03189",
+   "type": "answerable",
+   "gold": "2604.03189",
+   "flagged": false,
+   "question": "What is the purpose of the Reflective Context Learning framework in the development of capable agents?",
+   "context": [
+    "2604.03189",
+    "2603.24639",
+    "2512.22716",
+    "2601.11974",
+    "2506.05109"
+   ],
+   "answer": "The purpose of the Reflective Context Learning (RCL) framework is to provide a unified approach for capable agents to learn from experience in ways that generalize across tasks and environments by treating learning as an optimization problem. Specifically, RCL addresses fundamental learning challenges\u2014such as credit assignment, overfitting, forgetting, local optima, and high-variance learning signals\u2014that persist whether the learned object lies in parameter space or context space [1].\n\nThe framework achieves this by enabling agents to learn through repeated interaction, reflection on behavior and failure modes, and iterative updates to context. Within RCL, reflection converts trajectories and current context into a directional update signal analogous to gradients, while mutation applies that signal to improve future behavior in context space [1]. By systematically extending recent context-optimization approaches with classical optimization primitives\u2014including batching, improved credit-assignment signals, auxiliary losses, failure replay, and grouped rollouts for variance reduction\u2014RCL aims to move away from fragmented and ad hoc methods toward a systematic, transferable set of principles for optimizing context space [1].",
+   "cited_doc_ids": [
+    "2604.03189"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 37.744,
+    "dense_encode": 241.25,
+    "dense_search": 818.474,
+    "fusion": 0.472,
+    "total": 13616.308,
+    "generation": 12518.368
+   }
+  },
+  {
+   "qid": "answerable-2608.22872",
+   "type": "answerable",
+   "gold": "2608.22872",
+   "flagged": false,
+   "question": "How do entity-graph linking and iterative reformulation affect the impact of automatic speech recognition errors in retrieval-augmented generation systems?",
+   "context": [
+    "2608.22872",
+    "2602.12287",
+    "2606.24915",
+    "2606.24889",
+    "2510.10114"
+   ],
+   "answer": "Entity-graph linking and iterative reformulation amplify the impact of automatic speech recognition (ASR) errors in retrieval-augmented generation (RAG) systems. While these extensions result in structurally richer configurations that generally retain higher absolute F1 scores under ASR input compared to naive methods, they also increase the magnitude of error degradation. Specifically, the F1 gap between clean text and the highest-word error rate (WER) accent is 36-67% larger when using the combination of entity-graph linking and iterative reformulation compared to naive dense retrieval across all evaluated benchmarks [1]. The dominant failure mode associated with this amplification is the corruption of one or more query entities, which accounts for 87-96% of degradation cases on the 2WikiMultiHopQA benchmark [1].",
+   "cited_doc_ids": [
+    "2608.22872"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 35.852,
+    "dense_encode": 242.026,
+    "dense_search": 1317.361,
+    "fusion": 2.174,
+    "total": 13347.973,
+    "generation": 11750.559
+   }
+  },
+  {
+   "qid": "answerable-2602.21935",
+   "type": "answerable",
+   "gold": "2602.21935",
+   "flagged": false,
+   "question": "How does the CARD-ViT framework perform on non-gated CT scans when it has only been trained using gated imaging data?",
+   "context": [
+    "2602.21935",
+    "2510.25347",
+    "2610.14152",
+    "2512.24948",
+    "2609.40091"
+   ],
+   "answer": "When the CARD-ViT framework is trained exclusively on gated CT data and applied to non-gated CT scans, it achieves an accuracy of 0.707 and a Cohen's kappa of 0.528 on the Stanford non-gated dataset [1]. These results match the performance of models trained directly on non-gated scans, demonstrating the feasibility of cross-domain CAC scoring from gated to non-gated domains [1].",
+   "cited_doc_ids": [
+    "2602.21935"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 56.08,
+    "dense_encode": 293.074,
+    "dense_search": 765.375,
+    "fusion": 0.402,
+    "total": 8998.299,
+    "generation": 7883.368
+   }
+  },
+  {
+   "qid": "answerable-2505.16901",
+   "type": "answerable",
+   "gold": "2505.16901",
+   "flagged": false,
+   "question": "What is the success rate of the Qwen2.5-72B model on the SWE-bench Lite benchmark when utilizing Code Graph Models and an agentless graph RAG framework?",
+   "context": [
+    "2505.16901",
+    "2503.07701",
+    "2507.11059",
+    "2605.08366",
+    "2610.24206"
+   ],
+   "answer": "The Qwen2.5-72B model achieves a 43.00% resolution rate on the SWE-bench Lite benchmark when utilizing Code Graph Models (CGMs) and an agentless graph RAG framework [1].",
+   "cited_doc_ids": [
+    "2505.16901"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 3.631,
+    "dense_encode": 14.279,
+    "dense_search": 116.201,
+    "fusion": 0.52,
+    "total": 6344.787,
+    "generation": 6210.157
+   }
+  },
+  {
+   "qid": "answerable-2612.05645",
+   "type": "answerable",
+   "gold": "2612.05645",
+   "flagged": false,
+   "question": "How does the E2Mem framework improve upon the limitations of traditional RL-based memory agents?",
+   "context": [
+    "2612.05645",
+    "2603.29493",
+    "2610.36652",
+    "2606.25161",
+    "2601.21714"
+   ],
+   "answer": "The E2Mem framework improves upon the limitations of traditional RL-based memory agents by addressing three specific issues:\n\n1.  **Semantic Continuity:** Traditional approaches often operate on pre-defined structures, isolated sentences, or fixed-length chunks, which ignore cross-turn semantic dependencies. E2Mem redefines the basic memory unit from isolated chunks to segments partitioned by **semantic boundaries**, ensuring semantic continuity and preserving information integrity [1].\n2.  **Redundancy and Fragmentation:** By moving away from rigid pre-defined constraints, E2Mem introduces a **reasoning-driven memory construction mechanism** that empowers agents to autonomously explore optimal memory construction strategies, thereby reducing severe redundancy and fragmentation [1].\n3.  **Memory Refinement:** The framework integrates **reinforcement learning (RL)** to enhance the agent's memory refinement capabilities [1].\n\nExperimental results show that this approach achieves a 2.7$\\times$ context compression ratio while outperforming strong baselines in accuracy [1].",
+   "cited_doc_ids": [
+    "2612.05645"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 54.182,
+    "dense_encode": 276.637,
+    "dense_search": 315.043,
+    "fusion": 0.496,
+    "total": 14675.562,
+    "generation": 14029.203
+   }
+  },
+  {
+   "qid": "answerable-2506.24093",
+   "type": "answerable",
+   "gold": "2506.24093",
+   "flagged": false,
+   "question": "What is the primary objective of the study regarding the use of hybrid datasets for training artificial neural networks?",
+   "context": [
+    "2506.24093",
+    "2507.15869",
+    "2606.20151",
+    "2509.11046",
+    "2512.02489"
+   ],
+   "answer": "The primary objective of the study regarding the use of hybrid datasets for training artificial neural networks is to comprehensively analyze two widely used mixing strategies on three prevalent architectures and three distinct hybrid datasets to investigate the impact of varying proportions of synthetic and real data, thereby providing insights into optimizing the use of synthetic data to enhance robustness and efficacy while addressing the domain gap [1].",
+   "cited_doc_ids": [
+    "2506.24093"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 57.376,
+    "dense_encode": 242.188,
+    "dense_search": 974.571,
+    "fusion": 1.298,
+    "total": 8604.651,
+    "generation": 7329.218
+   }
+  },
+  {
+   "qid": "answerable-2510.18455",
+   "type": "answerable",
+   "gold": "2510.18455",
+   "flagged": false,
+   "question": "What is the purpose of the ChronoPlay framework in the context of online gaming?",
+   "context": [
+    "2510.18455",
+    "2612.07298",
+    "2505.00325",
+    "2506.05309",
+    "2610.08076"
+   ],
+   "answer": "The purpose of the ChronoPlay framework is to address the lack of a dedicated benchmark for evaluating Retrieval Augmented Generation (RAG) systems in dynamic domains like online gaming by introducing a novel framework for the automated and continuous generation of game RAG benchmarks [1]. It specifically aims to tackle the challenge of \"Dual Dynamics,\" which is the constant interplay between game content updates and the shifting focus of the player community [1]. To ensure generated questions are realistic, the framework utilizes a dual-dynamic update mechanism to track both forms of change and a dual-source synthesis engine that draws from official sources and the player community to ensure both factual correctness and authentic query patterns [1]. By instantiating this framework on three distinct games, it creates the first dynamic RAG benchmark for the gaming domain, offering new insights into model performance under complex and realistic conditions [1].",
+   "cited_doc_ids": [
+    "2510.18455"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 2.592,
+    "dense_encode": 17.202,
+    "dense_search": 115.56,
+    "fusion": 0.188,
+    "total": 9797.038,
+    "generation": 9661.496
+   }
+  },
+  {
+   "qid": "answerable-2606.01670",
+   "type": "answerable",
+   "gold": "2606.01670",
+   "flagged": false,
+   "question": "How does the TDPM framework incorporate different types of user preferences into its diffusion process?",
+   "context": [
+    "2606.01670",
+    "2511.20122",
+    "2501.11671",
+    "2508.21460",
+    "2605.05165"
+   ],
+   "answer": "The TDPM framework incorporates different types of user preferences into its diffusion process by first disentangling user preference into two distinct components: (i) long-term preference, which represents the user's stable profile accumulated over a long time-span, and (ii) short-term preference, which reflects the user's recent behavioral trend triggered by focal events [1]. These disentangled preferences are then synthesized for the Time-Aware Diffusion process, where the long-term preference governs a global noise schedule to preserve the stable profile, while the short-term preference regulates a local noise schedule to drive the reconstruction of transient intents [1].",
+   "cited_doc_ids": [
+    "2606.01670"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 6.964,
+    "dense_encode": 36.285,
+    "dense_search": 141.176,
+    "fusion": 0.292,
+    "total": 11154.307,
+    "generation": 10969.591
+   }
+  },
+  {
+   "qid": "answerable-2505.11692",
+   "type": "answerable",
+   "gold": "2505.11692",
+   "flagged": false,
+   "question": "What does the ReLU Transition Graph relate to in terms of generalization error?",
+   "context": [
+    "2505.11692",
+    "2509.03056",
+    "2509.10337",
+    "2609.31101",
+    "2605.13597"
+   ],
+   "answer": "The ReLU Transition Graph (RTG) relates to generalization error in the following ways according to the provided sources:\n\n*   **Entropy and Average Degree:** The work in [1] relates the entropy and average degree of the RTG to generalization error.\n*   **Region Entropy:** The framework in [2] uses region entropy (derived from the RTG) to provide new bounds on generalization, noting that region entropy saturates under overparameterization.\n*   **Spectral Gap and Edge-wise KL Divergence:** The model in [2] connects generalization to the spectral gap and edge-wise KL divergence across adjacent regions in the RTG.\n*   **Spectral Mean and Right Edge:** In the context of a teacher-student tree committee machine (which uses flatness analysis), [4] notes that in regression, the spectral mean and right edge of the Hessian (related to the loss landscape geometry) correlate with generalization error, while in classification, this correlation holds only in the highly overparametrized phase.",
+   "cited_doc_ids": [
+    "2505.11692",
+    "2509.03056",
+    "2609.31101"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 7.462,
+    "dense_encode": 47.999,
+    "dense_search": 256.093,
+    "fusion": 0.697,
+    "total": 18542.81,
+    "generation": 18230.559
+   }
+  },
+  {
+   "qid": "answerable-2609.02526",
+   "type": "answerable",
+   "gold": "2609.02526",
+   "flagged": false,
+   "question": "What does the practice of persona prompting involve when attempting to align large language models with human survey responses?",
+   "context": [
+    "2609.02526",
+    "2605.10659",
+    "2605.16193",
+    "2602.18462",
+    "2605.29420"
+   ],
+   "answer": "The practice of persona prompting involves using short textual descriptions of 'personas' in prompts to steer the LLM's generations. These personas describe individuals through different attributes such as their socio-demographics, attitudes, or behaviors, with the aim of aligning LLMs to produce responses that correlate with the corresponding human responses [1].",
+   "cited_doc_ids": [
+    "2609.02526"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 12.827,
+    "dense_encode": 478.599,
+    "dense_search": 877.949,
+    "fusion": 4.084,
+    "total": 8799.0,
+    "generation": 7425.541
+   }
+  },
+  {
+   "qid": "answerable-2508.13228",
+   "type": "answerable",
+   "gold": "2508.13228",
+   "flagged": false,
+   "question": "What specific architectural components does PreSem-Surf utilize for voxel pre-rendering to better differentiate between noise and fine details?",
+   "context": [
+    "2508.13228",
+    "2602.02000",
+    "2603.18306",
+    "2610.37668",
+    "2604.13191"
+   ],
+   "answer": "PreSem-Surf utilizes a novel **SG-MLP sampling structure** combined with a **PR-MLP (Preconditioning Multilayer Perceptron)** for voxel pre-rendering. This integration allows the model to capture scene-related information earlier and better distinguish noise from local details [1].",
+   "cited_doc_ids": [
+    "2508.13228"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 9.423,
+    "dense_encode": 40.7,
+    "dense_search": 577.739,
+    "fusion": 1.862,
+    "total": 6979.101,
+    "generation": 6349.377
+   }
+  },
+  {
+   "qid": "answerable-2607.01278",
+   "type": "answerable",
+   "gold": "2607.01278",
+   "flagged": false,
+   "question": "What are the practical applications of M-QCDNet in an educational setting?",
+   "context": [
+    "2607.01278",
+    "2501.05580",
+    "2504.03387",
+    "2607.08928",
+    "2507.17931"
+   ],
+   "answer": "M-QCDNet offers practical benefits for classroom practice, enabling early detection of learning difficulties and supporting mastery-based interventions. By embedding diagnostic validity into model design, it bridges psychometric transparency and neural flexibility, advancing interpretable, fair, and actionable AI for cognitive diagnostics [1].",
+   "cited_doc_ids": [
+    "2607.01278"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 31.182,
+    "dense_encode": 281.333,
+    "dense_search": 946.377,
+    "fusion": 2.415,
+    "total": 7640.094,
+    "generation": 6378.787
+   }
+  },
+  {
+   "qid": "answerable-2604.03955",
+   "type": "answerable",
+   "gold": "2604.03955",
+   "flagged": false,
+   "question": "What is the specific role of the Symbolic-Vector Attention Fusion mechanism within the broader Mesh Memory Protocol?",
+   "context": [
+    "2604.03955",
+    "2508.15630",
+    "2604.19540",
+    "2601.15311",
+    "2512.14709"
+   ],
+   "answer": "The Symbolic-Vector Attention Fusion (SVAF) mechanism serves as the \"content-evaluation half\" of a two-level coupling engine for collective intelligence [1]. Within the Mesh Memory Protocol (MMP), SVAF specifically determines what information enters each agent's cognitive state [1]. Its operational role involves decomposing inter-agent signals into seven typed semantic fields, evaluating each field through a learned fusion gate against the receiver's role-indexed anchors, and producing a \"remix\"\u2014which is the new knowledge resulting from the intersection of two domains [1]. This process realizes Protocol Property (P1) of the MMP, which requires that each agent decides field by field what to accept from peers, rather than accepting or rejecting whole messages [3]. Additionally, SVAF operates as Layer 4 of the Mesh Memory Protocol, while the other half of the coupling engine (a per-agent Closed-form Continuous-time neural network) handles the temporal evolution of that state [1].",
+   "cited_doc_ids": [
+    "2604.03955",
+    "2604.19540"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 7.115,
+    "dense_encode": 31.15,
+    "dense_search": 218.357,
+    "fusion": 2.77,
+    "total": 13541.206,
+    "generation": 13281.815
+   }
+  },
+  {
+   "qid": "answerable-2612.09948",
+   "type": "answerable",
+   "gold": "2612.09948",
+   "flagged": false,
+   "question": "What is a more resource-efficient alternative to restarting a hyperparameter search when the initial results are unsatisfactory?",
+   "context": [
+    "2511.09190",
+    "2602.08774",
+    "2509.26300",
+    "2612.09948",
+    "2606.25601"
+   ],
+   "answer": "Based on the provided sources, a more resource-efficient alternative to restarting a hyperparameter search when initial results are unsatisfactory is to **change the final selection** of the completed search by re-selecting checkpoints using a different scoring metric (such as the Brier score after temperature scaling) rather than repeating the search.\n\nSource [4] states: \"Rather than repeating a disappointing search, we find that changing the final selection achieves accuracy comparable to that of a new search, even when the online monitor changes which configurations are explored.\" It further notes that \"re-selecting checkpoints from log-loss-guided searches by the Brier score... reduces mean test error\" and offers \"an alternative to repeating a search: load a better checkpoint or retrain only the selected configuration.\"",
+   "cited_doc_ids": [
+    "2612.09948"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 39.033,
+    "dense_encode": 300.251,
+    "dense_search": 793.658,
+    "fusion": 4.011,
+    "total": 8754.564,
+    "generation": 7617.612
+   }
+  },
+  {
+   "qid": "answerable-2602.14735",
+   "type": "answerable",
+   "gold": "2602.14735",
+   "flagged": false,
+   "question": "What happens to the effectiveness of $k$-local classifiers when they reach a specific operational threshold, even if global distinguishability is still present?",
+   "context": [
+    "2602.14735",
+    "2607.23449",
+    "2607.19334",
+    "2511.21794",
+    "2609.37958"
+   ],
+   "answer": "When $k$-local classifiers reach a specific operational breakdown threshold, they become indistinguishable from random guessing, even though the global state remains distinguishable [1].",
+   "cited_doc_ids": [
+    "2602.14735"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 34.066,
+    "dense_encode": 212.802,
+    "dense_search": 553.907,
+    "fusion": 2.745,
+    "total": 6017.067,
+    "generation": 5213.546
+   }
+  },
+  {
+   "qid": "answerable-2604.16310",
+   "type": "answerable",
+   "gold": "2604.16310",
+   "flagged": false,
+   "question": "What are the three primary components that make up the RAG-DIVE framework?",
+   "context": [
+    "2508.13828",
+    "2601.07504",
+    "2505.08728",
+    "2606.19660",
+    "2612.15364"
+   ],
+   "answer": "Not enough evidence in the corpus.",
+   "cited_doc_ids": [],
+   "invalid_citations": [],
+   "abstained": true,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 31.463,
+    "dense_encode": 258.371,
+    "dense_search": 680.64,
+    "fusion": 1.006,
+    "total": 3951.602,
+    "generation": 2980.122
+   }
+  },
+  {
+   "qid": "trap-2601.11012",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does HADES utilize Gaussian processes to sample from a structure-aware approximated posterior?",
+   "context": [
+    "2502.18279",
+    "2505.13723",
+    "2607.19498",
+    "2610.03201",
+    "2601.05371"
+   ],
+   "answer": "Not enough evidence in the corpus.",
+   "cited_doc_ids": [],
+   "invalid_citations": [],
+   "abstained": true,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 9.068,
+    "dense_encode": 44.711,
+    "dense_search": 170.231,
+    "fusion": 1.115,
+    "total": 3646.799,
+    "generation": 3421.675
+   }
+  },
+  {
+   "qid": "trap-2509.20419",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How did the India-Pakistan conflict of May 2025 influence Indian media coverage?",
+   "context": [
+    "2509.20419",
+    "2604.16417",
+    "2604.21496",
+    "2506.10421",
+    "2611.13686"
+   ],
+   "answer": "Not enough evidence in the corpus.\n\nThe provided sources discuss the influence of the May 2025 India-Pakistan conflict on **Pakistani** media coverage [1], but they do not contain information regarding how the conflict influenced **Indian** media coverage. Source [4] mentions a corpus of news articles reporting on the Israel-Palestine war and compares framing across US, UK, and Middle Eastern outlets, but it does not address the India-Pakistan conflict or Indian media specifically.",
+   "cited_doc_ids": [
+    "2509.20419",
+    "2506.10421"
+   ],
+   "invalid_citations": [],
+   "abstained": true,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 205.321,
+    "dense_encode": 341.456,
+    "dense_search": 793.907,
+    "fusion": 1.737,
+    "total": 12516.448,
+    "generation": 11174.026
+   }
+  },
+  {
+   "qid": "trap-2509.11580",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the proposed singularity-encoded learning approach perform when applied to six-dimensional Green's functions?",
+   "context": [
+    "2509.11580",
+    "2501.18715",
+    "2609.23206",
+    "2607.07034",
+    "2602.12349"
+   ],
+   "answer": "Not enough evidence in the corpus.\n\nThe provided sources mention numerical experiments with two and four dimensional Green's functions [1], but none of the sources contain information regarding the application or performance of the singularity-encoded learning approach on six-dimensional Green's functions.",
+   "cited_doc_ids": [
+    "2509.11580"
+   ],
+   "invalid_citations": [],
+   "abstained": true,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 11.656,
+    "dense_encode": 49.03,
+    "dense_search": 134.941,
+    "fusion": 0.287,
+    "total": 4551.736,
+    "generation": 4355.822
+   }
+  },
+  {
+   "qid": "unindexed-1809.04933",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": true,
+   "question": "What is the primary goal of the machine learning tool developed in this study?",
+   "context": [
+    "2504.07664",
+    "2506.20621",
+    "2602.14295",
+    "2601.01839",
+    "2602.09504"
+   ],
+   "answer": "The primary goal of the machine learning tool developed in this study is to guide non-experts in identifying data requirements for machine learning systems tailored to a specific ML problem and to aid in evaluating different dataset alternatives to choose the optimum dataset for the problem [1].",
+   "cited_doc_ids": [
+    "2504.07664"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 2.897,
+    "dense_encode": 19.468,
+    "dense_search": 61.512,
+    "fusion": 0.283,
+    "total": 4520.943,
+    "generation": 4436.783
+   }
+  },
+  {
+   "qid": "unindexed-1902.00505",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What are the primary advantages of the proposed differentiable model for learning regular grammars from continuous data?",
+   "context": [
+    "2604.23267",
+    "2503.01635",
+    "2509.04419",
+    "2604.08423",
+    "2510.27688"
+   ],
+   "answer": "Not enough evidence in the corpus.\n\nThe provided sources discuss various aspects of large language models, including fine-tuning vs. in-context learning [1], reinforcement learning for grammar emergence [2], unified post-training views [3], synthetic data optimization [4], and continuous autoregressive models [5]. However, none of the sources describe a \"differentiable model for learning regular grammars from continuous data\" nor list its primary advantages. Source [2] discusses the emergence of grammar through reinforcement learning but does not specify a differentiable model for regular grammars from continuous data. Source [5] introduces continuous autoregressive models but focuses on next-vector prediction rather than learning regular grammars from continuous data.",
+   "cited_doc_ids": [
+    "2604.23267",
+    "2503.01635",
+    "2509.04419",
+    "2604.08423",
+    "2510.27688"
+   ],
+   "invalid_citations": [],
+   "abstained": true,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 4.67,
+    "dense_encode": 20.03,
+    "dense_search": 58.025,
+    "fusion": 0.2,
+    "total": 9163.1,
+    "generation": 9080.175
+   }
+  },
+  {
+   "qid": "unindexed-2009.05619",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What methods did the authors use to examine Twitter interactions and data flow within South American nations?",
+   "context": [
+    "2610.00205",
+    "2611.25955",
+    "2603.10001",
+    "2611.02657",
+    "2502.21224"
+   ],
+   "answer": "Not enough evidence in the corpus.\n\nWhile Source [1] mentions that platform mentions have shifted toward Twitter and Reddit, and Source [2] discusses search engines and language models in Latin America (which includes South American nations), none of the provided sources explicitly detail methods used to examine **Twitter interactions** or **data flow** specifically within **South American nations**. Source [1] analyzes ICWSM contributions generally and mentions Twitter as a platform trend but does not describe specific methods for examining Twitter interactions in South America. Source [2] focuses on news source diversity in Latin America using search engines and LLMs, not Twitter interactions or data flow. Source [3] focuses on creating a bias dataset using Wikipedia and Wikidata for Latin America. Source [4] discusses constructing an artworld network using Twitter data but does not specify South American nations. Source [5] examines linguistic diversity in New Zealand using social media data, not South America.",
+   "cited_doc_ids": [
+    "2610.00205",
+    "2611.25955",
+    "2603.10001",
+    "2611.02657",
+    "2502.21224"
+   ],
+   "invalid_citations": [],
+   "abstained": true,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 4.407,
+    "dense_encode": 20.697,
+    "dense_search": 49.306,
+    "fusion": 0.534,
+    "total": 10483.254,
+    "generation": 10408.31
+   }
+  },
+  {
+   "qid": "unindexed-2210.05557",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What is the purpose of the OPERA framework in the context of combining self-supervised and fully supervised learning?",
+   "context": [
+    "2504.07213",
+    "2602.06917",
+    "2602.10829",
+    "2607.16682",
+    "2607.25108"
+   ],
+   "answer": "The purpose of the OPERA framework is to address the deployment bottleneck in biomedical image analysis caused by severe distribution shifts across scanners, protocols, and patient populations. It does this by treating expert weight assignment as an offline policy learning problem, where a routing policy is learned from a small validation set without gradient updates to any expert agent. This allows the framework to coordinate heterogeneous specialist agents through complementary mechanisms, including an expert profiling module for selection policies, confidence calibration via temperature adjustment, and distribution-aware adaptation that dynamically adjusts class weights at the batch level using statistics derived from unlabeled test data. The goal is to enable informed allocation of expertise and handle distribution shifts without requiring repeated domain-specific fine-tuning or retraining [5].\n\nNote: The provided sources do not explicitly describe OPERA in the context of \"combining self-supervised and fully supervised learning.\" Source [5] describes OPERA as a multi-agent ensemble framework that uses offline policy learning and test-time adaptation with unlabeled test data for distribution shift handling, but it does not frame this specifically as a combination of self-supervised and fully supervised learning paradigms. Therefore, while the answer above accurately reflects the content of Source [5], the specific phrasing regarding \"combining self-supervised and fully supervised learning\" is not supported by the text.\n\nAnswer: The purpose of the OPERA framework is to address the deployment bottleneck in biomedical image analysis caused by severe distribution shifts across scanners, protocols, and patient populations. It achieves this by treating expert weight assignment as an offline policy learning problem, learning a routing policy from a small validation set without gradient updates to any expert agent. This enables the coordination of heterogeneous specialist agents through mechanisms such as an expert profiling module for selection policies, confidence calibration via temperature adjustment, and distribution-aware adaptation that dynamically adjusts class weights at the batch level using statistics derived from unlabeled test data. This approach allows for informed allocation of expertise and handling of distribution shifts without requiring repeated domain-specific fine-tuning or retraining [5].",
+   "cited_doc_ids": [
+    "2607.25108"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 6.598,
+    "dense_encode": 27.705,
+    "dense_search": 338.392,
+    "fusion": 1.863,
+    "total": 19755.356,
+    "generation": 19380.797
+   }
+  },
+  {
+   "qid": "unindexed-2302.01955",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What are the advantages of using a fixed-kinetic energy version of Neural Hamiltonian Flows compared to the standard architecture?",
+   "context": [
+    "2612.15103",
+    "2608.10235",
+    "2609.21647",
+    "2606.27029",
+    "2611.03451"
+   ],
+   "answer": "The sources provided do not explicitly compare a \"fixed-kinetic energy version\" of Neural Hamiltonian Flows against a \"standard architecture\" to list specific advantages in that direct manner. However, Source [3] describes the architecture of Riemannian Neural Hamiltonian Flows, which combines a **fixed kinetic energy** (specifically on a Riemannian manifold) with a learned scalar potential.\n\nBased on Source [3], the advantages and characteristics of this approach include:\n*   **Invertibility and Volume Preservation:** The phase-space maps are invertible and volume preserving, which are attractive properties for generative models [3].\n*   **Interpretability:** The learned potential can be interpreted through a thermodynamic reading where momentum variance plays the role of temperature, and the matched potential balances the pressure of the data [3].\n*   **Computational Efficiency for Sampling:** When the energy of the data is known but expensive to compute, the landscape learned from existing samples serves as a surrogate energy for Hamiltonian Monte Carlo, allowing for **exact sampling with significant acceleration** [3].\n*   **Competitive Performance:** Numerical experiments show that this approach achieves **competitive sample quality and numerical cost** against a Riemannian continuous normalizing flow [3].\n\nWhile Source [1] mentions that treating masses as fixed parameters in Potential-only Hamiltonian Neural Networks (P-HNNs) results in models with **far fewer parameters** than full Hamiltonian networks, this refers to a different model architecture (P-HNN) rather than the specific \"Neural Hamiltonian Flows\" described in Source [3].\n\nAnswer: The fixed-kinetic energy version of Neural Hamiltonian Flows (specifically Riemannian Neural Hamiltonian Flows described in the sources) offers several advantages: it provides invertible and volume-preserving phase-space maps suitable for generative models; it allows for an interpretable thermodynamic reading of the learned potential; it enables exact sampling with significant acceleration when the energy landscape is expensive to compute; and it achieves competitive sample quality and numerical cost compared to other Riemannian continuous normalizing flows [3]. Additionally, a related potential-only approach (P-HNNs) treats masses as fixed parameters, resulting in models with far fewer parameters than full Hamiltonian networks [1].",
+   "cited_doc_ids": [
+    "2609.21647",
+    "2612.15103"
+   ],
+   "invalid_citations": [],
+   "abstained": false,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 36.731,
+    "dense_encode": 214.669,
+    "dense_search": 559.133,
+    "fusion": 1.828,
+    "total": 45455.436,
+    "generation": 44643.076
+   }
+  },
+  {
+   "qid": "unindexed-2411.00879",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What is the purpose of the DEREC pre-processing pipeline in the context of multi-table synthesizers?",
+   "context": [
+    "2602.13812",
+    "2502.08939",
+    "2503.02977",
+    "2605.14062",
+    "2509.17553"
+   ],
+   "answer": "Not enough evidence in the corpus.",
+   "cited_doc_ids": [],
+   "invalid_citations": [],
+   "abstained": true,
+   "uncited": false,
+   "cached": false,
+   "timings_ms": {
+    "bm25": 86.109,
+    "dense_encode": 409.725,
+    "dense_search": 383.634,
+    "fusion": 0.645,
+    "total": 5175.006,
+    "generation": 4294.893
+   }
+  }
+ ],
+ "finished_at": "2026-12-21T12:18:44+00:00"
+}

@@ -3,6 +3,7 @@ import re
 import shutil
 from pathlib import Path
 
+import pytest
 from typer.testing import CliRunner
 
 from ragscope.cli import app
@@ -68,12 +69,6 @@ def test_bad_config_path_fails():
     assert result.exit_code != 0
 
 
-def test_later_milestone_stub_exits_1(tmp_path):
-    result = runner.invoke(app, ["eval-answers", "--config", str(_fixture_config(tmp_path))])
-    assert result.exit_code == 1
-    assert "not implemented" in result.output
-
-
 def test_serve_help_lists_options():
     result = runner.invoke(app, ["serve", "--help"])
     assert result.exit_code == 0
@@ -99,8 +94,9 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
         def warm_up(self):
             calls["order"] = ["warm_up"]
 
-    def stub_create_app(pipeline, defaults):
+    def stub_create_app(pipeline, defaults, **llm):
         calls["create_app"] = (pipeline, defaults)
+        calls["llm"] = llm
         return "app"
 
     monkeypatch.setattr(ragscope.data.beir, "load_dataset", lambda name, split: ("ds", name))
@@ -113,16 +109,63 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
     )
 
     cfg_path = _fixture_config(tmp_path)
+    gen = tmp_path / "gen.yaml"
+    gen.write_text("backend: ollama\nmodel: m1\n", encoding="utf-8")
     result = runner.invoke(
-        app, ["serve", "-c", str(cfg_path), "--host", "0.0.0.0", "--port", "9001"]
+        app,
+        ["serve", "-c", str(cfg_path), "--host", "0.0.0.0", "--port", "9001"]
+        + ["--llm-config", str(gen), "--generator-config", str(gen)]
+        + ["--generator-config", str(tmp_path / "missing.yaml")]  # a missing file is skipped
+        + ["--gate-config", str(tmp_path / "no_gate.yaml")],  # the repo's own gate needs a model
     )
     assert result.exit_code == 0, result.output
+    assert calls["llm"]["rewrite_config"].model == "m1"
+    assert list(calls["llm"]["llm_configs"]) == ["ollama:m1"]
 
     pipeline, cfg, ds, preload_all = calls["pipeline"]
     assert preload_all is True and ds == ("ds", cfg.dataset) and cfg.name == "fixture"
     assert calls["create_app"] == (pipeline, cfg)
     assert calls["run"] == ("app", "0.0.0.0", 9001)
     assert calls["order"] == ["warm_up", "run"]  # warm-up happens before the server starts
+
+
+def test_serve_margin_gate_loads_no_cross_encoder(tmp_path, monkeypatch):
+    import uvicorn
+
+    import ragscope.api.app
+    import ragscope.data.beir
+    import ragscope.pipeline
+    import ragscope.rerank.cross_encoder
+
+    calls = {}
+
+    class StubPipeline:
+        rerankers = {}
+
+        def __init__(self, cfg, ds, *, preload_all=False):
+            pass
+
+        def warm_up(self):
+            pass
+
+    def no_cross_encoder(*args, **kwargs):
+        raise AssertionError("a margin gate must not load the cross-encoder")
+
+    monkeypatch.setattr(ragscope.data.beir, "load_dataset", lambda name, split: "ds")
+    monkeypatch.setattr(ragscope.pipeline, "Pipeline", StubPipeline)
+    monkeypatch.setattr(ragscope.rerank.cross_encoder, "CrossEncoderReranker", no_cross_encoder)
+    monkeypatch.setattr(
+        ragscope.api.app, "create_app", lambda pipeline, defaults, **kw: calls.update(kw)
+    )
+    monkeypatch.setattr(uvicorn, "run", lambda app, host, port: None)
+    gate = tmp_path / "gate.yaml"
+    gate.write_text(
+        "signal: margin\nthreshold: 0.1\ntarget_met: true\ncalib_sha256: x\n", encoding="utf-8"
+    )
+    args = ["serve", "-c", str(_fixture_config(tmp_path)), "--gate-config", str(gate)]
+    result = runner.invoke(app, [*args, "--generator-config", str(tmp_path / "none.yaml")])
+    assert result.exit_code == 0, result.output
+    assert calls["gate_config"].signal == "margin" and calls["gate_scorer"] is None
 
 
 def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):
@@ -139,3 +182,17 @@ def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):
     result = runner.invoke(app, ["index", "--config", str(cfg)])  # now a cache hit
     assert result.exit_code == 0
     assert json.loads(record.read_text())["index_seconds"]["bm25_index"] == built
+
+
+def test_latency_stage_missing_in_some_queries():
+    # multi_query falls back to the original query for some queries: no rewrite_fusion there.
+    from ragscope.eval.runner import _latency_ms
+
+    per_query = [
+        {"bm25": 0.001, "rewrite_fusion": 0.002, "total": 0.003},
+        {"bm25": 0.003, "total": 0.003},
+        {"bm25": 0.002, "rewrite_fusion": 0.004, "total": 0.006},
+    ]
+    out = _latency_ms(per_query)
+    assert out["rewrite_fusion"]["p50"] == pytest.approx(3.0) and out["rewrite_fusion"]["n"] == 2
+    assert out["bm25"]["p50"] == pytest.approx(2.0) and "n" not in out["bm25"]

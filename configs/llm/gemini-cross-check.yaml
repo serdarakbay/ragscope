@@ -1,0 +1,10 @@
+backend: gemini
+model: gemini-3.8-flash
+api_key_env: GEMINI_PAID_API_KEY
+# Thinking stays on (default "medium"): the cross-check is meant to be the stronger judge. A real
+# call used 173 thinking tokens for a one-token verdict, so 512 could cut verdicts off.
+max_tokens: 2048
+# User cap 150 TL (2026-12-17). 1 USD = 50.678 TL (the $10 credit grant shows as 506.78 TL), so
+# 150 TL = 2.96 USD. Priced as if every token cost the 2027 output rate (7.50 USD / 1M, thinking
+# included): 2.96 / 7.5e-6 = 394,648 tokens, rounded down. Counts all runs (budget file).
+budget_tokens: 394000

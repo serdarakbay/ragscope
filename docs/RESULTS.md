@@ -249,3 +249,395 @@ Same table for the first pass right after indexing (cold Qdrant/OS cache). The t
 | hybrid_weighted | 1.8 / 8.2 | 9.6 / 22.4 | 17.0 / 29.6 | 0.1 / 0.2 | – | 29.6 / 46.5 |
 | hybrid_rrf_rerank_minilm-l6 | 2.7 / 11.4 | 16.9 / 26.7 | 19.8 / 30.8 | 0.2 / 0.3 | 54.6 / 65.3 | 96.5 / 117.2 |
 | hybrid_rrf_rerank_bge-reranker-base | 1.8 / 8.7 | 9.6 / 18.3 | 18.0 / 27.9 | 0.1 / 0.3 | 219.9 / 228.3 | 249.2 / 272.7 |
+
+# M3 — Query rewriting ablation (test splits)
+
+## Findings (M3 rewriting, written by hand from the tables below)
+
+1. **Negative result: rewriting did not beat the best system without it.** `hybrid_weighted`
+   without rewriting is not significantly improved by any mode on any dataset. Rewriting stays
+   off by default.
+2. **SciFact: no effect.** None of the 9 primary comparisons is significant.
+3. **NFCorpus: one gain and one loss in the primary set, both on BM25.** multi_query +0.023 [+0.011, +0.035],
+   HyDE −0.048 [−0.074, −0.021].
+4. **FiQA: rewriting hurts.** 6 of the 9 primary comparisons are significantly worse (every
+   rewrite and every HyDE run) and none is better. The largest drop is HyDE on
+   `hybrid_weighted`, 0.422 to 0.304.
+5. **Exploratory only:** behind a cross-encoder, multi_query gives small gains on FiQA (+0.008
+   MiniLM, +0.011 bge-reranker) and HyDE on SciFact (+0.014 MiniLM). These configs were not in
+   the pre-registered primary set.
+
+*Hypothesis, not tested here:* the rewriter is a 4B model, and its invented passages may drift
+away from the wording of financial forum answers.
+
+## SciFact: query rewriting
+
+Primary (pre-registered): bm25, dense_bge-base, hybrid_weighted x rewrite, multi_query, hyde, paired against the same config without rewriting on nDCG@10 (bootstrap 95% CI, randomization test, 10000 resamples, Holm over 9 comparisons):
+
+| Config | Mode | Δ nDCG@10 | 95% CI | p | p (Holm) |
+|---|---|---|---|---|---|
+| bm25 | rewrite | +0.0061 | [-0.0116, +0.0245] | 0.514 | 1.000 |
+| bm25 | multi_query | +0.0014 | [-0.0194, +0.0222] | 0.901 | 1.000 |
+| bm25 | hyde | -0.0122 | [-0.0466, +0.0215] | 0.487 | 1.000 |
+| dense_bge-base | rewrite | +0.0109 | [-0.0047, +0.0264] | 0.183 | 1.000 |
+| dense_bge-base | multi_query | -0.0031 | [-0.0200, +0.0136] | 0.709 | 1.000 |
+| dense_bge-base | hyde | -0.0027 | [-0.0277, +0.0224] | 0.842 | 1.000 |
+| hybrid_weighted | rewrite | +0.0027 | [-0.0109, +0.0166] | 0.709 | 1.000 |
+| hybrid_weighted | multi_query | +0.0010 | [-0.0153, +0.0163] | 0.903 | 1.000 |
+| hybrid_weighted | hyde | -0.0077 | [-0.0334, +0.0178] | 0.558 | 1.000 |
+
+Exploratory (other configs; Holm over all 24 comparisons, primary and exploratory together):
+
+| Config | Mode | Δ nDCG@10 | 95% CI | p | p (Holm) |
+|---|---|---|---|---|---|
+| dense_bge-small | rewrite | -0.0002 | [-0.0168, +0.0162] | 0.986 | 1.000 |
+| dense_bge-small | multi_query | -0.0021 | [-0.0208, +0.0161] | 0.819 | 1.000 |
+| dense_bge-small | hyde | +0.0168 | [-0.0121, +0.0459] | 0.250 | 1.000 |
+| dense_e5-base | rewrite | +0.0086 | [-0.0096, +0.0270] | 0.355 | 1.000 |
+| dense_e5-base | multi_query | +0.0092 | [-0.0106, +0.0297] | 0.360 | 1.000 |
+| dense_e5-base | hyde | -0.0096 | [-0.0385, +0.0209] | 0.532 | 1.000 |
+| hybrid_rrf | rewrite | +0.0075 | [-0.0091, +0.0242] | 0.373 | 1.000 |
+| hybrid_rrf | multi_query | +0.0007 | [-0.0186, +0.0204] | 0.945 | 1.000 |
+| hybrid_rrf | hyde | -0.0115 | [-0.0413, +0.0190] | 0.451 | 1.000 |
+| hybrid_rrf_rerank_minilm-l6 | rewrite | +0.0004 | [-0.0044, +0.0051] | 0.877 | 1.000 |
+| hybrid_rrf_rerank_minilm-l6 | multi_query | +0.0043 | [-0.0005, +0.0095] | 0.100 | 1.000 |
+| hybrid_rrf_rerank_minilm-l6 | hyde | +0.0137 * | [+0.0051, +0.0228] | 0.002 | 0.046 |
+| hybrid_rrf_rerank_bge-reranker-base | rewrite | -0.0005 | [-0.0045, +0.0034] | 0.807 | 1.000 |
+| hybrid_rrf_rerank_bge-reranker-base | multi_query | +0.0019 | [-0.0036, +0.0084] | 0.573 | 1.000 |
+| hybrid_rrf_rerank_bge-reranker-base | hyde | +0.0039 | [-0.0075, +0.0146] | 0.508 | 1.000 |
+
+`*` = significant at 0.05 after Holm correction.
+
+Rewrite latency and fallbacks:
+
+| Config | Mode | Rewrite p50 / p95 (ms, as generated) | Fallbacks |
+|---|---|---|---|
+| bm25 | rewrite | 3750.5 / 7171.7 | 0 / 300 |
+| bm25 | multi_query | 5468.7 / 9001.7 | 0 / 300 |
+| bm25 | hyde | 9177.2 / 14086.0 | 0 / 300 |
+| dense_bge-small | rewrite | 3750.5 / 7171.7 | 0 / 300 |
+| dense_bge-small | multi_query | 5468.7 / 9001.7 | 0 / 300 |
+| dense_bge-small | hyde | 9177.2 / 14086.0 | 0 / 300 |
+| dense_e5-base | rewrite | 3750.5 / 7171.7 | 0 / 300 |
+| dense_e5-base | multi_query | 5468.7 / 9001.7 | 0 / 300 |
+| dense_e5-base | hyde | 9177.2 / 14086.0 | 0 / 300 |
+| dense_bge-base | rewrite | 3750.5 / 7171.7 | 0 / 300 |
+| dense_bge-base | multi_query | 5468.7 / 9001.7 | 0 / 300 |
+| dense_bge-base | hyde | 9177.2 / 14086.0 | 0 / 300 |
+| hybrid_rrf | rewrite | 3750.5 / 7171.7 | 0 / 300 |
+| hybrid_rrf | multi_query | 5468.7 / 9001.7 | 0 / 300 |
+| hybrid_rrf | hyde | 9177.2 / 14086.0 | 0 / 300 |
+| hybrid_weighted | rewrite | 3750.5 / 7171.7 | 0 / 300 |
+| hybrid_weighted | multi_query | 5468.7 / 9001.7 | 0 / 300 |
+| hybrid_weighted | hyde | 9177.2 / 14086.0 | 0 / 300 |
+| hybrid_rrf_rerank_minilm-l6 | rewrite | 3750.5 / 7171.7 | 0 / 300 |
+| hybrid_rrf_rerank_minilm-l6 | multi_query | 5468.7 / 9001.7 | 0 / 300 |
+| hybrid_rrf_rerank_minilm-l6 | hyde | 9177.2 / 14086.0 | 0 / 300 |
+| hybrid_rrf_rerank_bge-reranker-base | rewrite | 3750.5 / 7171.7 | 0 / 300 |
+| hybrid_rrf_rerank_bge-reranker-base | multi_query | 5468.7 / 9001.7 | 0 / 300 |
+| hybrid_rrf_rerank_bge-reranker-base | hyde | 9177.2 / 14086.0 | 0 / 300 |
+
+Rewrite latency is the time stored when each rewrite was generated; a cache hit returns it unchanged. The ablation rewrites were generated 8 at a time on vLLM (`scripts/prefill_rewrites.py`), so these are concurrency-8 latencies; the concurrency-1 rewrite latency is in docs/DECISIONS.md (M3).
+
+## NFCorpus: query rewriting
+
+Primary (pre-registered): bm25, dense_bge-base, hybrid_weighted x rewrite, multi_query, hyde, paired against the same config without rewriting on nDCG@10 (bootstrap 95% CI, randomization test, 10000 resamples, Holm over 9 comparisons):
+
+| Config | Mode | Δ nDCG@10 | 95% CI | p | p (Holm) |
+|---|---|---|---|---|---|
+| bm25 | rewrite | -0.0099 | [-0.0226, +0.0016] | 0.110 | 0.551 |
+| bm25 | multi_query | +0.0233 * | [+0.0114, +0.0354] | <0.001 | 0.003 |
+| bm25 | hyde | -0.0477 * | [-0.0740, -0.0213] | <0.001 | 0.005 |
+| dense_bge-base | rewrite | -0.0092 | [-0.0172, -0.0016] | 0.026 | 0.155 |
+| dense_bge-base | multi_query | -0.0009 | [-0.0100, +0.0082] | 0.859 | 1.000 |
+| dense_bge-base | hyde | -0.0069 | [-0.0253, +0.0119] | 0.472 | 1.000 |
+| hybrid_weighted | rewrite | -0.0088 | [-0.0161, -0.0018] | 0.015 | 0.102 |
+| hybrid_weighted | multi_query | +0.0041 | [-0.0054, +0.0137] | 0.418 | 1.000 |
+| hybrid_weighted | hyde | -0.0102 | [-0.0287, +0.0084] | 0.289 | 1.000 |
+
+Exploratory (other configs; Holm over all 24 comparisons, primary and exploratory together):
+
+| Config | Mode | Δ nDCG@10 | 95% CI | p | p (Holm) |
+|---|---|---|---|---|---|
+| dense_bge-small | rewrite | -0.0033 | [-0.0154, +0.0090] | 0.606 | 1.000 |
+| dense_bge-small | multi_query | +0.0025 | [-0.0091, +0.0148] | 0.692 | 1.000 |
+| dense_bge-small | hyde | +0.0006 | [-0.0172, +0.0186] | 0.951 | 1.000 |
+| dense_e5-base | rewrite | -0.0087 | [-0.0157, -0.0016] | 0.016 | 0.288 |
+| dense_e5-base | multi_query | -0.0032 | [-0.0143, +0.0074] | 0.566 | 1.000 |
+| dense_e5-base | hyde | -0.0319 * | [-0.0515, -0.0119] | 0.002 | 0.035 |
+| hybrid_rrf | rewrite | -0.0108 | [-0.0195, -0.0028] | 0.012 | 0.244 |
+| hybrid_rrf | multi_query | +0.0047 | [-0.0057, +0.0150] | 0.385 | 1.000 |
+| hybrid_rrf | hyde | -0.0270 | [-0.0480, -0.0060] | 0.012 | 0.244 |
+| hybrid_rrf_rerank_minilm-l6 | rewrite | -0.0006 | [-0.0042, +0.0029] | 0.736 | 1.000 |
+| hybrid_rrf_rerank_minilm-l6 | multi_query | +0.0027 | [-0.0009, +0.0064] | 0.152 | 1.000 |
+| hybrid_rrf_rerank_minilm-l6 | hyde | +0.0020 | [-0.0071, +0.0113] | 0.675 | 1.000 |
+| hybrid_rrf_rerank_bge-reranker-base | rewrite | -0.0048 | [-0.0092, -0.0008] | 0.021 | 0.352 |
+| hybrid_rrf_rerank_bge-reranker-base | multi_query | -0.0033 | [-0.0077, +0.0009] | 0.144 | 1.000 |
+| hybrid_rrf_rerank_bge-reranker-base | hyde | -0.0042 | [-0.0132, +0.0048] | 0.376 | 1.000 |
+
+`*` = significant at 0.05 after Holm correction.
+
+Rewrite latency and fallbacks:
+
+| Config | Mode | Rewrite p50 / p95 (ms, as generated) | Fallbacks |
+|---|---|---|---|
+| bm25 | rewrite | 2885.5 / 3738.4 | 0 / 323 |
+| bm25 | multi_query | 3982.7 / 4946.4 | 1 / 323 |
+| bm25 | hyde | 8897.4 / 12425.6 | 0 / 323 |
+| dense_bge-small | rewrite | 2885.5 / 3738.4 | 0 / 323 |
+| dense_bge-small | multi_query | 3982.7 / 4946.4 | 1 / 323 |
+| dense_bge-small | hyde | 8897.4 / 12425.6 | 0 / 323 |
+| dense_e5-base | rewrite | 2885.5 / 3738.4 | 0 / 323 |
+| dense_e5-base | multi_query | 3982.7 / 4946.4 | 1 / 323 |
+| dense_e5-base | hyde | 8897.4 / 12425.6 | 0 / 323 |
+| dense_bge-base | rewrite | 2885.5 / 3738.4 | 0 / 323 |
+| dense_bge-base | multi_query | 3982.7 / 4946.4 | 1 / 323 |
+| dense_bge-base | hyde | 8897.4 / 12425.6 | 0 / 323 |
+| hybrid_rrf | rewrite | 2885.5 / 3738.4 | 0 / 323 |
+| hybrid_rrf | multi_query | 3982.7 / 4946.4 | 1 / 323 |
+| hybrid_rrf | hyde | 8897.4 / 12425.6 | 0 / 323 |
+| hybrid_weighted | rewrite | 2885.5 / 3738.4 | 0 / 323 |
+| hybrid_weighted | multi_query | 3982.7 / 4946.4 | 1 / 323 |
+| hybrid_weighted | hyde | 8897.4 / 12425.6 | 0 / 323 |
+| hybrid_rrf_rerank_minilm-l6 | rewrite | 2885.5 / 3738.4 | 0 / 323 |
+| hybrid_rrf_rerank_minilm-l6 | multi_query | 3982.7 / 4946.4 | 1 / 323 |
+| hybrid_rrf_rerank_minilm-l6 | hyde | 8897.4 / 12425.6 | 0 / 323 |
+| hybrid_rrf_rerank_bge-reranker-base | rewrite | 2885.5 / 3738.4 | 0 / 323 |
+| hybrid_rrf_rerank_bge-reranker-base | multi_query | 3982.7 / 4946.4 | 1 / 323 |
+| hybrid_rrf_rerank_bge-reranker-base | hyde | 8897.4 / 12425.6 | 0 / 323 |
+
+Rewrite latency is the time stored when each rewrite was generated; a cache hit returns it unchanged. The ablation rewrites were generated 8 at a time on vLLM (`scripts/prefill_rewrites.py`), so these are concurrency-8 latencies; the concurrency-1 rewrite latency is in docs/DECISIONS.md (M3).
+
+## FiQA-2018: query rewriting
+
+Primary (pre-registered): bm25, dense_bge-base, hybrid_weighted x rewrite, multi_query, hyde, paired against the same config without rewriting on nDCG@10 (bootstrap 95% CI, randomization test, 10000 resamples, Holm over 9 comparisons):
+
+| Config | Mode | Δ nDCG@10 | 95% CI | p | p (Holm) |
+|---|---|---|---|---|---|
+| bm25 | rewrite | -0.0179 * | [-0.0315, -0.0045] | 0.010 | 0.039 |
+| bm25 | multi_query | +0.0100 | [-0.0059, +0.0261] | 0.221 | 0.221 |
+| bm25 | hyde | -0.0739 * | [-0.0984, -0.0506] | <0.001 | <0.001 |
+| dense_bge-base | rewrite | -0.0425 * | [-0.0574, -0.0282] | <0.001 | <0.001 |
+| dense_bge-base | multi_query | -0.0153 | [-0.0307, -0.0001] | 0.049 | 0.098 |
+| dense_bge-base | hyde | -0.0606 * | [-0.0810, -0.0406] | <0.001 | <0.001 |
+| hybrid_weighted | rewrite | -0.0494 * | [-0.0662, -0.0332] | <0.001 | <0.001 |
+| hybrid_weighted | multi_query | -0.0184 | [-0.0347, -0.0030] | 0.024 | 0.073 |
+| hybrid_weighted | hyde | -0.1183 * | [-0.1425, -0.0945] | <0.001 | <0.001 |
+
+Exploratory (other configs; Holm over all 24 comparisons, primary and exploratory together):
+
+| Config | Mode | Δ nDCG@10 | 95% CI | p | p (Holm) |
+|---|---|---|---|---|---|
+| dense_bge-small | rewrite | -0.0412 * | [-0.0578, -0.0253] | <0.001 | 0.002 |
+| dense_bge-small | multi_query | -0.0176 | [-0.0338, -0.0017] | 0.036 | 0.325 |
+| dense_bge-small | hyde | -0.0895 * | [-0.1117, -0.0685] | <0.001 | 0.002 |
+| dense_e5-base | rewrite | -0.0350 * | [-0.0520, -0.0180] | <0.001 | 0.003 |
+| dense_e5-base | multi_query | -0.0084 | [-0.0251, +0.0079] | 0.324 | 1.000 |
+| dense_e5-base | hyde | -0.0989 * | [-0.1220, -0.0758] | <0.001 | 0.002 |
+| hybrid_rrf | rewrite | -0.0372 * | [-0.0526, -0.0221] | <0.001 | 0.002 |
+| hybrid_rrf | multi_query | -0.0046 | [-0.0210, +0.0115] | 0.572 | 1.000 |
+| hybrid_rrf | hyde | -0.1061 * | [-0.1308, -0.0821] | <0.001 | 0.002 |
+| hybrid_rrf_rerank_minilm-l6 | rewrite | -0.0015 | [-0.0088, +0.0057] | 0.691 | 1.000 |
+| hybrid_rrf_rerank_minilm-l6 | multi_query | +0.0076 * | [+0.0030, +0.0127] | 0.001 | 0.016 |
+| hybrid_rrf_rerank_minilm-l6 | hyde | -0.0002 | [-0.0142, +0.0135] | 0.978 | 1.000 |
+| hybrid_rrf_rerank_bge-reranker-base | rewrite | +0.0075 | [-0.0009, +0.0161] | 0.081 | 0.564 |
+| hybrid_rrf_rerank_bge-reranker-base | multi_query | +0.0106 * | [+0.0045, +0.0169] | <0.001 | 0.013 |
+| hybrid_rrf_rerank_bge-reranker-base | hyde | -0.0082 | [-0.0213, +0.0048] | 0.216 | 1.000 |
+
+`*` = significant at 0.05 after Holm correction.
+
+Rewrite latency and fallbacks:
+
+| Config | Mode | Rewrite p50 / p95 (ms, as generated) | Fallbacks |
+|---|---|---|---|
+| bm25 | rewrite | 3325.6 / 4624.4 | 0 / 648 |
+| bm25 | multi_query | 4618.3 / 7963.1 | 0 / 648 |
+| bm25 | hyde | 6478.8 / 13634.0 | 0 / 648 |
+| dense_bge-small | rewrite | 3325.6 / 4624.4 | 0 / 648 |
+| dense_bge-small | multi_query | 4618.3 / 7963.1 | 0 / 648 |
+| dense_bge-small | hyde | 6478.8 / 13634.0 | 0 / 648 |
+| dense_e5-base | rewrite | 3325.6 / 4624.4 | 0 / 648 |
+| dense_e5-base | multi_query | 4618.3 / 7963.1 | 0 / 648 |
+| dense_e5-base | hyde | 6478.8 / 13634.0 | 0 / 648 |
+| dense_bge-base | rewrite | 3325.6 / 4624.4 | 0 / 648 |
+| dense_bge-base | multi_query | 4618.3 / 7963.1 | 0 / 648 |
+| dense_bge-base | hyde | 6478.8 / 13634.0 | 0 / 648 |
+| hybrid_rrf | rewrite | 3325.6 / 4624.4 | 0 / 648 |
+| hybrid_rrf | multi_query | 4618.3 / 7963.1 | 0 / 648 |
+| hybrid_rrf | hyde | 6478.8 / 13634.0 | 0 / 648 |
+| hybrid_weighted | rewrite | 3325.6 / 4624.4 | 0 / 648 |
+| hybrid_weighted | multi_query | 4618.3 / 7963.1 | 0 / 648 |
+| hybrid_weighted | hyde | 6478.8 / 13634.0 | 0 / 648 |
+| hybrid_rrf_rerank_minilm-l6 | rewrite | 3325.6 / 4624.4 | 0 / 648 |
+| hybrid_rrf_rerank_minilm-l6 | multi_query | 4618.3 / 7963.1 | 0 / 648 |
+| hybrid_rrf_rerank_minilm-l6 | hyde | 6478.8 / 13634.0 | 0 / 648 |
+| hybrid_rrf_rerank_bge-reranker-base | rewrite | 3325.6 / 4624.4 | 0 / 648 |
+| hybrid_rrf_rerank_bge-reranker-base | multi_query | 4618.3 / 7963.1 | 0 / 648 |
+| hybrid_rrf_rerank_bge-reranker-base | hyde | 6478.8 / 13634.0 | 0 / 648 |
+
+Rewrite latency is the time stored when each rewrite was generated; a cache hit returns it unchanged. The ablation rewrites were generated 8 at a time on vLLM (`scripts/prefill_rewrites.py`), so these are concurrency-8 latencies; the concurrency-1 rewrite latency is in docs/DECISIONS.md (M3).
+
+# M3 — Cited answer evaluation and LLM benchmarks
+
+## Answer evaluation set
+
+| | |
+|---|---|
+| Total items | 300 |
+| By type (answerable / unindexed / trap) | 240 / 40 / 20 |
+| By split (dev / test) | 50 / 250 |
+| Token Jaccard (min / p25 / median / p75 / max) | 0.0359 / 0.0637 / 0.0805 / 0.1000 / 0.2154 |
+| Flagged unindexed | 8 |
+| Question fallbacks | 0 |
+| Question / judge model | gemma-4-31b-it / gemma-4-31b-it (m3-v1) |
+
+## Cited answer generation (test split)
+
+| Generator | Model | Hit rate | Citation P | Citation R | Uncited | Abstain (ans / unidx / trap / unidx flagged) | Gen p50 / p95 (ms) |
+|---|---|---|---|---|---|---|---|
+| local | vllm:qwen3.5-4b-awq | 0.8200 | 0.8498 | 0.8150 | 0.0040 | 0.1450 / 0.8000 / 0.8750 / 0.5000 | 7562.8 / 15892.6 |
+| gemini | gemini:gemini-3.5-flash-lite | 0.8200 | 0.9398 | 0.8150 | 0.0000 | 0.1450 / 1.0000 / 0.8750 / 0.5000 | 3812.0 / 9070.6 |
+
+Generation latency is the time stored when each answer was generated; a cache hit returns it unchanged. The local model's includes about 2 s of connection delay per call (docs/DECISIONS.md, serving benchmark corrected). Unindexed questions that screening flagged (an indexed paper may answer them) are kept apart: abstaining is not clearly right there.
+
+## Claim-level faithfulness (test split)
+
+| Generator | Scored answers | Claims | Faithfulness | 95% CI | Split fallbacks | Unparseable verdicts |
+|---|---|---|---|---|---|---|
+| local | 181 | 774 | 0.7197 | [0.6768, 0.7617] | 2 | 0 |
+| gemini | 176 | 560 | 0.9542 | [0.9344, 0.9716] | 2 | 0 |
+
+Paired comparison on questions answered by both generators (paired bootstrap 95% CI, randomization test, 10000 resamples):
+
+| System | Baseline | Shared answers | Δ Faithfulness | 95% CI | p |
+|---|---|---|---|---|---|
+| local | gemini | 171 | -0.2241 | [-0.2690, -0.1809] | <0.001 |
+
+## Judge agreement
+
+Claims checked by a second rater. Hard claims (the judge said no, or the NLI model disagreed) were sampled first; the weighted columns undo that. Disagreements per stratum carry an exact 95% CI.
+
+| Pair (a vs b) | Agreement | b says no when a says yes | b says yes when a says no | κ (weighted) | Hard: disagree / checked / all | Easy: disagree / checked / all |
+|---|---|---|---|---|---|---|
+| judge vs gemini-3.8-flash | 0.8987 | 0.1001 | 0.1538 | 0.2548 | 13 / 42 / 42 [0.176, 0.471] | 24 / 258 / 1051 [0.061, 0.135] |
+
+| Pair | Cohen's κ | 95% CI | n | Prevalence (yes rate) |
+|---|---|---|---|---|
+| judge vs NLI (local) | 0.1509 | [-0.0245, 0.3326] | 557 | judge=0.97 / nli=0.97 |
+| judge vs NLI (gemini) | -0.0096 | [-0.0156, -0.0028] | 536 | judge=0.99 / nli=0.99 |
+
+Planted errors: accepted claims broken on purpose, share rejected (95% CI). Easier than real errors, so this shows the rater can say no, not how often it is right.
+
+| Error | Claims | Judge rejects | NLI rejects |
+|---|---|---|---|
+| wrong source | 50 | 0.98 [0.89, 1.00] | 0.90 [0.78, 0.97] |
+| altered claim | 50 | 0.92 [0.81, 0.98] | 0.98 [0.89, 1.00] |
+
+Cross-check (gemma-4-31b-it vs gemini-3.8-flash): 300 / 300 claims judged, tokens spent this run = 173487 (budget 394000).
+
+## LLM serving benchmark
+
+| Backend | Model | Concurrency | Throughput (tok/s) | Latency p50 / p95 (ms) | Peak VRAM (MiB) |
+|---|---|---|---|---|---|
+| ollama | qwen3.5:4b | 1 | 55.87 | 2119.7 / 3939.6 | 3959 |
+| ollama | qwen3.5:4b | 8 | 48.36 | 19736.8 / 38698.9 | 3959 |
+| vllm | qwen3.5-4b-awq | 1 | 62.67 | 2111.3 / 3667.1 | 4645 |
+| vllm | qwen3.5-4b-awq | 8 | 309.69 | 3059.4 / 5365.9 | 4695 |
+| ollama, 8 slots | qwen3.5:4b | 8 | 172.26 | 5487.1 / 9729.9 | 4549 |
+
+Ollama and vLLM gave the same text on 0% of the 50 prompts (concurrency 1, temperature 0). They run different 4-bit builds of the model, so this compares the builds, not two runs of one server.
+
+Ollama's default answers one request at a time; `8 slots` is `OLLAMA_NUM_PARALLEL=8` with a 2048-token context per slot.
+
+# M4 — Evidence gate and run-to-run variance
+
+## Evidence gate calibration (calibration set)
+
+Calibration set: 180 items (answerable 100, trap 39, unindexed 41); 18 flagged unindexed items left out. calib_sha256: c91984e721401ba5fee8c8b74180daf4e71b505e4c298acb8c2fb1436bdee484. Chosen signal: logistic, threshold 0.5558, target_met: false.
+
+The target risk 0.1000 was not met on the calibration set: no threshold reaches it, so the gate takes the lowest-risk threshold.
+
+| Candidate | AURC | AURC kind | Threshold | Coverage | Risk (target 0.1000) | Target met |
+|---|---|---|---|---|---|---|
+| rerank_top | 0.3601 | in_sample | 8.8047 | 0.0056 | 0.0000 | yes |
+| margin | 0.3656 | in_sample | 0.6951 | 0.0722 | 0.0769 | yes |
+| agreement | 0.3718 | in_sample | 0.8000 | 0.0056 | 0.0000 | yes |
+| logistic | 0.3445 | cv | 0.5558 | 0.1000 | 0.1111 | no |
+
+![risk-coverage curves](figures/risk_coverage.png)
+
+Risk-coverage curves on the test split for local (the first generator only); the bold curve is the chosen signal and the marked point is the gate's coverage and risk.
+
+## Evidence gate on the test split (local)
+
+241 scored items, 6 flagged unindexed items reported apart. Gate: logistic, threshold 0.5558. Δ error rate (errors / all questions) vs model_only: paired difference of the per-question error indicators over all 241 scored questions, paired bootstrap 95% CI, 10000 resamples.
+
+| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only (95% CI) | False abstention | Refused with gold in sources | Faithfulness | Judged | Citation P | Cited |
+|---|---|---|---|---|---|---|---|---|---|
+| model_only | 0.7386 | 0.0787 | – | 0.1450 | 0.0000 | 0.7244 | 171 | 0.9098 | 170 |
+| gate_only | 0.0664 | 0.0625 | -0.0539 [-0.0871, -0.0249] | 0.9250 | 0.9085 | 0.6686 | 15 | 0.9107 | 14 |
+| gate_then_model | 0.0622 | 0.0000 | -0.0581 [-0.0871, -0.0290] | 0.9250 | 0.9085 | 0.6686 | 15 | 0.9107 | 14 |
+
+Faithfulness and citation precision for gate_only and gate_then_model only cover items the generator actually answered (the gate cannot score answers the model never wrote).
+
+Correct abstention rate by item type:
+
+| System | Unindexed | Trap | Unindexed flagged |
+|---|---|---|---|
+| model_only | 0.8000 | 0.8750 | 0.5000 |
+| gate_only | 1.0000 | 0.9375 | 1.0000 |
+| gate_then_model | 1.0000 | 1.0000 | 1.0000 |
+
+AURC per signal (lower is better):
+
+| Signal | AURC |
+|---|---|
+| rerank_top | 0.1374 |
+| margin | 0.1522 |
+| agreement | 0.1708 |
+| logistic (chosen) | 0.1321 |
+
+## Evidence gate on the test split (gemini)
+
+241 scored items, 6 flagged unindexed items reported apart. Gate: logistic, threshold 0.5558. Δ error rate (errors / all questions) vs model_only: paired difference of the per-question error indicators over all 241 scored questions, paired bootstrap 95% CI, 10000 resamples.
+
+| System | Coverage | Risk | Δ error rate (errors / all questions) vs model_only (95% CI) | False abstention | Refused with gold in sources | Faithfulness | Judged | Citation P | Cited |
+|---|---|---|---|---|---|---|---|---|---|
+| model_only | 0.7178 | 0.0520 | – | 0.1450 | 0.0000 | 0.9529 | 171 | 0.9398 | 171 |
+| gate_only | 0.0664 | 0.0625 | -0.0332 [-0.0581, -0.0083] | 0.9250 | 0.9085 | 0.9500 | 15 | 0.9667 | 15 |
+| gate_then_model | 0.0622 | 0.0000 | -0.0373 [-0.0622, -0.0166] | 0.9250 | 0.9085 | 0.9500 | 15 | 0.9667 | 15 |
+
+Faithfulness and citation precision for gate_only and gate_then_model only cover items the generator actually answered (the gate cannot score answers the model never wrote).
+
+Correct abstention rate by item type:
+
+| System | Unindexed | Trap | Unindexed flagged |
+|---|---|---|---|
+| model_only | 1.0000 | 0.8750 | 0.5000 |
+| gate_only | 1.0000 | 0.9375 | 1.0000 |
+| gate_then_model | 1.0000 | 1.0000 | 1.0000 |
+
+AURC per signal (lower is better):
+
+| Signal | AURC |
+|---|---|
+| rerank_top | 0.1374 |
+| margin | 0.1522 |
+| agreement | 0.1708 |
+| logistic (chosen) | 0.1321 |
+
+## Run-to-run variance (test split)
+
+Share of questions whose answer text, abstain decision or cited documents change across repeated runs.
+
+| Generator | Workers | Questions | Runs | Text changed | Abstain flipped | Citations changed |
+|---|---|---|---|---|---|---|
+| local | 1 | 247 | 3 | 0.0000 | 0.0000 | 0.0000 |
+| local | 8 | 247 | 3 | 0.3522 | 0.0081 | 0.0486 |
+| gemini | 1 | 247 | 3 | 0.0000 | 0.0000 | 0.0000 |
+
+Worker counts compared: each repeat number at one concurrency against the same repeat number at the other (does batching change outputs?); shares are the mean over the matched pairs.
+
+| Generator | Compared | Questions | Matched repeats | Text changed | Abstain flipped | Citations changed |
+|---|---|---|---|---|---|---|
+| local | c1 vs c8 | 247 | 3 | 0.3104 | 0.0067 | 0.0445 |

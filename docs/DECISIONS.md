@@ -143,3 +143,242 @@ A short log of non-obvious choices and why. Newest last.
   417 ms for dense_encode and 686 ms for the first rerank (source:
   `results/arxiv/manual_checks.json`). The warm-up warms the model kernels; the Qdrant search may
   still be cold on the first request. It is not timed and not saved as a result.
+
+## M3 — Generation and rewriting (2026-12-17)
+
+- **Local model: `qwen3.5:4b`.** Two candidates were measured, `qwen3.5:4b` and `qwen3.5:9b`
+  (Ollama 0.40.22, `num_ctx` 8192, sizes from `/api/ps`). The VRAM rule is LLM + the server's
+  preloaded retrieval models + Windows desktop within 8188 MiB; the latter two take 2067 MiB
+  (M2). `qwen3.5:9b` takes 6091 MiB (751 MiB of it spilled to the CPU), 8158 MiB in all, and
+  fails. `qwen3.5:4b` takes 3209 MiB, 5276 MiB in all, and fits. The bake-off table is still
+  run for both and added here.
+- **Thinking is turned off on every backend.** Gemma 4 and Qwen3.5 think by default and the
+  reasoning used the whole `max_tokens` budget. Gemma gets `thinkingLevel: minimal`, Ollama
+  gets `reasoning_effort: "none"`, vLLM gets `chat_template_kwargs: {"enable_thinking": false}`.
+  An empty reply is an error (`LLMBadResponse`), never an answer.
+- **Rewrite prompts frozen as `m3-v1`, unchanged.** On 30 seeded BEIR dev queries (10 per set)
+  `qwen3.5:4b` parsed in every mode (compliance 1.0 for rewrite, multi_query and HyDE).
+- **The LLM cache is keyed by backend and model**, so Ollama and vLLM outputs are never mixed;
+  measured runs are generated on the measured backend.
+- **Leakage threshold rule (written before any test answer exists): Tukey's upper fence.**
+  `max_jaccard` = Q3 + 1.5 × IQR of the question–abstract token Jaccard over the parsed
+  (non-fallback) items of the dev slice, all item types, quartiles by `numpy.percentile`
+  (linear), rounded to 4 decimals. Test items above it are dropped by the answer runner. The
+  rule only removes outliers, so with no copying nothing is dropped; a fixed cut such as 0.5
+  was rejected as arbitrary.
+- **NLI model: `MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli`** (MIT, 870 MB). It
+  checks the Gemma claim judge without an LLM. Chosen over the base model
+  `DeBERTa-v3-base-mnli-fever-anli` for the hard cases our claims look like: on ANLI round 3
+  (adversarial) the model cards report 0.640 vs 0.495; on MNLI mismatched the two are close
+  (0.908 vs 0.903). The label column is found by name (`entailment`), so the label order does
+  not matter.
+- **Judge cross-check: 300 claims on `gemini-3.8-flash`, capped at 150 TL.** Thinking stays on
+  (the model's default, "medium"), since the cross-check is meant to be the stronger judge; a
+  real call used 173 thinking tokens for a one-token verdict, so `max_tokens` is 2048. The cap
+  becomes `budget_tokens` = 394,000: 150 TL = 2.96 USD at 50.678 TL/USD (the 10 USD credit grant
+  shows as 506.78 TL), priced as if every token were output at the 2027 rate (7.50 USD per 1M,
+  thinking included). With 200–500 thinking tokens per verdict, 300 claims cost about 0.5–2.5 USD.
+- **vLLM 0.35.0 in WSL2 serves `cyankiwi/Qwen3.5-4B-AWQ-4bit`** as `qwen3.5-4b-awq` with
+  `--max-model-len 8192 --gpu-memory-utilization 0.65 --max-num-seqs 16
+  --limit-mm-per-prompt '{"image": 0, "video": 0}' --port 8001` (8000 is `ragscope serve`, so
+  both can run together). 0.65 of 8 GiB leaves room for the server's
+  retrieval models and the desktop (whole GPU 5258 MiB used with vLLM idle). Qwen3.5 is a hybrid
+  (Mamba) model: the default 256 concurrent sequences needed more Mamba cache blocks than fit
+  (43), so `--max-num-seqs` is 16, above the benchmark's concurrency 8. Triton needs a C
+  compiler at start-up (`build-essential`, `python3.12-dev` in Ubuntu). Real-call check of the
+  thinking switch: without `enable_thinking: false` the reply was 512 tokens of "thinking
+  process" text in `content` (finish `length`); with it, a direct answer.
+- **Answer prompt frozen at `m3-v1` after the dev check (2026-12-21).** On the 50-item dev slice
+  both generators cite in the right format (no invalid, missing or empty citations), and every
+  abstention on an answerable question is one where the gold paper was not among the 5 sources.
+  Nothing pointed at the prompt, so it was not changed. `answer_eval.yaml` now points the `local`
+  generator at vLLM (`qwen3.5-4b-awq`), the backend of the measured runs. The local dev and test
+  answers were generated with the laptop in silent mode, so their generation latency is higher
+  than normal; the serving benchmark is the speed reference.
+- **Leakage threshold applied: `max_jaccard` = 0.1799 (2026-12-19).** The rule above on the 50 dev
+  items gives 0.1799; it drops 3 of the 250 test items (1 trap, 2 unindexed), no answerable one.
+- **Test answers, local vs Gemini (2026-12-21, 247 questions, the same 5 sources for both).** From
+  `docs/RESULTS.md`: citation recall is the same (0.815), and so is abstention on answerable
+  (0.145) and trap (0.875) questions. The local 4B model cites less precisely (0.850 vs 0.940) and
+  abstains less often on unindexed questions (0.80 vs 1.00). No confidence interval is given here;
+  the paired CIs come with the faithfulness table.
+- **The BEIR fusion weight does not carry over to arXiv; the server now uses 0.5 (2026-12-24).**
+  *Choice:* on 139 answerable calibration and dev questions, hit@5 is 0.827 with dense weight 0.7,
+  0.849 with BM25 alone and 0.942 with 0.5, by a rule committed before the run
+  (`scripts/arxiv_fusion.py`). *Confirmation* on 239 new questions, run once
+  (`scripts/confirm_fusion.py`, EVAL_PROTOCOL section 7): **0.891 with 0.5 against 0.816 with 0.7**,
+  +0.075 [+0.038, +0.113], p = 0.0001; 20 papers are found only with 0.5 and 2 only with 0.7. The
+  Holm correction over the three planned tests can at most triple that p, so the decision does not
+  wait for the other two. With `bge-small` the best setting on the choice questions is RRF (0.928).
+  Two limits: an LLM wrote the questions from the abstracts, which favours BM25 and so a lower dense
+  weight; and every M3 and M4 answer, gate and judge result was measured with 0.7, which
+  `configs/arxiv/eval_frozen.yaml` keeps. The evidence gate was calibrated on 0.7 as well, so with the
+  new default `/ask` reports `calibrated: false` for it.
+- **Flagged unindexed questions are reported apart** (user choice, 2026-12-17). Screening marks an
+  unindexed question `flagged` when the judge says one of the top-3 indexed hits answers it. For
+  those, abstaining is not clearly right, so their abstention rate is `unindexed_flagged`, not
+  part of `unindexed`. They stay in the set and in every other metric.
+- **Serving benchmark corrected (2026-12-24).** The numbers of 2026-12-17 (vLLM 23 and 133 tok/s,
+  Ollama 23 and 30 at concurrency 1 and 8) were wrong in absolute terms: the client called
+  `localhost`, Windows tried IPv6 first, and every new connection lost 2.04 s. The laptop's power mode
+  was not recorded either. Rerun with `127.0.0.1`, both servers one after the other: vLLM 62.7 and
+  309.7, Ollama 55.9 and 48.4. Ollama's default serves one request at a time, so it was also run with
+  8 slots: 172.3 tok/s. vLLM's lead at concurrency 8 is therefore 1.8x over a tuned Ollama, not the
+  4.4x the first table suggested. Stored latencies of local generation before this date (rewrites,
+  test answers, repeats) contain the same 2 s per call; texts and quality metrics are not affected.
+- **Serving order: Ollama first, vLLM for the measured runs** (owner's choice over vLLM first).
+  Development started at once on the installed Ollama, so the WSL2/CUDA/vLLM install was never
+  on the critical path. vLLM adds continuous batching for the rewrite calls, and Ollama vs vLLM
+  on the same model is measured (throughput, latency p50/p95, peak VRAM at concurrency 1 and 8).
+  Only one LLM server holds VRAM at a time.
+- **Rewrite ablation: full grid run, primary analysis pre-registered** (owner's choice over a
+  72-comparison Holm or a 3-config subset). Fixed before any result: configs `bm25`,
+  `dense_bge-base`, `hybrid_weighted` × {rewrite, multi_query, hyde} vs `none`, nDCG@10, paired
+  bootstrap 95% CI and randomization test (10,000 resamples), Holm over these 9 per dataset. The
+  other 5 configs are exploratory (Holm over all 24 per dataset, labelled so). Prompts are tuned
+  on BEIR dev only; test splits are run once.
+- **The reranker scores against the original query**, on the candidate pool after rewrite (for
+  `multi_query`, after RRF of the variant rankings, k = 60). `multi_query` retrieves 3 variants
+  plus the original. HyDE's hypothetical abstract is the query for both legs of hybrid: dense
+  embeds it with the passage prefix, BM25 gets it as query text.
+- **Rewrite ablation result (2026-12-19): rewriting stays off by default.** Primary analysis
+  (9 comparisons per dataset, Holm), from `docs/RESULTS.md`:
+  - SciFact: no significant change in any of the 9 (all |Δ nDCG@10| ≤ 0.012).
+  - NFCorpus: `bm25` + multi_query +0.023 [+0.011, +0.035]; `bm25` + HyDE −0.048
+    [−0.074, −0.021]; the other 7 not significant.
+  - FiQA: 6 of 9 significantly worse (all rewrite and HyDE), none better. HyDE hurts most (`hybrid_weighted` −0.118,
+    0.422 → 0.304); rewrite −0.018 to −0.049; multi_query not significant.
+  - Exploratory: multi_query helps only behind a reranker on FiQA (MiniLM +0.008, bge-reranker
+    +0.011, Holm over 24) and HyDE helps MiniLM on SciFact (+0.014); these are small and not
+    pre-registered.
+  The best system without rewriting (`hybrid_weighted`) is never beaten by a significant margin,
+  and every rewrite adds an LLM call (~3–4 s per query at concurrency 1 on vLLM), so `/search`
+  and `/ask` keep `rewrite: none` as the default and the answer eval stays on it as
+  pre-registered. *Hypothesis, not tested:* FiQA questions are already in the answers' wording,
+  and a 4B model's hypothetical answers drift from financial forum text.
+- **Answer eval retrieval (pre-registered): the arXiv server default** (`configs/arxiv/serve.yaml`,
+  hybrid weighted, bge-base, w = 0.7, no reranker), rewrite `none`, top 5 as sources. Rewrite is
+  not a factor in the answer eval; its effect is measured on BEIR only.
+- **Faithfulness = supported claims / judged claims, per answer.** A claim without a valid
+  citation is unsupported. Abstaining answers are left out of faithfulness and reported as the
+  abstention rate. Answerable questions enter the paired CIs (hit rate, citation P/R,
+  faithfulness); unanswerable ones give only the abstention rate (correct-abstention analysis is
+  M4).
+- **Abstention = the fixed phrase.** The prompt tells the model to reply exactly "Not enough
+  evidence in the corpus." when the sources do not answer; detection ignores case, spacing and
+  punctuation. A refusal in other words is not counted as abstention.
+- **Faithfulness result (2026-12-24), Gemma as the judge.** Per answer, supported claims / all claims:
+  Gemini Flash Lite 0.954 [0.934, 0.972] over 176 answers, the local model 0.720 [0.677, 0.762] over
+  181. *Where the gap comes from (looked at afterwards):* a claim without a citation counts as
+  unsupported, and the local model leaves 217 of 774 claims uncited against 24 of 560. Over cited
+  claims only the means are 0.994 and 0.980. So the local model mostly fails to cite; it seldom cites
+  a source that does not support it. Some uncited claims are halves of a sentence whose citation
+  comes later, which the claim splitter separates.
+- **How far to trust that judge.** It rejects 49 of 50 claims with a swapped source and 46 of 50 with a
+  changed number or direction. On 300 real claims, weighted by stratum, `gemini-3.8-flash` agrees with
+  it on 89.9% and rejects 10.0% of the claims it accepts; on a random sample of the claims nobody
+  doubted it rejects 24 of 258 (9.3% [6.1%, 13.5%]). Agreement with the NLI model is at chance level,
+  because both accept nearly everything. The scores above are therefore probably too high by several
+  points for both generators. The comparison between them rests on the missing citations, which need
+  no judge. The cross-check used 173,487 tokens, at most 66 TL.
+- **Free-tier plan for Gemini calls.** Question generation, screening, claim splitting and judging
+  use Gemma 4 31B, and the Gemini generator arm uses Gemini 3.5 Flash Lite, both on the free tier
+  in a billing-free project. A multi-day wall clock is accepted because every call is cached and
+  resumable. The paid project is used only for the judge cross-check (cap above). Gemma judges
+  answers written by other models, never its own; the 3.8 Flash cross-check and the NLI check
+  guard against a single-family judge.
+- **Ablation rewrites are generated 8 at a time on vLLM** (owner's choice, 2026-12-17), by
+  `scripts/prefill_rewrites.py`, which makes the same calls as `eval-retrieval --rewrite` and
+  fills the LLM cache; the 72 runs then read every rewrite from it. Sequential generation would
+  have taken ~3.7 h (1,271 queries × ~10.4 s over the three modes at concurrency 1); at
+  concurrency 8 vLLM gave 5.8× the throughput in the serving benchmark. Cost: the `rewrite`
+  latency stored in those runs was measured under concurrency 8 (vLLM p50 latency was 27% higher
+  at c=8 than at c=1), so the report gives rewrite latency from the concurrency-1 dev
+  measurement on vLLM (3.41 / 2.95 / 4.07 s per query for rewrite / multi_query / hyde) and
+  marks the per-run rewrite column as measured under concurrency. Retrieval metrics do not
+  depend on this.
+- **Ablation retrieval latency caveat (2026-12-19).** 59 of the 72 runs ran with the machine
+  otherwise idle. The last 13 (nfcorpus multi_query: the 3 dense and hybrid_rrf; fiqa: the last
+  2 multi_query and the 7 HyDE runs other than bm25) were rerun after Qdrant went down with the laptop's sleep, and
+  they ran while unit tests for M4 ran in another checkout, so their stage latencies may be
+  slightly high. Retrieval metrics are unaffected. Under multi_query each nfcorpus run has one query that fell back to the
+  original query (variants not parseable); the other modes and datasets have no fallback.
+
+## M4 — Evidence gate and run-to-run variance (2026-12-21)
+
+- **Calibration set: 200 new questions, never used in M3.** 100 answerable, 60 unindexed and 40
+  trap, built with the M3 prompts and `max_jaccard`, from papers the M3 set does not use. The 18
+  unindexed questions that screening flagged are left out of the fit, as are the items the leakage
+  and fallback rules drop, so 180 remain (100 / 41 / 39).
+- **Risk is retrieval-level.** Answering is an error when the gold paper is not among the 5 sources
+  (answerable), or when the question should not be answered at all (unindexed, trap). Coverage is
+  the share of questions answered; risk is the share of errors among them.
+- **Signal chosen by AURC on the calibration set: logistic regression** over the top reranker
+  score, the top1−top2 margin and the dense/BM25 top-10 overlap. AURC (lower is better): logistic
+  0.345 (5-fold cross-validated), reranker 0.360, margin 0.366, agreement 0.372 (in-sample). The
+  gaps are small. The reranker only scores the 5 sources; it never reorders them. The regression
+  is fitted with `scipy.optimize`, so there is no new dependency.
+- **The 10% target risk was not reached.** The rule is the widest coverage with calibration risk
+  at most 0.10. The logistic signal has no such threshold, so by the rule written beforehand the
+  gate uses its lowest-risk point: threshold 0.556, coverage 0.10, risk 0.111. Signal and threshold
+  were frozen in `configs/arxiv/gate.yaml` before the test split was run.
+- **Result: the gate as calibrated is not useful.** Test split, 241 questions (6 flagged apart):
+
+  | System | Coverage | Risk | False abstention |
+  |---|---|---|---|
+  | local model alone | 0.739 | 0.079 | 0.145 |
+  | Gemini alone | 0.718 | 0.052 | 0.145 |
+  | gate, then either model | 0.062 | 0.000 (15 answers) | 0.925 |
+
+  False abstention counts every refused answerable question, also those whose gold paper was not
+  among the 5 sources, where refusing is right. All 29 refusals of each model are of that kind; with
+  the gold paper present (164 questions) both answer every time.
+
+  Both models already stay under 10% risk with their own "Not enough evidence" reply. The gate
+  removes the remaining errors only by refusing 92.5% of the answerable questions.
+- **Likely cause:** 44% of the calibration questions are unanswerable (80 of 180)
+  against 17% of the test questions (41 of 241), so the threshold is far too strict for the test
+  mix. Traps add to it: their source paper is in the index, so retrieval looks confident on them.
+  The frozen gate was not retuned after the test run; the next entry is a separate, exploratory check.
+- **The gate is off by default in `/ask` (owner's choice, 2026-12-24).** The server still loads
+  `gate.yaml`, but a request has to send `"gate": true`. With the gate on by default, a live check
+  refused "How does retrieval augmented generation reduce hallucination?", which the model answers
+  with citations. A request for a gate that cannot run is a 422.
+- **Exploratory (2026-12-24, designed after the test result was known): the threshold with the
+  calibration set reweighted to the test mix** (`scripts/gate_reweight.py`,
+  `results/arxiv/gate/exploratory_reweight.json`). Only the threshold changes, from 0.556 to 0.434;
+  the rule now meets its target on the weighted calibration set (coverage 0.63, risk 0.097). On test:
+
+  | System | Coverage | Risk | False abstention |
+  |---|---|---|---|
+  | local model alone | 0.739 | 0.079 | 0.145 |
+  | reweighted gate, then local model | 0.598 | 0.035 | 0.290 |
+  | Gemini alone | 0.718 | 0.052 | 0.145 |
+  | reweighted gate, then Gemini | 0.593 | 0.028 | 0.290 |
+
+  This fits the mismatch explanation: with the right mix the gate answers 60% of the questions, not
+  6%. It is still a trade, not a win: about half the risk for twice the false abstentions. It uses
+  the test set's type counts, so it needs a new test set before it can be claimed. `gate.yaml` stays
+  as frozen.
+- **Confirmed on new questions (2026-12-24): the reweighted gate removes wrong answers better than
+  chance, at a real price** (`scripts/confirm_gate.py`, EVAL_PROTOCOL section 7, run once on 290
+  questions). The local model alone gives 217 answers, 24 of them wrong. The gate takes away 43, and
+  12 of those are wrong where a random pick would hold 4.8 (exact test, p = 0.0004; at most 0.0012
+  after Holm). Risk falls from 0.111 to 0.069 and coverage from 0.75 to 0.60. The other 31 removed
+  answers were fine: 17% of the questions whose paper was found are refused, against 1% without the
+  gate. So it is an option for a reader who prefers silence to a wrong answer, not a better default.
+  It still cannot see trap questions (0.79 refused with and without it).
+- **Variance at concurrency 8 (local model, 3 runs, temperature 0, 247 questions):** the answer
+  text differs between runs on 35.2% of the questions, the cited set on 4.9%, the abstain decision
+  on 0.8%. Wording is not reproducible; the decision to answer nearly is.
+- **At concurrency 1 the 3 runs are identical (2026-12-24):** 0 of 247 answers differ in text, cited
+  set or abstain decision. Compared run by run, concurrency 1 and 8 differ in text on 31.0% of the
+  questions, in the cited set on 4.5% and in the abstain decision on 0.7%. So on this setup the
+  variation comes with concurrent requests, not with repetition: temperature 0 is reproducible here
+  only when requests are sent one at a time.
+- **Gemini repeats (2026-12-24): 3 runs at concurrency 1 on the paid tier, all identical.** 0 of 247
+  answers differ in text, cited set or abstain decision. Against the M3 answers of 2026-12-19 (free
+  tier) the same prompts give a different text on 90 of 247 questions (36.4%), a different cited set
+  on 6 and a different abstain decision on 1. The day and the API tier both changed, so the cause is
+  not known. Repeats made minutes apart therefore understate how much a hosted model can change over
+  time. Cost: about 21 TL of the owner's 200 TL cap.

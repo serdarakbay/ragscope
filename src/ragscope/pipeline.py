@@ -23,6 +23,7 @@ from ragscope.retrieve.dense import (
     model_slug,
 )
 from ragscope.retrieve.hybrid import rrf, weighted
+from ragscope.rewrite import Rewrite
 
 
 @dataclass
@@ -31,6 +32,7 @@ class SearchResult:
     timings: dict[str, float]  # seconds per stage, then "total"
     stages: dict[str, list[tuple[str, float]]] = field(default_factory=dict)  # trace
     rerank_moves: list[dict] = field(default_factory=list)  # {"doc_id", "before", "after"}
+    queries: list[str] = field(default_factory=list)  # the texts actually searched
 
 
 class Pipeline:
@@ -109,6 +111,47 @@ class Pipeline:
         for reranker in self.rerankers.values():
             reranker.rerank("warm up", ranking, self.docs, top_n=len(ranking))
 
+    def _first_stage(
+        self, text: str, r: RetrievalConfig, timings: dict[str, float], trace, as_passage: bool
+    ) -> dict[str, float]:
+        """BM25 and/or dense, then hybrid fusion, for one text. Stage seconds are added to
+        `timings` (summed when called once per rewritten text)."""
+        bm25_ranking: dict[str, float] = {}
+        dense_ranking: dict[str, float] = {}
+
+        def add(stage: str, start: float) -> None:
+            timings[stage] = timings.get(stage, 0.0) + time.perf_counter() - start
+
+        if r.method != "dense":
+            start = time.perf_counter()
+            bm25_ranking = self.bm25.search(text, r.candidates)
+            add("bm25", start)
+            trace("bm25", bm25_ranking)
+
+        if r.method != "bm25":
+            encoder = self.encoders[r.dense_model]
+            start = time.perf_counter()
+            encode = encoder.encode_passages if as_passage else encoder.encode_queries
+            vec = encode([text])[0]
+            add("dense_encode", start)
+            start = time.perf_counter()
+            dense_ranking = self.indexes[r.dense_model].search(vec, r.candidates)
+            add("dense_search", start)
+            trace("dense", dense_ranking)
+
+        if r.method != "hybrid":
+            return bm25_ranking if r.method == "bm25" else dense_ranking
+        start = time.perf_counter()
+        if r.fusion == "rrf":
+            ranking = rrf([bm25_ranking, dense_ranking], k=r.rrf_k)
+        else:
+            ranking = weighted(
+                [bm25_ranking, dense_ranking], weights=[1 - r.dense_weight, r.dense_weight]
+            )
+        add("fusion", start)
+        trace("fused", ranking)
+        return ranking
+
     def run(
         self,
         query: str,
@@ -116,46 +159,39 @@ class Pipeline:
         rerank: RerankConfig,
         k: int,
         trace_depth: int = 0,
+        rewrite: Rewrite | None = None,
     ) -> SearchResult:
-        """Run one query. `stages` holds the top `trace_depth` docs of each stage that ran."""
+        """Run one query. `stages` holds the top `trace_depth` docs of each stage that ran.
+
+        With a rewrite (mode other than "none") the first stage runs once per rewritten text and
+        several rankings are fused by RRF; the reranker still scores against the original `query`.
+        Per-text first-stage traces would overwrite each other, so with several texts only
+        `rewrite_fused` and the later stages are traced.
+        """
         self.check_loaded(retrieval, rerank)
         r = retrieval
         timings: dict[str, float] = {}
         stages: dict[str, list[tuple[str, float]]] = {}
-        bm25_ranking: dict[str, float] = {}
-        dense_ranking: dict[str, float] = {}
 
         def trace(stage: str, ranking: dict[str, float], depth: int = trace_depth) -> None:
             if depth > 0:
                 stages[stage] = list(ranking.items())[:depth]
 
-        if r.method != "dense":
-            start = time.perf_counter()
-            bm25_ranking = self.bm25.search(query, r.candidates)
-            timings["bm25"] = time.perf_counter() - start
-            trace("bm25", bm25_ranking)
-
-        if r.method != "bm25":
-            start = time.perf_counter()
-            vec = self.encoders[r.dense_model].encode_queries([query])[0]
-            timings["dense_encode"] = time.perf_counter() - start
-            start = time.perf_counter()
-            dense_ranking = self.indexes[r.dense_model].search(vec, r.candidates)
-            timings["dense_search"] = time.perf_counter() - start
-            trace("dense", dense_ranking)
-
-        if r.method == "hybrid":
-            start = time.perf_counter()
-            if r.fusion == "rrf":
-                ranking = rrf([bm25_ranking, dense_ranking], k=r.rrf_k)
-            else:
-                ranking = weighted(
-                    [bm25_ranking, dense_ranking], weights=[1 - r.dense_weight, r.dense_weight]
-                )
-            timings["fusion"] = time.perf_counter() - start
-            trace("fused", ranking)
+        if rewrite is None or rewrite.mode == "none":
+            texts, as_passage = [query], False
         else:
-            ranking = bm25_ranking if r.method == "bm25" else dense_ranking
+            texts, as_passage = rewrite.queries, rewrite.as_passage
+            timings["rewrite"] = rewrite.seconds
+
+        first_stage_trace = trace if len(texts) == 1 else lambda *args, **kwargs: None
+        rankings = [self._first_stage(t, r, timings, first_stage_trace, as_passage) for t in texts]
+        if len(rankings) == 1:
+            ranking = rankings[0]
+        else:
+            start = time.perf_counter()
+            ranking = rrf(rankings, k=60)
+            timings["rewrite_fusion"] = time.perf_counter() - start
+            trace("rewrite_fused", ranking)
 
         before_rerank = None
         if rerank.model:
@@ -175,7 +211,7 @@ class Pipeline:
                 {"doc_id": doc_id, "before": rank_before[doc_id], "after": i}
                 for i, doc_id in enumerate(top, start=1)
             ]
-        return SearchResult(top, timings, stages, moves)
+        return SearchResult(top, timings, stages, moves, texts)
 
     def search(self, query: str) -> tuple[dict[str, float], dict[str, float]]:
         """Return (ranking best first, truncated to cfg.k; seconds per stage)."""

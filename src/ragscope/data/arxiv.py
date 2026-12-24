@@ -4,7 +4,9 @@ Pass 1 keeps only (date, id) of matching records; pass 2 collects the kept paper
 latency-query titles. The zip is never extracted.
 """
 
+import hashlib
 import json
+import os
 import random
 import re
 import time
@@ -51,6 +53,47 @@ def _records(zip_path: Path):
                 yield json.loads(line)
 
 
+def _matches_categories(rec: dict) -> bool:
+    return bool(CATEGORIES & set(rec["categories"].split()))
+
+
+def sample_unindexed(
+    zip_path: Path, indexed_ids: set[str], n: int, seed: int, cache_dir: Path | None = None
+) -> list[dict]:
+    """Reservoir-sample `n` matching papers that are not indexed, in one streaming pass.
+
+    Returns paper dicts (as `to_paper`) sorted by id; the same seed gives the same sample.
+    With `cache_dir`, the sample is kept on disk keyed by (indexed ids, n, seed), so a rerun
+    skips the ~10 min zip scan."""
+    if cache_dir is None:
+        return _sample_unindexed(zip_path, indexed_ids, n, seed)
+    ids_hash = hashlib.sha256("\n".join(sorted(indexed_ids)).encode()).hexdigest()[:16]
+    path = Path(cache_dir) / f"arxiv_unindexed_{ids_hash}_n{n}_s{seed}.json"
+    if path.is_file():
+        return json.loads(path.read_text(encoding="utf-8"))
+    sample = _sample_unindexed(zip_path, indexed_ids, n, seed)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(sample, ensure_ascii=False), encoding="utf-8")
+    os.replace(tmp, path)
+    return sample
+
+
+def _sample_unindexed(zip_path: Path, indexed_ids: set[str], n: int, seed: int) -> list[dict]:
+    rng = random.Random(seed)
+    reservoir: list[dict] = []
+    seen = 0
+    for rec in _records(zip_path):
+        if rec["id"] in indexed_ids or not _matches_categories(rec):
+            continue
+        seen += 1
+        if len(reservoir) < n:
+            reservoir.append(to_paper(rec))
+        elif (j := rng.randrange(seen)) < n:
+            reservoir[j] = to_paper(rec)
+    return sorted(reservoir, key=lambda p: p["id"])
+
+
 def _write_jsonl(path: Path, rows: list[dict]) -> None:
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         for row in rows:
@@ -70,7 +113,7 @@ def ingest_arxiv(
     matched: list[tuple[datetime, str]] = []
     for rec in _records(zip_path):
         n_scanned += 1
-        if CATEGORIES & set(rec["categories"].split()):
+        if _matches_categories(rec):
             matched.append((v1_date(rec), rec["id"]))
     matched.sort(key=lambda m: (-m[0].timestamp(), m[1]))
     kept = matched[:n_keep]

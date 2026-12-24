@@ -1,0 +1,7 @@
+backend: gemini
+model: gemini-3.5-flash-lite
+api_key_env: GEMINI_PAID_API_KEY
+# User cap 200 TL (2026-12-24). 1 USD = 50.678 TL (same rate as gemini-cross-check.yaml), so
+# 200 TL = 3.95 USD. Priced as if every token cost the output rate (2.50 USD / 1M; input is 0.30):
+# 3.95 / 2.5e-6 = 1,580,000 tokens, rounded down. Counts all runs (budget file).
+budget_tokens: 1500000

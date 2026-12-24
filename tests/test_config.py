@@ -55,7 +55,11 @@ def test_bm25_cache_flag_defaults_off():
 
 
 def test_arxiv_configs_load():
-    paths = sorted(p for p in (ROOT / "configs" / "arxiv").glob("*.yaml") if p.stem != "base")
+    paths = sorted(
+        p
+        for p in (ROOT / "configs" / "arxiv").glob("*.yaml")
+        if p.stem not in ("base", "answer_eval", "calib_set", "confirm_set", "eval_frozen", "gate")
+    )
     cfgs = {p.stem: load_config(p) for p in paths}
 
     assert {c.name for c in cfgs.values()} == set(cfgs)  # names equal file stems
@@ -65,3 +69,13 @@ def test_arxiv_configs_load():
         assert cfg.retrieval.bm25_cache is True
     assert cfgs["serve"].k == 10
     assert cfgs["serve"].rerank.model is None
+
+
+def test_answer_eval_config_loads_and_points_at_existing_files():
+    from ragscope.config import load_answer_eval_config
+
+    cfg = load_answer_eval_config(ROOT / "configs" / "arxiv" / "answer_eval.yaml")
+    assert (cfg.n_answerable, cfg.n_unindexed, cfg.n_traps, cfg.n_dev) == (240, 40, 20, 50)
+    assert set(cfg.generators) == {"local", "gemini"}
+    for path in [cfg.pipeline_config, cfg.question_llm, cfg.judge_llm, cfg.cross_check_llm]:
+        assert (ROOT / path).is_file()

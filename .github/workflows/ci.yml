@@ -31,3 +31,21 @@ jobs:
           exit 1
       - name: Tests (everything except GPU and model-download tests)
         run: uv run pytest -m "not gpu and not models" -v
+
+  retrieval-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - name: Install (CPU torch on Linux, see pyproject.toml)
+        run: uv sync --locked
+      - name: Cache SciFact
+        uses: actions/cache@v6
+        with:
+          path: ~/.ir_datasets
+          key: ir-datasets-scifact-v1
+      - name: BM25 on SciFact must match the committed result
+        run: uv run python scripts/ci_eval.py

@@ -28,3 +28,4 @@ Thumbs.db
 
 # Generated labelling pages (scripts/label_page.py)
 /labels/*.html
+ci_results/

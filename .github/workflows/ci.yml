@@ -34,7 +34,12 @@ jobs:
 
   retrieval-quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 40
+    services:
+      qdrant:
+        image: qdrant/qdrant:v1.20.3
+        ports:
+          - 6333:6333
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v10.4.2
@@ -42,10 +47,28 @@ jobs:
           enable-cache: true
       - name: Install (CPU torch on Linux, see pyproject.toml)
         run: uv sync --locked
-      - name: Cache SciFact
+      - name: Cache SciFact and the embedding model
         uses: actions/cache@v6
         with:
-          path: ~/.ir_datasets
-          key: ir-datasets-scifact-v1
-      - name: BM25 on SciFact must match the committed result
+          path: |
+            ~/.ir_datasets
+            ~/.cache/huggingface
+          key: scifact-bge-base-v1
+      - name: Cache the corpus embeddings (rebuilt when the encoder code or a library changes)
+        uses: actions/cache@v6
+        with:
+          path: cache/embeddings/scifact
+          key: scifact-embeddings-${{ hashFiles('src/ragscope/retrieve/dense.py', 'src/ragscope/hf.py', 'uv.lock') }}
+      # Each run is compared with its committed result; a drop of more than 0.005 fails the build.
+      - name: BM25
         run: uv run python scripts/ci_eval.py
+      - name: Dense
+        run: >
+          uv run python scripts/ci_eval.py
+          --config configs/ablations/scifact/test/dense_bge-base.yaml
+          --baseline results/scifact/test/dense_bge-base.json
+      - name: Hybrid (the best system in the README)
+        run: >
+          uv run python scripts/ci_eval.py
+          --config configs/ablations/scifact/test/hybrid_weighted.yaml
+          --baseline results/scifact/test/hybrid_weighted.json

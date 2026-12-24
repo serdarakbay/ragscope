@@ -27,7 +27,7 @@ correction, and results that came out negative are reported as such.
 | FiQA-2018 | 0.251 | hybrid_weighted | 0.422 | +0.171 [+0.150, +0.192] |
 <!-- RESULTS:END -->
 
-> **Status:** everything described here runs and is measured. A public demo and a LoRA fine-tune that
+> **Status:** the parts below are built and tested. A public demo and a LoRA fine-tune that
 > teaches the local model to cite are next. Every number comes from a run whose output file is in
 > `results/`. Full tables: [docs/RESULTS.md](docs/RESULTS.md). Why things are the way they are:
 > [docs/DECISIONS.md](docs/DECISIONS.md). How the answers are scored:

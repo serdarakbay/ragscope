@@ -1976,8 +1976,9 @@
     "unindexed_flagged": 0.5
    },
    "false_abstention_rate": 0.145,
-   "faithfulness": null,
-   "n_faith": 0,
+   "abstained_with_gold_rate": 0.0,
+   "faithfulness": 0.7243725897234669,
+   "n_faith": 171,
    "n_cited": 170,
    "citation_precision": 0.9098039215686274
   },
@@ -1992,8 +1993,9 @@
     "unindexed_flagged": 1.0
    },
    "false_abstention_rate": 0.925,
-   "faithfulness": null,
-   "n_faith": 0,
+   "abstained_with_gold_rate": 0.9085365853658537,
+   "faithfulness": 0.6686147186147186,
+   "n_faith": 15,
    "n_cited": 14,
    "citation_precision": 0.9107142857142857
   },
@@ -2008,8 +2010,9 @@
     "unindexed_flagged": 1.0
    },
    "false_abstention_rate": 0.925,
-   "faithfulness": null,
-   "n_faith": 0,
+   "abstained_with_gold_rate": 0.9085365853658537,
+   "faithfulness": 0.6686147186147186,
+   "n_faith": 15,
    "n_cited": 14,
    "citation_precision": 0.9107142857142857
   }

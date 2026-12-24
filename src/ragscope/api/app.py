@@ -5,9 +5,13 @@ takes the default; only an explicit `"rerank_model": null` means "no reranking")
 carries the ranking with display metadata, a trace of each stage's top docs, per-stage
 milliseconds and the settings that were actually used.
 POST /ask adds a cited answer from the top `k_context` results; /search and /ask can rewrite the
-query first with the server's rewrite LLM. With `gate: true`, /ask first scores the
-retrieval evidence and abstains without calling the LLM when it is below the gate's threshold.
+query first with the server's rewrite LLM. GET / is the web page. The searching itself lives in
+`ragscope.service`; this module holds the requests, the LLM calls and the status codes.
+With `gate: true`, /ask first scores the retrieval evidence and abstains without calling the LLM
+when it is below the gate's threshold.
 The gate is off by default: as calibrated it refuses most answerable questions (DECISIONS, M4).
+With `agent: true`, a model that abstains gets to search again (ragscope.agent) and answers from the
+papers it found; the steps are in `agent`. This needs a local generator, for the tool calls.
 With rewrite multi_query the signals come from one extra run of the original query (the
 BM25 and dense stages are not traced per rewritten text).
 A 422 `detail` is FastAPI's validation list for a malformed body, and `{"message", "options"}`
@@ -15,33 +19,33 @@ for settings the server cannot run.
 """
 
 import threading
-import time
-from collections.abc import Callable
-from contextlib import AbstractContextManager, nullcontext
+from collections.abc import Callable, Iterator
+from contextlib import AbstractContextManager, contextmanager, nullcontext
 from functools import partial
+from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, Request, Response
+from fastapi.responses import FileResponse, JSONResponse
 from pydantic import (
     BaseModel,
     ConfigDict,
     Field,
     StringConstraints,
-    ValidationError,
     field_validator,
 )
-from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
+from ragscope.agent import AgentConfig, AgentResult, run_agent
+from ragscope.api.limits import Limiter, LimitReached, LimitsConfig, NotInDemo
 from ragscope.config import (
     LLMConfig,
     PipelineConfig,
     RerankConfig,
     RetrievalConfig,
 )
-from ragscope.data.beir import dataset_name
-from ragscope.gate.gate import GateConfig, evidence_score, passes, retrieval_fields
-from ragscope.gate.signals import K_AGREE, compute_signals
-from ragscope.generate.answer import ABSTAIN_PHRASE, answer_question
+from ragscope.gate.gate import GateConfig
+from ragscope.gate.signals import K_AGREE
+from ragscope.generate.answer import ABSTAIN_PHRASE, Answer, answer_question
 from ragscope.llm import (
     BudgetExceeded,
     LLMBadResponse,
@@ -55,16 +59,13 @@ from ragscope.llm import (
 from ragscope.llm.http import get_json
 from ragscope.pipeline import Pipeline
 from ragscope.rewrite import REWRITE_MODES, rewrite_query
+from ragscope.service import RUN_LOCK, BadRequest, SearchService, Unavailable
 
+STATIC = Path(__file__).parent / "static"
 K_MAX = 100
-SCORER_SIGNALS = ("rerank_top", "logistic")  # gate signals that need the cross-encoder
 QUERY_MAX = 1000
-AUTHORS_MAX = 300  # one kept arXiv paper (2507.06261) lists 60,660 characters of authors
-# One query at a time on the GPU: per-stage timings stay honest and VRAM use stays bounded.
-_RUN_LOCK = threading.Lock()
 SERVE_RETRY_WAITS = (1.0, 2.0, 4.0)  # a person is waiting; batch runs retry for 15 minutes
 LLM_DOWN = (LLMUnavailable, LLMHTTPError, LLMBadResponse, QuotaExhausted, BudgetExceeded)
-QDRANT_DOWN = (ResponseHandlingException, UnexpectedResponse)
 
 
 class SearchRequest(BaseModel):
@@ -96,19 +97,12 @@ class AskRequest(SearchRequest):
     generator: str | None = None  # a name from /config options; None takes the first available
     k_context: int = Field(5, ge=1, le=10)
     gate: bool | None = None  # off unless true
+    agent: bool | None = None  # off unless true: search again when the model abstains
 
 
-def cut_authors(authors: str | None) -> str | None:
-    """Cut an author list longer than AUTHORS_MAX at the last ", " before it, add " et al."."""
-    if authors is None or len(authors) <= AUTHORS_MAX:
-        return authors
-    cut = authors.rfind(", ", 0, AUTHORS_MAX)
-    return authors[: cut if cut != -1 else AUTHORS_MAX] + " et al."
-
-
-def _override(base: BaseModel, **values) -> dict:
-    """The base config's fields, with every value the request gave (not None) on top."""
-    return base.model_dump() | {key: v for key, v in values.items() if v is not None}
+def _given(**values) -> dict:
+    """The fields the request set (null means: take the default)."""
+    return {key: v for key, v in values.items() if v is not None}
 
 
 def _settings(r: RetrievalConfig, rerank: RerankConfig, k: int, rewrite: str) -> dict:
@@ -148,7 +142,7 @@ def _default_client_factory(defaults: PipelineConfig) -> Callable[[LLMConfig], L
 def _llm_lock(cfg: LLMConfig) -> AbstractContextManager:
     """A local LLM shares the GPU with retrieval, so it takes the run lock. Gemini runs elsewhere:
     a slow call there must not hold up other requests."""
-    return nullcontext() if cfg.backend == "gemini" else _RUN_LOCK
+    return nullcontext() if cfg.backend == "gemini" else RUN_LOCK
 
 
 def create_app(
@@ -160,12 +154,17 @@ def create_app(
     client_factory: Callable[[LLMConfig], LLMClient] | None = None,
     gate_config: GateConfig | None = None,
     gate_scorer: Callable[[str, list[str]], list[float]] | None = None,
+    agent_config: AgentConfig | None = None,
+    limits: LimitsConfig | None = None,
 ) -> FastAPI:
     """`llm_configs` maps generator names ("<backend>:<model>") to configs; `rewrite_config` is
     the LLM used for query rewriting. Clients are built on first use and kept.
     `gate_config` lets /ask requests turn the evidence gate on; `gate_scorer(question, doc_ids)`
-    returns the cross-encoder score of each context doc."""
+    returns the cross-encoder score of each context doc; the agent uses it too.
+    `limits` makes it a public demo server (api/limits.py)."""
     app = FastAPI(title="ragscope")
+    limiter = Limiter(limits) if limits else None
+    service = SearchService(pipeline, defaults, gate_config, gate_scorer)
     llm_configs = llm_configs or {}
     client_factory = client_factory or _default_client_factory(defaults)
     clients: dict[str, LLMClient] = {}
@@ -178,8 +177,8 @@ def create_app(
         "dense_model": list(pipeline.encoders),
         "fusion": ["rrf", "weighted"],
         "rerank_model": [None, *pipeline.rerankers],
-        "rewrite": list(REWRITE_MODES) if rewrite_config else ["none"],
-        "k_max": K_MAX,
+        "rewrite": list(REWRITE_MODES) if rewrite_config and not limits else ["none"],
+        "k_max": limits.max_k if limits else K_MAX,
     }
 
     def available_generators() -> list[str]:
@@ -189,14 +188,36 @@ def create_app(
     def current_options() -> dict:
         return {**fixed_options, "generator": available_generators()}
 
-    def reject(message: str) -> HTTPException:
-        return HTTPException(
-            status_code=422, detail={"message": message, "options": current_options()}
+    @app.exception_handler(BadRequest)
+    def bad_request(_: Request, exc: BadRequest) -> JSONResponse:
+        detail = {"message": str(exc), "options": current_options()}
+        return JSONResponse(status_code=422, content={"detail": detail})
+
+    @app.exception_handler(LimitReached)
+    def limit_reached(_: Request, exc: LimitReached) -> JSONResponse:
+        return JSONResponse(
+            status_code=429,
+            content={"detail": {"message": str(exc)}},
+            headers={"Retry-After": str(exc.retry_after)},
         )
 
-    def unavailable(message: str) -> HTTPException:
-        """The request is fine; something the server depends on is down."""
-        return HTTPException(status_code=503, detail={"message": message})
+    def admit(request: Request, req: "SearchRequest") -> None:
+        """Apply the demo limits. Refused options do not use up a question."""
+        if limiter is None:
+            return
+        asking = isinstance(req, AskRequest)
+        try:
+            heavy = asking and bool(req.agent or req.gate)
+            limiter.check_options(req.k, req.rewrite, heavy)
+        except NotInDemo as exc:
+            raise BadRequest(str(exc)) from exc
+        client = request.client.host if request.client else None
+        visitor = limiter.visitor(request.headers.get("x-forwarded-for"), client)
+        (limiter.count_ask if asking else limiter.count_search)(visitor)
+
+    @app.exception_handler(Unavailable)
+    def unavailable(_: Request, exc: Unavailable) -> JSONResponse:
+        return JSONResponse(status_code=503, content={"detail": {"message": str(exc)}})
 
     def client_for(name: str, cfg: LLMConfig) -> LLMClient:
         with clients_lock:
@@ -204,85 +225,51 @@ def create_app(
                 clients[name] = client_factory(cfg)
             return clients[name]
 
-    def run_pipeline(*args, **kwargs):
-        try:
-            return pipeline.run(*args, **kwargs)
-        except QDRANT_DOWN as exc:
-            raise unavailable(f"Qdrant does not answer: {exc}") from exc
-
     def default_generator() -> str:
         available = available_generators()
         if not available:
-            raise reject("no generator is available")
+            raise BadRequest("no generator is available")
         return available[0]
 
-    def run_search(req: SearchRequest, min_k: int = 0, min_trace: int = 0):
-        """Validate the request, rewrite the query if asked, run the pipeline under
-        `_RUN_LOCK`. Retrieves max(k, min_k) docs; the returned k is the requested one. Traces
-        max(req.trace_depth, min_trace) docs per stage."""
+    @contextmanager
+    def llm_errors(what: str, cfg: LLMConfig) -> Iterator[None]:
+        """Run one LLM step under the right lock and say which step failed."""
         try:
-            retrieval = RetrievalConfig(
-                **_override(
-                    defaults.retrieval,
-                    method=req.retriever,
-                    dense_model=req.dense_model,
-                    fusion=req.fusion,
-                    rrf_k=req.rrf_k,
-                    dense_weight=req.dense_weight,
-                )
-            )
-            # Omitted rerank_model takes the default; an explicit null turns reranking off.
-            explicit = "rerank_model" in req.model_fields_set
-            rerank = RerankConfig(
-                **_override(defaults.rerank, top_n=req.rerank_top_n)
-                | {"model": req.rerank_model if explicit else defaults.rerank.model}
-            )
-        except ValidationError as exc:
-            raise reject("; ".join(e["msg"] for e in exc.errors())) from exc
-        if req.dense_model is not None and req.dense_model not in pipeline.encoders:
-            # check_loaded only looks at the dense model when the retriever uses one.
-            raise reject(f"dense model {req.dense_model!r} not loaded")
-        try:
-            pipeline.check_loaded(retrieval, rerank)
+            with _llm_lock(cfg):
+                yield
+        except LLM_DOWN as exc:
+            raise Unavailable(f"{what} failed: {exc}") from exc
         except ValueError as exc:
-            raise reject(str(exc)) from exc
+            raise BadRequest(f"{what} failed: {exc}") from exc
+
+    def run_search(req: SearchRequest, min_k: int = 0, min_trace: int = 0):
+        """Resolve the settings, rewrite the query if asked, search. Retrieves max(k, min_k)
+        docs; the returned k is the requested one. Traces max(req.trace_depth, min_trace) docs per
+        stage."""
+        rerank_fields = _given(top_n=req.rerank_top_n)
+        if "rerank_model" in req.model_fields_set:  # an explicit null turns reranking off
+            rerank_fields["model"] = req.rerank_model
+        retrieval, rerank = service.settings(
+            _given(
+                method=req.retriever,
+                dense_model=req.dense_model,
+                fusion=req.fusion,
+                rrf_k=req.rrf_k,
+                dense_weight=req.dense_weight,
+            ),
+            rerank_fields,
+        )
         k = req.k if req.k is not None else defaults.k
         rewrite = None
         if req.rewrite != "none":
             if rewrite_config is None:
-                raise reject(f"rewrite {req.rewrite!r} needs a rewrite LLM; none is configured")
-            try:
+                raise BadRequest(f"rewrite {req.rewrite!r} needs a rewrite LLM; none is configured")
+            with llm_errors("rewrite", rewrite_config):
                 llm = client_for("rewrite", rewrite_config)
-                with _llm_lock(rewrite_config):
-                    rewrite = rewrite_query(llm, req.query, req.rewrite)
-            except LLM_DOWN as exc:
-                raise unavailable(f"rewrite failed: {exc}") from exc
-            except ValueError as exc:
-                raise reject(f"rewrite failed: {exc}") from exc
-        with _RUN_LOCK:
-            res = run_pipeline(
-                req.query,
-                retrieval,
-                rerank,
-                max(k, min_k),
-                trace_depth=max(req.trace_depth, min_trace),
-                rewrite=rewrite,
-            )
+                rewrite = rewrite_query(llm, req.query, req.rewrite)
+        depth = max(req.trace_depth, min_trace)
+        res = service.search(req.query, retrieval, rerank, max(k, min_k), depth, rewrite)
         return res, retrieval, rerank, k
-
-    def doc_fields(rank: int, doc_id: str, score: float) -> dict:
-        doc, meta = pipeline.docs[doc_id], pipeline.meta.get(doc_id, {})
-        return {
-            "rank": rank,
-            "doc_id": doc_id,
-            "score": float(score),
-            "title": doc.title,
-            "abstract": doc.text,
-            "authors": cut_authors(meta.get("authors")),
-            "date": meta.get("date"),
-            "categories": meta.get("categories"),
-            "url": meta.get("url"),
-        }
 
     def trace_of(res, rewrite: str, depth: int) -> dict:
         stages = {
@@ -298,100 +285,79 @@ def create_app(
         return trace
 
     @app.post("/search")
-    def search(req: SearchRequest) -> dict:
+    def search(req: SearchRequest, request: Request) -> dict:
+        admit(request, req)
         res, retrieval, rerank, k = run_search(req)
-        results = [
-            doc_fields(rank, doc_id, score)
-            for rank, (doc_id, score) in enumerate(res.ranking.items(), start=1)
-        ]
         return {
-            "results": results,
+            "results": service.documents(res.ranking),
             "trace": trace_of(res, req.rewrite, req.trace_depth),
             "timings_ms": {stage: round(s * 1000, 3) for stage, s in res.timings.items()},
             "settings": _settings(retrieval, rerank, k, req.rewrite),
         }
 
-    def calibrated_retrieval(req: AskRequest, retrieval: RetrievalConfig, rerank) -> bool:
-        """True when the request runs what the gate was calibrated on: its corpus, its retrieval
-        settings, no rewrite, no reranker and its `k_context`."""
-        return (
-            req.rewrite == "none"
-            and gate_config.dataset == dataset_name(defaults.dataset)
-            and gate_config.retrieval == retrieval_fields(retrieval)
-            and rerank.model is None
-            and req.k_context == gate_config.k_context
-        )
+    def generate(name: str, question: str, sources: list[dict]) -> Answer:
+        context = [
+            {"doc_id": s["doc_id"], "title": s["title"], "text": s["abstract"]} for s in sources
+        ]
+        with llm_errors(f"generation with {name!r}", llm_configs[name]):
+            return answer_question(client_for(name, llm_configs[name]), question, context)
 
-    def run_gate(req: AskRequest, res, retrieval, rerank, k, sources) -> dict | None:
-        """Score the evidence of the context docs. None when the request leaves the gate off; a
-        422 when the gate cannot run."""
-        if not req.gate:
-            return None
-        needs_scorer = gate_config.signal in SCORER_SIGNALS
-        if retrieval.method != "hybrid":
-            raise reject(
-                "the gate needs hybrid retrieval (BM25 and dense stages); "
-                f"this request uses retriever {retrieval.method!r}"
-            )
-        started = time.perf_counter()
-        signal_res = res
-        if "bm25" not in res.stages or "dense" not in res.stages:
-            # multi_query traces no per-text first stage: run the original query once more
-            signal_res = run_pipeline(
-                req.query, retrieval, rerank, max(k, req.k_context), trace_depth=K_AGREE
-            )
-        doc_ids = [s["doc_id"] for s in sources]
+    def search_again(name: str, question: str, first_ids: list[str], k_context: int) -> AgentResult:
+        cfg = llm_configs[name]
+        if cfg.backend == "gemini":
+            raise BadRequest("the agent needs a local generator (vLLM or Ollama) for tool calls")
+        settings = (agent_config or AgentConfig()).model_copy(update={"k_context": k_context})
         try:
-            scores = gate_scorer(req.query, doc_ids) if needs_scorer else None
-            signals = compute_signals(signal_res, scores)
-        except (ValueError, IndexError) as exc:  # empty ranking or context
-            raise reject(f"gate could not score this query: {exc}") from exc
-        score = evidence_score(signals, gate_config)
-        return {
-            "score": score,
-            "passed": passes(score, gate_config),
-            "calibrated": calibrated_retrieval(req, retrieval, rerank),
-            "seconds": time.perf_counter() - started,
-        }
+            return run_agent(
+                service,
+                service.score,
+                client_for(name, cfg),
+                question,
+                first_ids,
+                settings,
+                llm_lock=lambda: _llm_lock(cfg),
+            )
+        except LLM_DOWN as exc:
+            raise Unavailable(f"agent with {name!r} failed: {exc}") from exc
 
     @app.post("/ask")
-    def ask(req: AskRequest) -> dict:
-        if req.gate and gate_config is None:
-            raise reject("gate requested but the server has no gate config")
-        if req.gate and gate_scorer is None and gate_config.signal in SCORER_SIGNALS:
-            raise reject("gate requested but the server has no gate scorer")
+    def ask(req: AskRequest, request: Request) -> dict:
+        admit(request, req)
+        if req.gate:
+            service.check_gate_ready()
         if req.generator is not None and (
             req.generator not in llm_configs or not _usable(llm_configs[req.generator])
         ):
-            raise reject(f"generator {req.generator!r} is not available")
+            raise BadRequest(f"generator {req.generator!r} is not available")
+        if req.agent and gate_scorer is None:
+            raise BadRequest("agent requested but the server has no cross-encoder")
         res, retrieval, rerank, k = run_search(
             req, min_k=req.k_context, min_trace=K_AGREE if req.gate else 0
         )
-        sources = [
-            doc_fields(rank, doc_id, score)
-            for rank, (doc_id, score) in enumerate(list(res.ranking.items())[: req.k_context], 1)
-        ]
-        with _RUN_LOCK:
-            gate = run_gate(req, res, retrieval, rerank, k, sources)
+        sources = service.documents(res.ranking, req.k_context)
         timings = {stage: round(s * 1000, 3) for stage, s in res.timings.items()}
-        gate_out = None
-        if gate is not None:
-            timings["gate"] = round(gate["seconds"] * 1000, 3)
+        gate = gate_out = None
+        if req.gate:
+            context_ids = [s["doc_id"] for s in sources]
+            gate = service.run_gate(
+                req.query, res, retrieval, rerank, context_ids, req.k_context, req.rewrite != "none"
+            )
+            timings["gate"] = round(gate.seconds * 1000, 3)
             timings["total"] = round(timings["total"] + timings["gate"], 3)
             gate_out = {
                 "signal": gate_config.signal,
                 "threshold": gate_config.threshold,
-                "passed": gate["passed"],
-                "calibrated": gate["calibrated"],
+                "passed": gate.passed,
+                "calibrated": gate.calibrated,
             }
         base = {
-            "evidence_score": gate["score"] if gate else None,
+            "evidence_score": gate.score if gate else None,
             "gate": gate_out,
             "results": sources,
             "trace": trace_of(res, req.rewrite, req.trace_depth),
         }
         settings = _settings(retrieval, rerank, k, req.rewrite) | {"k_context": req.k_context}
-        if gate is not None and not gate["passed"]:
+        if gate is not None and not gate.passed:
             return {
                 "answer": ABSTAIN_PHRASE,
                 "citations": [],
@@ -404,17 +370,27 @@ def create_app(
                 "settings": settings | {"generator": None},
             }
         name = req.generator or default_generator()  # a gate abstention never needs one
-        try:
-            llm = client_for(name, llm_configs[name])
-            context = [
-                {"doc_id": s["doc_id"], "title": s["title"], "text": s["abstract"]} for s in sources
-            ]
-            with _llm_lock(llm_configs[name]):
-                answer = answer_question(llm, req.query, context)
-        except LLM_DOWN as exc:
-            raise unavailable(f"generation with {name!r} failed: {exc}") from exc
-        except ValueError as exc:
-            raise reject(f"generation with {name!r} failed: {exc}") from exc
+        answer = generate(name, req.query, sources)
+        timings["generation"] = round(answer.seconds * 1000, 3)
+        if req.agent:
+            base["agent"] = {"used": answer.abstained}
+        if req.agent and answer.abstained:
+            found = search_again(name, req.query, list(res.ranking), req.k_context)
+            base["agent"] |= {
+                "stop": found.stop,
+                "searches": found.searches,
+                "bad_calls": found.bad_calls,
+                "steps": found.steps,
+            }
+            timings["agent"] = round(found.seconds * 1000, 3)
+            if found.context != [s["doc_id"] for s in sources]:
+                sources = [
+                    service.document(n, d, res.ranking.get(d))
+                    for n, d in enumerate(found.context, 1)
+                ]
+                answer = generate(name, req.query, sources)
+                base["results"] = sources
+                timings["generation"] += round(answer.seconds * 1000, 3)
         by_id = {s["doc_id"]: (n, s) for n, s in enumerate(sources, start=1)}
         citations = [
             {
@@ -425,8 +401,8 @@ def create_app(
             }
             for d in answer.cited_doc_ids
         ]
-        timings["generation"] = round(answer.seconds * 1000, 3)
-        timings["total"] = round(timings["total"] + timings["generation"], 3)
+        extra = timings["generation"] + timings.get("agent", 0.0)
+        timings["total"] = round(timings["total"] + extra, 3)
         return {
             "answer": answer.text,
             "citations": citations,
@@ -440,7 +416,7 @@ def create_app(
         }
 
     @app.get("/health")
-    def health() -> dict:
+    def health(response: Response) -> dict:
         qdrant = None  # no dense model loaded: Qdrant is not used
         if pipeline.indexes:
             try:
@@ -448,8 +424,10 @@ def create_app(
                 qdrant = True
             except Exception:  # any connection or HTTP error means Qdrant is not usable
                 qdrant = False
+        if qdrant is False:  # a container or load balancer reads the status code only
+            response.status_code = 503
         return {
-            "status": "ok",
+            "status": "ok" if qdrant is not False else "qdrant does not answer",
             "n_docs": len(pipeline.docs),
             "bm25": bm25,
             "dense_models": list(pipeline.encoders),
@@ -462,6 +440,24 @@ def create_app(
         return {
             "defaults": _settings(defaults.retrieval, defaults.rerank, defaults.k, "none"),
             "options": current_options(),
+            "gate": gate_config is not None and limits is None,
+            "agent": gate_scorer is not None and limits is None,
+            "demo": limits is not None,
         }
+
+    @app.get("/", include_in_schema=False)
+    def index() -> FileResponse:
+        return FileResponse(STATIC / "index.html")
+
+    @app.get("/measurements", include_in_schema=False)
+    def measurements() -> FileResponse:
+        """Written by scripts/make_report.py from results/."""
+        return FileResponse(STATIC / "measurements.json")
+
+    @app.get("/examples", include_in_schema=False)
+    def examples() -> Response:
+        """Stored /ask replies (scripts/make_examples.py); an empty list before the first run."""
+        path = STATIC / "examples.json"
+        return FileResponse(path) if path.is_file() else JSONResponse([])
 
     return app

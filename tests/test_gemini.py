@@ -8,10 +8,10 @@ from concurrent.futures import ThreadPoolExecutor
 import pytest
 
 from ragscope.config import LLMConfig
+from ragscope.env import read_env_key
 from ragscope.llm import make_client
 from ragscope.llm.base import LLMBadResponse
 from ragscope.llm.budget import BudgetExceeded
-from ragscope.llm.env import read_env_key
 from ragscope.llm.gemini import GeminiClient, QuotaExhausted
 from ragscope.llm.http import LLMHTTPError, LLMUnavailable
 

@@ -3,10 +3,10 @@
 from pathlib import Path
 
 from ragscope.config import LLMConfig
+from ragscope.env import read_env_key
 from ragscope.llm.base import LLMBadResponse, LLMClient, LLMResult
 from ragscope.llm.budget import BudgetExceeded
 from ragscope.llm.cache import CachedClient
-from ragscope.llm.env import read_env_key
 from ragscope.llm.fake import FakeLLM
 from ragscope.llm.gemini import GEMINI_LIMITS, GeminiClient, QuotaExhausted
 from ragscope.llm.http import LLMHTTPError, LLMUnavailable

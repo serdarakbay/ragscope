@@ -7,6 +7,7 @@ from pathlib import Path
 import numpy as np
 
 from ragscope.data.dataset import Doc, corpus_fingerprint
+from ragscope.env import read_env_key
 from ragscope.hf import load_local_first
 
 _BGE_QUERY = "Represent this sentence for searching relevant passages: "
@@ -106,7 +107,8 @@ class QdrantIndex:
     def __init__(self, url: str, collection: str):
         from qdrant_client import QdrantClient
 
-        self.client = QdrantClient(url=url, timeout=60)
+        # Qdrant Cloud needs a key; the local container has none.
+        self.client = QdrantClient(url=url, api_key=read_env_key("QDRANT_API_KEY"), timeout=60)
         self.collection = collection
 
     def matches(self, fingerprint: str, n_docs: int) -> bool:

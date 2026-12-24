@@ -631,9 +631,29 @@ def test_risk_coverage_figure_skips_marker_without_operating_point(tmp_path, mon
     assert report.risk_coverage_figure(root, out) == out and scatters == []
 
 
+def test_web_measurements_match_the_results():
+    """The page's numbers are generated; rerun scripts/make_report.py when results change."""
+    committed = json.loads(report.WEB_JSON.read_text(encoding="utf-8"))
+    assert committed == report.web_measurements()
+    best = next(r for r in committed["runs"] if r["name"] == "hybrid_weighted")
+    assert best["ndcg"]["scifact"] == 0.7611 and best["settings"]["dense_weight"] == 0.7
+    assert len(committed["runs"]) == 32 and [a["generator"] for a in committed["answers"]] == [
+        "local",
+        "gemini",
+    ]
+
+
 def test_planted_error_table(tmp_path):
     rate = {"n": 50, "caught": 49, "rate": 0.98, "ci_low": 0.8935, "ci_high": 0.9995}
     kinds = {"wrong_source": {"judge": rate, "nli": rate | {"rate": 0.9}, "n_unparseable": 0}}
     (tmp_path / "judge_probe.json").write_text(json.dumps({"kinds": kinds}), encoding="utf-8")
     text = "\n".join(report._agreement_block(tmp_path, {}))
     assert "| wrong source | 50 | 0.98 [0.89, 1.00] | 0.90 [0.89, 1.00] |" in text
+
+
+def test_confirmation_tests_are_corrected_together(tmp_path):
+    assert report.confirmation_section(tmp_path) == []  # nothing before all three have run
+    text = "\n".join(report.confirmation_section())
+    assert "| Dense weight 0.5 vs 0.7 | right paper in the top 5: 0.891 vs 0.816" in text
+    assert "12 of the 43 answers it removes are wrong, 4.8 expected" in text
+    assert text.count("| <0.001 | <0.001 |") == 2 and "| 0.621 | 0.621 |" in text

@@ -6,12 +6,14 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from ragscope.api.app import create_app, cut_authors
+from ragscope.api.app import create_app
 from ragscope.config import LLMConfig, PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.dataset import load_beir_dir
+from ragscope.generate.answer import ABSTAIN_PHRASE
 from ragscope.llm import FakeLLM, LLMUnavailable
 from ragscope.pipeline import Pipeline
 from ragscope.rerank.cross_encoder import merge_reranked
+from ragscope.service import cut_authors
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
 
@@ -59,6 +61,13 @@ def test_metadata_from_pipeline_meta(tmp_path):
     first = client.post("/search", json={"query": "reciprocal rank fusion"}).json()["results"][0]
     assert first["authors"] == "A. B" and first["date"] == "2026-01-02"
     assert first["categories"] == ["cs.IR"] and first["url"] == "u/d07"
+
+
+def test_web_page_is_served_and_config_says_if_the_gate_is_on(client):
+    page = client.get("/")
+    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+    assert 'id="form"' in page.text
+    assert client.get("/config").json()["gate"] is False
 
 
 def test_k_limit(client):
@@ -333,17 +342,17 @@ def test_probe_with_non_json_body_is_unreachable_not_500(tmp_path, monkeypatch):
 
 
 def test_ask_and_search_hold_run_lock(tmp_path, monkeypatch):
-    from ragscope.api.app import _RUN_LOCK
+    from ragscope.service import RUN_LOCK
 
     seen = []
 
     def reply(prompt, system):
-        seen.append(_RUN_LOCK.locked())
+        seen.append(RUN_LOCK.locked())
         return answer_reply(prompt, system)
 
     c, _ = llm_app(tmp_path, monkeypatch, reply)
     assert c.post("/ask", json={"query": "fusion", "rewrite": "rewrite"}).status_code == 200
-    assert seen == [True, True] and not _RUN_LOCK.locked()
+    assert seen == [True, True] and not RUN_LOCK.locked()
 
 
 def test_ask_context_when_k_below_k_context(tmp_path, monkeypatch):
@@ -615,17 +624,17 @@ def _remote_app(tmp_path, monkeypatch, reply):
 
 def test_remote_llm_calls_do_not_hold_the_run_lock(tmp_path, monkeypatch):
     """A slow Gemini call must not block /search for everyone else."""
-    from ragscope.api.app import _RUN_LOCK
+    from ragscope.service import RUN_LOCK
 
     seen = []
 
     def reply(prompt, system):
-        seen.append(_RUN_LOCK.locked())
+        seen.append(RUN_LOCK.locked())
         return answer_reply(prompt, system)
 
     c = _remote_app(tmp_path, monkeypatch, reply)
     assert c.post("/ask", json={"query": "fusion", "rewrite": "rewrite"}).status_code == 200
-    assert seen == [False, False] and not _RUN_LOCK.locked()
+    assert seen == [False, False] and not RUN_LOCK.locked()
 
 
 def test_llm_outage_is_a_503(tmp_path, monkeypatch):
@@ -654,3 +663,87 @@ def test_gate_from_another_corpus_is_not_calibrated(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, gate_dataset="arxiv")
     body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()
     assert body["gate"]["calibrated"] is False
+
+
+def test_health_is_503_when_qdrant_is_down(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+
+    class Client:
+        def get_collections(self):
+            raise ConnectionError("refused")
+
+    monkeypatch.setattr(GateIndex, "client", Client(), raising=False)
+    r = c.get("/health")
+    assert r.status_code == 503 and r.json()["qdrant"] is False
+    monkeypatch.setattr(Client, "get_collections", lambda self: [])
+    assert c.get("/health").status_code == 200
+
+
+def test_measurements_are_served(client):
+    body = client.get("/measurements").json()
+    assert set(body["datasets"]) == {"scifact", "nfcorpus", "fiqa"} and body["runs"]
+
+
+class AgentLLM(FakeLLM):
+    """Abstains unless the fusion paper is among the sources; its agent searches for it."""
+
+    def __init__(self, model):
+        super().__init__(
+            lambda p, s: "RRF merges lists [1]." if "[1] Reciprocal" in p else ABSTAIN_PHRASE, model
+        )
+
+    def chat(self, messages, tools):
+        from ragscope.llm.base import ChatResult, ToolCall
+
+        done = len(messages) > 2
+        args = "{}" if done else '{"query": "reciprocal rank fusion", "mode": "bm25"}'
+        return ChatResult("", [ToolCall("c", "finish" if done else "search", args)], 1, 1, 0.5)
+
+
+def _agent_app(tmp_path, monkeypatch, generator=OLLAMA, scorer=True):
+    monkeypatch.setattr("ragscope.api.app._usable", lambda cfg: True)
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
+
+    def score(text, doc_ids):
+        return [float(d == "d07") for d in doc_ids]
+
+    app = create_app(
+        Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny")),
+        cfg,
+        llm_configs={"g": generator},
+        client_factory=lambda c: AgentLLM(c.model),
+        gate_scorer=score if scorer else None,
+    )
+    return TestClient(app)
+
+
+def test_ask_agent_searches_again_after_an_abstention(tmp_path, monkeypatch):
+    c = _agent_app(tmp_path, monkeypatch)
+    ask = {"query": "cooking pasta quickly", "k_context": 2}
+    plain = c.post("/ask", json=ask).json()
+    assert plain["abstained"] is True and "agent" not in plain
+    body = c.post("/ask", json=ask | {"agent": True}).json()
+    assert body["abstained"] is False and body["citations"][0]["doc_id"] == "d07"
+    assert body["results"][0]["doc_id"] == "d07" and body["results"][0]["rank"] == 1
+    assert body["agent"]["stop"] == "finish" and body["agent"]["searches"] == 1
+    assert [s["tool"] for s in body["agent"]["steps"]] == ["search", "finish"]
+    t = body["timings_ms"]
+    assert t["agent"] == 1000.0
+    stages = sum(v for s, v in t.items() if s != "total")
+    assert t["total"] == pytest.approx(stages, abs=0.01)
+
+
+def test_ask_agent_is_not_used_when_the_model_answers(tmp_path, monkeypatch):
+    c = _agent_app(tmp_path, monkeypatch)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "agent": True}).json()
+    assert body["abstained"] is False and body["agent"] == {"used": False}
+
+
+@pytest.mark.parametrize(
+    ("kwargs", "message"),
+    [({"generator": GEMINI_ONLY}, "local generator"), ({"scorer": False}, "cross-encoder")],
+)
+def test_ask_agent_that_cannot_run_is_a_422(tmp_path, monkeypatch, kwargs, message):
+    c = _agent_app(tmp_path, monkeypatch, **kwargs)
+    r = c.post("/ask", json={"query": "cooking pasta quickly", "agent": True})
+    assert r.status_code == 422 and message in r.json()["detail"]["message"]

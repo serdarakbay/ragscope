@@ -1,0 +1,3 @@
+# Ollama running on the host, seen from the container.
+base: ../llm/ollama.yaml
+base_url: http://host.docker.internal:11434/v1

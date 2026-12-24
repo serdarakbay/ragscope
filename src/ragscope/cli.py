@@ -23,6 +23,10 @@ GeneratorConfigOption = typer.Option(
     DEFAULT_GENERATOR_CONFIGS, help="LLM YAML config for /ask; repeat for several."
 )
 LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
+LimitsOption = typer.Option(None, help="Limits YAML; makes this a public demo server.")
+AgentConfigOption = typer.Option(
+    Path("configs/arxiv/agent.yaml"), help="Limits of the /ask agent; defaults without the file."
+)
 GateConfigOption = typer.Option(
     Path("configs/arxiv/gate.yaml"), help="Gate config for /ask; skipped when the file is absent."
 )
@@ -454,6 +458,16 @@ def _load_llm_config_or_none(path: Path, load):
         return None
 
 
+@app.command("mcp")
+def mcp_command(
+    url: str = typer.Option("http://127.0.0.1:8000", help="Address of a running `ragscope serve`."),
+) -> None:
+    """Run the MCP server over stdio (started by an MCP client such as Claude Desktop)."""
+    from ragscope.mcp_server import build_server
+
+    build_server(url).run("stdio")
+
+
 @app.command()
 def serve(
     config: Path = ConfigOption,
@@ -462,17 +476,33 @@ def serve(
     llm_config: Path = ServeLLMConfigOption,
     generator_config: list[Path] = GeneratorConfigOption,
     gate_config: Path = GateConfigOption,
+    agent_config: Path = AgentConfigOption,
+    limits: Path = LimitsOption,
+    all_models: bool = typer.Option(
+        True, help="Preload every known dense model and reranker, or only the config's own."
+    ),
 ) -> None:
-    """Serve POST /search, POST /ask, GET /health and GET /config with every model preloaded."""
+    """Serve POST /search, POST /ask, GET /health and GET /config. Reads Qdrant, never writes it."""
+    from functools import cache
+
     import uvicorn
 
-    from ragscope.api.app import SCORER_SIGNALS, create_app
+    from ragscope.agent import load_agent_config
+    from ragscope.api.app import create_app
+    from ragscope.api.limits import load_limits
     from ragscope.config import load_llm_config
     from ragscope.data.beir import load_dataset
+    from ragscope.gate.gate import GateConfig, load_gate_config
     from ragscope.pipeline import Pipeline
+    from ragscope.rerank.cross_encoder import CrossEncoderReranker
 
     cfg = load_config(config)
-    pipeline = Pipeline(cfg, load_dataset(cfg.dataset, cfg.split), preload_all=True)
+    dataset = load_dataset(cfg.dataset, cfg.split)
+    try:
+        pipeline = Pipeline(cfg, dataset, preload_all=all_models, read_only=True)
+    except ValueError as exc:
+        typer.echo(f"serve failed: {exc}")
+        raise typer.Exit(code=1) from exc
     pipeline.warm_up()  # the first real request should not pay for cold CUDA kernels
     rewrite_config = _load_llm_config_or_none(llm_config, load_llm_config)
     generators = {}
@@ -480,22 +510,21 @@ def serve(
         llm = _load_llm_config_or_none(path, load_llm_config)
         if llm is not None:
             generators[f"{llm.backend}:{llm.model}"] = llm
-    gate, gate_scorer = None, None
+    gate = None
     if gate_config.is_file():
-        from ragscope.gate.gate import load_gate_config
-        from ragscope.rerank.cross_encoder import CrossEncoderReranker
-
         gate = load_gate_config(gate_config)
-        if gate.signal in SCORER_SIGNALS:  # margin and agreement need no cross-encoder
-            reranker = pipeline.rerankers.get(gate.rerank_model) or CrossEncoderReranker(
-                gate.rerank_model
-            )
-
-            def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
-                return reranker.score(question, doc_ids, pipeline.docs)
-
     else:
         typer.echo(f"Gate config {gate_config} not found; /ask runs without the gate")
+    scorer_model = gate.rerank_model if gate else GateConfig.model_fields["rerank_model"].default
+
+    @cache  # the gate and the agent are opt-in: load the model on the first request for either
+    def scorer() -> CrossEncoderReranker:
+        return pipeline.rerankers.get(scorer_model) or CrossEncoderReranker(scorer_model)
+
+    def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
+        return scorer().score(question, doc_ids, pipeline.docs)
+
+    agent = load_agent_config(agent_config) if agent_config.is_file() else None
     app = create_app(
         pipeline,
         cfg,
@@ -503,5 +532,7 @@ def serve(
         rewrite_config=rewrite_config,
         gate_config=gate,
         gate_scorer=gate_scorer,
+        agent_config=agent,
+        limits=load_limits(limits) if limits else None,
     )
     uvicorn.run(app, host=host, port=port)

@@ -7,7 +7,7 @@ import threading
 from dataclasses import asdict
 from pathlib import Path
 
-from ragscope.llm.base import LLMClient, LLMResult
+from ragscope.llm.base import ChatResult, LLMClient, LLMResult, ToolCall
 
 
 class CachedClient:
@@ -52,6 +52,40 @@ class CachedClient:
             except (OSError, ValueError, TypeError):
                 pass  # damaged cache entry: regenerate cleanly
         result = self.inner.generate(prompt, system=system)
+        self._write(path, result)
+        return result
+
+    def chat(self, messages: list[dict], tools: list[dict]) -> ChatResult:
+        """Cached tool-calling turn. Its key covers the whole conversation and the tools."""
+        raw = json.dumps(
+            {
+                "kind": "chat",
+                "backend": self.backend,
+                "model": self.model,
+                "messages": messages,
+                "tools": tools,
+                "temperature": self.temperature,
+                "max_tokens": self.max_tokens,
+                "seed": self.seed,
+                "repeat": self.repeat,
+            },
+            sort_keys=True,
+        )
+        key = hashlib.sha256(raw.encode("utf-8")).hexdigest()
+        path = self.cache_dir / "llm" / key[:2] / f"{key}.json"
+        if path.is_file():
+            try:
+                data = json.loads(path.read_text(encoding="utf-8"))
+                calls = [ToolCall(**c) for c in data["tool_calls"]]
+                return ChatResult(**(data | {"tool_calls": calls, "cached": True}))
+            except (OSError, ValueError, TypeError, KeyError):
+                pass  # damaged cache entry: ask again
+        result = self.inner.chat(messages, tools)
+        self._write(path, result)
+        return result
+
+    @staticmethod
+    def _write(path: Path, result: LLMResult | ChatResult) -> None:
         path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(f".tmp.{os.getpid()}.{threading.get_ident()}")
         tmp.write_text(json.dumps(asdict(result), indent=2), encoding="utf-8")
@@ -59,4 +93,3 @@ class CachedClient:
             os.replace(tmp, path)
         except PermissionError:  # Windows: another writer holds this entry and is saving it
             tmp.unlink(missing_ok=True)
-        return result

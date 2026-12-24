@@ -170,3 +170,12 @@ apart. The three p-values get a Holm correction.
 3. **Agent.** Against the no-LLM control with the same search budget (agent design, M5), with the
    retrieval setting that test 1 leaves in place. Primary: citation recall on the answerable
    questions, paired randomization test. Agent prompts and limits are frozen before this run.
+
+**Written after tuning and before test 3 (2026-12-24).** The agent is frozen as `agent-v2` with
+`configs/arxiv/agent.yaml`, on `serve.yaml` (dense weight 0.5, from test 1). It was tuned on questions
+used before: the calibration set and the M3 test split. There the single search already cites the
+right paper for 92% of the 300 answerable questions, and the model abstains on only 13 of them, so
+little is left to win: agent and no-LLM control ended 1 question apart. Test 3 can therefore hardly
+show a difference between the two, and "no difference found" is the expected outcome. What both gain
+over the single search is reported as well, together with its price: on the tuning questions both
+answered more of the questions they should refuse.

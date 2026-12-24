@@ -27,6 +27,7 @@ PRIMARY, N_RESAMPLES, SEED = "nDCG@10", 10_000, 42
 # Pre-registered primary rewrite analysis: these configs x the three rewrite modes (9 comparisons).
 PRIMARY_REWRITE_CONFIGS = ("bm25", "dense_bge-base", "hybrid_weighted")
 GENERATOR_ORDER = ("local", "gemini")
+WEB_JSON = ROOT / "src" / "ragscope" / "api" / "static" / "measurements.json"
 FIGURE_NAME = "risk_coverage.png"
 
 
@@ -835,6 +836,110 @@ def update_readme(headline: list[str]) -> None:
     )
 
 
+def confirmation_section(root: Path = RESULTS) -> list[str]:
+    """The three tests on the confirmation set (docs/EVAL_PROTOCOL.md, section 7), Holm-corrected
+    together; [] until all three have run."""
+    arxiv = root / "arxiv"
+    paths = [
+        arxiv / "confirm_fusion.json",
+        arxiv / "gate" / "confirm_reweight.json",
+        arxiv / "agent__confirm.json",
+    ]
+    if not all(p.is_file() for p in paths):
+        return []
+    fusion, gate, agent = (json.loads(p.read_text(encoding="utf-8")) for p in paths)
+    test, diff = gate["test"], agent["agent_minus_pooled_citation_recall"]
+    p_raw = [fusion["p_raw"], test["p_raw"], diff["p_raw"]]
+    d, hits = fusion["difference"], fusion["hit@5"]
+    recall = {s: m["citation_recall"] for s, m in agent["systems"].items()}
+    found = [
+        f"right paper in the top 5: {hits['weighted_0.5']:.3f} vs {hits['weighted_0.7']:.3f}, "
+        f"{d['mean']:+.3f} [{d['ci_low']:+.3f}, {d['ci_high']:+.3f}]",
+        f"{test['wrong_removed']} of the {test['removed']} answers it removes are wrong, "
+        f"{test['expected_at_random']:.1f} expected at random",
+        f"right paper cited: {recall['agent']:.3f} vs {recall['pooled']:.3f}, "
+        f"{diff['mean']:+.3f} [{diff['ci_low']:+.3f}, {diff['ci_high']:+.3f}]",
+    ]
+    names = [
+        "Dense weight 0.5 vs 0.7",
+        "Reweighted gate vs random removal",
+        "Agent vs the same searches without an LLM",
+    ]
+    lines = [
+        "# Confirmation tests on new questions",
+        "",
+        "Three choices made on earlier questions, each tested once on 297 new ones. "
+        "p is Holm-corrected over the three.",
+        "",
+        "| Test | Result | p (raw) | p (Holm) |",
+        "|---|---|---|---|",
+    ]
+    for name, result, raw, adjusted in zip(names, found, p_raw, holm(p_raw), strict=True):
+        lines.append(f"| {name} | {result} | {fmt_p(raw)} | {fmt_p(adjusted)} |")
+    lines += [
+        "",
+        "## Agent (local model, dense weight 0.5)",
+        "",
+        "`pooled` and `agent` search again only when the model abstains on the first search.",
+        "",
+        "| System | Right paper in the 5 sources | Right paper cited | Citation P | "
+        "Abstains: answerable / unindexed / trap |",
+        "|---|---|---|---|---|",
+    ]
+    for s, m in agent["systems"].items():
+        ab = m["abstention"]
+        lines.append(
+            f"| {s} | {m['hit@5']:.3f} | {m['citation_recall']:.3f} | "
+            f"{m['citation_precision']:.3f} | {ab['answerable']:.2f} / {ab['unindexed']:.2f} / "
+            f"{ab['trap']:.2f} |"
+        )
+    runs = agent["agent_runs"]
+    lines += [
+        "",
+        f"The agent ran on {runs['n']} questions: {runs['searches']:.1f} searches and "
+        f"{runs['tool_calls']:.1f} steps on average, {runs['bad_calls']} bad tool call, "
+        f"median {runs['seconds_p50']:.1f} s of model time.",
+        "",
+    ]
+    return lines
+
+
+def web_measurements(root: Path = RESULTS) -> dict:
+    """What the web page shows next to its toggles: nDCG@10 of every measured setting on the BEIR
+    test splits, and the answer metrics."""
+    runs: dict[str, dict] = {}
+    for dataset in DATASETS:
+        for path in sorted((root / dataset / "test").glob("*.json")):
+            r = json.loads(path.read_text(encoding="utf-8"))
+            c = r["config"]
+            settings = {
+                "retriever": c["retrieval"]["method"],
+                "dense_model": c["retrieval"]["dense_model"],
+                "fusion": c["retrieval"]["fusion"],
+                "dense_weight": c["retrieval"]["dense_weight"],
+                "rerank_model": c["rerank"]["model"],
+                "rewrite": (c.get("rewrite") or {}).get("mode", "none"),
+            }
+            run = runs.setdefault(path.stem, {"name": path.stem, "settings": settings, "ndcg": {}})
+            run["ndcg"][dataset] = round(r["metrics"][PRIMARY], 4)
+    answers = []
+    faith = _ordered_generators(root / "arxiv" / "answers", "__test__faithfulness")
+    for name, r in _ordered_generators(root / "arxiv" / "answers", "__test").items():
+        m = r["metrics"]
+        answers.append(
+            {
+                "generator": name,
+                "model": r["generator"]["model"],
+                "n": len(r["per_question"]),
+                **{k: round(m[k], 4) for k in ("hit_rate", "citation_precision")},
+                "faithfulness": round(faith[name]["faithfulness"]["all"]["mean"], 4),
+            }
+        )
+    order = {n: i for i, n in enumerate(CONFIG_ORDER)}
+    ordered = sorted(runs.values(), key=lambda r: (order.get(r["name"], len(order)), r["name"]))
+    return {"datasets": DATASETS, "runs": ordered, "answers": answers}
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1254
     sections, all_comps, headline = (
@@ -893,7 +998,9 @@ def main() -> None:
         out += ["# M3 — Query rewriting ablation (test splits)", "", *lines, "", *rewrite]
     out += answers_section()
     out += gate_section()
+    out += confirmation_section()
     risk_coverage_figure()
+    WEB_JSON.write_text(json.dumps(web_measurements(), indent=1), encoding="utf-8", newline="\n")
     (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
     update_readme(headline)
     print("\n".join(headline))

@@ -67,3 +67,34 @@ def test_collection_green_after_ensure(index):
 
     index.ensure(IDS, VECTORS, "fp1")
     assert index.client.get_collection(index.collection).status == models.CollectionStatus.GREEN
+
+
+def test_read_only_pipeline_leaves_another_corpus_alone(monkeypatch):
+    """Serving a different corpus under the same collection name must not wipe the collection."""
+    import ragscope.pipeline as pipeline_mod
+    from ragscope.config import PipelineConfig, RetrievalConfig
+    from ragscope.data.dataset import Dataset, Doc
+
+    class Encoder:
+        def __init__(self, name):
+            self.name = name
+
+    name = "ragscope_test_ro__stub"
+    owner = QdrantIndex(URL, name)
+    vectors = np.eye(3, dtype=np.float32)
+    owner.ensure(["a", "b", "c"], vectors, "their-corpus")
+    try:
+        monkeypatch.setattr(pipeline_mod, "DenseEncoder", Encoder)
+        monkeypatch.setattr(pipeline_mod, "dataset_name", lambda d: "ragscope_test_ro")
+        cfg = PipelineConfig(
+            name="ro",
+            dataset="x",
+            qdrant_url=URL,
+            retrieval=RetrievalConfig(method="dense", dense_model="stub"),
+        )
+        data = Dataset(name="x", docs={"z": Doc("z", "t", "text")}, queries={}, qrels={})
+        with pytest.raises(ValueError, match="ragscope index"):
+            pipeline_mod.Pipeline(cfg, data, read_only=True)
+        assert owner.matches("their-corpus", 3)
+    finally:
+        owner.client.delete_collection(name)

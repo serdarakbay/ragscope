@@ -88,7 +88,8 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
     calls = {}
 
     class StubPipeline:
-        def __init__(self, cfg, ds, *, preload_all=False):
+        def __init__(self, cfg, ds, *, preload_all=False, read_only=False):
+            assert read_only  # serving must never rebuild a collection
             calls["pipeline"] = (self, cfg, ds, preload_all)
 
         def warm_up(self):
@@ -142,7 +143,8 @@ def test_serve_margin_gate_loads_no_cross_encoder(tmp_path, monkeypatch):
     class StubPipeline:
         rerankers = {}
 
-        def __init__(self, cfg, ds, *, preload_all=False):
+        def __init__(self, cfg, ds, *, preload_all=False, read_only=False):
+            assert read_only  # serving must never rebuild a collection
             pass
 
         def warm_up(self):
@@ -165,7 +167,7 @@ def test_serve_margin_gate_loads_no_cross_encoder(tmp_path, monkeypatch):
     args = ["serve", "-c", str(_fixture_config(tmp_path)), "--gate-config", str(gate)]
     result = runner.invoke(app, [*args, "--generator-config", str(tmp_path / "none.yaml")])
     assert result.exit_code == 0, result.output
-    assert calls["gate_config"].signal == "margin" and calls["gate_scorer"] is None
+    assert calls["gate_config"].signal == "margin"  # nothing was scored, so nothing loaded
 
 
 def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):

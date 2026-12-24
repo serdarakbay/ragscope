@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ragscope</title>
+<style>
+  :root { --bg:#fbfaf7; --panel:#fff; --ink:#1d2430; --muted:#5c6675; --line:#dcdfe4; --accent:#0b5c6b; --warn:#8a4b00; --warnbg:#fff4e2; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --panel:#1c2229; --ink:#e6e9ed; --muted:#9aa5b3; --line:#323b46; --accent:#6cc5d6; --warn:#f0bd75; --warnbg:#33270f; } }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, sans-serif; }
+  main { max-width:60rem; margin:0 auto; padding:2rem 1rem 4rem; }
+  h1 { font-size:1.5rem; margin:0; } h2 { font-size:1.05rem; margin:2rem 0 .6rem; }
+  .muted { color:var(--muted); font-size:.9rem; }
+  textarea, select, button, input { font:inherit; color:inherit; }
+  textarea { width:100%; min-height:4.5rem; padding:.7rem; background:var(--panel); border:1px solid var(--line); border-radius:6px; resize:vertical; }
+  .row { display:flex; flex-wrap:wrap; gap:.8rem 1.2rem; align-items:end; margin:.8rem 0; }
+  label { display:grid; gap:.2rem; font-size:.85rem; color:var(--muted); }
+  label.check { display:flex; align-items:center; gap:.4rem; padding-bottom:.4rem; }
+  select { max-width:15rem; padding:.35rem; background:var(--panel); border:1px solid var(--line); border-radius:6px; color:var(--ink); }
+  button { padding:.5rem 1.1rem; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:var(--bg); cursor:pointer; }
+  button.plain { background:none; color:var(--accent); } button:disabled { opacity:.5; cursor:wait; }
+  :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+  #answer { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:1rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+  #answer.abstain, #error { background:var(--warnbg); color:var(--warn); }
+  #error { padding:.8rem 1rem; border-radius:6px; }
+  a { color:var(--accent); }
+  ol { padding-left:1.4rem; } li { margin:.7rem 0; } li:target { background:var(--warnbg); }
+  .scroll { overflow-x:auto; } table { border-collapse:collapse; font-size:.85rem; width:100%; }
+  th, td { text-align:left; vertical-align:top; padding:.35rem .6rem; border-bottom:1px solid var(--line); }
+  td.n { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.on td { font-weight:600; background:var(--warnbg); }
+  button.link { background:none; border:0; padding:0; color:var(--accent); text-align:left; text-decoration:underline; }
+  [hidden] { display:none !important; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ragscope</h1>
+  <p class="muted" id="status">Connecting…</p>
+  <form id="form">
+    <textarea id="q" maxlength="1000" required aria-label="Question" placeholder="Ask about the arXiv papers in the corpus"></textarea>
+    <div class="row">
+      <label>Retriever <select id="retriever"></select></label>
+      <label>Dense model <select id="dense_model"></select></label>
+      <label>Fusion <select id="fusion"></select></label>
+      <label>Reranker <select id="rerank_model"></select></label>
+      <label>Query rewrite <select id="rewrite"></select></label>
+      <label>Generator <select id="generator"></select></label>
+      <label class="check"><input type="checkbox" id="gate"> Evidence gate</label>
+      <label class="check"><input type="checkbox" id="agent"> Agent (search again if the model finds no answer)</label>
+    </div>
+    <p class="muted" id="measured" aria-live="polite"></p>
+    <div class="row">
+      <button type="submit" value="ask">Ask</button>
+      <button type="submit" value="search" class="plain">Search only</button>
+    </div>
+  </form>
+  <details id="measurements"><summary>All measurements</summary>
+    <p class="muted">Search quality on public benchmarks (BEIR test splits), nDCG@10, higher is better. These are other corpora than the papers searched here.</p>
+    <div class="scroll"><table id="beir"></table></div>
+    <p class="muted" id="answers-note"></p>
+    <div class="scroll"><table id="answers"></table></div>
+  </details>
+  <div id="examples" hidden><p class="muted">Examples (stored answers, no model call):</p><ul></ul></div>
+  <p id="error" role="alert" hidden></p>
+  <div id="out" aria-live="polite" hidden>
+    <section id="answer-box"><h2>Answer</h2><div id="answer"></div><p class="muted" id="why"></p></section>
+    <h2 id="papers-title">Papers</h2><ol id="papers"></ol>
+    <details><summary>Retrieval trace</summary>
+      <p class="muted" id="timings"></p><ol id="steps"></ol><div id="queries"></div>
+      <div class="scroll"><table id="trace"></table></div>
+    </details>
+  </div>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? "" }, props);
+const PICKS = ["retriever", "dense_model", "fusion", "rerank_model", "rewrite", "generator"];
+const titles = {};
+let measured = null, denseWeight = null;
+
+function fill(id, values, chosen) {
+  $(id).replaceChildren(...values.map(v => el("option", v ?? "none", { value: v ?? "", selected: v === chosen })));
+}
+
+async function api(path, body) {
+  const r = await fetch(path, body && { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.detail?.message ?? data.detail?.[0]?.msg ?? `The server answered ${r.status}.`);
+  return data;
+}
+
+async function start() {
+  const [health, config] = await Promise.all([api("/health"), api("/config")]);
+  $("status").textContent = `${health.n_docs.toLocaleString("en")} papers indexed`;
+  for (const id of PICKS) fill(id, config.options[id], config.defaults[id]);
+  $("gate").disabled = !config.gate;
+  $("agent").disabled = !config.agent;
+  denseWeight = config.defaults.dense_weight;
+  measured = await api("/measurements");
+  for (const id of PICKS) $(id).addEventListener("change", showMeasured);
+  showMeasured();
+  const examples = await api("/examples");
+  $("examples").hidden = !examples.length;
+  document.querySelector("#examples ul").replaceChildren(...examples.map(x => {
+    const b = el("button", x.question, { type: "button", className: "link" });
+    b.addEventListener("click", () => { $("q").value = x.question; $("error").hidden = true; show(x.reply); });
+    const li = el("li"); li.append(b); return li;
+  }));
+}
+
+function show(data) {
+  showAnswer(data); showPapers(data); showTrace(data); $("out").hidden = false;
+}
+
+// The measured run with the same settings; settings a retriever does not use are ignored.
+function sameAsToggles({ settings: s }) {
+  const r = $("retriever").value;
+  return s.retriever === r && s.rewrite === $("rewrite").value && (s.rerank_model ?? "") === $("rerank_model").value
+    && (r === "bm25" || s.dense_model === $("dense_model").value)
+    && (r !== "hybrid" || s.fusion === $("fusion").value);
+}
+
+function row(cells, tag = "td") {
+  const tr = el("tr"); tr.append(...cells.map((c, i) => el(tag, c, { className: i ? "n" : "" }))); return tr;
+}
+
+function showMeasured() {
+  const r = $("retriever").value;
+  $("fusion").disabled = r !== "hybrid"; $("dense_model").disabled = r === "bm25";
+  const sets = Object.entries(measured.datasets), run = measured.runs.find(sameAsToggles);
+  const bm25 = measured.runs.find(x => x.name === "bm25");
+  $("measured").textContent = run
+    ? "These settings, measured on BEIR (nDCG@10): " + sets.map(([k, name]) => `${name} ${run.ndcg[k].toFixed(3)}` + (run === bm25 ? "" : ` (BM25 ${bm25.ndcg[k].toFixed(3)})`)).join(" · ")
+    : "This combination of settings was not measured.";
+  const s = run?.settings;
+  if (s?.fusion === "weighted" && s.retriever === "hybrid" && s.dense_weight !== denseWeight) {
+    $("measured").textContent += `. Measured there with dense weight ${s.dense_weight}; this server uses ${denseWeight}, chosen on questions about these papers.`;
+  }
+  $("beir").replaceChildren(row(["Setting", ...sets.map(([, name]) => name)], "th"), ...measured.runs.map(x => {
+    const tr = row([x.name.replace("__", " + "), ...sets.map(([k]) => x.ndcg[k]?.toFixed(3) ?? "–")]);
+    if (x === run) tr.className = "on";
+    return tr;
+  }));
+  const pct = v => `${(v * 100).toFixed(0)}%`, a = measured.answers;
+  $("answers-note").textContent = a.length ? `Cited answers on this corpus with the default settings (${a[0].n} test questions; the shares are over the answerable ones).` : "";
+  $("answers").replaceChildren(...(a.length ? [row(["Model", "Right paper among the sources", "Citations to the right paper", "Claims backed by a cited source (LLM judge)"], "th"), ...a.map(x => row([x.model, pct(x.hit_rate), pct(x.citation_precision), pct(x.faithfulness)]))] : []));
+}
+
+// Only http(s) links from the corpus become links.
+const link = (text, url) => /^https?:\/\//.test(url ?? "") ? el("a", text, { href: url, target: "_blank", rel: "noopener" }) : el("span", text);
+
+function showAnswer(body) {
+  $("answer-box").hidden = !("answer" in body);
+  if (!("answer" in body)) return;
+  $("answer").className = body.abstained ? "abstain" : "";
+  const valid = new Set(body.citations.map(c => c.n));
+  $("answer").replaceChildren(...body.answer.split(/(\[\d+(?:\s*,\s*\d+)*\])/).flatMap(part => {
+    if (!/^\[\d/.test(part)) return [document.createTextNode(part)];
+    return part.split(/(\d+)/).map(t => valid.has(+t) && /^\d+$/.test(t) ? el("a", t, { href: `#paper-${t}` }) : document.createTextNode(t));
+  }));
+  const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;
+  const who = { gate: "The evidence gate stopped this question before the model was asked.", model: "The model found the sources not sufficient." }[body.abstain_reason] ?? "";
+  const bad = body.uncited ? " This answer cites no source." : body.invalid_citations.length ? ` It cites sources that do not exist: ${body.invalid_citations.join(", ")}.` : "";
+  const again = body.agent?.used ? ` The first search was not enough, so the agent searched again (${body.agent.searches} searches, steps in the trace).` : "";
+  $("why").textContent = (who + score + bad + again).trim();
+}
+
+function showPapers(body) {
+  $("papers-title").textContent = "answer" in body ? "Sources" : "Papers";
+  $("papers").replaceChildren(...body.results.map(p => {
+    titles[p.doc_id] = p.title;
+    const li = el("li", "", { id: `paper-${p.rank}` });
+    const more = el("details"); more.append(el("summary", "Abstract"), el("p", p.abstract));
+    li.append(link(p.title, p.url), el("div", [p.authors, p.date].filter(Boolean).join(" · "), { className: "muted" }), more);
+    return li;
+  }));
+}
+
+function showTrace(body) {
+  $("steps").replaceChildren(...(body.agent?.steps ?? []).map(s => {
+    const args = typeof s.args === "string" ? s.args : Object.values(s.args).join(", ");
+    const li = el("li", `${s.tool ?? "no tool"}${args && args !== "{}" ? `: ${args}` : ""}`);
+    li.append(el("div", s.error ? s.reply : s.reply.split("\n")[0], { className: "muted" }));
+    return li;
+  }));
+  $("timings").textContent = Object.entries(body.timings_ms).map(([s, ms]) => `${s} ${ms.toFixed(0)} ms`).join(" · ");
+  $("queries").replaceChildren(...(body.trace.queries ?? []).map(q => el("p", `Query used: ${q}`, { className: "muted" })));
+  const stages = Object.entries(body.trace.stages);
+  const head = el("tr"); head.append(el("th", "#"), ...stages.map(([s]) => el("th", s)));
+  const depth = Math.max(0, ...stages.map(([, docs]) => docs.length));
+  const rows = Array.from({ length: depth }, (_, i) => {
+    const tr = el("tr"); tr.append(el("td", i + 1, { className: "n" }));
+    for (const [, docs] of stages) {
+      const d = docs[i];
+      tr.append(el("td", d ? `${titles[d.doc_id] ?? d.doc_id} (${d.score.toFixed(3)})` : ""));
+    }
+    return tr;
+  });
+  $("trace").replaceChildren(head, ...rows);
+}
+
+$("form").addEventListener("submit", async event => {
+  event.preventDefault();
+  const ask = event.submitter?.value !== "search";
+  const body = { query: $("q").value, trace_depth: 10, retriever: $("retriever").value, fusion: $("fusion").value,
+    dense_model: $("dense_model").value || null,
+    rerank_model: $("rerank_model").value || null, rewrite: $("rewrite").value };
+  if (ask) Object.assign(body, { gate: $("gate").checked, agent: $("agent").checked }, $("generator").value && { generator: $("generator").value });
+  const buttons = document.querySelectorAll("button");
+  buttons.forEach(b => b.disabled = true); $("error").hidden = true;
+  try {
+    const data = await api(ask ? "/ask" : "/search", body);
+    show(data);
+  } catch (e) {
+    $("error").textContent = e.message; $("error").hidden = false; $("out").hidden = true;
+  } finally { buttons.forEach(b => b.disabled = false); }
+});
+start().catch(e => { $("status").textContent = "Not connected"; $("error").textContent = e.message; $("error").hidden = false; });
+</script>
+</body>
+</html>

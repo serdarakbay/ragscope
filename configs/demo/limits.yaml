@@ -1,0 +1,6 @@
+# Limits of the public demo (ragscope serve --limits). One server process; see api/limits.py.
+ask_per_visitor_per_day: 10
+ask_per_day: 200
+search_per_visitor_per_minute: 20
+max_k: 20
+trusted_proxies: 1 # the hosting platform's front end

@@ -1,0 +1,539 @@
+{
+ "datasets": {
+  "scifact": "SciFact",
+  "nfcorpus": "NFCorpus",
+  "fiqa": "FiQA-2018"
+ },
+ "runs": [
+  {
+   "name": "bm25",
+   "settings": {
+    "retriever": "bm25",
+    "dense_model": null,
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "none"
+   },
+   "ndcg": {
+    "scifact": 0.6863,
+    "nfcorpus": 0.321,
+    "fiqa": 0.2514
+   }
+  },
+  {
+   "name": "dense_bge-small",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "BAAI/bge-small-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "none"
+   },
+   "ndcg": {
+    "scifact": 0.7127,
+    "nfcorpus": 0.343,
+    "fiqa": 0.4008
+   }
+  },
+  {
+   "name": "dense_e5-base",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "intfloat/e5-base-v2",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "none"
+   },
+   "ndcg": {
+    "scifact": 0.7196,
+    "nfcorpus": 0.3541,
+    "fiqa": 0.3986
+   }
+  },
+  {
+   "name": "dense_bge-base",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "none"
+   },
+   "ndcg": {
+    "scifact": 0.7404,
+    "nfcorpus": 0.3737,
+    "fiqa": 0.4035
+   }
+  },
+  {
+   "name": "hybrid_rrf",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "none"
+   },
+   "ndcg": {
+    "scifact": 0.74,
+    "nfcorpus": 0.3731,
+    "fiqa": 0.3783
+   }
+  },
+  {
+   "name": "hybrid_weighted",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "weighted",
+    "dense_weight": 0.7,
+    "rerank_model": null,
+    "rewrite": "none"
+   },
+   "ndcg": {
+    "scifact": 0.7611,
+    "nfcorpus": 0.3818,
+    "fiqa": 0.4223
+   }
+  },
+  {
+   "name": "hybrid_rrf_rerank_minilm-l6",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "rewrite": "none"
+   },
+   "ndcg": {
+    "scifact": 0.695,
+    "nfcorpus": 0.3577,
+    "fiqa": 0.3762
+   }
+  },
+  {
+   "name": "hybrid_rrf_rerank_bge-reranker-base",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": "BAAI/bge-reranker-base",
+    "rewrite": "none"
+   },
+   "ndcg": {
+    "scifact": 0.7218,
+    "nfcorpus": 0.3306,
+    "fiqa": 0.3488
+   }
+  },
+  {
+   "name": "bm25__hyde",
+   "settings": {
+    "retriever": "bm25",
+    "dense_model": null,
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "hyde"
+   },
+   "ndcg": {
+    "scifact": 0.6741,
+    "nfcorpus": 0.2733,
+    "fiqa": 0.1775
+   }
+  },
+  {
+   "name": "bm25__multi_query",
+   "settings": {
+    "retriever": "bm25",
+    "dense_model": null,
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "multi_query"
+   },
+   "ndcg": {
+    "scifact": 0.6877,
+    "nfcorpus": 0.3444,
+    "fiqa": 0.2614
+   }
+  },
+  {
+   "name": "bm25__rewrite",
+   "settings": {
+    "retriever": "bm25",
+    "dense_model": null,
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "rewrite"
+   },
+   "ndcg": {
+    "scifact": 0.6924,
+    "nfcorpus": 0.3111,
+    "fiqa": 0.2335
+   }
+  },
+  {
+   "name": "dense_bge-base__hyde",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "hyde"
+   },
+   "ndcg": {
+    "scifact": 0.7377,
+    "nfcorpus": 0.3669,
+    "fiqa": 0.3429
+   }
+  },
+  {
+   "name": "dense_bge-base__multi_query",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "multi_query"
+   },
+   "ndcg": {
+    "scifact": 0.7373,
+    "nfcorpus": 0.3729,
+    "fiqa": 0.3882
+   }
+  },
+  {
+   "name": "dense_bge-base__rewrite",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "rewrite"
+   },
+   "ndcg": {
+    "scifact": 0.7513,
+    "nfcorpus": 0.3646,
+    "fiqa": 0.361
+   }
+  },
+  {
+   "name": "dense_bge-small__hyde",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "BAAI/bge-small-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "hyde"
+   },
+   "ndcg": {
+    "scifact": 0.7295,
+    "nfcorpus": 0.3436,
+    "fiqa": 0.3114
+   }
+  },
+  {
+   "name": "dense_bge-small__multi_query",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "BAAI/bge-small-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "multi_query"
+   },
+   "ndcg": {
+    "scifact": 0.7106,
+    "nfcorpus": 0.3454,
+    "fiqa": 0.3833
+   }
+  },
+  {
+   "name": "dense_bge-small__rewrite",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "BAAI/bge-small-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "rewrite"
+   },
+   "ndcg": {
+    "scifact": 0.7126,
+    "nfcorpus": 0.3397,
+    "fiqa": 0.3596
+   }
+  },
+  {
+   "name": "dense_e5-base__hyde",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "intfloat/e5-base-v2",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "hyde"
+   },
+   "ndcg": {
+    "scifact": 0.71,
+    "nfcorpus": 0.3223,
+    "fiqa": 0.2997
+   }
+  },
+  {
+   "name": "dense_e5-base__multi_query",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "intfloat/e5-base-v2",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "multi_query"
+   },
+   "ndcg": {
+    "scifact": 0.7288,
+    "nfcorpus": 0.3509,
+    "fiqa": 0.3903
+   }
+  },
+  {
+   "name": "dense_e5-base__rewrite",
+   "settings": {
+    "retriever": "dense",
+    "dense_model": "intfloat/e5-base-v2",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "rewrite"
+   },
+   "ndcg": {
+    "scifact": 0.7282,
+    "nfcorpus": 0.3455,
+    "fiqa": 0.3637
+   }
+  },
+  {
+   "name": "hybrid_rrf__hyde",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "hyde"
+   },
+   "ndcg": {
+    "scifact": 0.7285,
+    "nfcorpus": 0.346,
+    "fiqa": 0.2722
+   }
+  },
+  {
+   "name": "hybrid_rrf__multi_query",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "multi_query"
+   },
+   "ndcg": {
+    "scifact": 0.7407,
+    "nfcorpus": 0.3777,
+    "fiqa": 0.3737
+   }
+  },
+  {
+   "name": "hybrid_rrf__rewrite",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": null,
+    "rewrite": "rewrite"
+   },
+   "ndcg": {
+    "scifact": 0.7475,
+    "nfcorpus": 0.3622,
+    "fiqa": 0.3412
+   }
+  },
+  {
+   "name": "hybrid_rrf_rerank_bge-reranker-base__hyde",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": "BAAI/bge-reranker-base",
+    "rewrite": "hyde"
+   },
+   "ndcg": {
+    "scifact": 0.7257,
+    "nfcorpus": 0.3264,
+    "fiqa": 0.3407
+   }
+  },
+  {
+   "name": "hybrid_rrf_rerank_bge-reranker-base__multi_query",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": "BAAI/bge-reranker-base",
+    "rewrite": "multi_query"
+   },
+   "ndcg": {
+    "scifact": 0.7238,
+    "nfcorpus": 0.3273,
+    "fiqa": 0.3594
+   }
+  },
+  {
+   "name": "hybrid_rrf_rerank_bge-reranker-base__rewrite",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": "BAAI/bge-reranker-base",
+    "rewrite": "rewrite"
+   },
+   "ndcg": {
+    "scifact": 0.7213,
+    "nfcorpus": 0.3258,
+    "fiqa": 0.3563
+   }
+  },
+  {
+   "name": "hybrid_rrf_rerank_minilm-l6__hyde",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "rewrite": "hyde"
+   },
+   "ndcg": {
+    "scifact": 0.7087,
+    "nfcorpus": 0.3597,
+    "fiqa": 0.376
+   }
+  },
+  {
+   "name": "hybrid_rrf_rerank_minilm-l6__multi_query",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "rewrite": "multi_query"
+   },
+   "ndcg": {
+    "scifact": 0.6993,
+    "nfcorpus": 0.3604,
+    "fiqa": 0.3838
+   }
+  },
+  {
+   "name": "hybrid_rrf_rerank_minilm-l6__rewrite",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "rrf",
+    "dense_weight": 0.5,
+    "rerank_model": "cross-encoder/ms-marco-MiniLM-L6-v2",
+    "rewrite": "rewrite"
+   },
+   "ndcg": {
+    "scifact": 0.6954,
+    "nfcorpus": 0.3571,
+    "fiqa": 0.3747
+   }
+  },
+  {
+   "name": "hybrid_weighted__hyde",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "weighted",
+    "dense_weight": 0.7,
+    "rerank_model": null,
+    "rewrite": "hyde"
+   },
+   "ndcg": {
+    "scifact": 0.7534,
+    "nfcorpus": 0.3716,
+    "fiqa": 0.3039
+   }
+  },
+  {
+   "name": "hybrid_weighted__multi_query",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "weighted",
+    "dense_weight": 0.7,
+    "rerank_model": null,
+    "rewrite": "multi_query"
+   },
+   "ndcg": {
+    "scifact": 0.7621,
+    "nfcorpus": 0.3859,
+    "fiqa": 0.4039
+   }
+  },
+  {
+   "name": "hybrid_weighted__rewrite",
+   "settings": {
+    "retriever": "hybrid",
+    "dense_model": "BAAI/bge-base-en-v1.5",
+    "fusion": "weighted",
+    "dense_weight": 0.7,
+    "rerank_model": null,
+    "rewrite": "rewrite"
+   },
+   "ndcg": {
+    "scifact": 0.7638,
+    "nfcorpus": 0.373,
+    "fiqa": 0.3728
+   }
+  }
+ ],
+ "answers": [
+  {
+   "generator": "local",
+   "model": "qwen3.5-4b-awq",
+   "n": 247,
+   "hit_rate": 0.82,
+   "citation_precision": 0.8498,
+   "faithfulness": 0.7197
+  },
+  {
+   "generator": "gemini",
+   "model": "gemini-3.5-flash-lite",
+   "n": 247,
+   "hit_rate": 0.82,
+   "citation_precision": 0.9398,
+   "faithfulness": 0.9542
+  }
+ ]
+}

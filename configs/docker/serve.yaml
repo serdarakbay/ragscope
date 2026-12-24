@@ -1,0 +1,4 @@
+# ragscope serve inside docker compose: same settings, Qdrant reached by its service name.
+base: ../arxiv/serve.yaml
+name: docker_serve
+qdrant_url: http://qdrant:6333

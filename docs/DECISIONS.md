@@ -382,3 +382,42 @@ A short log of non-obvious choices and why. Newest last.
   on 6 and a different abstain decision on 1. The day and the API tier both changed, so the cause is
   not known. Repeats made minutes apart therefore understate how much a hosted model can change over
   time. Cost: about 21 TL of the owner's 200 TL cap.
+
+## M5 — Docker (2026-12-24)
+
+- **The API image holds code and configs; data, caches and models are mounted.** It runs as a
+  non-root user on CPU torch and is 2.4 GB. `.dockerignore` lets in only what the Dockerfile copies,
+  so `.env` cannot end up in the image.
+- **Serving never writes to Qdrant.** Before this, `ragscope serve` with a different corpus under the
+  same collection name deleted the collection and uploaded its own. It now stops and says to run
+  `ragscope index`.
+- **The container loads only the configured dense model** (`--no-all-models`), because five models on
+  a CPU cost memory and a cross-encoder there takes seconds per query.
+- **Checked on the 200k-paper corpus:** search and `/ask` (Gemini) answer; with Qdrant stopped,
+  `/health` and hybrid search return 503 while BM25 search keeps working; after Qdrant restarts the
+  API recovers without a restart; a killed API process is restarted by Docker.
+
+## M5 — Search agent (2026-12-24)
+
+- **What it is.** A LangGraph loop in which the local 4B model calls `search`, `rerank`,
+  `check_evidence` and `finish`, at most 3 searches and 6 steps. It starts only when the model abstains
+  after the first search, and it only collects papers: one cross-encoder score against the original
+  question picks the final 5, and the frozen `m3-v1` prompt writes the answer. vLLM 0.35.0 needs
+  `--enable-auto-tool-choice --tool-call-parser qwen3_coder`; plain answers are unchanged by it (12 of
+  12 identical).
+- **First version broken by my own strictness.** The model passed the question to `check_evidence`,
+  which takes no arguments; that counted as an error and ended 58 of 70 runs. Extra arguments are now
+  ignored, and a tool is offered only while it can still help. On the same questions bad calls fell
+  from 120 to 0.
+- **Result on 297 new questions, run once:** the right paper is cited for 0.883 of the answerable
+  questions with one search, 0.895 when the same three searches run without an LLM, and 0.904 with the
+  agent. Agent against no-LLM retry: +0.008 [-0.008, +0.025], 3 wins, 1 loss, p = 0.62. **No
+  difference shown**, as written down before the run: only 15 of 239 answerable questions reach the
+  agent at all.
+- **Why there is so little left to win.** Moving the dense weight from 0.7 to 0.5 found more papers
+  (+18 of 239) than either kind of retry (+5 and +3). For 9 of the 15 questions the agent never finds
+  the paper; most of these name nothing to search for ("the proposed method", "three categories").
+- **Price.** Both retries answer more of the unindexed questions they should refuse (abstention 0.69
+  against 0.75), and the agent adds a median of 6.2 s of model time where it runs.
+- **Kept as an option** (`"agent": true` in `/ask`), off by default. Faithfulness of the agent's answers
+  was not judged.

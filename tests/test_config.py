@@ -79,3 +79,17 @@ def test_answer_eval_config_loads_and_points_at_existing_files():
     assert set(cfg.generators) == {"local", "gemini"}
     for path in [cfg.pipeline_config, cfg.question_llm, cfg.judge_llm, cfg.cross_check_llm]:
         assert (ROOT / path).is_file()
+
+
+def test_docker_configs_change_only_the_addresses():
+    from ragscope.config import load_llm_config
+
+    docker, arxiv = (load_config(ROOT / "configs" / d / "serve.yaml") for d in ("docker", "arxiv"))
+    assert docker.qdrant_url == "http://qdrant:6333"
+    same = {"name": arxiv.name, "qdrant_url": arxiv.qdrant_url}
+    assert docker.model_copy(update=same) == arxiv
+    for name in ("ollama", "vllm"):
+        docker_llm = load_llm_config(ROOT / "configs" / "docker" / f"{name}.yaml")
+        host_llm = load_llm_config(ROOT / "configs" / "llm" / f"{name}.yaml")
+        assert "host.docker.internal" in docker_llm.base_url
+        assert docker_llm.model_copy(update={"base_url": host_llm.base_url}) == host_llm

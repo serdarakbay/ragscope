@@ -1,0 +1,8 @@
+# Only what the Dockerfile copies goes to the build; this also keeps .env out of the image.
+*
+!pyproject.toml
+!uv.lock
+!README.md
+!src
+!configs
+**/__pycache__

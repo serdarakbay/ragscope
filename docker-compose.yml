@@ -8,5 +8,28 @@ services:
       - qdrant_storage:/qdrant/storage
     restart: unless-stopped
 
+  # The API on http://localhost:8000. Needs the arXiv corpus and index built first (README, M2).
+  api:
+    build: .
+    depends_on:
+      - qdrant
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-} # optional; compose reads it from .env
+    extra_hosts:
+      - "host.docker.internal:host-gateway" # built in on Docker Desktop, needed on Linux
+    volumes:
+      - ./data:/app/data:ro
+      - ./cache:/app/cache
+      - hf_cache:/home/app/.cache/huggingface # models download on the first start
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15m # loads (the first time, downloads) every model before it listens
+
 volumes:
   qdrant_storage:
+  hf_cache:

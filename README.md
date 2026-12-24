@@ -127,6 +127,18 @@ $body = '{"query": "How does HyDE change dense retrieval?", "rewrite": "none", "
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType 'application/json' -Body $body
 ```
 
+Docker. Once the arXiv corpus is ingested and indexed (M2 above), Qdrant and the API start together
+on http://localhost:8000:
+
+```powershell
+docker compose up --build
+```
+
+The container runs the models on the CPU. Search without a reranker stays fast; a cross-encoder
+reranker takes many seconds per query, so use `ragscope serve` on the GPU for that. It
+downloads the retrieval models on the first start and keeps them in a volume. `/ask` uses Ollama or
+vLLM on the host, or Gemini when `GEMINI_API_KEY` is in `.env`.
+
 ## Hardware
 
 Windows 11 laptop, NVIDIA RTX 4060 Laptop GPU (8 GB VRAM). Retrieval and `/ask` run locally; no paid API

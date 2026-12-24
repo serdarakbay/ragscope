@@ -46,6 +46,21 @@ local model and 0.95 for Gemini, so there is room to improve and a level to aim 
    sentence; one worked example), tuned on the dev and calibration questions. The best one is a
    system of its own in the final test. If it already closes the gap, that is the result, and the
    LoRA is judged by what it adds.
+   **First result (2026-12-24, 445 questions used before, `scripts/tune_prompt.py`).** One added rule
+   does nearly all of the work:
+
+   | Prompt | Citation coverage | Right paper cited | Citation P | Refuses unindexed | NLI support of cited sentences |
+   |---|---|---|---|---|---|
+   | `m3-v1` (today) | 0.70 | 0.920 | 0.889 | 0.76 | 0.58 |
+   | `cite-rule` | 0.96 | 0.927 | 0.864 | 0.70 | 0.49 |
+   | `cite-example` | 0.97 | 0.920 | 0.863 | 0.68 | 0.42 |
+   | `cite-check` | 0.96 | 0.927 | 0.883 | 0.76 | 0.50 |
+
+   Gemini has 0.95 coverage on the M3 test answers. Fixed refusals of trap questions fall from 0.73 to
+   0.45, but that is the measure, not the model: `cite-rule` more often says what is wrong with the
+   question instead of refusing. Counted by an LLM judge (`scripts/judge_traps.py`), it falls for 8 of
+   55 traps, the same as `m3-v1`. Open: the NLI support of cited sentences drops, so the claim judge has
+   to check the added citations before any prompt becomes the default.
 2. **Training data from the model itself.** Questions from papers no set uses (written by Gemma, as
    before, about 3,000: 70% answerable, 15% with the right paper left out, 15% trap). The local model
    answers each several times; an answer is kept only if every sentence has a valid citation, the

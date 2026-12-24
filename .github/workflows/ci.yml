@@ -34,7 +34,7 @@ jobs:
 
   retrieval-quality:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 25
     services:
       qdrant:
         image: qdrant/qdrant:v1.20.3
@@ -53,7 +53,7 @@ jobs:
           path: |
             ~/.ir_datasets
             ~/.cache/huggingface
-          key: scifact-bge-base-v1
+          key: scifact-bge-small-v1
       - name: Cache the corpus embeddings (rebuilt when the encoder code or a library changes)
         uses: actions/cache@v6
         with:
@@ -65,10 +65,10 @@ jobs:
       - name: Dense
         run: >
           uv run python scripts/ci_eval.py
-          --config configs/ablations/scifact/test/dense_bge-base.yaml
-          --baseline results/scifact/test/dense_bge-base.json
-      - name: Hybrid (the best system in the README)
+          --config configs/ablations/scifact/test/dense_bge-small.yaml
+          --baseline results/scifact/test/dense_bge-small.json
+      - name: Hybrid
         run: >
           uv run python scripts/ci_eval.py
-          --config configs/ablations/scifact/test/hybrid_weighted.yaml
-          --baseline results/scifact/test/hybrid_weighted.json
+          --config configs/ci/scifact_hybrid_bge-small.yaml
+          --baseline results/ci/scifact_hybrid_bge-small.json

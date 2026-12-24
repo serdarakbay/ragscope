@@ -1,0 +1,11 @@
+# The README's best setting (weighted hybrid, dense weight 0.7) with the small dense model, so the
+# CI check can encode the corpus on a CPU in minutes. Baseline: results/ci/.
+base: ../base.yaml
+name: scifact_hybrid_bge-small
+dataset: scifact
+split: test
+retrieval:
+  method: hybrid
+  dense_model: BAAI/bge-small-en-v1.5
+  fusion: weighted
+  dense_weight: 0.7

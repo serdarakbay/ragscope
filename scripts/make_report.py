@@ -550,8 +550,9 @@ def answers_section(root: Path = RESULTS) -> list[str]:
                 )
         blocks += [
             "",
-            f"Exact-output agreement at concurrency 1 (temperature 0): "
-            f"{sb['exact_agreement']:.4f} ({sb['n_prompts']} prompts).",
+            f"Ollama and vLLM gave the same text on {sb['exact_agreement']:.0%} of the "
+            f"{sb['n_prompts']} prompts (concurrency 1, temperature 0). They run different 4-bit "
+            "builds of the model, so this compares the builds, not two runs of one server.",
             "",
         ]
 

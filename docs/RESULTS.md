@@ -498,18 +498,21 @@ Rewrite latency is the time stored when each rewrite was generated; a cache hit 
 | local | vllm:qwen3.5-4b-awq | 0.8200 | 0.8498 | 0.8150 | 0.0040 | 0.1450 / 0.8000 / 0.8750 / 0.5000 | 7562.8 / 15892.6 |
 | gemini | gemini:gemini-3.5-flash-lite | 0.8200 | 0.9398 | 0.8150 | 0.0000 | 0.1450 / 1.0000 / 0.8750 / 0.5000 | 3812.0 / 9070.6 |
 
-Generation latency is the time stored when each answer was generated; a cache hit returns it unchanged. Unindexed questions that screening flagged (an indexed paper may answer them) are kept apart: abstaining is not clearly right there.
+Generation latency is the time stored when each answer was generated; a cache hit returns it unchanged. The local model's includes about 2 s of connection delay per call (docs/DECISIONS.md, serving benchmark corrected). Unindexed questions that screening flagged (an indexed paper may answer them) are kept apart: abstaining is not clearly right there.
 
 ## LLM serving benchmark
 
 | Backend | Model | Concurrency | Throughput (tok/s) | Latency p50 / p95 (ms) | Peak VRAM (MiB) |
 |---|---|---|---|---|---|
-| ollama | qwen3.5:4b | 1 | 23.07 | 5637.3 / 8499.1 | 4374 |
-| ollama | qwen3.5:4b | 8 | 30.1 | 30326.5 / 58374.1 | 4374 |
-| vllm | qwen3.5-4b-awq | 1 | 23.01 | 5881.6 / 9193.2 | 5260 |
-| vllm | qwen3.5-4b-awq | 8 | 133.06 | 7482.8 / 10463.0 | 5310 |
+| ollama | qwen3.5:4b | 1 | 55.87 | 2119.7 / 3939.6 | 3959 |
+| ollama | qwen3.5:4b | 8 | 48.36 | 19736.8 / 38698.9 | 3959 |
+| vllm | qwen3.5-4b-awq | 1 | 62.67 | 2111.3 / 3667.1 | 4645 |
+| vllm | qwen3.5-4b-awq | 8 | 309.69 | 3059.4 / 5365.9 | 4695 |
+| ollama, 8 slots | qwen3.5:4b | 8 | 172.26 | 5487.1 / 9729.9 | 4549 |
 
 Ollama and vLLM gave the same text on 0% of the 50 prompts (concurrency 1, temperature 0). They run different 4-bit builds of the model, so this compares the builds, not two runs of one server.
+
+Ollama's default answers one request at a time; `8 slots` is `OLLAMA_NUM_PARALLEL=8` with a 2048-token context per slot.
 
 # M4 — Evidence gate and run-to-run variance
 

@@ -156,9 +156,9 @@ def build_answer_set(
                 "fallback": not question,
             }
         )
-    if cfg.calib:
+    if cfg.separate_set:
         for item in items:
-            item["split"] = "calib"
+            item["split"] = cfg.separate_set
         return items
     dev = _dev_ids(items, cfg.n_dev, cfg.seed)
     for item in items:

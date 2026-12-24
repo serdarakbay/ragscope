@@ -707,3 +707,11 @@ def test_web_measurements_match_the_results():
         "local",
         "gemini",
     ]
+
+
+def test_planted_error_table(tmp_path):
+    rate = {"n": 50, "caught": 49, "rate": 0.98, "ci_low": 0.8935, "ci_high": 0.9995}
+    kinds = {"wrong_source": {"judge": rate, "nli": rate | {"rate": 0.9}, "n_unparseable": 0}}
+    (tmp_path / "judge_probe.json").write_text(json.dumps({"kinds": kinds}), encoding="utf-8")
+    text = "\n".join(report._agreement_block(tmp_path, {}))
+    assert "| wrong source | 50 | 0.98 [0.89, 1.00] | 0.90 [0.89, 1.00] |" in text

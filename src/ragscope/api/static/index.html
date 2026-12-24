@@ -145,7 +145,7 @@ function showMeasured() {
   }));
   const pct = v => `${(v * 100).toFixed(0)}%`, a = measured.answers;
   $("answers-note").textContent = a.length ? `Cited answers on this corpus with the default settings (${a[0].n} test questions; the shares are over the answerable ones).` : "";
-  $("answers").replaceChildren(...(a.length ? [row(["Model", "Right paper among the sources", "Citations to the right paper"], "th"), ...a.map(x => row([x.model, pct(x.hit_rate), pct(x.citation_precision)]))] : []));
+  $("answers").replaceChildren(...(a.length ? [row(["Model", "Right paper among the sources", "Citations to the right paper", "Claims backed by a cited source (LLM judge)"], "th"), ...a.map(x => row([x.model, pct(x.hit_rate), pct(x.citation_precision), pct(x.faithfulness)]))] : []));
 }
 
 // Only http(s) links from the corpus become links.

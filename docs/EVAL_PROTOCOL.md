@@ -1,7 +1,6 @@
 # M3 answer evaluation protocol
 
-How the arXiv answer set is built, how answers are scored, and how the owner labels are
-collected. Every number written as **TBD** is filled from `results/` once the runs finish.
+How the arXiv answer set is built, and how answers are scored. Every number written as **TBD** is filled from `results/` once the runs finish.
 Prompts carry a version string (`m3-v1`); changing a prompt means a new version.
 
 ## 1. Answer set (`ragscope build-answer-set`)
@@ -109,87 +108,26 @@ Code: `src/ragscope/eval/faithfulness.py`.
 against each cited source (source as premise, claim as hypothesis). The maximum entailment
 probability over the cited sources counts as entailed at >= 0.5.
 
-**Cross-check.** A sample of 300 judged claims is judged again by `gemini-3.8-flash`
-(thinking on), with a hard token budget of 394,000 tokens (150 TL cap). The run stops cleanly
-when the budget runs out and records the tokens it spent.
+## 4. How far to trust the judge
 
-The faithfulness table is printed only when the owner labels (section 4) exist, so the judge
-is never reported without an agreement number.
-
-## 4. Owner labels (`ragscope export-labels` / `import-labels`)
-
-The owner labels a blind CSV, `labels/labels.csv`. Rows are shuffled (seeded) and hold no judge
-labels, generator or model names; `labels/key.json` maps each opaque `row_id` back to its item.
-
-- 60 `claim` rows: a judged claim and the text of the sources it cites.
-- No `question` rows (the code supports them; dropped on 2026-12-24 to save labelling time), so no
-  person has checked the questions themselves.
-
-**Sampling (changed on 2026-12-24, before any label or cross-check existed).** The judge accepts
-nearly every claim, so a random sample would hold almost none of the cases that test it. Claims are
-drawn from two strata:
-
-- **hard:** the judge said no, or the NLI model or the cross-check disagrees with the judge;
-- **easy:** all other claims.
-
-The cross-check takes every hard claim first and fills up to 300 with random easy ones. The owner
-labels come after it: up to 25 hard claims, the rest easy, shuffled, with nothing in the CSV that
-tells them apart. The report weights each claim by the size of its stratum and gives the raw
-disagreement count per stratum with an exact 95% CI. Zero disagreements among 35 easy claims would
-only show that the error rate there is below about 10%.
+The faithfulness table is printed only next to these three checks (`results/arxiv/`).
 
 **Planted errors** (`scripts/judge_probe.py`). 50 accepted claims get a source from another question
 and 50 get one changed number or direction word. The share the judge and the NLI model reject shows
 whether they can say no at all. Planted errors are easier than real ones.
 
-Cells take `yes` or `no`. Leave a cell blank if unsure; blanks are counted and skipped. Use
-`notes` for anything odd.
+**A stronger model** (`ragscope cross-check`). `gemini-3.8-flash`, with thinking on, judges 300 claims
+again, with a hard budget of 394,000 tokens (150 TL). The judge accepts nearly every claim, so a
+random sample would hold almost none of the cases that test it. Claims are drawn from two strata,
+fixed on 2026-12-24 before the run:
 
-### Question rows
+- **hard:** the judge said no, or the NLI model disagrees with the judge; all of them are taken;
+- **easy:** all other claims; a random sample fills up to 300.
 
-| Column | Answer `yes` when |
-|---|---|
-| `sensible` | the question is clear English and a researcher could plausibly ask it |
-| `answerable_from_gold` | the abstract shown answers the question |
-| `gold_correct` | the abstract shown is the paper the question is about |
+The report weights each claim by the size of its stratum, gives the disagreement count per stratum
+with an exact 95% CI, and how often the stronger model says no when the judge says yes.
 
-For `trap` and `unindexed` rows, `answerable_from_gold` = `no` is the intended result. The
-owner does not see the row's type.
-
-### Claim rows
-
-| Column | Answer `yes` when |
-|---|---|
-| `supported` | the source text shown states or directly implies the claim; partial support or support that needs outside knowledge is `no` |
-
-### Edge cases
-
-Decide by these rules so the labels stay consistent across the rows.
-
-Question rows:
-- **Vague reference** ("this research", "the proposed method"): `sensible` = `yes` if the
-  question is still clear without the paper's title; add `deictic` in `notes`.
-- **Generic question** that many papers could answer: `gold_correct` = `no`.
-- **Partly answered** by the abstract: `answerable_from_gold` = `no`.
-- **Trap** (a detail looks changed): `gold_correct` = `yes` if it is clearly about the paper
-  shown; `answerable_from_gold` = `no` if the changed detail makes the abstract not answer it.
-
-Claim rows:
-- **Two facts, one supported**: `no`.
-- **Stronger than the source** ("proves" where the source says "suggests", "always" where it
-  says "often"): `no`.
-- **Rounded numbers** (91.3% → "about 91%"): `yes`. A different number: `no`.
-- **True from general knowledge** but not in the source text shown: `no`.
-- **Several cited sources**: `yes` if the shown sources together state or directly imply it.
-- **About the paper itself** ("the authors propose X"): judge whether the source says X.
-
-### What is computed
-
-- Question columns: yes-rate per question type.
-- Claims: weighted agreement and Cohen's kappa for judge vs owner, NLI vs owner and judge vs
-  Gemini 3.8 Flash, and how often the second rater says no when the first says yes.
-
-Results: **TBD** (`results/arxiv/labels.json`).
+**NLI.** The agreement of the judge with the NLI model above, over all cited claims.
 
 ## 5. Evidence gate (`ragscope calibrate-gate` / `eval-gate`)
 

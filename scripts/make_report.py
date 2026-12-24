@@ -402,33 +402,27 @@ def _faithfulness_block(faith_runs: dict[str, dict]) -> list[str]:
 
 
 def _agreement_block(arxiv: Path, faith_runs: dict[str, dict]) -> list[str]:
-    labels_path, cc_path = arxiv / "labels.json", arxiv / "cross_check.json"
-    labels = json.loads(labels_path.read_text(encoding="utf-8")) if labels_path.is_file() else None
+    cc_path = arxiv / "cross_check.json"
     cc = json.loads(cc_path.read_text(encoding="utf-8")) if cc_path.is_file() else None
 
     probe_path = arxiv / "judge_probe.json"
     probe = json.loads(probe_path.read_text(encoding="utf-8")) if probe_path.is_file() else None
 
     rows, sampled = [], []
-    if labels and labels.get("judge_vs_owner"):
-        sampled.append(_sampled_row("judge vs owner", labels["judge_vs_owner"]))
-    if labels and labels.get("nli_vs_owner"):
-        sampled.append(_sampled_row("NLI vs owner", labels["nli_vs_owner"]))
     for name, r in faith_runs.items():
         if r.get("judge_nli_agreement"):
             rows.append(_kappa_row(f"judge vs NLI ({name})", r["judge_nli_agreement"]))
     if cc and cc.get("agreement"):
-        sampled.insert(0, _sampled_row(f"judge vs {cc['cross_check_model']}", cc["agreement"]))
+        sampled.append(_sampled_row(f"judge vs {cc['cross_check_model']}", cc["agreement"]))
 
-    q_types = (labels or {}).get("questions_by_type") or {}
-    if not rows and not sampled and not probe and not cc and not q_types:
+    if not rows and not sampled and not probe and not cc:
         return []
     lines = ["## Judge agreement", ""]
     if sampled:
         lines += [
-            "Claims checked by a second rater. Hard claims (the judge said no, or another check "
-            "disagreed) were sampled first; the weighted columns undo that. Disagreements per "
-            "stratum carry an exact 95% CI.",
+            "Claims checked by a second rater. Hard claims (the judge said no, or the NLI "
+            "model disagreed) were sampled first; the weighted columns undo that. Disagreements "
+            "per stratum carry an exact 95% CI.",
             "",
             "| Pair (a vs b) | Agreement | b says no when a says yes | b says yes when a says no | "
             "κ (weighted) | Hard: disagree / checked / all | Easy: disagree / checked / all |",
@@ -467,21 +461,6 @@ def _agreement_block(arxiv: Path, faith_runs: dict[str, dict]) -> list[str]:
             f"(budget {_cell(cc.get('budget_tokens'))}{stop}).",
             "",
         ]
-    if q_types:
-        lines += [
-            "Owner audit of sampled test questions (yes rate):",
-            "",
-            "| Type | n | Sensible | Answerable from source | Gold correct |",
-            "|---|---|---|---|---|",
-        ]
-        for t, cols in q_types.items():
-            n = cols["sensible"]["n"]
-            lines.append(
-                f"| {t} | {n} | {_num(cols['sensible']['yes_rate'])} | "
-                f"{_num(cols['answerable_from_gold']['yes_rate'])} | "
-                f"{_num(cols['gold_correct']['yes_rate'])} |"
-            )
-        lines.append("")
     return lines
 
 
@@ -546,8 +525,8 @@ def answers_section(root: Path = RESULTS) -> list[str]:
             "",
         ]
 
-    # The faithfulness table is withheld until owner labels (and judge-vs-owner kappa) exist.
-    if (arxiv / "labels.json").is_file() and faith_runs:
+    # The judge's scores are printed only together with a second model's check of them.
+    if (arxiv / "cross_check.json").is_file() and faith_runs:
         blocks += _faithfulness_block(faith_runs)
 
     blocks += _agreement_block(arxiv, faith_runs)
@@ -859,8 +838,7 @@ def update_readme(headline: list[str]) -> None:
 
 def web_measurements(root: Path = RESULTS) -> dict:
     """What the web page shows next to its toggles: nDCG@10 of every measured setting on the BEIR
-    test splits, and the answer metrics. Faithfulness is left out until people have checked the
-    judge (docs/EVAL_PROTOCOL.md)."""
+    test splits, and the answer metrics."""
     runs: dict[str, dict] = {}
     for dataset in DATASETS:
         for path in sorted((root / dataset / "test").glob("*.json")):
@@ -877,6 +855,7 @@ def web_measurements(root: Path = RESULTS) -> dict:
             run = runs.setdefault(path.stem, {"name": path.stem, "settings": settings, "ndcg": {}})
             run["ndcg"][dataset] = round(r["metrics"][PRIMARY], 4)
     answers = []
+    faith = _ordered_generators(root / "arxiv" / "answers", "__test__faithfulness")
     for name, r in _ordered_generators(root / "arxiv" / "answers", "__test").items():
         m = r["metrics"]
         answers.append(
@@ -885,6 +864,7 @@ def web_measurements(root: Path = RESULTS) -> dict:
                 "model": r["generator"]["model"],
                 "n": len(r["per_question"]),
                 **{k: round(m[k], 4) for k in ("hit_rate", "citation_precision")},
+                "faithfulness": round(faith[name]["faithfulness"]["all"]["mean"], 4),
             }
         )
     order = {n: i for i, n in enumerate(CONFIG_ORDER)}

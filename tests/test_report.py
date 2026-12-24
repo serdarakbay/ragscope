@@ -214,7 +214,7 @@ def test_m1_sections_unchanged(tmp_path, monkeypatch):
 # --- M3 answer evaluation & LLM benchmarks section ---
 
 
-def fake_answers_tree(tmp_path: Path, *, with_labels: bool = True) -> Path:
+def fake_answers_tree(tmp_path: Path, *, with_cross_check: bool = True) -> Path:
     arxiv = tmp_path / "arxiv"
     write(
         arxiv / "answer_set_stats.json",
@@ -309,21 +309,22 @@ def fake_answers_tree(tmp_path: Path, *, with_labels: bool = True) -> Path:
                 "claims": [],
             },
         )
-    if with_labels:
+    if with_cross_check:
         write(
-            arxiv / "labels.json",
+            arxiv / "cross_check.json",
             {
-                "questions_by_type": {
-                    "answerable": {
-                        "sensible": {"n": 30, "n_yes": 29, "yes_rate": 29 / 30},
-                        "answerable_from_gold": {"n": 30, "n_yes": 28, "yes_rate": 28 / 30},
-                        "gold_correct": {"n": 30, "n_yes": 30, "yes_rate": 1.0},
-                    }
-                },
-                "n_blank": 0,
-                "n_unrecognised": 0,
-                "judge_vs_owner": {
-                    "n": 60,
+                "judge_model": "gemma-4-31b-it",
+                "cross_check_model": "gemini-3.8-flash",
+                "prompt_version": "m3-v1",
+                "n_sampled": 100,
+                "n_judged": 100,
+                "n_unparseable": 0,
+                "stopped_at_budget": False,
+                "tokens_spent_this_run": 41200,
+                "tokens_used_total": 41200,
+                "budget_tokens": 200000,
+                "agreement": {
+                    "n": 100,
                     "strata": {
                         "hard": {
                             "population": 20,
@@ -334,82 +335,20 @@ def fake_answers_tree(tmp_path: Path, *, with_labels: bool = True) -> Path:
                         },
                         "easy": {
                             "population": 900,
-                            "n": 40,
+                            "n": 80,
                             "disagree": 0,
                             "ci_low": 0.0,
                             "ci_high": 0.1,
                         },
                     },
                     "agreement": 0.9935,
-                    "kappa": 0.74,
+                    "kappa": 0.79,
                     "b_no_when_a_yes": 0.0,
                     "b_yes_when_a_no": 0.3,
                 },
-                "nli_vs_owner": {
-                    "n": 60,
-                    "strata": {
-                        "hard": {
-                            "population": 20,
-                            "n": 20,
-                            "disagree": 6,
-                            "ci_low": 0.119,
-                            "ci_high": 0.543,
-                        },
-                        "easy": {
-                            "population": 900,
-                            "n": 40,
-                            "disagree": 0,
-                            "ci_low": 0.0,
-                            "ci_high": 0.1,
-                        },
-                    },
-                    "agreement": 0.9935,
-                    "kappa": 0.52,
-                    "b_no_when_a_yes": 0.0,
-                    "b_yes_when_a_no": 0.3,
-                },
-                "nli_threshold": 0.5,
+                "items": [],
             },
         )
-    write(
-        arxiv / "cross_check.json",
-        {
-            "judge_model": "gemma-4-31b-it",
-            "cross_check_model": "gemini-3.8-flash",
-            "prompt_version": "m3-v1",
-            "n_sampled": 100,
-            "n_judged": 100,
-            "n_unparseable": 0,
-            "stopped_at_budget": False,
-            "tokens_spent_this_run": 41200,
-            "tokens_used_total": 41200,
-            "budget_tokens": 200000,
-            "agreement": {
-                "n": 100,
-                "strata": {
-                    "hard": {
-                        "population": 20,
-                        "n": 20,
-                        "disagree": 6,
-                        "ci_low": 0.119,
-                        "ci_high": 0.543,
-                    },
-                    "easy": {
-                        "population": 900,
-                        "n": 80,
-                        "disagree": 0,
-                        "ci_low": 0.0,
-                        "ci_high": 0.1,
-                    },
-                },
-                "agreement": 0.9935,
-                "kappa": 0.79,
-                "b_no_when_a_yes": 0.0,
-                "b_yes_when_a_no": 0.3,
-            },
-            "items": [],
-        },
-    )
     write(
         tmp_path / "llm" / "bakeoff.json",
         {
@@ -498,7 +437,7 @@ def test_empty_tree_gives_no_answers_section(tmp_path):
 
 
 def test_faithfulness_hidden_without_kappa(tmp_path):
-    root = fake_answers_tree(tmp_path, with_labels=False)
+    root = fake_answers_tree(tmp_path, with_cross_check=False)
     text = "\n".join(report.answers_section(root))
     assert "qwen3.5:4b" in text and "gemini-3.5-flash-lite" in text
     assert "0.8200" in text and "0.9000" in text  # citation precision still reported
@@ -506,7 +445,7 @@ def test_faithfulness_hidden_without_kappa(tmp_path):
 
 
 def test_answers_section_full_tables(tmp_path):
-    root = fake_answers_tree(tmp_path, with_labels=True)
+    root = fake_answers_tree(tmp_path, with_cross_check=True)
     text = "\n".join(report.answers_section(root))
     # Answer set stats
     assert "| Total items | 300 |" in text
@@ -523,12 +462,7 @@ def test_answers_section_full_tables(tmp_path):
         report.SEED,
     )
     assert f"{delta:+.4f}" in text and f"[{lo:+.4f}, {hi:+.4f}]" in text
-    # Judge agreement (owner kappa, NLI agreement, cross-check kappa)
-    assert (
-        "| judge vs owner | 0.9935 | 0.0000 | 0.3000 | 0.7400 | 6 / 20 / 20 [0.119, 0.543] |"
-        in text
-    )
-    assert "| NLI vs owner | 0.9935 | 0.0000 | 0.3000 | 0.5200 |" in text
+    # Judge agreement (NLI agreement, weighted cross-check agreement)
     assert "| judge vs NLI (local) | 0.5800 |" in text
     assert "| judge vs gemini-3.8-flash | 0.9935 | 0.0000 | 0.3000 | 0.7900 |" in text
     # Bake-off & serving benchmark tables

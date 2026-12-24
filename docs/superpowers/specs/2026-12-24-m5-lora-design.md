@@ -36,8 +36,12 @@ local model and 0.95 for Gemini, so there is room to improve and a level to aim 
 
 ## Steps
 
-0. **Can the server do it?** Load a throwaway adapter on the AWQ model in vLLM and check that it
-   changes the output. If this fails, the plan changes before anything is trained.
+0. **Can the server do it? Yes (checked on 2026-12-24).** vLLM 0.35.0 with `--enable-lora
+   --max-lora-rank 16` served four throwaway rank-16 adapters on the AWQ model. An all-zero adapter
+   left 4 of 4 answers unchanged. Random ones changed all 4, for each kind of layer on its own: MLP,
+   full attention (8 of 32 layers) and linear attention (the other 24). So all of them can be trained.
+   Generation was about 10% slower with an adapter, and the server used 6.2 GB with
+   `--gpu-memory-utilization 0.75`. Weight names: `base_model.model.model.language_model.layers.N...`.
 1. **Prompt baseline.** Two or three variants of the answer prompt (an explicit rule for every
    sentence; one worked example), tuned on the dev and calibration questions. The best one is a
    system of its own in the final test. If it already closes the gap, that is the result, and the
@@ -71,8 +75,8 @@ Colab units. That speed is a guess until the 100-step run measures it.
 
 ## Risks
 
-- **An adapter that silently does nothing** because module names differ: step 0 and a check after
-  training compare outputs with and without it.
+- **An adapter that silently does nothing** because module names differ: step 0 fixed the names, and
+  outputs with and without the trained adapter are compared again.
 - **Training and serving differ in quantization** (bitsandbytes against AWQ): only the served version
   is scored.
 - **T4 has no bf16;** the hybrid layers of Qwen3.5 may train slowly or unstably in fp16.

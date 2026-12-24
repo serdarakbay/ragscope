@@ -40,8 +40,8 @@ class RerankConfig(BaseModel):
 
 
 _DEFAULT_LLM_URLS = {
-    "ollama": "http://localhost:11434/v1",
-    "vllm": "http://localhost:8001/v1",  # 8000 is ragscope serve
+    "ollama": "http://127.0.0.1:11434/v1",
+    "vllm": "http://127.0.0.1:8001/v1",  # 8000 is ragscope serve
 }
 
 
@@ -80,7 +80,7 @@ class PipelineConfig(BaseModel):
     split: Literal["test", "dev"] = "test"
     seed: int = 42
     k: int = 100  # depth of the final ranking that gets evaluated
-    qdrant_url: str = "http://localhost:6333"
+    qdrant_url: str = "http://127.0.0.1:6333"
     results_dir: Path = Path("results")
     cache_dir: Path = Path("cache")
     retrieval: RetrievalConfig = RetrievalConfig()

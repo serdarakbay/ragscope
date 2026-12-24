@@ -30,7 +30,7 @@ def test_openai_compat_request_and_parse(monkeypatch):
     cfg = LLMConfig(backend="ollama", model="qwen3:4b")
     res = OpenAICompatClient(cfg).generate("hi", system="be brief")
 
-    assert seen["url"] == "http://localhost:11434/v1/chat/completions"
+    assert seen["url"] == "http://127.0.0.1:11434/v1/chat/completions"
     assert seen["payload"]["temperature"] == 0.0
     assert seen["payload"]["seed"] == 42
     assert seen["payload"]["messages"] == [
@@ -228,5 +228,5 @@ def test_openai_compat_empty_content_is_bad_response(monkeypatch):
 
 def test_default_urls_keep_vllm_off_the_api_port():
     # `ragscope serve` listens on 8000, so vLLM's default must be another port.
-    assert LLMConfig(backend="vllm", model="m").base_url == "http://localhost:8001/v1"
-    assert LLMConfig(backend="ollama", model="m").base_url == "http://localhost:11434/v1"
+    assert LLMConfig(backend="vllm", model="m").base_url == "http://127.0.0.1:8001/v1"
+    assert LLMConfig(backend="ollama", model="m").base_url == "http://127.0.0.1:11434/v1"

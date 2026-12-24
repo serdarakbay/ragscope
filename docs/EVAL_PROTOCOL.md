@@ -70,13 +70,14 @@ fallbacks, prompt version and models).
 
 The built set (2026-12-17): 300 items, 0 fallbacks. Test 250 (200 answerable, 33 unindexed,
 17 trap), dev 50 (40 answerable, 7 unindexed, 3 trap). Question–abstract Jaccard median 0.0805,
-max 0.2154.
+max 0.2154. The rule gives `max_jaccard` = 0.1799, which drops 3 of the 250 test
+items (1 trap, 2 unindexed, no answerable one), so 247 questions are answered.
 
 ## 2. Answers and metrics (`ragscope eval-answers`)
 
 Retrieval is the serve pipeline with rewrite `none`. The top 5 documents (`k_context`) are the
 sources, numbered `[1]`–`[5]` as in `/ask`. Two generators answer every test question: the
-local model (`qwen3.5:4b` on Ollama) and Gemini (`gemini-3.5-flash-lite`). An answer that contains
+local model (`qwen3.5-4b-awq` on vLLM) and Gemini (`gemini-3.5-flash-lite`). An answer that contains
 "Not enough evidence in the corpus." (case, spacing and punctuation ignored) is an abstention.
 
 | Metric | Over | Definition |

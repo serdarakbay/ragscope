@@ -370,8 +370,8 @@ MiB kullanım (Windows masaüstü dahil; `serve_vram.json`).
 ## M3 — Query rewriting, cited answers ve yerel LLM servisi
 
 Sayılar `docs/DECISIONS.md` (M3) ve `.superpowers/sdd/2026-12-15-m3-generation-rewriting/progress.md`
-dosyalarındaki ölçümlerden gelir. Ablation ve answer eval sonuçları henüz yok; gelince bu bölüme
-eklenecek.
+dosyalarındaki ölçümlerden gelir. Faithfulness (hakem) sonuçları henüz
+yok; gelince bu bölüme eklenecek.
 
 ### 1. Thinking modelleri ve "boş cevap" hatası
 
@@ -516,7 +516,9 @@ retrieval olduğundan iyi görünür. Kural test cevapları üretilmeden önce y
 (ör. 0,5) keyfi olurdu. Tukey kuralı sadece aykırı değerleri atar, kopyalama yoksa hiçbir şey
 düşmez.
 
-**Sayılar:** Eşik, answer set bitince dev slice'tan hesaplanacak.
+**Sayılar:** 50 dev sorusundan çıkan eşik 0,1799. Testteki 250 sorunun 3'ü atıldı (1 trap,
+2 unindexed); cevaplanabilir hiçbir soru düşmedi. Bütün setin medyan Jaccard değeri 0,0805, yani
+sorular özetleri kopyalamıyor.
 
 **Mülakat soruları:**
 1. *LLM ile ürettiğin değerlendirme setinde en büyük risk ne?*
@@ -564,7 +566,9 @@ abstain eden model daha sadık görünürdü. Sabit cümle, abstention'ı LLM'e 
 üretilebilir şekilde ölçmeyi sağlar; bedeli, başka kelimelerle reddi kaçırmasıdır. Flagged
 sorularda abstain etmek açıkça doğru değildir, o yüzden karışmaları "unindexed" oranını bozardı.
 
-**Sayılar:** eval-answers ve judge-answers çalıştıktan sonra.
+**Sayılar:** 247 test sorusunda abstention oranları (yerel 4B / Gemini Flash Lite): cevaplanabilir
+0,145 / 0,145, trap 0,875 / 0,875, unindexed 0,80 / 1,00. Yani yerel model, cevabı corpus'ta
+olmayan soruların beşte birinde yine de cevap yazdı. Faithfulness değerleri judge-answers bitince.
 
 **Mülakat soruları:**
 1. *Faithfulness ile doğruluk (correctness) farkı?*
@@ -592,7 +596,8 @@ güvenli (ailedeki hata oranını korur) ama daha az tutucudur. Tüm grid ana an
 veri seti başına 24 karşılaştırma üzerinden yapılır ve p ≈ 0,004 gibi sınırda etkiler anlamsız
 çıkardı; bu yüzden ana analiz 9 karşılaştırmayla sınırlı tutuldu.
 
-**Sayılar:** Ablation çalıştıktan sonra.
+**Sayılar:** 27 ana karşılaştırmanın (3 veri seti × 9) 8'i Holm'dan sonra anlamlı: SciFact 0,
+NFCorpus 2 (biri kazanç, biri kayıp), FiQA 6 (hepsi kayıp).
 
 **Mülakat soruları:**
 1. *Holm ile Bonferroni farkı?*

@@ -495,6 +495,7 @@ Rewrite latency is the time stored when each rewrite was generated; a cache hit 
 
 | Generator | Model | Hit rate | Citation P | Citation R | Uncited | Abstain (ans / unidx / trap / unidx flagged) | Gen p50 / p95 (ms) |
 |---|---|---|---|---|---|---|---|
+| local | vllm:qwen3.5-4b-awq | 0.8200 | 0.8498 | 0.8150 | 0.0040 | 0.1450 / 0.8000 / 0.8750 / 0.5000 | 7562.8 / 15892.6 |
 | gemini | gemini:gemini-3.5-flash-lite | 0.8200 | 0.9398 | 0.8150 | 0.0000 | 0.1450 / 1.0000 / 0.8750 / 0.5000 | 3812.0 / 9070.6 |
 
 Generation latency is the time stored when each answer was generated; a cache hit returns it unchanged. Unindexed questions that screening flagged (an indexed paper may answer them) are kept apart: abstaining is not clearly right there.

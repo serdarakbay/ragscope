@@ -1,7 +1,7 @@
 """Try other answer prompts on questions used before (M5 LoRA design, step 1).
 
     uv run python scripts/tune_prompt.py            # answers, needs the local LLM server
-    uv run python scripts/tune_prompt.py --nli      # also: do the cited sources entail the sentences?
+    uv run python scripts/tune_prompt.py --nli      # also: do the sources entail the sentences?
 
 Sources are the ones of the single search in results/arxiv/agent__{calib,test}.json, so no search
 runs here. Answers are made 8 at a time; the final comparison uses new questions, one at a time.

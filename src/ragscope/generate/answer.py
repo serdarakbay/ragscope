@@ -26,10 +26,16 @@ _EXAMPLE = (
     "The method halves training time by skipping frozen layers [2]. It keeps accuracy within 0.3 "
     "points of the baseline [2]. A later study reports the same effect on larger models [4]."
 )
+_CHECK = (
+    " Before you answer, compare every detail of the question (names, numbers, conditions) with the "
+    "sources. If a detail does not match them or is missing from them, do not answer a similar "
+    f"question instead: reply exactly: {ABSTAIN_PHRASE}"
+)
 SYSTEMS = {
     PROMPT_VERSION: _SYSTEM,
     "cite-rule": _SYSTEM + _RULE,
     "cite-example": _SYSTEM + _RULE + _EXAMPLE,
+    "cite-check": _SYSTEM + _RULE + _CHECK,
 }
 
 # Matches [2], [1, 3]; adjacent groups like [1][2] are matched one after the other.

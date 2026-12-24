@@ -1,0 +1,51 @@
+{
+ "seed": 42,
+ "candidates": [
+  {
+   "config": "configs/llm/candidates/qwen3.5-4b.yaml",
+   "backend": "ollama",
+   "model": "qwen3.5:4b",
+   "compliance": {
+    "rewrite": 1.0,
+    "multi_query": 1.0,
+    "hyde": 1.0
+   },
+   "answers": {
+    "n": 30,
+    "n_empty": 0,
+    "valid_citation_rate": 1.0,
+    "abstention_rate": {
+     "answerable": 0.06666666666666667
+    },
+    "faithfulness": 0.7542517006802721,
+    "n_scored": 28
+   },
+   "tokens_per_s": null,
+   "n_cached": 120,
+   "peak_vram_mib": null
+  },
+  {
+   "config": "configs/llm/candidates/qwen3.5-9b.yaml",
+   "backend": "ollama",
+   "model": "qwen3.5:9b",
+   "compliance": {
+    "rewrite": 1.0,
+    "multi_query": 1.0,
+    "hyde": 1.0
+   },
+   "answers": {
+    "n": 30,
+    "n_empty": 0,
+    "valid_citation_rate": 1.0,
+    "abstention_rate": {
+     "answerable": 0.06666666666666667
+    },
+    "faithfulness": 0.9335575139146568,
+    "n_scored": 28
+   },
+   "tokens_per_s": null,
+   "n_cached": 120,
+   "peak_vram_mib": null
+  }
+ ]
+}

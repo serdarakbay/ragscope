@@ -150,8 +150,10 @@ A short log of non-obvious choices and why. Newest last.
   (Ollama 0.40.22, `num_ctx` 8192, sizes from `/api/ps`). The VRAM rule is LLM + the server's
   preloaded retrieval models + Windows desktop within 8188 MiB; the latter two take 2067 MiB
   (M2). `qwen3.5:9b` takes 6091 MiB (751 MiB of it spilled to the CPU), 8158 MiB in all, and
-  fails. `qwen3.5:4b` takes 3209 MiB, 5276 MiB in all, and fits. The bake-off table is still
-  run for both and added here.
+  fails. `qwen3.5:4b` takes 3209 MiB, 5276 MiB in all, and fits. The bake-off (finished
+  2026-12-24, `docs/RESULTS.md`) shows what that costs: both follow every rewrite format, and on 28
+  answered dev questions the 9B model's claims are judged supported at 0.93 against 0.75 for the 4B.
+  As on the test split, a claim without a citation counts as unsupported there.
 - **Thinking is turned off on every backend.** Gemma 4 and Qwen3.5 think by default and the
   reasoning used the whole `max_tokens` budget. Gemma gets `thinkingLevel: minimal`, Ollama
   gets `reasoning_effort: "none"`, vLLM gets `chat_template_kwargs: {"enable_thinking": false}`.

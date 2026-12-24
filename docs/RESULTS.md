@@ -535,6 +535,13 @@ Planted errors: accepted claims broken on purpose, share rejected (95% CI). Easi
 
 Cross-check (gemma-4-31b-it vs gemini-3.8-flash): 300 / 300 claims judged, tokens spent this run = 173487 (budget 394000).
 
+## Local LLM bake-off (dev splits)
+
+| Model | Backend | Rewrite | Multi-query | HyDE | Valid citation | Dev claim support | Tokens/s | Peak VRAM (MiB) |
+|---|---|---|---|---|---|---|---|---|
+| qwen3.5:4b | ollama | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.7543 | – | – |
+| qwen3.5:9b | ollama | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 0.9336 | – | – |
+
 ## LLM serving benchmark
 
 | Backend | Model | Concurrency | Throughput (tok/s) | Latency p50 / p95 (ms) | Peak VRAM (MiB) |

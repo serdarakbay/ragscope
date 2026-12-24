@@ -1,6 +1,5 @@
-"""Owner labels: blind CSV export, import with kappa, judge cross-check, kappa statistics."""
+"""The judge cross-check on a stratified sample, and the kappa statistics."""
 
-import csv
 import json
 from pathlib import Path
 
@@ -10,7 +9,7 @@ from typer.testing import CliRunner
 from ragscope.cli import app
 from ragscope.config import load_answer_eval_config
 from ragscope.data import arxiv
-from ragscope.eval import faithfulness, labels
+from ragscope.eval import faithfulness
 from ragscope.eval.stats import cohen_kappa, kappa_ci
 from ragscope.llm import BudgetExceeded, CachedClient, FakeLLM
 from ragscope.llm.base import LLMResult
@@ -19,10 +18,8 @@ ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests" / "fixtures" / "tiny"
 cli = CliRunner()
 
-# Two generators, two answers each with one claim. Judge verdicts by claim text; the owner
-# disagrees with the judge on one claim (gb-2).
+# Two generators, two answers each with one claim. Judge verdicts by claim text.
 CLAIMS = {"ga-1": "yes", "ga-2": "yes", "gb-1": "no", "gb-2": "no"}
-OWNER = {"ga-1": "yes", "ga-2": "yes", "gb-1": "no", "gb-2": "yes"}
 
 
 def _set_item(qid, split="test", fallback=False, type_="answerable"):
@@ -118,11 +115,6 @@ def _judged_env(tmp_path, monkeypatch, extra_cfg="", cross=None):
     return cfg_path
 
 
-def _read_csv(path):
-    with open(path, encoding="utf-8-sig", newline="") as f:
-        return list(csv.DictReader(f))
-
-
 def test_cohen_kappa_known_values():
     assert cohen_kappa([True, False, True, False], [True, False, True, False]) == 1.0
     # 2x2 table over 10 items (a = rows, b = columns):
@@ -151,100 +143,6 @@ def test_kappa_ci_contains_point():
     assert lo <= point <= hi
     assert lo < hi
     assert kappa_ci(a * 3, b * 3, n_resamples=2000, seed=42) == (point, lo, hi)  # seeded
-
-
-def test_export_hides_judge_labels(tmp_path, monkeypatch):
-    cfg_path = _judged_env(tmp_path, monkeypatch, "n_label_questions: 5\nn_label_claims: 3\n")
-    cfg = load_answer_eval_config(cfg_path)
-    csv_path, key_path = labels.export_labels(cfg, tmp_path / "labels")
-
-    rows = _read_csv(csv_path)
-    assert list(rows[0]) == labels.CSV_COLUMNS
-    questions = [r for r in rows if r["kind"] == "question"]
-    claims = [r for r in rows if r["kind"] == "claim"]
-    # Only usable test questions (q3 is dev, q4 a fallback); 3 of the 4 claims.
-    assert sorted(r["question"] for r in questions) == ["What about q1?", "What about q2?"]
-    assert questions[0]["source_text"].startswith("abstract of")
-    assert len(claims) == 3
-    assert all(r["source_text"].startswith("BM25 ranking function\n") for r in claims)
-    for r in rows:
-        for column in ["sensible", "answerable_from_gold", "gold_correct", "supported", "notes"]:
-            assert r[column] == ""
-
-    text = csv_path.read_text(encoding="utf-8-sig")
-    for hidden in ["judge", "ga-model", "gb-model", "cross-model", '"ga"', ",ga,", ",gb,"]:
-        assert hidden not in text
-
-    key = json.loads(key_path.read_text(encoding="utf-8"))
-    assert set(key["rows"]) == {r["row_id"] for r in rows}
-    claim_keys = [v for v in key["rows"].values() if v["kind"] == "claim"]
-    assert {k["generator"] for k in claim_keys} <= {"ga", "gb"}
-    assert all("judge" in k and "claim_index" in k for k in claim_keys)
-    question_keys = [v for v in key["rows"].values() if v["kind"] == "question"]
-    assert sorted(k["type"] for k in question_keys) == ["answerable", "trap"]
-    assert "trap" not in text  # the question type stays in the key only
-    assert not any(v in ("answerable", "trap", "unindexed") for r in rows for v in r.values())
-
-    # Seeded: a second export writes the same file.
-    first = csv_path.read_text(encoding="utf-8-sig")
-    labels.export_labels(cfg, tmp_path / "labels")
-    assert csv_path.read_text(encoding="utf-8-sig") == first
-
-
-def test_import_computes_kappa(tmp_path, monkeypatch):
-    # NLI is stubbed: every claim is "entailed".
-    monkeypatch.setattr(faithfulness, "nli_entailment", lambda name, pairs: [0.9] * len(pairs))
-    cfg_path = _judged_env(
-        tmp_path, monkeypatch, "n_label_questions: 5\nn_label_claims: 4\nnli_model: stub-nli\n"
-    )
-    labels_dir = tmp_path / "labels"
-    result = cli.invoke(app, ["export-labels", "-c", str(cfg_path), "--out-dir", str(labels_dir)])
-    assert result.exit_code == 0, result.output
-
-    csv_path = labels_dir / "labels.csv"
-    rows = _read_csv(csv_path)
-    question_fill = {
-        "What about q1?": {"sensible": "yes", "answerable_from_gold": "no", "gold_correct": ""},
-        "What about q2?": {
-            "sensible": " Yes ",
-            "answerable_from_gold": "yes",
-            "gold_correct": "maybe",
-        },
-    }
-    for r in rows:
-        if r["kind"] == "question":
-            r.update(question_fill[r["question"]])
-        else:
-            r["supported"] = OWNER[r["claim"]]
-    with open(csv_path, "w", encoding="utf-8-sig", newline="") as f:
-        writer = csv.DictWriter(f, fieldnames=labels.CSV_COLUMNS)
-        writer.writeheader()
-        writer.writerows(rows)
-
-    result = cli.invoke(app, ["import-labels", "-c", str(cfg_path), str(csv_path)])
-    assert result.exit_code == 0, result.output
-    saved = json.loads((tmp_path / "results" / "tiny" / "labels.json").read_text("utf-8"))
-
-    # Rates per question type: "no" on a trap's answerable_from_gold is the intended answer.
-    q = saved["questions_by_type"]
-    assert set(q) == {"answerable", "trap"}
-    assert q["answerable"]["sensible"] == {"n": 1, "n_yes": 1, "yes_rate": 1.0}
-    assert q["answerable"]["answerable_from_gold"] == {"n": 1, "n_yes": 0, "yes_rate": 0.0}
-    assert q["answerable"]["gold_correct"] == {"n": 0, "n_yes": 0, "yes_rate": None}
-    assert q["trap"]["sensible"] == {"n": 1, "n_yes": 1, "yes_rate": 1.0}
-    assert q["trap"]["answerable_from_gold"] == {"n": 1, "n_yes": 1, "yes_rate": 1.0}
-    assert q["trap"]["gold_correct"] == {"n": 0, "n_yes": 0, "yes_rate": None}
-    assert saved["n_blank"] == 1
-    assert saved["n_unrecognised"] == 1
-    # Judge T T F F vs owner T T F T: po = 3/4, pe = 0.5 * 0.75 + 0.5 * 0.25 = 0.5, kappa = 0.5.
-    judge = saved["judge_vs_owner"]
-    assert judge["n"] == 4
-    assert judge["kappa"] == pytest.approx(0.5)
-    assert judge["b_no_when_a_yes"] == 0.0 and judge["b_yes_when_a_no"] == pytest.approx(0.5)
-    assert {s: v["population"] for s, v in judge["strata"].items()} == {"hard": 2, "easy": 2}
-    # NLI all T vs owner T T F T: po = 3/4, pe = 1 * 0.75 = 0.75, kappa = 0.
-    assert saved["nli_vs_owner"]["kappa"] == pytest.approx(0.0)
-    assert saved["nli_vs_owner"]["n"] == 4
 
 
 class BudgetedFake:

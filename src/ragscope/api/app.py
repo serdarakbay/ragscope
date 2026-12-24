@@ -36,6 +36,7 @@ from pydantic import (
 )
 
 from ragscope.agent import AgentConfig, AgentResult, run_agent
+from ragscope.api.limits import Limiter, LimitReached, LimitsConfig, NotInDemo
 from ragscope.config import (
     LLMConfig,
     PipelineConfig,
@@ -154,12 +155,15 @@ def create_app(
     gate_config: GateConfig | None = None,
     gate_scorer: Callable[[str, list[str]], list[float]] | None = None,
     agent_config: AgentConfig | None = None,
+    limits: LimitsConfig | None = None,
 ) -> FastAPI:
     """`llm_configs` maps generator names ("<backend>:<model>") to configs; `rewrite_config` is
     the LLM used for query rewriting. Clients are built on first use and kept.
     `gate_config` lets /ask requests turn the evidence gate on; `gate_scorer(question, doc_ids)`
-    returns the cross-encoder score of each context doc; the agent uses it too."""
+    returns the cross-encoder score of each context doc; the agent uses it too.
+    `limits` makes it a public demo server (api/limits.py)."""
     app = FastAPI(title="ragscope")
+    limiter = Limiter(limits) if limits else None
     service = SearchService(pipeline, defaults, gate_config, gate_scorer)
     llm_configs = llm_configs or {}
     client_factory = client_factory or _default_client_factory(defaults)
@@ -173,8 +177,8 @@ def create_app(
         "dense_model": list(pipeline.encoders),
         "fusion": ["rrf", "weighted"],
         "rerank_model": [None, *pipeline.rerankers],
-        "rewrite": list(REWRITE_MODES) if rewrite_config else ["none"],
-        "k_max": K_MAX,
+        "rewrite": list(REWRITE_MODES) if rewrite_config and not limits else ["none"],
+        "k_max": limits.max_k if limits else K_MAX,
     }
 
     def available_generators() -> list[str]:
@@ -188,6 +192,28 @@ def create_app(
     def bad_request(_: Request, exc: BadRequest) -> JSONResponse:
         detail = {"message": str(exc), "options": current_options()}
         return JSONResponse(status_code=422, content={"detail": detail})
+
+    @app.exception_handler(LimitReached)
+    def limit_reached(_: Request, exc: LimitReached) -> JSONResponse:
+        return JSONResponse(
+            status_code=429,
+            content={"detail": {"message": str(exc)}},
+            headers={"Retry-After": str(exc.retry_after)},
+        )
+
+    def admit(request: Request, req: "SearchRequest") -> None:
+        """Apply the demo limits. Refused options do not use up a question."""
+        if limiter is None:
+            return
+        asking = isinstance(req, AskRequest)
+        try:
+            heavy = asking and bool(req.agent or req.gate)
+            limiter.check_options(req.k, req.rewrite, heavy)
+        except NotInDemo as exc:
+            raise BadRequest(str(exc)) from exc
+        client = request.client.host if request.client else None
+        visitor = limiter.visitor(request.headers.get("x-forwarded-for"), client)
+        (limiter.count_ask if asking else limiter.count_search)(visitor)
 
     @app.exception_handler(Unavailable)
     def unavailable(_: Request, exc: Unavailable) -> JSONResponse:
@@ -259,7 +285,8 @@ def create_app(
         return trace
 
     @app.post("/search")
-    def search(req: SearchRequest) -> dict:
+    def search(req: SearchRequest, request: Request) -> dict:
+        admit(request, req)
         res, retrieval, rerank, k = run_search(req)
         return {
             "results": service.documents(res.ranking),
@@ -294,7 +321,8 @@ def create_app(
             raise Unavailable(f"agent with {name!r} failed: {exc}") from exc
 
     @app.post("/ask")
-    def ask(req: AskRequest) -> dict:
+    def ask(req: AskRequest, request: Request) -> dict:
+        admit(request, req)
         if req.gate:
             service.check_gate_ready()
         if req.generator is not None and (
@@ -412,7 +440,9 @@ def create_app(
         return {
             "defaults": _settings(defaults.retrieval, defaults.rerank, defaults.k, "none"),
             "options": current_options(),
-            "gate": gate_config is not None,
+            "gate": gate_config is not None and limits is None,
+            "agent": gate_scorer is not None and limits is None,
+            "demo": limits is not None,
         }
 
     @app.get("/", include_in_schema=False)
@@ -423,5 +453,11 @@ def create_app(
     def measurements() -> FileResponse:
         """Written by scripts/make_report.py from results/."""
         return FileResponse(STATIC / "measurements.json")
+
+    @app.get("/examples", include_in_schema=False)
+    def examples() -> Response:
+        """Stored /ask replies (scripts/make_examples.py); an empty list before the first run."""
+        path = STATIC / "examples.json"
+        return FileResponse(path) if path.is_file() else JSONResponse([])
 
     return app

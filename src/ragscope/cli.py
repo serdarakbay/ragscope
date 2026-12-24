@@ -23,6 +23,7 @@ GeneratorConfigOption = typer.Option(
     DEFAULT_GENERATOR_CONFIGS, help="LLM YAML config for /ask; repeat for several."
 )
 LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
+LimitsOption = typer.Option(None, help="Limits YAML; makes this a public demo server.")
 AgentConfigOption = typer.Option(
     Path("configs/arxiv/agent.yaml"), help="Limits of the /ask agent; defaults without the file."
 )
@@ -521,6 +522,7 @@ def serve(
     generator_config: list[Path] = GeneratorConfigOption,
     gate_config: Path = GateConfigOption,
     agent_config: Path = AgentConfigOption,
+    limits: Path = LimitsOption,
     all_models: bool = typer.Option(
         True, help="Preload every known dense model and reranker, or only the config's own."
     ),
@@ -532,6 +534,7 @@ def serve(
 
     from ragscope.agent import load_agent_config
     from ragscope.api.app import create_app
+    from ragscope.api.limits import load_limits
     from ragscope.config import load_llm_config
     from ragscope.data.beir import load_dataset
     from ragscope.gate.gate import GateConfig, load_gate_config
@@ -575,5 +578,6 @@ def serve(
         gate_config=gate,
         gate_scorer=gate_scorer,
         agent_config=agent,
+        limits=load_limits(limits) if limits else None,
     )
     uvicorn.run(app, host=host, port=port)

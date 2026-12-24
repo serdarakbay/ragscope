@@ -30,6 +30,7 @@
   th, td { text-align:left; vertical-align:top; padding:.35rem .6rem; border-bottom:1px solid var(--line); }
   td.n { font-variant-numeric:tabular-nums; white-space:nowrap; }
   tr.on td { font-weight:600; background:var(--warnbg); }
+  button.link { background:none; border:0; padding:0; color:var(--accent); text-align:left; text-decoration:underline; }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -47,6 +48,7 @@
       <label>Query rewrite <select id="rewrite"></select></label>
       <label>Generator <select id="generator"></select></label>
       <label class="check"><input type="checkbox" id="gate"> Evidence gate</label>
+      <label class="check"><input type="checkbox" id="agent"> Agent (search again if the model finds no answer)</label>
     </div>
     <p class="muted" id="measured" aria-live="polite"></p>
     <div class="row">
@@ -60,12 +62,13 @@
     <p class="muted" id="answers-note"></p>
     <div class="scroll"><table id="answers"></table></div>
   </details>
+  <div id="examples" hidden><p class="muted">Examples (stored answers, no model call):</p><ul></ul></div>
   <p id="error" role="alert" hidden></p>
   <div id="out" aria-live="polite" hidden>
     <section id="answer-box"><h2>Answer</h2><div id="answer"></div><p class="muted" id="why"></p></section>
     <h2 id="papers-title">Papers</h2><ol id="papers"></ol>
     <details><summary>Retrieval trace</summary>
-      <p class="muted" id="timings"></p><div id="queries"></div>
+      <p class="muted" id="timings"></p><ol id="steps"></ol><div id="queries"></div>
       <div class="scroll"><table id="trace"></table></div>
     </details>
   </div>
@@ -93,10 +96,22 @@ async function start() {
   $("status").textContent = `${health.n_docs.toLocaleString("en")} papers indexed`;
   for (const id of PICKS) fill(id, config.options[id], config.defaults[id]);
   $("gate").disabled = !config.gate;
+  $("agent").disabled = !config.agent;
   denseWeight = config.defaults.dense_weight;
   measured = await api("/measurements");
   for (const id of PICKS) $(id).addEventListener("change", showMeasured);
   showMeasured();
+  const examples = await api("/examples");
+  $("examples").hidden = !examples.length;
+  document.querySelector("#examples ul").replaceChildren(...examples.map(x => {
+    const b = el("button", x.question, { type: "button", className: "link" });
+    b.addEventListener("click", () => { $("q").value = x.question; $("error").hidden = true; show(x.reply); });
+    const li = el("li"); li.append(b); return li;
+  }));
+}
+
+function show(data) {
+  showAnswer(data); showPapers(data); showTrace(data); $("out").hidden = false;
 }
 
 // The measured run with the same settings; settings a retriever does not use are ignored.
@@ -148,7 +163,8 @@ function showAnswer(body) {
   const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;
   const who = { gate: "The evidence gate stopped this question before the model was asked.", model: "The model found the sources not sufficient." }[body.abstain_reason] ?? "";
   const bad = body.uncited ? " This answer cites no source." : body.invalid_citations.length ? ` It cites sources that do not exist: ${body.invalid_citations.join(", ")}.` : "";
-  $("why").textContent = (who + score + bad).trim();
+  const again = body.agent?.used ? ` The first search was not enough; the agent searched ${body.agent.searches} more times (steps in the trace).` : "";
+  $("why").textContent = (who + score + bad + again).trim();
 }
 
 function showPapers(body) {
@@ -163,6 +179,12 @@ function showPapers(body) {
 }
 
 function showTrace(body) {
+  $("steps").replaceChildren(...(body.agent?.steps ?? []).map(s => {
+    const args = typeof s.args === "string" ? s.args : Object.values(s.args).join(", ");
+    const li = el("li", `${s.tool ?? "no tool"}${args && args !== "{}" ? `: ${args}` : ""}`);
+    li.append(el("div", s.error ? s.reply : s.reply.split("\n")[0], { className: "muted" }));
+    return li;
+  }));
   $("timings").textContent = Object.entries(body.timings_ms).map(([s, ms]) => `${s} ${ms.toFixed(0)} ms`).join(" · ");
   $("queries").replaceChildren(...(body.trace.queries ?? []).map(q => el("p", `Query used: ${q}`, { className: "muted" })));
   const stages = Object.entries(body.trace.stages);
@@ -185,12 +207,12 @@ $("form").addEventListener("submit", async event => {
   const body = { query: $("q").value, trace_depth: 10, retriever: $("retriever").value, fusion: $("fusion").value,
     dense_model: $("dense_model").value || null,
     rerank_model: $("rerank_model").value || null, rewrite: $("rewrite").value };
-  if (ask) Object.assign(body, { gate: $("gate").checked }, $("generator").value && { generator: $("generator").value });
+  if (ask) Object.assign(body, { gate: $("gate").checked, agent: $("agent").checked }, $("generator").value && { generator: $("generator").value });
   const buttons = document.querySelectorAll("button");
   buttons.forEach(b => b.disabled = true); $("error").hidden = true;
   try {
     const data = await api(ask ? "/ask" : "/search", body);
-    showAnswer(data); showPapers(data); showTrace(data); $("out").hidden = false;
+    show(data);
   } catch (e) {
     $("error").textContent = e.message; $("error").hidden = false; $("out").hidden = true;
   } finally { buttons.forEach(b => b.disabled = false); }

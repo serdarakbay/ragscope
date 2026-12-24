@@ -1,0 +1,9 @@
+# Public demo: the small dense model, so the vectors fit a free Qdrant tier and the server stays
+# small. RRF was the best setting for this model on the arXiv choice questions (DECISIONS, M3).
+base: ../arxiv/base.yaml
+name: demo_serve
+k: 10
+retrieval:
+  method: hybrid
+  dense_model: BAAI/bge-small-en-v1.5
+  fusion: rrf

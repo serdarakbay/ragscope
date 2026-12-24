@@ -295,6 +295,10 @@ A short log of non-obvious choices and why. Newest last.
   against 17% of the test questions (41 of 241), so the threshold is far too strict for the test
   mix. Traps add to it: their source paper is in the index, so retrieval looks confident on them.
   The frozen gate was not retuned after the test run; the next entry is a separate, exploratory check.
+- **The gate is off by default in `/ask` (owner's choice, 2026-12-24).** The server still loads
+  `gate.yaml`, but a request has to send `"gate": true`. With the gate on by default, a live check
+  refused "How does retrieval augmented generation reduce hallucination?", which the model answers
+  with citations. A request for a gate that cannot run is a 422.
 - **Exploratory (2026-12-24, designed after the test result was known): the threshold with the
   calibration set reweighted to the test mix** (`scripts/gate_reweight.py`,
   `results/arxiv/gate/exploratory_reweight.json`). Only the threshold changes, from 0.556 to 0.434;

@@ -444,8 +444,8 @@ def _agreement_block(arxiv: Path, faith_runs: dict[str, dict]) -> list[str]:
         ]
     if probe:
         lines += [
-            "Planted errors: accepted claims broken on purpose, share rejected (95% CI). Easier than "
-            "real errors, so this shows the rater can say no, not how often it is right.",
+            "Planted errors: accepted claims broken on purpose, share rejected (95% CI). Easier "
+            "than real errors, so this shows the rater can say no, not how often it is right.",
             "",
             "| Error | Claims | Judge rejects | NLI rejects |",
             "|---|---|---|---|",

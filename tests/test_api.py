@@ -675,3 +675,8 @@ def test_health_is_503_when_qdrant_is_down(tmp_path, monkeypatch):
     assert r.status_code == 503 and r.json()["qdrant"] is False
     monkeypatch.setattr(Client, "get_collections", lambda self: [])
     assert c.get("/health").status_code == 200
+
+
+def test_measurements_are_served(client):
+    body = client.get("/measurements").json()
+    assert set(body["datasets"]) == {"scifact", "nfcorpus", "fiqa"} and body["runs"]

@@ -29,6 +29,7 @@
   .scroll { overflow-x:auto; } table { border-collapse:collapse; font-size:.85rem; width:100%; }
   th, td { text-align:left; vertical-align:top; padding:.35rem .6rem; border-bottom:1px solid var(--line); }
   td.n { font-variant-numeric:tabular-nums; white-space:nowrap; }
+  tr.on td { font-weight:600; background:var(--warnbg); }
   [hidden] { display:none !important; }
 </style>
 </head>
@@ -40,17 +41,25 @@
     <textarea id="q" maxlength="1000" required aria-label="Question" placeholder="Ask about the arXiv papers in the corpus"></textarea>
     <div class="row">
       <label>Retriever <select id="retriever"></select></label>
+      <label>Dense model <select id="dense_model"></select></label>
       <label>Fusion <select id="fusion"></select></label>
       <label>Reranker <select id="rerank_model"></select></label>
       <label>Query rewrite <select id="rewrite"></select></label>
       <label>Generator <select id="generator"></select></label>
       <label class="check"><input type="checkbox" id="gate"> Evidence gate</label>
     </div>
+    <p class="muted" id="measured" aria-live="polite"></p>
     <div class="row">
       <button type="submit" value="ask">Ask</button>
       <button type="submit" value="search" class="plain">Search only</button>
     </div>
   </form>
+  <details id="measurements"><summary>All measurements</summary>
+    <p class="muted">Search quality on public benchmarks (BEIR test splits), nDCG@10, higher is better. These are other corpora than the papers searched here.</p>
+    <div class="scroll"><table id="beir"></table></div>
+    <p class="muted" id="answers-note"></p>
+    <div class="scroll"><table id="answers"></table></div>
+  </details>
   <p id="error" role="alert" hidden></p>
   <div id="out" aria-live="polite" hidden>
     <section id="answer-box"><h2>Answer</h2><div id="answer"></div><p class="muted" id="why"></p></section>
@@ -64,8 +73,9 @@
 <script>
 const $ = id => document.getElementById(id);
 const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? "" }, props);
-const PICKS = ["retriever", "fusion", "rerank_model", "rewrite", "generator"];
+const PICKS = ["retriever", "dense_model", "fusion", "rerank_model", "rewrite", "generator"];
 const titles = {};
+let measured = null, denseWeight = null;
 
 function fill(id, values, chosen) {
   $(id).replaceChildren(...values.map(v => el("option", v ?? "none", { value: v ?? "", selected: v === chosen })));
@@ -83,6 +93,40 @@ async function start() {
   $("status").textContent = `${health.n_docs.toLocaleString("en")} papers indexed`;
   for (const id of PICKS) fill(id, config.options[id], config.defaults[id]);
   $("gate").disabled = !config.gate;
+  denseWeight = config.defaults.dense_weight;
+  measured = await api("/measurements");
+  for (const id of PICKS) $(id).addEventListener("change", showMeasured);
+  showMeasured();
+}
+
+// The measured run with the same settings; settings a retriever does not use are ignored.
+function sameAsToggles({ settings: s }) {
+  const r = $("retriever").value;
+  return s.retriever === r && s.rewrite === $("rewrite").value && (s.rerank_model ?? "") === $("rerank_model").value
+    && (r === "bm25" || s.dense_model === $("dense_model").value)
+    && (r !== "hybrid" || (s.fusion === $("fusion").value && (s.fusion !== "weighted" || s.dense_weight === denseWeight)));
+}
+
+function row(cells, tag = "td") {
+  const tr = el("tr"); tr.append(...cells.map((c, i) => el(tag, c, { className: i ? "n" : "" }))); return tr;
+}
+
+function showMeasured() {
+  const r = $("retriever").value;
+  $("fusion").disabled = r !== "hybrid"; $("dense_model").disabled = r === "bm25";
+  const sets = Object.entries(measured.datasets), run = measured.runs.find(sameAsToggles);
+  const bm25 = measured.runs.find(x => x.name === "bm25");
+  $("measured").textContent = run
+    ? "These settings, measured on BEIR (nDCG@10): " + sets.map(([k, name]) => `${name} ${run.ndcg[k].toFixed(3)}` + (run === bm25 ? "" : ` (BM25 ${bm25.ndcg[k].toFixed(3)})`)).join(" · ")
+    : "This combination of settings was not measured.";
+  $("beir").replaceChildren(row(["Setting", ...sets.map(([, name]) => name)], "th"), ...measured.runs.map(x => {
+    const tr = row([x.name.replace("__", " + "), ...sets.map(([k]) => x.ndcg[k]?.toFixed(3) ?? "–")]);
+    if (x === run) tr.className = "on";
+    return tr;
+  }));
+  const pct = v => `${(v * 100).toFixed(0)}%`, a = measured.answers;
+  $("answers-note").textContent = a.length ? `Cited answers on this corpus with the default settings (${a[0].n} test questions; the shares are over the answerable ones).` : "";
+  $("answers").replaceChildren(...(a.length ? [row(["Model", "Right paper among the sources", "Citations to the right paper"], "th"), ...a.map(x => row([x.model, pct(x.hit_rate), pct(x.citation_precision)]))] : []));
 }
 
 // Only http(s) links from the corpus become links.
@@ -135,6 +179,7 @@ $("form").addEventListener("submit", async event => {
   event.preventDefault();
   const ask = event.submitter?.value !== "search";
   const body = { query: $("q").value, trace_depth: 10, retriever: $("retriever").value, fusion: $("fusion").value,
+    dense_model: $("dense_model").value || null,
     rerank_model: $("rerank_model").value || null, rewrite: $("rewrite").value };
   if (ask) Object.assign(body, { gate: $("gate").checked }, $("generator").value && { generator: $("generator").value });
   const buttons = document.querySelectorAll("button");

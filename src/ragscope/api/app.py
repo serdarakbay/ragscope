@@ -59,7 +59,7 @@ from ragscope.llm.http import get_json
 from ragscope.pipeline import Pipeline
 from ragscope.rewrite import REWRITE_MODES, rewrite_query
 
-INDEX_HTML = Path(__file__).parent / "static" / "index.html"
+STATIC = Path(__file__).parent / "static"
 K_MAX = 100
 SCORER_SIGNALS = ("rerank_top", "logistic")  # gate signals that need the cross-encoder
 QUERY_MAX = 1000
@@ -473,6 +473,11 @@ def create_app(
 
     @app.get("/", include_in_schema=False)
     def index() -> FileResponse:
-        return FileResponse(INDEX_HTML)
+        return FileResponse(STATIC / "index.html")
+
+    @app.get("/measurements", include_in_schema=False)
+    def measurements() -> FileResponse:
+        """Written by scripts/make_report.py from results/."""
+        return FileResponse(STATIC / "measurements.json")
 
     return app

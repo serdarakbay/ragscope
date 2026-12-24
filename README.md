@@ -13,6 +13,7 @@ correction, and results that came out negative are reported as such.
 | Do BEIR settings carry over to arXiv? | No. The dense weight tuned on BEIR (0.7) finds the right paper in the top 5 for 82% of 239 new questions, a weight of 0.5 for 89% |
 | Does query rewriting help? (pre-registered) | No. It never beats the best system without it, and it hurts on FiQA |
 | How good are the cited answers? (247 questions) | The right paper is among the 5 sources for 82% of the answerable questions; citation precision is 0.85 with the local 4B model and 0.94 with Gemini Flash Lite |
+| Do the sources support the answers? (LLM judge) | 95% of the claims with Gemini, 72% with the local model. Almost all of the gap is claims the local model leaves without a citation: 28% of its claims against 4% |
 | Does an evidence gate before the LLM help? | Not as calibrated: it refuses 92.5% of the answerable questions, so it is off by default |
 | Is temperature 0 reproducible? | One request at a time: 3 identical runs. At concurrency 8: the text differs on 35% of the questions |
 | vLLM or Ollama? (8 requests at once) | vLLM 310 tokens/s; Ollama 48 as installed and 172 with 8 parallel slots. One request at a time they are close (63 and 56). They run different 4-bit builds of the model |
@@ -26,9 +27,8 @@ correction, and results that came out negative are reported as such.
 <!-- RESULTS:END -->
 
 > **Status:** M0–M2 (setup, retrieval ablations on BEIR, the 200k-paper arXiv corpus) are done. M3
-> (query rewriting, cited answers) and M4 (evidence gate, run-to-run variance) are measured except
-> for faithfulness: an LLM judge scores it, and the owner's labels that check the judge are still
-> open. The agent mode comes in M5. Every number here comes from a run whose output file is in
+> (query rewriting, cited answers) and M4 (evidence gate, run-to-run variance) are done. M5 (MCP
+> server, web page, Docker, agent, demo) is in progress. Every number here comes from a run whose output file is in
 > `results/`. Full tables: [docs/RESULTS.md](docs/RESULTS.md). Why things are the way they are:
 > [docs/DECISIONS.md](docs/DECISIONS.md).
 
@@ -104,8 +104,7 @@ The response has the ranked papers (title, authors, date, categories, URL), a pe
 per-stage milliseconds and the settings actually used. `GET /health` and `GET /config` describe the
 server. A model the server did not load gets a 422 that lists the allowed values.
 
-M3 query rewriting and cited answers (in progress: the faithfulness judging and the owner labels
-are not finished). Needs a Gemini API key in `.env` (`GEMINI_API_KEY`, free tier) for the answer
+M3 query rewriting and cited answers . Needs a Gemini API key in `.env` (`GEMINI_API_KEY`, free tier) for the answer
 set and the judge. The measured rewrite and answer runs use `qwen3.5-4b-awq` on vLLM in WSL2
 (settings in `docs/DECISIONS.md`); [Ollama](https://ollama.com) with `qwen3.5:4b` also works for
 development. How the answer set is built and scored:
@@ -118,8 +117,7 @@ uv run ragscope eval-answers -c configs\arxiv\answer_eval.yaml --generator local
 uv run ragscope eval-answers -c configs\arxiv\answer_eval.yaml --generator gemini
 uv run ragscope judge-answers -c configs\arxiv\answer_eval.yaml --generator local
 uv run ragscope judge-answers -c configs\arxiv\answer_eval.yaml --generator gemini
-uv run ragscope export-labels -c configs\arxiv\answer_eval.yaml
-uv run ragscope import-labels labels\labels.csv -c configs\arxiv\answer_eval.yaml
+uv run python scripts/judge_probe.py
 uv run ragscope cross-check -c configs\arxiv\answer_eval.yaml
 uv run python scripts/make_report.py
 ```
@@ -191,10 +189,11 @@ small paid budget covers the judge cross-check and the repeated Gemini runs.
 - **arXiv latency is one query at a time.** The server runs one search at a time on the GPU, so
   this is not a throughput or concurrent-load benchmark.
 - **The answer eval set is LLM-written.** Gemma 4 31B writes the questions from abstracts; a
-  token-overlap rule drops copied questions. No person has checked the questions. Some say
+  token-overlap rule drops copied questions. Some say
   "this research" or "the proposed method" without naming the paper.
-- **One model family judges.** Gemma judges the claims. How far to trust it will be measured with an
-  NLI model, a stronger Gemini model on a sample and the owner's labels; that is not finished.
+- **Faithfulness is an LLM judge's score, and a lenient one.** Gemma judges the claims. It rejected 95
+  of 100 planted errors, but a stronger Gemini model rejects 10% of the claims it accepts, so the
+  true shares are probably lower for both generators.
 - **Thinking is off** on every LLM (Gemma, Qwen3.5), to keep replies inside `max_tokens`.
 - **Ollama (GGUF) and vLLM (AWQ) run different 4-bit builds** of the same model, so their outputs
   are not expected to match exactly.

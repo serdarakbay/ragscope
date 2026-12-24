@@ -267,6 +267,20 @@ A short log of non-obvious choices and why. Newest last.
 - **Abstention = the fixed phrase.** The prompt tells the model to reply exactly "Not enough
   evidence in the corpus." when the sources do not answer; detection ignores case, spacing and
   punctuation. A refusal in other words is not counted as abstention.
+- **Faithfulness result (2026-12-24), Gemma as the judge.** Per answer, supported claims / all claims:
+  Gemini Flash Lite 0.954 [0.934, 0.972] over 176 answers, the local model 0.720 [0.677, 0.762] over
+  181. *Where the gap comes from (looked at afterwards):* a claim without a citation counts as
+  unsupported, and the local model leaves 217 of 774 claims uncited against 24 of 560. Over cited
+  claims only the means are 0.994 and 0.980. So the local model mostly fails to cite; it seldom cites
+  a source that does not support it. Some uncited claims are halves of a sentence whose citation
+  comes later, which the claim splitter separates.
+- **How far to trust that judge.** It rejects 49 of 50 claims with a swapped source and 46 of 50 with a
+  changed number or direction. On 300 real claims, weighted by stratum, `gemini-3.8-flash` agrees with
+  it on 89.9% and rejects 10.0% of the claims it accepts; on a random sample of the claims nobody
+  doubted it rejects 24 of 258 (9.3% [6.1%, 13.5%]). Agreement with the NLI model is at chance level,
+  because both accept nearly everything. The scores above are therefore probably too high by several
+  points for both generators. The comparison between them rests on the missing citations, which need
+  no judge. The cross-check used 173,487 tokens, at most 66 TL.
 - **Free-tier plan for Gemini calls.** Question generation, screening, claim splitting and judging
   use Gemma 4 31B, and the Gemini generator arm uses Gemini 3.5 Flash Lite, both on the free tier
   in a billing-free project. A multi-day wall clock is accepted because every call is cached and

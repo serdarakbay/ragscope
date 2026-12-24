@@ -500,7 +500,26 @@ Rewrite latency is the time stored when each rewrite was generated; a cache hit 
 
 Generation latency is the time stored when each answer was generated; a cache hit returns it unchanged. The local model's includes about 2 s of connection delay per call (docs/DECISIONS.md, serving benchmark corrected). Unindexed questions that screening flagged (an indexed paper may answer them) are kept apart: abstaining is not clearly right there.
 
+## Claim-level faithfulness (test split)
+
+| Generator | Scored answers | Claims | Faithfulness | 95% CI | Split fallbacks | Unparseable verdicts |
+|---|---|---|---|---|---|---|
+| local | 181 | 774 | 0.7197 | [0.6768, 0.7617] | 2 | 0 |
+| gemini | 176 | 560 | 0.9542 | [0.9344, 0.9716] | 2 | 0 |
+
+Paired comparison on questions answered by both generators (paired bootstrap 95% CI, randomization test, 10000 resamples):
+
+| System | Baseline | Shared answers | Δ Faithfulness | 95% CI | p |
+|---|---|---|---|---|---|
+| local | gemini | 171 | -0.2241 | [-0.2690, -0.1809] | <0.001 |
+
 ## Judge agreement
+
+Claims checked by a second rater. Hard claims (the judge said no, or the NLI model disagreed) were sampled first; the weighted columns undo that. Disagreements per stratum carry an exact 95% CI.
+
+| Pair (a vs b) | Agreement | b says no when a says yes | b says yes when a says no | κ (weighted) | Hard: disagree / checked / all | Easy: disagree / checked / all |
+|---|---|---|---|---|---|---|
+| judge vs gemini-3.8-flash | 0.8987 | 0.1001 | 0.1538 | 0.2548 | 13 / 42 / 42 [0.176, 0.471] | 24 / 258 / 1051 [0.061, 0.135] |
 
 | Pair | Cohen's κ | 95% CI | n | Prevalence (yes rate) |
 |---|---|---|---|---|
@@ -513,6 +532,8 @@ Planted errors: accepted claims broken on purpose, share rejected (95% CI). Easi
 |---|---|---|---|
 | wrong source | 50 | 0.98 [0.89, 1.00] | 0.90 [0.78, 0.97] |
 | altered claim | 50 | 0.92 [0.81, 0.98] | 0.98 [0.89, 1.00] |
+
+Cross-check (gemma-4-31b-it vs gemini-3.8-flash): 300 / 300 claims judged, tokens spent this run = 173487 (budget 394000).
 
 ## LLM serving benchmark
 

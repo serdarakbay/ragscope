@@ -202,13 +202,18 @@ A short log of non-obvious choices and why. Newest last.
   (0.145) and trap (0.875) questions. The local 4B model cites less precisely (0.850 vs 0.940) and
   abstains less often on unindexed questions (0.80 vs 1.00). No confidence interval is given here;
   the paired CIs come with the faithfulness table.
-- **The BEIR fusion weight does not carry over to arXiv (2026-12-24).** On 139 answerable
-  calibration and dev questions (no test question), hit@5 is 0.827 with the server's dense weight
-  0.7, 0.849 with BM25 alone and **0.942 with weight 0.5**, chosen by a rule committed before the run
-  (`scripts/arxiv_fusion.py`). The difference to 0.7 is +0.115 [+0.065, +0.173], in-sample: the
-  weight was picked on these questions. With `bge-small` the best setting is RRF (0.928; weight 0.4
-  gives 0.921). The server default stays at 0.7 until 0.5 also wins on a new test set. The questions
-  were written by an LLM from the abstracts, which favours BM25 and so a lower dense weight.
+- **The BEIR fusion weight does not carry over to arXiv; the server now uses 0.5 (2026-12-24).**
+  *Choice:* on 139 answerable calibration and dev questions, hit@5 is 0.827 with dense weight 0.7,
+  0.849 with BM25 alone and 0.942 with 0.5, by a rule committed before the run
+  (`scripts/arxiv_fusion.py`). *Confirmation* on 239 new questions, run once
+  (`scripts/confirm_fusion.py`, EVAL_PROTOCOL section 7): **0.891 with 0.5 against 0.816 with 0.7**,
+  +0.075 [+0.038, +0.113], p = 0.0001; 20 papers are found only with 0.5 and 2 only with 0.7. The
+  Holm correction over the three planned tests can at most triple that p, so the decision does not
+  wait for the other two. With `bge-small` the best setting on the choice questions is RRF (0.928).
+  Two limits: an LLM wrote the questions from the abstracts, which favours BM25 and so a lower dense
+  weight; and every M3 and M4 answer, gate and judge result was measured with 0.7, which
+  `configs/arxiv/eval_frozen.yaml` keeps. The evidence gate was calibrated on 0.7 as well, so with the
+  new default `/ask` reports `calibrated: false` for it.
 - **Flagged unindexed questions are reported apart** (user choice, 2026-12-17). Screening marks an
   unindexed question `flagged` when the judge says one of the top-3 indexed hits answers it. For
   those, abstaining is not clearly right, so their abstention rate is `unindexed_flagged`, not

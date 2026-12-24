@@ -1,0 +1,2438 @@
+{
+ "judge_model": "gemma-4-31b-it",
+ "cross_check_model": "gemini-3.8-flash",
+ "prompt_version": "m3-v1",
+ "n_sampled": 300,
+ "n_judged": 300,
+ "n_unparseable": 0,
+ "stopped_at_budget": false,
+ "tokens_spent_this_run": 173487,
+ "tokens_used_total": 173487,
+ "budget_tokens": 394000,
+ "agreement": {
+  "n": 300,
+  "strata": {
+   "hard": {
+    "population": 42,
+    "n": 42,
+    "disagree": 13,
+    "ci_low": 0.17622108264195338,
+    "ci_high": 0.4708606289321166
+   },
+   "easy": {
+    "population": 1051,
+    "n": 258,
+    "disagree": 24,
+    "ci_low": 0.060513790794300394,
+    "ci_high": 0.135246931981225
+   }
+  },
+  "agreement": 0.8986574182429439,
+  "kappa": 0.2548002137420398,
+  "b_no_when_a_yes": 0.10006320699200075,
+  "b_yes_when_a_no": 0.15384615384616984
+ },
+ "items": [
+  {
+   "generator": "local",
+   "qid": "unindexed-cs/9412102",
+   "claim_index": 5,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2611.10501",
+   "claim_index": 4,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2503.01330",
+   "claim_index": 1,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2509.22224",
+   "claim_index": 6,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2608.06427",
+   "claim_index": 1,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2609.12139",
+   "claim_index": 1,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2611.10501",
+   "claim_index": 6,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.06797",
+   "claim_index": 3,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2505.15103",
+   "claim_index": 1,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2608.11582",
+   "claim_index": 0,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2507.01696",
+   "claim_index": 7,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.21431",
+   "claim_index": 4,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.22937",
+   "claim_index": 6,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2609.33296",
+   "claim_index": 2,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-cs/9412102",
+   "claim_index": 7,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2509.22224",
+   "claim_index": 5,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.21431",
+   "claim_index": 8,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2603.00198",
+   "claim_index": 4,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-2203.02530",
+   "claim_index": 0,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2605.28746",
+   "claim_index": 4,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.21431",
+   "claim_index": 9,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.21956",
+   "claim_index": 1,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2506.21571",
+   "claim_index": 5,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2609.33296",
+   "claim_index": 0,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2611.10501",
+   "claim_index": 4,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2611.10501",
+   "claim_index": 3,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.21956",
+   "claim_index": 2,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.06569",
+   "claim_index": 4,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.18304",
+   "claim_index": 4,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2507.01696",
+   "claim_index": 1,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.06569",
+   "claim_index": 3,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.21956",
+   "claim_index": 0,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2609.33296",
+   "claim_index": 1,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2604.13368",
+   "claim_index": 1,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.21956",
+   "claim_index": 3,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-2203.02530",
+   "claim_index": 2,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.21431",
+   "claim_index": 2,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2611.10501",
+   "claim_index": 5,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2512.14228",
+   "claim_index": 5,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "trap-2510.06244",
+   "claim_index": 1,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2505.14918",
+   "claim_index": 2,
+   "stratum": "hard",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2611.10501",
+   "claim_index": 7,
+   "stratum": "hard",
+   "judge": false,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.14816",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2505.08223",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2506.21571",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2507.03041",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2610.03002",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.27275",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2509.00711",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.38433",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2611.26294",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2501.05530",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2509.22224",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2505.07920",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2506.00276",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2612.13112",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2509.00711",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2606.22618",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2507.04746",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.27275",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2609.39101",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2609.18949",
+   "claim_index": 7,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.19805",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2506.19014",
+   "claim_index": 6,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2509.11039",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2609.02760",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2605.25507",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.06930",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.20418",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2605.10840",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2606.14357",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.21165",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2501.02461",
+   "claim_index": 7,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.27275",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2608.17393",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2607.27487",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2504.08165",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.12139",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2610.06322",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2604.00860",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2508.07452",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2604.08189",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.06930",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2511.12905",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2505.15103",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2508.07452",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.06797",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-2012.12071",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.17923",
+   "claim_index": 6,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2612.16907",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2608.12435",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2505.08223",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.17923",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "trap-2607.15536",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.04009",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.22937",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2608.12435",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2507.04746",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.17923",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-2411.06697",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "trap-2608.15507",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.02760",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.20204",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2607.18304",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2509.10695",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2506.19014",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2605.10840",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2503.22600",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2605.05373",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2512.14228",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2505.15103",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "unindexed-2107.05605",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2505.08223",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2502.11404",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.01513",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2512.24159",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.38433",
+   "claim_index": 6,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2606.30984",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2503.01330",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2511.21149",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2502.06027",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.04009",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-2107.05605",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2610.24161",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-2407.18921",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.23660",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2505.07920",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.32224",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2502.11404",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2506.19014",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.32479",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2504.08165",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2611.10501",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2502.11191",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2512.24159",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2507.04746",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.18955",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2611.10501",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.05776",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2611.10501",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2610.25604",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.31047",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2509.22224",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2606.00758",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.34380",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2504.13774",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2507.01696",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2606.23830",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2505.15103",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2506.19010",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.05776",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2502.11404",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2601.12799",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2609.18949",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2607.27275",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "unindexed-2004.03012",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2503.22178",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2503.00273",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.08050",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2504.21643",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2605.15769",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2504.07115",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2611.38285",
+   "claim_index": 7,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2505.06886",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2608.06427",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2506.00276",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2504.08165",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2604.00860",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.20418",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2508.15276",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.06569",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2609.00474",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.06797",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2506.08226",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.27487",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2610.16070",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2606.08056",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2604.13368",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2507.11950",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2606.28531",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2611.18127",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2504.00008",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2606.23830",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2503.01330",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2505.15103",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.18955",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2606.28531",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2508.07452",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2608.11582",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.01513",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.32766",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "unindexed-2107.05605",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2605.01205",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2612.16389",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.17923",
+   "claim_index": 7,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2601.12799",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2608.25089",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "unindexed-2107.05605",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.08050",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2605.01205",
+   "claim_index": 6,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2606.28531",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2502.19537",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2607.06930",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.28870",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2610.31047",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2507.01696",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2606.08056",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.06322",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.06797",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2507.01696",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.27275",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2502.06027",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2506.08226",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.19951",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2511.21149",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2608.16309",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.31047",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2605.28746",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2511.16825",
+   "claim_index": 6,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2511.03095",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.01169",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.05776",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2508.07452",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.05776",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.19389",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2605.23645",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-2107.05605",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2503.01330",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.05776",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-2407.18921",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2610.14816",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2505.14918",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2509.22224",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2504.08165",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.00474",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.06022",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2503.18888",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "trap-2510.06244",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2604.03476",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.21431",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2603.00198",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2508.07452",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2611.38285",
+   "claim_index": 6,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2612.16907",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2508.07452",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2508.15276",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.19755",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2505.07920",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2606.06840",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.20418",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.04009",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.15169",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2507.04746",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.20418",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.06797",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-2407.18921",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2506.08226",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2609.37837",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.39093",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.18304",
+   "claim_index": 7,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2608.16309",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.20204",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2611.38285",
+   "claim_index": 9,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2505.07920",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2602.19805",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2510.05175",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2502.11404",
+   "claim_index": 4,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.32766",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2504.18781",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2502.11191",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2604.00860",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2502.01573",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.14816",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2612.16907",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2510.04009",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "unindexed-2203.02530",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2502.19537",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.28870",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2607.22009",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2601.09579",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2611.38285",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2511.03155",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2605.05373",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2611.38285",
+   "claim_index": 8,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2604.13368",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2501.14037",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2603.12885",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2608.16309",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2603.12885",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2610.22937",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2609.34380",
+   "claim_index": 1,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2511.03095",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": false
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2511.16549",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2602.19805",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2507.11950",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2502.01573",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2605.07379",
+   "claim_index": 3,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "local",
+   "qid": "answerable-2504.00008",
+   "claim_index": 0,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2605.28746",
+   "claim_index": 2,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  },
+  {
+   "generator": "gemini",
+   "qid": "answerable-2506.19014",
+   "claim_index": 5,
+   "stratum": "easy",
+   "judge": true,
+   "cross_check": true
+  }
+ ],
+ "finished_at": "2026-12-24T12:48:07+00:00"
+}

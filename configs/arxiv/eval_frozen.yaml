@@ -1,0 +1,10 @@
+# Retrieval behind every M3 and M4 answer, gate and judge result: the server default of that time.
+# serve.yaml has moved on (dense weight 0.5, DECISIONS); this file keeps those runs reproducible.
+base: base.yaml
+name: eval_frozen
+k: 10
+retrieval:
+  method: hybrid
+  dense_model: BAAI/bge-base-en-v1.5
+  fusion: weighted
+  dense_weight: 0.7

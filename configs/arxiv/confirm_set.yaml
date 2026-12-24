@@ -1,6 +1,6 @@
 # Confirmation set: new questions for the choices made on other questions (docs/EVAL_PROTOCOL.md,
 # section 7). Disjoint from the M3 set and the calibration set; the M3 set's mix of types.
-pipeline_config: configs/arxiv/serve.yaml
+pipeline_config: configs/arxiv/eval_frozen.yaml
 question_llm: configs/llm/gemma-judge.yaml
 judge_llm: configs/llm/gemma-judge.yaml
 generators:

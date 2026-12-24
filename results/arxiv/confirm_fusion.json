@@ -1,0 +1,1213 @@
+{
+ "n_questions": 239,
+ "hit@5": {
+  "weighted_0.5": 0.891213389121339,
+  "weighted_0.7": 0.8158995815899581,
+  "bm25": 0.8535564853556485
+ },
+ "only_new_finds": 20,
+ "only_current_finds": 2,
+ "difference": {
+  "mean": 0.07531380753138076,
+  "ci_low": 0.03765690376569038,
+  "ci_high": 0.11297071129707113
+ },
+ "p_raw": 9.999000099990002e-05,
+ "hits": {
+  "answerable-2505.17004": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2603.07514": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2612.14391": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.29512": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2608.28790": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.14141": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2511.01555": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2502.10486": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2512.13070": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.24536": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.39684": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.15631": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2507.10895": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2501.06129": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2607.23545": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2501.01818": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.18911": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2504.10839": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2509.21250": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.20378": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.41090": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2512.05722": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2512.03413": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.04290": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.17610": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.32771": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2608.26846": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2607.11959": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2509.22169": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.37635": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2506.04909": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2604.16334": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2512.22181": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2505.23637": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.07002": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2506.01524": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.06576": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.19865": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.17967": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.02304": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2502.14499": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2506.05379": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2512.17473": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2607.00065": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2502.20423": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2510.05649": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2507.04219": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.20459": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2608.23363": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2512.21801": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2602.24281": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2504.06468": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.18312": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2505.17645": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.12683": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2504.18673": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2604.06421": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2502.12979": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.00503": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2612.17223": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.00154": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2606.22911": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.33061": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2610.15766": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2608.13571": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.01035": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2601.05392": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.19931": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2607.24562": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2604.06200": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.26502": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2504.09096": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.01302": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.04714": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2510.21210": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2509.17034": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.27937": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2612.00530": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2509.07813": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2604.02198": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2602.08040": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2506.18251": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2501.02652": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2604.03498": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.09628": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.22349": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2510.19771": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2503.17469": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2601.01897": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.15777": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.28888": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2601.11850": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2512.13149": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2510.19495": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2510.24919": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2611.31051": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2512.17585": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2506.08936": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2501.18470": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.27518": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2511.13936": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.17005": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.13941": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2504.00906": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.27401": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2607.08182": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.15669": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2602.06283": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.16402": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2508.05554": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2511.19495": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2512.15119": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2505.17162": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2503.23631": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.02988": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.36449": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2607.11078": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.20145": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.28674": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2501.10526": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.04037": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2504.00623": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.12960": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2608.00962": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2608.23766": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.32628": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.40128": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.21256": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.35092": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2510.20800": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2503.22585": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2612.01939": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2603.09945": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.23067": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2506.01728": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2601.20226": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2502.14896": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2510.13329": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.19444": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2601.19527": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.29998": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2608.14210": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.16236": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2604.09628": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2607.04563": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2510.09771": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.33802": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2603.18349": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2512.21580": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2607.25207": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2602.18764": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2509.08016": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2505.17503": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.04904": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.09483": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.17885": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.03693": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.23698": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.33192": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.04823": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2606.06493": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2607.17883": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2607.27623": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2604.11095": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.07808": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.24370": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2611.16478": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2605.17152": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2601.02121": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.35793": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2507.09494": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2506.20651": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2504.17200": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2602.22624": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.20392": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.25189": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2610.16653": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2604.02511": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2504.14690": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2505.12815": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.37206": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2601.13935": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2506.10925": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2509.13112": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2610.38152": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2512.02499": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.38778": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2603.26823": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2509.03131": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2505.19532": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.22972": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2605.13328": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2503.03043": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.18983": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2603.05719": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2507.19593": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2603.23072": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.19902": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2602.01608": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2504.21259": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.16419": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2505.04251": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.29809": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2509.23781": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2502.02456": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2603.22219": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2511.18342": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2502.02190": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2503.20552": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2602.02712": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2508.12411": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2509.04288": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2607.22745": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.05738": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.03752": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2602.00426": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2602.05774": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2505.05540": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2511.07767": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2509.03425": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2601.10007": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 1.0
+  },
+  "answerable-2506.04450": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2603.09556": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2510.21582": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2506.04574": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2606.11480": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2611.21550": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2609.32393": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2605.02041": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2602.20994": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2608.03008": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2606.10607": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2506.17708": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 0.0
+  },
+  "answerable-2609.33147": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2601.03309": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2608.29652": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2608.00591": {
+   "weighted_0.5": 0.0,
+   "weighted_0.7": 0.0,
+   "bm25": 0.0
+  },
+  "answerable-2506.17748": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  },
+  "answerable-2604.23948": {
+   "weighted_0.5": 1.0,
+   "weighted_0.7": 1.0,
+   "bm25": 1.0
+  }
+ }
+}

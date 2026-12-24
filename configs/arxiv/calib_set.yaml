@@ -1,5 +1,5 @@
 # M4 calibration set: separate questions for fitting the evidence gate. Disjoint from the M3 set.
-pipeline_config: configs/arxiv/serve.yaml
+pipeline_config: configs/arxiv/eval_frozen.yaml
 question_llm: configs/llm/gemma-judge.yaml
 judge_llm: configs/llm/gemma-judge.yaml
 generators:

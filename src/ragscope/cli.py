@@ -199,9 +199,10 @@ def calibrate_gate_command(
 
     from ragscope.config import load_answer_eval_config
     from ragscope.data import arxiv
+    from ragscope.data.beir import dataset_name
     from ragscope.eval.answers import load_calib_items
     from ragscope.gate import run as gate_run
-    from ragscope.gate.gate import write_gate_config
+    from ragscope.gate.gate import retrieval_fields, write_gate_config
 
     cfg = load_answer_eval_config(config)
     items = load_calib_items(cfg)
@@ -209,6 +210,12 @@ def calibrate_gate_command(
     rows = gate_run.item_signals(pipeline, reranker, pipe_cfg, items, cfg.k_context)
     sha = gate_run.sha256_file(arxiv.ARXIV_DIR / "calib_set.jsonl")
     gate, report = gate_run.calibrate_gate(rows, sha, reranker.name, k_context=cfg.k_context)
+    gate = gate.model_copy(
+        update={
+            "dataset": dataset_name(pipe_cfg.dataset),
+            "retrieval": retrieval_fields(pipe_cfg.retrieval),
+        }
+    )
     write_gate_config(gate, gate_out)
     out = results_dir / "arxiv" / "gate" / "calibration.json"
     out.parent.mkdir(parents=True, exist_ok=True)

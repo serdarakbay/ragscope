@@ -7,7 +7,15 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict
 
+from ragscope.config import RetrievalConfig
 from ragscope.gate.signals import SIGNALS
+
+RETRIEVAL_FIELDS = ("method", "dense_model", "fusion", "rrf_k", "dense_weight")
+
+
+def retrieval_fields(r: RetrievalConfig) -> dict[str, str | int | float | None]:
+    """The retrieval settings that decide which documents and scores the gate sees."""
+    return {f: getattr(r, f) for f in RETRIEVAL_FIELDS}
 
 
 class GateConfig(BaseModel):
@@ -24,6 +32,9 @@ class GateConfig(BaseModel):
     k_context: int = 5  # context docs the gate was calibrated on; older configs lack it
     target_met: bool
     calib_sha256: str
+    # What the calibration ran on; None (older configs) means a request is never `calibrated`.
+    dataset: str | None = None
+    retrieval: dict[str, str | int | float | None] | None = None
 
 
 def load_gate_config(path: str | Path) -> GateConfig:

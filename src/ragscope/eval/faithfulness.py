@@ -32,6 +32,7 @@ from pathlib import Path
 from ragscope.config import AnswerEvalConfig, PipelineConfig, load_config, load_llm_config
 from ragscope.data.beir import dataset_name, load_dataset
 from ragscope.data.dataset import Dataset
+from ragscope.eval.sampling import NLI_THRESHOLD, draw, is_hard, weighted_agreement
 from ragscope.eval.stats import bootstrap_ci, kappa_ci
 from ragscope.generate.answer import parse_citations
 from ragscope.hf import load_local_first
@@ -39,7 +40,6 @@ from ragscope.llm import BudgetExceeded, make_client
 from ragscope.llm.base import LLMBadResponse, LLMClient
 
 PROMPT_VERSION = "m3-v1"
-NLI_THRESHOLD = 0.5
 
 _SYSTEM = "You check scientific text carefully. Follow the output format exactly."
 CLAIMS_PROMPT = (
@@ -337,10 +337,14 @@ def load_judged_claims(cfg: AnswerEvalConfig, split: str = "test") -> list[dict]
 
 
 def cross_check(cfg: AnswerEvalConfig) -> Path:
-    """Re-judge a seeded sample of judged claims with `cross_check_llm`; stop at its budget."""
+    """Re-judge a stratified sample of judged claims with `cross_check_llm`; stop at its budget.
+
+    Every hard claim (see `eval/sampling.py`) goes first, so a budget stop only shortens the easy
+    part of the sample."""
     pipe_cfg = load_config(cfg.pipeline_config)
     pool = [c for c in load_judged_claims(cfg) if c["cited_doc_ids"] and c["judge"] is not None]
-    sample = random.Random(cfg.seed).sample(pool, min(cfg.cross_check_n, len(pool)))
+    n = cfg.cross_check_n
+    sample, population = draw(pool, [is_hard(c) for c in pool], n, n, random.Random(cfg.seed))
     dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
     llm_cfg = load_llm_config(cfg.cross_check_llm)
     llm = make_client(llm_cfg, pipe_cfg.cache_dir)
@@ -348,7 +352,7 @@ def cross_check(cfg: AnswerEvalConfig) -> Path:
     tokens_before = getattr(inner, "tokens_used", None)
 
     items, stopped = [], False
-    for claim in sample:  # the sample is already in random order
+    for stratum, claim in sample:
         source = cited_source_text(dataset, claim["cited_doc_ids"])
         try:
             verdict = judge_claim(llm, claim["text"], source)
@@ -360,12 +364,15 @@ def cross_check(cfg: AnswerEvalConfig) -> Path:
                 "generator": claim["generator"],
                 "qid": claim["qid"],
                 "claim_index": claim["claim_index"],
+                "stratum": stratum,
                 "judge": claim["judge"],
                 "cross_check": verdict,
             }
         )
 
-    both = [(i["judge"], i["cross_check"]) for i in items if i["cross_check"] is not None]
+    both = [
+        (i["stratum"], i["judge"], i["cross_check"]) for i in items if i["cross_check"] is not None
+    ]
     tokens_after = getattr(inner, "tokens_used", None)
     result = {
         "judge_model": load_llm_config(cfg.judge_llm).model,
@@ -378,7 +385,7 @@ def cross_check(cfg: AnswerEvalConfig) -> Path:
         "tokens_spent_this_run": (None if tokens_before is None else tokens_after - tokens_before),
         "tokens_used_total": tokens_after,  # the model's budget file, all runs
         "budget_tokens": llm_cfg.budget_tokens,
-        "agreement": kappa_summary(both, cfg.seed, ("judge", "cross_check")),
+        "agreement": weighted_agreement(both, population),
         "items": items,
         "finished_at": dt.datetime.now(dt.UTC).isoformat(timespec="seconds"),
     }

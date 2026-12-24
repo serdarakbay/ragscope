@@ -630,3 +630,113 @@ boşta iken tüm GPU 5258 MiB.
 3. *`gpu_memory_utilization`'ı neden 0,65 yaptın?*
    — vLLM bu oranı peşin ayırır. Kalan kısım retrieval modelleri ve masaüstü içindir; 0,9 gibi bir
    değer demo sunucusunu dışarıda bırakırdı.
+
+## M4 — Evidence gate ve tekrarlar arası fark
+
+Sayılar `results/arxiv/gate/` ve `results/arxiv/variance/` dosyalarından gelir. Judge sonucuna bağlı
+faithfulness sütunu henüz yok; gelince eklenecek.
+
+### 1. Selective prediction: coverage ve risk
+
+**Ne yapıyor:** Sistem her soruya cevap vermek zorunda değil. Coverage, cevaplanan soruların payı.
+Risk, cevaplananlar içindeki hata payı. Burada hata retrieval düzeyinde tanımlı: doğru makale 5
+kaynağın içinde yoksa ya da cevaplanmaması gereken bir soru cevaplanmışsa hata sayılır.
+
+**Neden:** Sadece doğruluğa bakmak yanıltır. Hiç cevap vermeyen bir sistemin riski sıfırdır ama işe
+yaramaz. İki sayı birlikte okunmalı.
+
+**Sayılar:** Yerel model tek başına coverage 0,739, risk 0,079. Gate eklenince coverage 0,062, risk 0.
+Bu sıfır yalnızca 15 cevaba dayanıyor; gerçek risk için %95 üst sınır hâlâ yaklaşık %18.
+
+**Mülakat soruları:**
+1. *Risk sıfıra indi, neden başarı saymıyorsun?*
+   — Coverage %74'ten %6'ya düştü ve cevaplanabilir soruların %92,5'i reddedildi. Risk, cevap
+   vermeyerek düştü.
+2. *15 cevapta sıfır hata ne kadar güven verir?*
+   — Az. 15 denemede sıfır hata, gerçek oran %18 iken bile %5 olasılıkla görülür.
+3. *Neden risk judge ile değil retrieval ile ölçüldü?*
+   — Gate yalnızca retrieval'ı görür. Göremediği bir şeye göre kalibre etmek anlamsız olurdu. Cevap
+   düzeyindeki ölçüm ikincil sonuç.
+
+### 2. Risk–coverage eğrisi ve AURC
+
+**Ne yapıyor:** Sorular güven skoruna göre sıralanır. En güvenilenden başlayıp her adımda bir soru
+daha eklenir ve o ana kadarki risk çizilir. AURC bu risklerin ortalaması; düşük olması iyi.
+
+**Neden:** Eşik seçmeden sinyalleri karşılaştırmayı sağlar. İyi bir sinyal hataları sıralamanın
+sonuna iter.
+
+**Sayılar:** Kalibrasyon setinde logistic 0,345, reranker skoru 0,360, margin 0,366, agreement 0,372.
+Farklar küçük; hiçbir sinyal belirgin üstün değil.
+
+**Mülakat soruları:**
+1. *AURC neyi ölçer, neyi ölçmez?*
+   — Skorun hataları ne kadar iyi sıraladığını ölçer. Seçilen eşiğin iyi olup olmadığını söylemez.
+2. *Logistic'in AURC'si neden cross-validation ile hesaplandı?*
+   — Ağırlıkları aynı veriden öğreniyor. Kendi eğitim verisinde ölçülse haksız avantajı olurdu.
+3. *Kalibrasyon ve test AURC'leri karşılaştırılabilir mi?*
+   — Hayır. AURC, setteki cevaplanamaz soru oranına da bağlı ve bu oran iki sette farklı.
+
+### 3. Logistic gate ve eşik kuralı
+
+**Ne yapıyor:** Üç sinyal (en yüksek reranker skoru, ilk iki sonuç arasındaki fark, BM25 ile dense'in
+ilk 10'daki ortaklığı) standartlaştırılır ve logistic regression ile tek skora iner. Kural: risk en
+fazla %10 olacak şekilde en geniş coverage. Skor eşiğin altındaysa LLM çağrılmaz.
+
+**Neden:** Kural sonuçlardan önce yazıldı. Eşik testten önce `configs/arxiv/gate.yaml` ile
+donduruldu; böylece test sonucu eşiği etkileyemedi.
+
+**Sayılar:** Hiçbir eşik %10'a ulaşmadı. Kural gereği en düşük riskli nokta alındı: eşik 0,556,
+coverage 0,10, risk 0,111.
+
+**Mülakat soruları:**
+1. *Neden scikit-learn değil de scipy?*
+   — Üç ağırlıklı bir model için yeni bağımlılık gerekmiyordu; `scipy.optimize` zaten vardı.
+2. *Eşik kötü çıkınca neden düzeltmedin?*
+   — Test sonucunu gördükten sonra eşiği değiştirmek teste uydurmak olurdu. Olumsuz sonuç olduğu
+   gibi raporlandı.
+3. *Gate tuzak soruları neden yakalayamaz?*
+   — Tuzak sorunun kaynak makalesi index'te. Retrieval onu bulur ve güvenli görünür; yanlış olan
+   detay soruda.
+
+### 4. Kalibrasyon ve test dağılımı aynı değilse
+
+**Ne yapıyor:** Kalibrasyon setinin %44'ü cevaplanamaz (180'de 80), testin %17'si (241'de 41).
+
+**Neden önemli:** Eşik bir hata oranına göre seçiliyor. Cevaplanamaz soru çoksa aynı riske ulaşmak
+için çok daha sıkı bir eşik gerekir. O eşik daha kolay bir karışımda gereksiz yere reddeder. Bu, sonuç
+için en olası açıklama ama ayrıca test edilmedi.
+
+**Mülakat soruları:**
+1. *Bunu baştan nasıl önlerdin?*
+   — Kalibrasyon setini beklenen kullanım karışımıyla kurardım ya da örnekleri o karışıma göre
+   ağırlıklandırırdım.
+2. *Şimdi yeniden ağırlıklandırsan olur mu?*
+   — Keşif amaçlı olur ve öyle etiketlenir. Kesin sonuç için yeni bir test seti gerekir.
+3. *Gate'i yine de tutmanın anlamı var mı?*
+   — Kod ve ölçüm duruyor, `/ask` içinde varsayılan olarak kapalı; istekte `"gate": true` ile açılıyor. Bu haliyle modelin kendi
+   çekimserliği daha iyi.
+
+### 5. Temperature 0 neden aynı cevabı garanti etmez
+
+**Ne yapıyor:** Aynı 247 soru aynı ayarlarla 3 kez soruldu. Her tekrar cache'te ayrı anahtar
+kullanır, yani cevaplar gerçekten yeniden üretilir.
+
+**Neden:** Temperature 0 en olası token'ı seçer. Ama GPU'da kayan nokta toplamı işlem sırasına bağlı.
+vLLM eşzamanlı istekleri farklı gruplar halinde işlediğinde skorlar çok az oynar; iki token başa baş
+ise seçim değişir ve metnin devamı ayrılır.
+
+**Sayılar:** Yerel model concurrency 8'de: metin soruların %35,2'sinde, atıf kümesi %4,9'unda, cevap
+verme kararı %0,8'inde değişti. Concurrency 1'de üç tekrar birebir aynı: üç ölçümde de %0. Gemini
+Flash Lite'ın aynı gün ücretli katmanda yapılan üç tekrarı da birebir aynı çıktı. Beş gün önce
+ücretsiz katmanda yapılan koşuyla karşılaştırınca ise metin 247 sorunun 90'ında (%36,4) farklı. O
+karşılaştırmada hem gün hem katman değiştiği için sebep ayrılamıyor.
+
+**Mülakat soruları:**
+1. *Seed sabit, neden fark var?*
+   — Seed örneklemeyi sabitler. Temperature 0'da zaten örnekleme yok; fark hesaplamanın kendisinden.
+2. *Bu fark metrikleri bozar mı?*
+   — Metin sık değişiyor ama karar ve atıflar nadiren. Metriklerin dayandığı kısım büyük ölçüde sabit.
+3. *Batching'in etkisini nasıl ayırırsın?*
+   — Aynı tekrarları concurrency 1'de yapıp 8 ile karşılaştırarak. Concurrency 1'de hiç fark çıkmadı,
+   8'de metinlerin üçte biri değişti; yani fark batching'den geliyor.

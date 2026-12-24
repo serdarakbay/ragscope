@@ -125,6 +125,38 @@ $body = '{"query": "How does HyDE change dense retrieval?", "rewrite": "none", "
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType 'application/json' -Body $body
 ```
 
+M4 evidence gate and run-to-run variance. The gate scores the retrieved evidence before the LLM is
+called and abstains when the score is below a threshold fixed on a separate calibration set. Run
+`eval-answers` with `--repeat 1`, `2` and `3`; `variance` then compares the repeats.
+
+```powershell
+uv run ragscope build-answer-set -c configs\arxiv\calib_set.yaml
+uv run ragscope calibrate-gate -c configs\arxiv\answer_eval.yaml
+uv run ragscope eval-gate -c configs\arxiv\answer_eval.yaml --generator local
+uv run ragscope eval-answers -c configs\arxiv\answer_eval.yaml --generator local --repeat 1 --workers 8
+uv run ragscope variance -c configs\arxiv\answer_eval.yaml --generator local --workers 8
+```
+
+**The gate is a negative result.** Alone, the local model answers 74% of the test questions with 7.9%
+retrieval-level risk. With the gate in front it answers 6% (15 of 241) and wrongly refuses 92.5% of
+the answerable questions. Details: `docs/DECISIONS.md`, M4.
+
+**Batching changes the wording, rarely the decision.** At temperature 0 and concurrency 1, three
+runs of the local model over 247 questions are identical. At concurrency 8 the text differs on 35.2%
+of the questions, the cited papers on 4.9% and the abstain decision on 0.8%. Three same-day Gemini
+runs at concurrency 1 are identical too.
+
+That is why the gate is off by default in `/ask`. `serve` loads `configs/arxiv/gate.yaml` when the
+file exists; send `"gate": true` to use it:
+
+```powershell
+$body = '{"query": "How does HyDE change dense retrieval?", "gate": true}'
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType 'application/json' -Body $body
+```
+
+With the gate on, the response adds `evidence_score` and a `gate` block (`signal`, `threshold`,
+`passed`, `calibrated`), and `abstain_reason` says whether the `gate` or the `model` abstained.
+
 ## Hardware
 
 Windows 11 laptop, NVIDIA RTX 4060 Laptop GPU (8 GB VRAM). Retrieval and `/ask` run locally; no paid API
@@ -156,8 +188,14 @@ small paid budget covers only the judge cross-check.
 - **Thinking is off** on every LLM (Gemma, Qwen3.5), to keep replies inside `max_tokens`.
 - **Ollama (GGUF) and vLLM (AWQ) run different 4-bit builds** of the same model, so their outputs
   are not expected to match exactly.
+- **The evidence gate sees retrieval only.** It cannot catch a trap question whose source paper is in
+  the index, or a wrong answer built on the right paper. It was calibrated with rewrite `none`, the
+  default hybrid retrieval and 5 sources; `calibrated` in the response says whether a request
+  matches that.
+- **The calibration mix differs from the test mix:** 44% of the calibration questions are
+  unanswerable against 17% of the test questions, so the gate's threshold is too strict there.
 - **One run per config.** Retrieval here is deterministic: re-running all 12 dev configs gave
-  identical metrics. LLM-dependent stages (M3+) will be repeated to measure run-to-run variance.
+  identical metrics. The answer stage is repeated 3 times per setting to measure run-to-run variance (M4).
 
 ## How this was built
 

@@ -14,7 +14,7 @@ correction, and results that came out negative are reported as such.
 | How good are the cited answers? (247 questions) | The right paper is among the 5 sources for 82% of the answerable questions; citation precision is 0.85 with the local 4B model and 0.94 with Gemini Flash Lite |
 | Does an evidence gate before the LLM help? | Not as calibrated: it refuses 92.5% of the answerable questions, so it is off by default |
 | Is temperature 0 reproducible? | One request at a time: 3 identical runs. At concurrency 8: the text differs on 35% of the questions |
-| vLLM or Ollama? (8 requests at once) | 133 vs 30 tokens/s; the two run different 4-bit builds of the model |
+| vLLM or Ollama? (8 requests at once) | vLLM 310 tokens/s; Ollama 48 as installed and 172 with 8 parallel slots. One request at a time they are close (63 and 56). They run different 4-bit builds of the model |
 
 <!-- RESULTS:START -->
 | Dataset | BM25 nDCG@10 | Best config | Best nDCG@10 | Δ vs BM25 (95% CI) |

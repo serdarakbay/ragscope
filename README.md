@@ -248,3 +248,7 @@ small paid budget covers the judge cross-check and the repeated Gemini runs.
 ## How this was built
 
 Development was AI-assisted (Claude Code). The design, the experiments and the analysis are mine.
+
+## License
+
+MIT, see [LICENSE](LICENSE). The arXiv metadata is CC0; the models keep their own licenses.

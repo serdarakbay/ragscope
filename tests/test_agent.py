@@ -1,0 +1,144 @@
+"""The search agent on the fixture corpus with a scripted model (no server, no GPU)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from ragscope.agent import AgentConfig, run_agent
+from ragscope.agent.tools import TOOLS
+from ragscope.config import LLMConfig, PipelineConfig
+from ragscope.data.dataset import load_beir_dir
+from ragscope.llm.base import ChatResult, ToolCall
+from ragscope.llm.cache import CachedClient
+from ragscope.llm.openai_compat import OpenAICompatClient
+from ragscope.pipeline import Pipeline
+from ragscope.service import SearchService
+
+FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
+QUESTION = "How are rankings merged?"
+FUSION = ("search", {"query": "reciprocal rank fusion", "mode": "bm25"})
+
+
+class ScriptedLLM:
+    """Plays a list of (tool name, arguments); None is a reply without a tool call."""
+
+    backend, model = "fake", "scripted"
+
+    def __init__(self, *script):
+        self.script = list(script)
+        self.seen: list[list[dict]] = []
+
+    def chat(self, messages, tools):
+        assert tools == TOOLS
+        self.seen.append(messages)
+        step = self.script[min(len(self.seen), len(self.script)) - 1]
+        if step is None:
+            return ChatResult("I think so.", [], 10, 5, 0.1)
+        name, args = step
+        text = args if isinstance(args, str) else json.dumps(args)
+        return ChatResult("", [ToolCall("c1", name, text)], 10, 5, 0.1)
+
+
+@pytest.fixture(scope="module")
+def service(tmp_path_factory):
+    cfg = PipelineConfig(name="a", dataset=str(FIXTURE), cache_dir=tmp_path_factory.mktemp("c"))
+    return SearchService(Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny")), cfg)
+
+
+def score(text, doc_ids):
+    """d07 (reciprocal rank fusion) is the right paper for the question."""
+    return [5.0 if d == "d07" else -1.0 for d in doc_ids]
+
+
+def run(service, llm, first=("d01", "d02"), **cfg):
+    return run_agent(service, score, llm, QUESTION, list(first), AgentConfig(**cfg))
+
+
+def test_finds_the_paper_the_first_search_missed(service):
+    llm = ScriptedLLM(FUSION, ("check_evidence", {}), ("finish", {}))
+    r = run(service, llm)
+    assert r.stop == "finish" and r.context[0] == "d07" and r.searches == 1
+    assert [s["tool"] for s in r.steps] == ["search", "check_evidence", "finish"]
+    assert r.steps[0]["new"] > 0 and "strong" in r.steps[1]["reply"]
+    assert r.input_tokens == 30 and r.seconds == pytest.approx(0.3)
+    # the model saw the question, the first papers and each tool's reply
+    assert QUESTION in llm.seen[0][1]["content"]
+    assert [m["role"] for m in llm.seen[2]][-2:] == ["assistant", "tool"]
+
+
+def test_final_context_ignores_the_models_own_ranking(service):
+    r = run(service, ScriptedLLM(FUSION, ("rerank", {"query": "cooking"}), ("finish", {})))
+    assert r.context[0] == "d07" and len(r.context) <= 5
+
+
+def test_searches_are_limited(service):
+    words = ["fusion", "bm25 ranking", "dense vectors", "reranking"]
+    script = [("search", {"query": w, "mode": "bm25"}) for w in words]
+    r = run(service, ScriptedLLM(*script, ("finish", {})), max_searches=2)
+    assert r.searches == 2 and "No searches left" in r.steps[2]["reply"] and r.stop == "finish"
+
+
+def test_a_model_that_never_finishes_is_stopped(service):
+    r = run(service, ScriptedLLM(("check_evidence", {})), max_calls=4)
+    assert r.stop == "call_limit" and len(r.steps) == 4
+
+
+def test_repeated_search_is_refused_and_costs_nothing(service):
+    again = ("search", {"query": " Reciprocal  RANK fusion", "mode": "bm25"})
+    r = run(service, ScriptedLLM(FUSION, again, ("finish", {})))
+    assert r.searches == 1 and "already ran" in r.steps[1]["reply"]
+
+
+@pytest.mark.parametrize(
+    ("call", "message"),
+    [
+        (("google", {}), "no tool 'google'"),
+        (("search", {"query": "x"}), "search takes"),
+        (("search", {"query": "x", "mode": "magic"}), "mode must be one of"),
+        (("search", {"query": " ", "mode": "bm25"}), "non-empty"),
+        (("search", '{"query": '), "not valid JSON"),
+        (("search", "[1]"), "JSON object"),
+    ],
+)
+def test_bad_call_is_explained_and_can_be_corrected(service, call, message):
+    r = run(service, ScriptedLLM(call, FUSION, ("finish", {})))
+    assert message in r.steps[0]["reply"] and r.steps[0]["error"]
+    assert r.bad_calls == 1 and r.stop == "finish" and r.context[0] == "d07"
+
+
+def test_two_bad_calls_leave_the_first_search_as_it_was(service):
+    r = run(service, ScriptedLLM(FUSION, ("google", {}), ("google", {})))
+    assert r.stop == "bad_calls" and r.context == ["d01", "d02"]
+
+
+def test_reply_without_a_tool_call_leaves_the_first_search(service):
+    r = run(service, ScriptedLLM(FUSION, None))
+    assert r.stop == "no_tool_call" and r.context == ["d01", "d02"]
+
+
+def test_chat_request_forces_a_tool_and_accepts_empty_text(monkeypatch):
+    sent = {}
+
+    def post(url, payload, headers, timeout):
+        sent.update(payload)
+        call = {"id": "x", "function": {"name": "finish", "arguments": "{}"}}
+        message = {"content": None, "tool_calls": [call]}
+        return {"choices": [{"message": message}], "usage": {"prompt_tokens": 7}}
+
+    monkeypatch.setattr("ragscope.llm.openai_compat.post_json", post)
+    client = OpenAICompatClient(LLMConfig(backend="vllm", model="m"))
+    r = client.chat([{"role": "user", "content": "hi"}], TOOLS)
+    assert r.tool_calls == [ToolCall("x", "finish", "{}")] and r.input_tokens == 7
+    assert sent["tool_choice"] == "required" and sent["tools"] == TOOLS
+    assert sent["chat_template_kwargs"] == {"enable_thinking": False}
+
+
+def test_chat_cache_depends_on_the_conversation(tmp_path):
+    llm = ScriptedLLM(FUSION)
+    client = CachedClient(llm, tmp_path)
+    first = client.chat([{"role": "user", "content": "a"}], TOOLS)
+    again = client.chat([{"role": "user", "content": "a"}], TOOLS)
+    assert len(llm.seen) == 1 and again.cached and again.tool_calls == first.tool_calls
+    client.chat([{"role": "user", "content": "b"}], TOOLS)
+    assert len(llm.seen) == 2

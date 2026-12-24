@@ -61,6 +61,13 @@ def test_metadata_from_pipeline_meta(tmp_path):
     assert first["categories"] == ["cs.IR"] and first["url"] == "u/d07"
 
 
+def test_web_page_is_served_and_config_says_if_the_gate_is_on(client):
+    page = client.get("/")
+    assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
+    assert 'id="form"' in page.text
+    assert client.get("/config").json()["gate"] is False
+
+
 def test_k_limit(client):
     assert client.post("/search", json={"query": "x", "k": 101}).status_code == 422
 
@@ -654,3 +661,22 @@ def test_gate_from_another_corpus_is_not_calibrated(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, gate_dataset="arxiv")
     body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()
     assert body["gate"]["calibrated"] is False
+
+
+def test_health_is_503_when_qdrant_is_down(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+
+    class Client:
+        def get_collections(self):
+            raise ConnectionError("refused")
+
+    monkeypatch.setattr(GateIndex, "client", Client(), raising=False)
+    r = c.get("/health")
+    assert r.status_code == 503 and r.json()["qdrant"] is False
+    monkeypatch.setattr(Client, "get_collections", lambda self: [])
+    assert c.get("/health").status_code == 200
+
+
+def test_measurements_are_served(client):
+    body = client.get("/measurements").json()
+    assert set(body["datasets"]) == {"scifact", "nfcorpus", "fiqa"} and body["runs"]

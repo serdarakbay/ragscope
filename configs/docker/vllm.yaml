@@ -1,0 +1,3 @@
+# vLLM running on the host (WSL2), seen from the container.
+base: ../llm/vllm.yaml
+base_url: http://host.docker.internal:8001/v1

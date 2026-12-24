@@ -4,7 +4,8 @@
 every dense model and every reranker (the API server picks among them per request).
 `run` handles one query with per-call settings and returns the ranking, per-stage seconds and,
 if asked, a trace of each stage's top docs. `search` is `run` with the config's own settings
-(what the M1 eval runner calls). One query at a time, so every stage gets an honest latency.
+(what the M1 eval runner calls). With `read_only=True` it never writes
+to Qdrant. One query at a time, so every stage gets an honest latency.
 """
 
 import time
@@ -36,8 +37,16 @@ class SearchResult:
 
 
 class Pipeline:
-    def __init__(self, cfg: PipelineConfig, dataset: Dataset, *, preload_all: bool = False):
+    def __init__(
+        self,
+        cfg: PipelineConfig,
+        dataset: Dataset,
+        *,
+        preload_all: bool = False,
+        read_only: bool = False,
+    ):
         self.cfg = cfg
+        self.read_only = read_only
         self.docs = dataset.docs
         self.meta = dataset.meta
         self.index_seconds: dict[str, float | None] = {}  # None = loaded from cache
@@ -75,6 +84,11 @@ class Pipeline:
         if index.matches(self.fingerprint, len(dataset.docs)):
             index.wait_until_indexed(confirmations=1)
             enc_s = upload_s = None
+        elif self.read_only:  # building would delete a collection made from another corpus
+            raise ValueError(
+                f"Qdrant collection {index.collection!r} at {self.cfg.qdrant_url} was not built "
+                "from this corpus; run `ragscope index` first"
+            )
         else:
             ids, emb, enc_s = encode_corpus_cached(
                 encoder, dataset.docs, self.cfg.cache_dir / "embeddings" / name, self.fingerprint

@@ -5,7 +5,8 @@ takes the default; only an explicit `"rerank_model": null` means "no reranking")
 carries the ranking with display metadata, a trace of each stage's top docs, per-stage
 milliseconds and the settings that were actually used.
 POST /ask adds a cited answer from the top `k_context` results; /search and /ask can rewrite the
-query first with the server's rewrite LLM. With `gate: true`, /ask first scores the
+query first with the server's rewrite LLM. GET / is the web page.
+With `gate: true`, /ask first scores the
 retrieval evidence and abstains without calling the LLM when it is below the gate's threshold.
 The gate is off by default: as calibrated it refuses most answerable questions (DECISIONS, M4).
 With rewrite multi_query the signals come from one extra run of the original query (the
@@ -19,9 +20,11 @@ import time
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from functools import partial
+from pathlib import Path
 from typing import Annotated, Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
+from fastapi.responses import FileResponse
 from pydantic import (
     BaseModel,
     ConfigDict,
@@ -56,6 +59,7 @@ from ragscope.llm.http import get_json
 from ragscope.pipeline import Pipeline
 from ragscope.rewrite import REWRITE_MODES, rewrite_query
 
+STATIC = Path(__file__).parent / "static"
 K_MAX = 100
 SCORER_SIGNALS = ("rerank_top", "logistic")  # gate signals that need the cross-encoder
 QUERY_MAX = 1000
@@ -440,7 +444,7 @@ def create_app(
         }
 
     @app.get("/health")
-    def health() -> dict:
+    def health(response: Response) -> dict:
         qdrant = None  # no dense model loaded: Qdrant is not used
         if pipeline.indexes:
             try:
@@ -448,8 +452,10 @@ def create_app(
                 qdrant = True
             except Exception:  # any connection or HTTP error means Qdrant is not usable
                 qdrant = False
+        if qdrant is False:  # a container or load balancer reads the status code only
+            response.status_code = 503
         return {
-            "status": "ok",
+            "status": "ok" if qdrant is not False else "qdrant does not answer",
             "n_docs": len(pipeline.docs),
             "bm25": bm25,
             "dense_models": list(pipeline.encoders),
@@ -462,6 +468,16 @@ def create_app(
         return {
             "defaults": _settings(defaults.retrieval, defaults.rerank, defaults.k, "none"),
             "options": current_options(),
+            "gate": gate_config is not None,
         }
+
+    @app.get("/", include_in_schema=False)
+    def index() -> FileResponse:
+        return FileResponse(STATIC / "index.html")
+
+    @app.get("/measurements", include_in_schema=False)
+    def measurements() -> FileResponse:
+        """Written by scripts/make_report.py from results/."""
+        return FileResponse(STATIC / "measurements.json")
 
     return app

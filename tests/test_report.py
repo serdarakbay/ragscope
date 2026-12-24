@@ -695,3 +695,15 @@ def test_risk_coverage_figure_skips_marker_without_operating_point(tmp_path, mon
     monkeypatch.setattr(report.plt.Axes, "scatter", lambda self, *a, **k: scatters.append(a))
     out = tmp_path / "rc.png"
     assert report.risk_coverage_figure(root, out) == out and scatters == []
+
+
+def test_web_measurements_match_the_results():
+    """The page's numbers are generated; rerun scripts/make_report.py when results change."""
+    committed = json.loads(report.WEB_JSON.read_text(encoding="utf-8"))
+    assert committed == report.web_measurements()
+    best = next(r for r in committed["runs"] if r["name"] == "hybrid_weighted")
+    assert best["ndcg"]["scifact"] == 0.7611 and best["settings"]["dense_weight"] == 0.7
+    assert len(committed["runs"]) == 32 and [a["generator"] for a in committed["answers"]] == [
+        "local",
+        "gemini",
+    ]

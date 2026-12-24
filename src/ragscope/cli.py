@@ -516,8 +516,13 @@ def serve(
     llm_config: Path = ServeLLMConfigOption,
     generator_config: list[Path] = GeneratorConfigOption,
     gate_config: Path = GateConfigOption,
+    all_models: bool = typer.Option(
+        True, help="Preload every known dense model and reranker, or only the config's own."
+    ),
 ) -> None:
-    """Serve POST /search, POST /ask, GET /health and GET /config with every model preloaded."""
+    """Serve POST /search, POST /ask, GET /health and GET /config. Reads Qdrant, never writes it."""
+    from functools import cache
+
     import uvicorn
 
     from ragscope.api.app import SCORER_SIGNALS, create_app
@@ -526,7 +531,12 @@ def serve(
     from ragscope.pipeline import Pipeline
 
     cfg = load_config(config)
-    pipeline = Pipeline(cfg, load_dataset(cfg.dataset, cfg.split), preload_all=True)
+    dataset = load_dataset(cfg.dataset, cfg.split)
+    try:
+        pipeline = Pipeline(cfg, dataset, preload_all=all_models, read_only=True)
+    except ValueError as exc:
+        typer.echo(f"serve failed: {exc}")
+        raise typer.Exit(code=1) from exc
     pipeline.warm_up()  # the first real request should not pay for cold CUDA kernels
     rewrite_config = _load_llm_config_or_none(llm_config, load_llm_config)
     generators = {}
@@ -541,12 +551,14 @@ def serve(
 
         gate = load_gate_config(gate_config)
         if gate.signal in SCORER_SIGNALS:  # margin and agreement need no cross-encoder
-            reranker = pipeline.rerankers.get(gate.rerank_model) or CrossEncoderReranker(
-                gate.rerank_model
-            )
+
+            @cache  # the gate is opt-in: load its model on the first request that asks for it
+            def gate_reranker() -> CrossEncoderReranker:
+                loaded = pipeline.rerankers.get(gate.rerank_model)
+                return loaded or CrossEncoderReranker(gate.rerank_model)
 
             def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
-                return reranker.score(question, doc_ids, pipeline.docs)
+                return gate_reranker().score(question, doc_ids, pipeline.docs)
 
     else:
         typer.echo(f"Gate config {gate_config} not found; /ask runs without the gate")

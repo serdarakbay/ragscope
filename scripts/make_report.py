@@ -27,6 +27,7 @@ PRIMARY, N_RESAMPLES, SEED = "nDCG@10", 10_000, 42
 # Pre-registered primary rewrite analysis: these configs x the three rewrite modes (9 comparisons).
 PRIMARY_REWRITE_CONFIGS = ("bm25", "dense_bge-base", "hybrid_weighted")
 GENERATOR_ORDER = ("local", "gemini")
+WEB_JSON = ROOT / "src" / "ragscope" / "api" / "static" / "measurements.json"
 FIGURE_NAME = "risk_coverage.png"
 
 
@@ -826,6 +827,41 @@ def update_readme(headline: list[str]) -> None:
     )
 
 
+def web_measurements(root: Path = RESULTS) -> dict:
+    """What the web page shows next to its toggles: nDCG@10 of every measured setting on the BEIR
+    test splits, and the answer metrics. Faithfulness is left out until people have checked the
+    judge (docs/EVAL_PROTOCOL.md)."""
+    runs: dict[str, dict] = {}
+    for dataset in DATASETS:
+        for path in sorted((root / dataset / "test").glob("*.json")):
+            r = json.loads(path.read_text(encoding="utf-8"))
+            c = r["config"]
+            settings = {
+                "retriever": c["retrieval"]["method"],
+                "dense_model": c["retrieval"]["dense_model"],
+                "fusion": c["retrieval"]["fusion"],
+                "dense_weight": c["retrieval"]["dense_weight"],
+                "rerank_model": c["rerank"]["model"],
+                "rewrite": (c.get("rewrite") or {}).get("mode", "none"),
+            }
+            run = runs.setdefault(path.stem, {"name": path.stem, "settings": settings, "ndcg": {}})
+            run["ndcg"][dataset] = round(r["metrics"][PRIMARY], 4)
+    answers = []
+    for name, r in _ordered_generators(root / "arxiv" / "answers", "__test").items():
+        m = r["metrics"]
+        answers.append(
+            {
+                "generator": name,
+                "model": r["generator"]["model"],
+                "n": len(r["per_question"]),
+                **{k: round(m[k], 4) for k in ("hit_rate", "citation_precision")},
+            }
+        )
+    order = {n: i for i, n in enumerate(CONFIG_ORDER)}
+    ordered = sorted(runs.values(), key=lambda r: (order.get(r["name"], len(order)), r["name"]))
+    return {"datasets": DATASETS, "runs": ordered, "answers": answers}
+
+
 def main() -> None:
     sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1254
     sections, all_comps, headline = (
@@ -885,6 +921,7 @@ def main() -> None:
     out += answers_section()
     out += gate_section()
     risk_coverage_figure()
+    WEB_JSON.write_text(json.dumps(web_measurements(), indent=1), encoding="utf-8", newline="\n")
     (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")
     update_readme(headline)
     print("\n".join(headline))

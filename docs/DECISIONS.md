@@ -340,3 +340,17 @@ A short log of non-obvious choices and why. Newest last.
   on 6 and a different abstain decision on 1. The day and the API tier both changed, so the cause is
   not known. Repeats made minutes apart therefore understate how much a hosted model can change over
   time. Cost: about 21 TL of the owner's 200 TL cap.
+
+## M5 — Docker (2026-12-24)
+
+- **The API image holds code and configs; data, caches and models are mounted.** It runs as a
+  non-root user on CPU torch and is 2.4 GB. `.dockerignore` lets in only what the Dockerfile copies,
+  so `.env` cannot end up in the image.
+- **Serving never writes to Qdrant.** Before this, `ragscope serve` with a different corpus under the
+  same collection name deleted the collection and uploaded its own. It now stops and says to run
+  `ragscope index`.
+- **The container loads only the configured dense model** (`--no-all-models`), because five models on
+  a CPU cost memory and a cross-encoder there takes seconds per query.
+- **Checked on the 200k-paper corpus:** search and `/ask` (Gemini) answer; with Qdrant stopped,
+  `/health` and hybrid search return 503 while BM25 search keeps working; after Qdrant restarts the
+  API recovers without a restart; a killed API process is restarted by Docker.

@@ -165,6 +165,19 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType 'appl
 With the gate on, the response adds `evidence_score` and a `gate` block (`signal`, `threshold`,
 `passed`, `calibrated`), and `abstain_reason` says whether the `gate` or the `model` abstained.
 
+Docker. Once the arXiv corpus is ingested and indexed (M2 above), Qdrant and the API start together
+on http://localhost:8000:
+
+```powershell
+docker compose up --build
+```
+
+The container runs on the CPU and loads only the default dense model, without a reranker; use
+`ragscope serve` on the GPU for the others. It downloads that model on the first start and keeps it
+in a volume. Serving only reads Qdrant: if the collection was not built from this corpus, the server
+says so and stops. `/ask` uses Ollama or
+vLLM on the host, or Gemini when `GEMINI_API_KEY` is in `.env`.
+
 ## Hardware
 
 Windows 11 laptop, NVIDIA RTX 4060 Laptop GPU (8 GB VRAM). Retrieval and `/ask` run locally; no paid API

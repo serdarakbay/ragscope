@@ -12,18 +12,16 @@ def _claim(judge=True, nli=0.9):
 
 
 @pytest.mark.parametrize(
-    ("claim", "other", "hard"),
+    ("claim", "hard"),
     [
-        (_claim(), None, False),
-        (_claim(), True, False),
-        (_claim(judge=False), None, True),
-        (_claim(nli=0.2), None, True),
-        (_claim(nli=None), None, False),
-        (_claim(), False, True),
+        (_claim(), False),
+        (_claim(judge=False), True),
+        (_claim(nli=0.2), True),
+        (_claim(nli=None), False),
     ],
 )
-def test_is_hard(claim, other, hard):
-    assert is_hard(claim, other) is hard
+def test_is_hard(claim, hard):
+    assert is_hard(claim) is hard
 
 
 def test_draw_takes_hard_first_and_fills_with_easy():

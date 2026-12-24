@@ -163,7 +163,7 @@ function showAnswer(body) {
   const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;
   const who = { gate: "The evidence gate stopped this question before the model was asked.", model: "The model found the sources not sufficient." }[body.abstain_reason] ?? "";
   const bad = body.uncited ? " This answer cites no source." : body.invalid_citations.length ? ` It cites sources that do not exist: ${body.invalid_citations.join(", ")}.` : "";
-  const again = body.agent?.used ? ` The first search was not enough; the agent searched ${body.agent.searches} more times (steps in the trace).` : "";
+  const again = body.agent?.used ? ` The first search was not enough, so the agent searched again (${body.agent.searches} searches, steps in the trace).` : "";
   $("why").textContent = (who + score + bad + again).trim();
 }
 

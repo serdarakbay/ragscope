@@ -6,12 +6,13 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
-from ragscope.api.app import create_app, cut_authors
+from ragscope.api.app import create_app
 from ragscope.config import LLMConfig, PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.dataset import load_beir_dir
 from ragscope.llm import FakeLLM, LLMUnavailable
 from ragscope.pipeline import Pipeline
 from ragscope.rerank.cross_encoder import merge_reranked
+from ragscope.service import cut_authors
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
 
@@ -340,17 +341,17 @@ def test_probe_with_non_json_body_is_unreachable_not_500(tmp_path, monkeypatch):
 
 
 def test_ask_and_search_hold_run_lock(tmp_path, monkeypatch):
-    from ragscope.api.app import _RUN_LOCK
+    from ragscope.service import RUN_LOCK
 
     seen = []
 
     def reply(prompt, system):
-        seen.append(_RUN_LOCK.locked())
+        seen.append(RUN_LOCK.locked())
         return answer_reply(prompt, system)
 
     c, _ = llm_app(tmp_path, monkeypatch, reply)
     assert c.post("/ask", json={"query": "fusion", "rewrite": "rewrite"}).status_code == 200
-    assert seen == [True, True] and not _RUN_LOCK.locked()
+    assert seen == [True, True] and not RUN_LOCK.locked()
 
 
 def test_ask_context_when_k_below_k_context(tmp_path, monkeypatch):
@@ -622,17 +623,17 @@ def _remote_app(tmp_path, monkeypatch, reply):
 
 def test_remote_llm_calls_do_not_hold_the_run_lock(tmp_path, monkeypatch):
     """A slow Gemini call must not block /search for everyone else."""
-    from ragscope.api.app import _RUN_LOCK
+    from ragscope.service import RUN_LOCK
 
     seen = []
 
     def reply(prompt, system):
-        seen.append(_RUN_LOCK.locked())
+        seen.append(RUN_LOCK.locked())
         return answer_reply(prompt, system)
 
     c = _remote_app(tmp_path, monkeypatch, reply)
     assert c.post("/ask", json={"query": "fusion", "rewrite": "rewrite"}).status_code == 200
-    assert seen == [False, False] and not _RUN_LOCK.locked()
+    assert seen == [False, False] and not RUN_LOCK.locked()
 
 
 def test_llm_outage_is_a_503(tmp_path, monkeypatch):

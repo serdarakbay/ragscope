@@ -525,10 +525,11 @@ def serve(
 
     import uvicorn
 
-    from ragscope.api.app import SCORER_SIGNALS, create_app
+    from ragscope.api.app import create_app
     from ragscope.config import load_llm_config
     from ragscope.data.beir import load_dataset
     from ragscope.pipeline import Pipeline
+    from ragscope.service import SCORER_SIGNALS
 
     cfg = load_config(config)
     dataset = load_dataset(cfg.dataset, cfg.split)

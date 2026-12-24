@@ -435,7 +435,7 @@ def gate_app(
 
 def test_ask_gate_abstains_without_llm(tmp_path, monkeypatch):
     c, llms = gate_app(tmp_path, monkeypatch, threshold=9.0)
-    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()
     assert body["abstained"] is True and body["abstain_reason"] == "gate"
     assert body["answer"] == "Not enough evidence in the corpus." and body["citations"] == []
     assert body["evidence_score"] == 0.5 and body["results"]
@@ -450,7 +450,7 @@ def test_ask_gate_abstains_without_llm(tmp_path, monkeypatch):
 
 def test_ask_gate_passes_calls_llm(tmp_path, monkeypatch):
     c, llms = gate_app(tmp_path, monkeypatch, threshold=0.1)
-    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()
     assert body["gate"]["passed"] is True and body["abstain_reason"] is None
     assert body["answer"] == "RRF merges ranked lists [1]." and llms["local-m"].calls == 1
 
@@ -458,28 +458,35 @@ def test_ask_gate_passes_calls_llm(tmp_path, monkeypatch):
 def test_ask_gate_scores_only_context_docs(tmp_path, monkeypatch):
     calls = []
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, scorer_calls=calls)
-    body = c.post("/ask", json={"query": "reciprocal rank fusion", "trace_depth": 3}).json()
+    body = c.post(
+        "/ask", json={"query": "reciprocal rank fusion", "gate": True, "trace_depth": 3}
+    ).json()
     assert calls == [[s["doc_id"] for s in body["results"]]] and len(calls[0]) == 5
     assert all(len(v) <= 3 for v in body["trace"]["stages"].values())  # requested depth kept
 
 
-def test_ask_gate_off_has_no_score(tmp_path, monkeypatch):
+@pytest.mark.parametrize("extra", [{}, {"gate": False}, {"gate": None}])
+def test_ask_gate_is_off_unless_asked_for(tmp_path, monkeypatch, extra):
     calls = []
     c, _ = gate_app(tmp_path, monkeypatch, threshold=9.0, scorer_calls=calls)
-    body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": False}).json()
+    body = c.post("/ask", json={"query": "reciprocal rank fusion"} | extra).json()
     assert body["evidence_score"] is None and body["gate"] is None and calls == []
     assert body["abstained"] is False and "gate" not in body["timings_ms"]
 
 
 def test_ask_gate_with_rewrite_not_calibrated(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
-    body = c.post("/ask", json={"query": "reciprocal rank fusion", "rewrite": "hyde"}).json()
+    body = c.post(
+        "/ask", json={"query": "reciprocal rank fusion", "gate": True, "rewrite": "hyde"}
+    ).json()
     assert body["gate"]["calibrated"] is False
 
 
 def test_ask_gate_other_retrieval_not_calibrated(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
-    body = c.post("/ask", json={"query": "reciprocal rank fusion", "fusion": "rrf"}).json()
+    body = c.post(
+        "/ask", json={"query": "reciprocal rank fusion", "gate": True, "fusion": "rrf"}
+    ).json()
     assert body["gate"]["calibrated"] is False
 
 
@@ -496,18 +503,13 @@ def test_ask_gate_needs_hybrid(tmp_path, monkeypatch):
     r = c.post("/ask", json={"query": "fusion", "retriever": "bm25", "gate": True})
     message = r.json()["detail"]["message"]
     assert r.status_code == 422 and "hybrid" in message and "'bm25'" in message
-    body = c.post("/ask", json={"query": "fusion", "retriever": "bm25"}).json()
-    assert body["evidence_score"] is None and body["abstained"] is False
-    assert set(body["gate"]) == {"skipped"} and "hybrid" in body["gate"]["skipped"]
-    assert "gate" not in body["timings_ms"]
 
 
-@pytest.mark.parametrize("gate", [None, True])
-def test_ask_gate_with_multi_query_scores_the_original_query(tmp_path, monkeypatch, gate):
+def test_ask_gate_with_multi_query_scores_the_original_query(tmp_path, monkeypatch):
     calls, runs = [], []
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, scorer_calls=calls, run_calls=runs)
-    req = {"query": "reciprocal rank fusion", "rewrite": "multi_query"}
-    r = c.post("/ask", json=req | ({"gate": gate} if gate is not None else {}))
+    req = {"query": "reciprocal rank fusion", "gate": True, "rewrite": "multi_query"}
+    r = c.post("/ask", json=req)
     assert r.status_code == 200, r.text
     body = r.json()
     assert body["gate"]["passed"] is True and body["gate"]["calibrated"] is False
@@ -520,20 +522,20 @@ def test_ask_gate_with_multi_query_scores_the_original_query(tmp_path, monkeypat
 
 def test_ask_total_includes_gate_time(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=9.0)
-    t = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()["timings_ms"]
+    t = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()["timings_ms"]
     stages = sum(v for s, v in t.items() if s != "total")
     assert t["gate"] > 0 and t["total"] == pytest.approx(stages, abs=0.01)
 
 
 def test_ask_gate_rrf_k_not_calibrated(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
-    body = c.post("/ask", json={"query": "reciprocal rank fusion", "rrf_k": 7}).json()
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True, "rrf_k": 7}).json()
     assert body["gate"]["calibrated"] is False
 
 
 def test_ask_gate_uses_its_own_k_context(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, k_context=3)
-    ask = {"query": "reciprocal rank fusion"}
+    ask = {"query": "reciprocal rank fusion", "gate": True}
     assert c.post("/ask", json=ask | {"k_context": 3}).json()["gate"]["calibrated"] is True
     assert c.post("/ask", json=ask | {"k_context": 5}).json()["gate"]["calibrated"] is False
 
@@ -542,7 +544,7 @@ def test_ask_gate_uses_its_own_k_context(tmp_path, monkeypatch):
 def test_ask_gate_skips_scorer_when_signal_needs_none(tmp_path, monkeypatch, signal):
     calls = []
     c, _ = gate_app(tmp_path, monkeypatch, threshold=-1.0, scorer_calls=calls, signal=signal)
-    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()
     assert calls == [] and body["gate"]["signal"] == signal and body["gate"]["passed"] is True
     assert body["evidence_score"] is not None
 
@@ -550,14 +552,14 @@ def test_ask_gate_skips_scorer_when_signal_needs_none(tmp_path, monkeypatch, sig
 def test_ask_logistic_gate_calls_scorer(tmp_path, monkeypatch):
     calls = []
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.0, scorer_calls=calls, signal="logistic")
-    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()
     assert len(calls) == 1 and 0.0 < body["evidence_score"] < 1.0
 
 
 def test_ask_gate_abstention_needs_no_generator(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=9.0)
     monkeypatch.setattr("ragscope.api.app.backend_reachable", lambda base_url: False)
-    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    body = c.post("/ask", json={"query": "reciprocal rank fusion", "gate": True}).json()
     assert body["abstain_reason"] == "gate"
 
 
@@ -569,7 +571,9 @@ def test_ask_model_abstention_reason(tmp_path, monkeypatch):
 
 def test_ask_gate_other_k_context_not_calibrated(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
-    body = c.post("/ask", json={"query": "reciprocal rank fusion", "k_context": 3}).json()
+    body = c.post(
+        "/ask", json={"query": "reciprocal rank fusion", "gate": True, "k_context": 3}
+    ).json()
     assert body["gate"]["calibrated"] is False
 
 

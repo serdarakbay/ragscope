@@ -485,7 +485,7 @@ def test_answers_section_full_tables(tmp_path):
         "| qwen3.5:4b | ollama | 1.0000 | 0.9667 | 1.0000 | 0.9200 | 0.8900 | 48.5 | 5120 |" in text
     )
     assert "| vllm | Qwen/Qwen3.5-4B-AWQ | 8 | 221.05 | 1450.0 / 1890.0 | 6400 |" in text
-    assert "0.9400" in text
+    assert "the same text on 94% of the" in text
 
 
 # --- M4 evidence gate and variance section ---

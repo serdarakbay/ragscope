@@ -360,6 +360,14 @@ A short log of non-obvious choices and why. Newest last.
   6%. It is still a trade, not a win: about half the risk for twice the false abstentions. It uses
   the test set's type counts, so it needs a new test set before it can be claimed. `gate.yaml` stays
   as frozen.
+- **Confirmed on new questions (2026-12-24): the reweighted gate removes wrong answers better than
+  chance, at a real price** (`scripts/confirm_gate.py`, EVAL_PROTOCOL section 7, run once on 290
+  questions). The local model alone gives 217 answers, 24 of them wrong. The gate takes away 43, and
+  12 of those are wrong where a random pick would hold 4.8 (exact test, p = 0.0004; at most 0.0012
+  after Holm). Risk falls from 0.111 to 0.069 and coverage from 0.75 to 0.60. The other 31 removed
+  answers were fine: 17% of the questions whose paper was found are refused, against 1% without the
+  gate. So it is an option for a reader who prefers silence to a wrong answer, not a better default.
+  It still cannot see trap questions (0.79 refused with and without it).
 - **Variance at concurrency 8 (local model, 3 runs, temperature 0, 247 questions):** the answer
   text differs between runs on 35.2% of the questions, the cited set on 4.9%, the abstain decision
   on 0.8%. Wording is not reproducible; the decision to answer nearly is.

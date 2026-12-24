@@ -1,4 +1,4 @@
 # Shared defaults. Other configs point here with `base: base.yaml` (path relative to the file).
 seed: 42
-qdrant_url: http://localhost:6333
+qdrant_url: http://127.0.0.1:6333
 results_dir: results

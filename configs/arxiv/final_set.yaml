@@ -1,0 +1,18 @@
+# Questions for the last comparisons of M5, each run once: the tuned retriever on all answerable ones,
+# the citation prompt on the first 240 of them plus the unindexed and trap ones. From papers of no
+# other set.
+pipeline_config: configs/arxiv/serve.yaml
+question_llm: configs/llm/gemma-judge.yaml
+judge_llm: configs/llm/gemma-judge.yaml
+generators:
+  local: configs/llm/vllm.yaml
+cross_check_llm: configs/llm/gemini-cross-check.yaml
+separate_set: final
+disjoint_from: [answer, calib, confirm, train]
+n_answerable: 1000
+n_unindexed: 40
+n_traps: 40
+n_dev: 0
+seed: 20261225
+llm_workers: 12
+max_jaccard: 0.1799

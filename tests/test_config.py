@@ -66,6 +66,7 @@ def test_arxiv_configs_load():
             "calib_set",
             "confirm_set",
             "train_set",
+            "final_set",
             "eval_frozen",
             "gate",
         )

@@ -19,19 +19,26 @@ of reading the whole abstract. The mark says "closest sentence", not "proof": si
 - BM25-only servers have no dense model: they return no `evidence` and the page behaves as today.
 - The time appears in `timings_ms` as `evidence`.
 
-## Does it point at the right sentence?
+## Does it point at the right sentence? (changed on 2026-12-25, before any run)
 
-Measured on claims the judge already accepted for their source (`results/arxiv/prompt_judge.json`), so a
-right sentence, or several, should exist. A seeded sample of 200 claims; the Gemma judge gets the title and
-only the marked sentence and says whether it supports the claim. Compared on the same claims:
+`scripts/evidence_quality.py`. 60 used questions by a fixed seed, one cited sentence of each stored
+`cite-check` answer. The Gemma judge first says whether the whole abstract supports it; only those that
+pass are used. Then it judges every sentence of the abstract on its own, with the title. So one set of
+labels scores every way of choosing:
 
-1. nearest sentence by the dense model (the proposal),
+1. nearest sentence by the dense model (what the page does),
 2. most shared words (no model),
-3. a random sentence of the abstract (the floor).
+3. a random sentence, exact from the labels.
 
-Primary: supported share of 1 against 2, paired randomization test. If 1 is not better, the simpler 2 is
-used. The share is shown in the README next to the feature. A claim that needs two sentences counts as
-not supported, so the share is a lower bound.
+Claims that the title alone supports are left out, because any sentence would pass. Claims that no single
+sentence supports are counted apart: they need more than one.
+
+- **Rule:** the page keeps the dense model if it is at least as good as shared words; otherwise the
+  simpler way replaces it. If the two differ by less than 5 points, 60 more questions are added once.
+- **Minimum score:** the lowest cut at which 90% of the marks shown on one half of the questions are right,
+  reported on the other half together with the share of claims that still get a mark. If no cut reaches
+  90%, 0.6 stays and no accuracy is claimed.
+- It is agreement with the Gemma judge, not correctness, and it is said that way.
 
 ## Not in this step
 

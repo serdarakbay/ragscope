@@ -1,0 +1,76 @@
+# Temporary, never merge. While the laptop is off: writes the last 40 test questions and judges the
+# sentences shown under citations, then keeps everything, with the 1,040 questions of the earlier run,
+# on the branch cloud-results. One free API key, so it first waits for the earlier run.
+name: Night jobs
+on:
+  push:
+    branches: [cloud-night]
+permissions:
+  contents: write
+  actions: read
+jobs:
+  wait:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 110); do
+            s=$(gh api repos/$GITHUB_REPOSITORY/actions/runs/51798699326 --jq .status || echo unknown)
+            echo "$(date +%T) $s"
+            [ "$s" = completed ] && exit 0
+            sleep 180
+          done
+          exit 1
+  work:
+    needs: wait
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/download-artifact@v5
+        with:
+          name: replies-second
+          path: night/final-questions
+          run-id: 51798699326
+          github-token: ${{ github.token }}
+      - name: Keep the questions at once
+        run: |
+          cat > keep.sh <<'S'
+          rm -rf /tmp/keep && git init -q /tmp/keep && cp -r night /tmp/keep/ && cd /tmp/keep
+          git checkout -q -b cloud-results && git add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "Results of the night jobs"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" cloud-results
+          S
+          bash keep.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: The last 40 questions
+        continue-on-error: true
+        run: uv run python cloud/ask.py 60
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Judge the sentences
+        id: judge
+        continue-on-error: true
+        timeout-minutes: 270
+        run: |
+          for i in 1 2 3 4 5 6; do uv run python scripts/evidence_quality.py && exit 0; sleep 120; done
+          exit 1
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Keep everything
+        if: always()
+        run: |
+          mkdir -p night/more
+          for d in out/llm cache/llm; do [ -d $d ] && cp -r $d/. night/more/; done
+          cp results/arxiv/evidence_quality.json night/ || true
+          bash keep.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - run: test "${{ steps.judge.outcome }}" = success

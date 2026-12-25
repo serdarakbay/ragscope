@@ -1,0 +1,96 @@
+# Temporary, never merge. SPECTER3 against today's dense model on the BEIR dev splits, encoded in 29
+# parts on CPU machines while the laptop is off. The result goes to the branch cloud-results-beir.
+name: BEIR guard
+on:
+  push:
+    branches: [cloud-beir]
+permissions:
+  contents: write
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    outputs:
+      parts: ${{ steps.list.outputs.parts }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.ir_datasets
+            ~/.cache/huggingface
+          key: beir-guard-v1
+      - name: Download the data and both models once
+        run: |
+          uv run python - <<'S'
+          import sys
+          sys.path.insert(0, "cloud")
+          from beir_guard import SIZES, load, load_dataset
+          for name, n in SIZES.items():
+              assert len(load_dataset(name, "dev").docs) == n
+          for label in ("today", "specter3"):
+              load(label)
+          S
+      - id: list
+        run: echo "parts=$(uv run python cloud/beir_guard.py parts | tail -1)" >> "$GITHUB_OUTPUT"
+  encode:
+    needs: prepare
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      max-parallel: 18
+      matrix:
+        part: ${{ fromJSON(needs.prepare.outputs.parts) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.ir_datasets
+            ~/.cache/huggingface
+          key: beir-guard-v1
+      - run: uv run python cloud/beir_guard.py part ${{ matrix.part }}
+      - uses: actions/upload-artifact@v5
+        with:
+          name: part-${{ matrix.part }}
+          path: parts
+          retention-days: 14
+  final:
+    needs: encode
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+      - run: uv sync --locked
+      - uses: actions/cache/restore@v6
+        with:
+          path: |
+            ~/.ir_datasets
+            ~/.cache/huggingface
+          key: beir-guard-v1
+      - uses: actions/download-artifact@v5
+        with:
+          pattern: part-*
+          path: parts
+          merge-multiple: true
+      - run: uv run python cloud/beir_guard.py final
+      - name: Keep the result
+        run: |
+          git init -q /tmp/keep && cp models_guard_beir.json /tmp/keep/ && cd /tmp/keep
+          git checkout -q -b cloud-results-beir && git add -A
+          git -c user.name=bot -c user.email=bot@users.noreply.github.com commit -qm "BEIR half of the SPECTER3 check"
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY.git" cloud-results-beir
+        env:
+          GH_TOKEN: ${{ github.token }}

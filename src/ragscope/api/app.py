@@ -18,6 +18,7 @@ If that second attempt fails, the first answer stands and `agent.stop` is "error
 the sentence in the abstract.
 With rewrite multi_query the signals come from one extra run of the original query (the
 BM25 and dense stages are not traced per rewritten text).
+`categories`, `date_from` and `date_to` limit the search to matching papers (retrieve/filters.py).
 A 422 `detail` is FastAPI's validation list for a malformed body, and `{"message", "options"}`
 for settings the server cannot run. A body over 16 KB is a 413 (ragscope.api.body).
 """
@@ -27,6 +28,7 @@ import threading
 import time
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager, nullcontext
+from datetime import date
 from functools import partial
 from pathlib import Path
 from typing import Annotated, Literal
@@ -72,6 +74,7 @@ from ragscope.llm import (
 )
 from ragscope.llm.http import get_json
 from ragscope.pipeline import Pipeline
+from ragscope.retrieve.filters import PaperFilter
 from ragscope.rewrite import REWRITE_MODES, rewrite_query
 from ragscope.service import RUN_LOCK, BadRequest, SearchService, Unavailable
 
@@ -99,6 +102,9 @@ class SearchRequest(BaseModel):
     rerank_top_n: int | None = Field(None, ge=1, le=100)
     rewrite: str = "none"
     k: int | None = Field(None, ge=1, le=K_MAX)
+    categories: list[Annotated[str, StringConstraints(max_length=30)]] = Field([], max_length=10)
+    date_from: date | None = None
+    date_to: date | None = None
     trace_depth: int = Field(20, ge=0, le=100)
 
     @field_validator("rewrite")
@@ -107,6 +113,12 @@ class SearchRequest(BaseModel):
         if value not in REWRITE_MODES:
             raise ValueError(f"rewrite must be one of {list(REWRITE_MODES)}")
         return value
+
+    def paper_filter(self) -> PaperFilter | None:
+        if not (self.categories or self.date_from or self.date_to):
+            return None
+        day = lambda d: d and d.isoformat()  # noqa: E731
+        return PaperFilter(tuple(self.categories), day(self.date_from), day(self.date_to))
 
 
 class AskRequest(SearchRequest):
@@ -182,6 +194,7 @@ def create_app(
     app.add_middleware(BodyLimit)
     limiter = Limiter(limits) if limits else None
     service = SearchService(pipeline, defaults, gate_config, gate_scorer)
+    filters = service.filter_options()
     llm_configs = llm_configs or {}
     client_factory = client_factory or _default_client_factory(defaults)
     clients: dict[str, LLMClient] = {}
@@ -298,7 +311,8 @@ def create_app(
                 llm = client_for("rewrite", rewrite_config)
                 rewrite = rewrite_query(llm, req.query, req.rewrite)
         depth = max(req.trace_depth, min_trace)
-        res = service.search(req.query, retrieval, rerank, max(k, min_k), depth, rewrite)
+        only = req.paper_filter()
+        res = service.search(req.query, retrieval, rerank, max(k, min_k), depth, rewrite, only)
         return res, retrieval, rerank, k
 
     def trace_of(res, rewrite: str, depth: int) -> dict:
@@ -373,6 +387,8 @@ def create_app(
     def check_ask(req: AskRequest) -> None:
         """Raise BadRequest for what this server cannot run."""
         settings_of(req)
+        if (req.gate or req.agent) and req.paper_filter():
+            raise BadRequest("the gate and the agent cannot search with a filter")
         if req.gate:
             service.check_gate_ready()
         if req.generator is not None and (
@@ -524,6 +540,7 @@ def create_app(
             "gate": gate_config is not None and limits is None,
             "agent": gate_scorer is not None and limits is None,
             "demo": limits is not None,
+            "filters": filters,
         }
 
     @app.get("/", include_in_schema=False)

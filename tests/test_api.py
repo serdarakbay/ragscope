@@ -63,6 +63,52 @@ def test_metadata_from_pipeline_meta(tmp_path):
     assert first["categories"] == ["cs.IR"] and first["url"] == "u/d07"
 
 
+def dated_client(tmp_path) -> TestClient:
+    """Papers d01, d02, ... of January 2026; every second one is cs.CL, the others cs.IR."""
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
+    ds = load_beir_dir(FIXTURE, name="tiny")
+    ds.meta = {
+        d: {"date": f"2026-01-{n:02}", "categories": ["cs.CL" if n % 2 else "cs.IR", "cs.AI"]}
+        for n, d in enumerate(ds.docs, start=1)
+    }
+    return TestClient(create_app(Pipeline(cfg, ds), cfg))
+
+
+def test_filters_limit_the_search(tmp_path):
+    c = dated_client(tmp_path)
+    ask = {"query": "retrieval ranking search documents"}
+
+    def found(**filters) -> list[dict]:
+        r = c.post("/search", json=ask | filters)
+        assert r.status_code == 200, r.text
+        return r.json()["results"]
+
+    everything = found()
+    assert {"cs.CL", "cs.IR"} <= {p["categories"][0] for p in everything}
+    only = found(categories=["cs.CL"])
+    assert only and {p["categories"][0] for p in only} == {"cs.CL"}
+    in_both = [p["doc_id"] for p in everything if p["categories"][0] == "cs.CL"]
+    assert [p["doc_id"] for p in only][: len(in_both)] == in_both  # the same order, then more
+    days = {p["date"] for p in found(date_from="2026-01-03", date_to="2026-01-05")}
+    assert days and days <= {"2026-01-03", "2026-01-04", "2026-01-05"}
+    filters = c.get("/config").json()["filters"]
+    assert filters["categories"][0][0] == "cs.AI" and filters["date_min"] == "2026-01-01"
+
+
+def test_filters_that_cannot_work_are_a_422(tmp_path, client):
+    c = dated_client(tmp_path)
+    for body in ({"categories": ["cs.XX"]}, {"date_from": "2027-01-01"}):
+        r = c.post("/search", json={"query": "ranking"} | body)
+        assert r.status_code == 422 and "No paper matches" in r.json()["detail"]["message"]
+    assert c.post("/search", json={"query": "x", "date_from": "soon"}).status_code == 422
+    r = c.post("/ask", json={"query": "ranking", "agent": True, "categories": ["cs.CL"]})
+    assert r.status_code == 422 and "filter" in r.json()["detail"]["message"]
+    # The BEIR fixture has no dates and categories.
+    assert client.get("/config").json()["filters"] is None
+    r = client.post("/search", json={"query": "ranking", "categories": ["cs.CL"]})
+    assert r.status_code == 422 and "no dates" in r.json()["detail"]["message"]
+
+
 def test_web_page_is_served_and_config_says_if_the_gate_is_on(client):
     page = client.get("/")
     assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")

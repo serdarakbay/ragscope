@@ -11,6 +11,8 @@ to Qdrant. One query at a time, so every stage gets an honest latency.
 import time
 from dataclasses import dataclass, field
 
+import numpy as np
+
 from ragscope.config import PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.beir import dataset_name
 from ragscope.data.dataset import Dataset, corpus_fingerprint
@@ -23,6 +25,7 @@ from ragscope.retrieve.dense import (
     encode_corpus_cached,
     model_slug,
 )
+from ragscope.retrieve.filters import NoMatch, PaperFilter
 from ragscope.retrieve.hybrid import rrf, weighted
 from ragscope.rewrite import Rewrite
 
@@ -126,7 +129,14 @@ class Pipeline:
             reranker.rerank("warm up", ranking, self.docs, top_n=len(ranking))
 
     def _first_stage(
-        self, text: str, r: RetrievalConfig, timings: dict[str, float], trace, as_passage: bool
+        self,
+        text: str,
+        r: RetrievalConfig,
+        timings: dict[str, float],
+        trace,
+        as_passage: bool,
+        only: PaperFilter | None = None,
+        mask: np.ndarray | None = None,
     ) -> dict[str, float]:
         """BM25 and/or dense, then hybrid fusion, for one text. Stage seconds are added to
         `timings` (summed when called once per rewritten text)."""
@@ -138,7 +148,9 @@ class Pipeline:
 
         if r.method != "dense":
             start = time.perf_counter()
-            bm25_ranking = self.bm25.search(text, r.candidates)
+            bm25_ranking = self.bm25.search(
+                text, r.candidates, **({} if mask is None else {"mask": mask})
+            )
             add("bm25", start)
             trace("bm25", bm25_ranking)
 
@@ -149,7 +161,8 @@ class Pipeline:
             vec = encode([text])[0]
             add("dense_encode", start)
             start = time.perf_counter()
-            dense_ranking = self.indexes[r.dense_model].search(vec, r.candidates)
+            only_args = {"only": only} if only else {}
+            dense_ranking = self.indexes[r.dense_model].search(vec, r.candidates, **only_args)
             add("dense_search", start)
             trace("dense", dense_ranking)
 
@@ -174,8 +187,10 @@ class Pipeline:
         k: int,
         trace_depth: int = 0,
         rewrite: Rewrite | None = None,
+        only: PaperFilter | None = None,
     ) -> SearchResult:
         """Run one query. `stages` holds the top `trace_depth` docs of each stage that ran.
+        With `only`, both retrievers search among the matching papers; NoMatch if there is none.
 
         With a rewrite (mode other than "none") the first stage runs once per rewritten text and
         several rankings are fused by RRF; the reranker still scores against the original `query`.
@@ -198,7 +213,15 @@ class Pipeline:
             timings["rewrite"] = rewrite.seconds
 
         first_stage_trace = trace if len(texts) == 1 else lambda *args, **kwargs: None
-        rankings = [self._first_stage(t, r, timings, first_stage_trace, as_passage) for t in texts]
+        mask = None
+        if only:
+            mask = only.mask(list(self.docs), self.meta)
+            if not mask.any():
+                raise NoMatch("No paper matches the filter.")
+        rankings = [
+            self._first_stage(t, r, timings, first_stage_trace, as_passage, only, mask)
+            for t in texts
+        ]
         if len(rankings) == 1:
             ranking = rankings[0]
         else:

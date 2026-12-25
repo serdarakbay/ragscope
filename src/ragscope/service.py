@@ -8,6 +8,7 @@ itself, so callers must not hold it.
 
 import threading
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -20,6 +21,7 @@ from ragscope.gate.gate import GateConfig, evidence_score, passes, retrieval_fie
 from ragscope.gate.signals import K_AGREE, compute_signals
 from ragscope.generate.evidence import closest_sentences
 from ragscope.pipeline import Pipeline, SearchResult
+from ragscope.retrieve.filters import NoMatch, PaperFilter
 from ragscope.rewrite import Rewrite
 
 SCORER_SIGNALS = ("rerank_top", "logistic")  # gate signals that need the cross-encoder
@@ -95,15 +97,38 @@ class SearchService:
         k: int,
         trace_depth: int = 0,
         rewrite: Rewrite | None = None,
+        only: PaperFilter | None = None,
     ) -> SearchResult:
+        if only is not None and not self.has_metadata():
+            raise BadRequest("this corpus has no dates and categories to filter by")
         with RUN_LOCK:
-            return self._run(query, retrieval, rerank, k, trace_depth, rewrite)
+            return self._run(query, retrieval, rerank, k, trace_depth, rewrite, only)
 
-    def _run(self, query, retrieval, rerank, k, trace_depth, rewrite=None) -> SearchResult:
+    def has_metadata(self) -> bool:
+        meta = self.pipeline.meta
+        return bool(meta) and {"date", "categories"} <= next(iter(meta.values())).keys()
+
+    def filter_options(self) -> dict | None:
+        """The categories, most frequent first, and the first and last date."""
+        if not self.has_metadata():
+            return None
+        meta = self.pipeline.meta.values()
+        dates = [m["date"] for m in meta]
+        return {
+            "categories": Counter(c for m in meta for c in m["categories"]).most_common(),
+            "date_min": min(dates),
+            "date_max": max(dates),
+        }
+
+    def _run(
+        self, query, retrieval, rerank, k, trace_depth, rewrite=None, only=None
+    ) -> SearchResult:
         try:
             return self.pipeline.run(
-                query, retrieval, rerank, k, trace_depth=trace_depth, rewrite=rewrite
+                query, retrieval, rerank, k, trace_depth=trace_depth, rewrite=rewrite, only=only
             )
+        except NoMatch as exc:
+            raise BadRequest(str(exc)) from exc
         except (ResponseHandlingException, UnexpectedResponse) as exc:
             raise Unavailable(f"Qdrant does not answer: {exc}") from exc
 

@@ -17,7 +17,7 @@
   .row { display:flex; flex-wrap:wrap; gap:.8rem 1.2rem; align-items:end; margin:.8rem 0; }
   label { display:grid; gap:.2rem; font-size:.85rem; color:var(--muted); }
   label.check { display:flex; align-items:center; gap:.4rem; padding-bottom:.4rem; }
-  select { max-width:15rem; padding:.35rem; background:var(--panel); border:1px solid var(--line); border-radius:6px; color:var(--ink); }
+  select, input[type=date] { max-width:15rem; padding:.35rem; background:var(--panel); border:1px solid var(--line); border-radius:6px; color:var(--ink); }
   button { padding:.5rem 1.1rem; border-radius:6px; border:1px solid var(--accent); background:var(--accent); color:var(--bg); cursor:pointer; }
   button.plain { background:none; color:var(--accent); } button:disabled { opacity:.5; cursor:wait; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
@@ -54,6 +54,11 @@
       <label>Generator <select id="generator"></select></label>
       <label class="check"><input type="checkbox" id="gate"> Evidence gate</label>
       <label class="check"><input type="checkbox" id="agent"> Agent (search again if the model finds no answer)</label>
+    </div>
+    <div class="row" id="filters" hidden>
+      <label>Topic <select id="category"></select></label>
+      <label>From <input type="date" id="date_from"></label>
+      <label>To <input type="date" id="date_to"></label>
     </div>
     <p class="muted" id="measured" aria-live="polite"></p>
     <div class="row">
@@ -96,12 +101,22 @@ async function api(path, body) {
   return data;
 }
 
+const TOPICS = { "cs.AI": "artificial intelligence", "cs.LG": "machine learning", "cs.CL": "language", "cs.CV": "computer vision", "stat.ML": "statistics, machine learning", "cs.IR": "information retrieval", "cs.CR": "security", "cs.RO": "robotics", "cs.CY": "computers and society", "cs.HC": "human-computer interaction", "cs.SE": "software engineering", "cs.MA": "multi-agent systems", "cs.SD": "sound" };
+
+function showFilters({ categories, date_min, date_max }) {
+  $("category").replaceChildren(el("option", "any", { value: "" }), ...categories.slice(0, 30).map(([c, n]) =>
+    el("option", `${c}${TOPICS[c] ? ` ${TOPICS[c]}` : ""} (${n.toLocaleString("en")})`, { value: c })));
+  for (const id of ["date_from", "date_to"]) Object.assign($(id), { min: date_min, max: date_max });
+  $("filters").hidden = false;
+}
+
 async function start() {
   const [health, config] = await Promise.all([api("/health"), api("/config")]);
   $("status").textContent = `${health.n_docs.toLocaleString("en")} papers indexed`;
   for (const id of PICKS) fill(id, config.options[id], config.defaults[id]);
   $("gate").disabled = !config.gate;
   $("agent").disabled = !config.agent;
+  if (config.filters) showFilters(config.filters);
   denseWeight = config.defaults.dense_weight;
   measured = await api("/measurements");
   for (const id of PICKS) $(id).addEventListener("change", showMeasured);
@@ -250,6 +265,8 @@ $("form").addEventListener("submit", async event => {
   const body = { query: $("q").value, trace_depth: 10, retriever: $("retriever").value, fusion: $("fusion").value,
     dense_model: $("dense_model").value || null,
     rerank_model: $("rerank_model").value || null, rewrite: $("rewrite").value };
+  if ($("category").value) body.categories = [$("category").value];
+  for (const id of ["date_from", "date_to"]) if ($(id).value) body[id] = $(id).value;
   if (ask) Object.assign(body, { gate: $("gate").checked, agent: $("agent").checked }, $("generator").value && { generator: $("generator").value });
   const buttons = document.querySelectorAll("button");
   buttons.forEach(b => b.disabled = true); $("error").hidden = true;

@@ -10,6 +10,7 @@ import numpy as np
 from ragscope.data.dataset import Doc, corpus_fingerprint
 from ragscope.env import read_env_key
 from ragscope.hf import load_local_first
+from ragscope.retrieve.filters import PaperFilter
 
 logger = logging.getLogger(__name__)
 
@@ -168,6 +169,12 @@ class QdrantIndex:
             batch_size=256,
             wait=True,
         )
+        if payloads:  # for PaperFilter; Qdrant Cloud refuses filters on fields without an index
+            for field, schema in (
+                ("categories", models.PayloadSchemaType.KEYWORD),
+                ("date", models.PayloadSchemaType.DATETIME),
+            ):
+                self.client.create_payload_index(self.collection, field, field_schema=schema)
         self.wait_until_indexed()
         return time.perf_counter() - start
 
@@ -209,9 +216,15 @@ class QdrantIndex:
                     raise TimeoutError(f"{self.collection!r} not indexed after {timeout:.0f} s")
                 time.sleep(poll)
 
-    def search(self, vector: np.ndarray, k: int) -> dict[str, float]:
+    def search(
+        self, vector: np.ndarray, k: int, only: PaperFilter | None = None
+    ) -> dict[str, float]:
         # Only doc_id: metadata for display comes from memory, so it is not sent per query.
         points = self.client.query_points(
-            self.collection, query=vector.tolist(), limit=k, with_payload=["doc_id"]
+            self.collection,
+            query=vector.tolist(),
+            limit=k,
+            with_payload=["doc_id"],
+            query_filter=only.for_qdrant() if only else None,
         ).points
         return {p.payload["doc_id"]: float(p.score) for p in points}

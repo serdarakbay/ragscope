@@ -1,14 +1,17 @@
-"""Does the cited paper answer this question? A second look by the local model.
+"""May the paper that was asked for be missing? Three signals for a warning.
 
-    uv run python scripts/source_check.py used       # the 445 stored answers
-    uv run python scripts/source_check.py reused     # the 297 confirmation questions, once
+    uv run python scripts/source_check.py llm used      # answers and two checks: local LLM server
+    uv run python scripts/source_check.py rerank used   # Qwen3-Reranker: GPU, no server
+    uv run python scripts/source_check.py decide used   # the rule
+    ... then the same three with `reused --signal <winner>` for the 297 questions, once
 
-Rule: the source check design doc. Needs the local LLM server; no search runs here, the sources are
-the stored ones of the single search.
+Rule: the source check design doc. No search runs here: the sources are the stored ones of the
+single search.
 """
 
 import argparse
 import json
+import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
@@ -19,13 +22,21 @@ from ragscope.data.arxiv import ARXIV_DIR
 from ragscope.generate.answer import answer_question
 from ragscope.llm import make_client
 
-SYSTEM = "You compare a question with one paper abstract. Reply with yes or no only."
-PROMPT = (
+CHECK_SYSTEM = "You compare a question with one paper abstract. Reply with yes or no only."
+CHECK = (
     "Does the abstract below answer exactly this question, about the same method, data and "
-    "setting? Say no if it only treats a similar topic.\n\nQuestion: {question}\n\nTitle: {title}\n"
-    "Abstract: {text}"
+    "setting? Say no if it only treats a similar topic.\n\nQuestion: {question}\n\n"
+    "Title: {title}\nAbstract: {text}"
 )
-MIN_REMOVED, MAX_LOST = 0.5, 0.03
+DETAILS_SYSTEM = "You compare a question with one paper abstract. Follow the format exactly."
+DETAILS = (
+    "List the specific things the question asks about (method, task, data, setting), at most "
+    "four, one per line. After each write | present if the abstract below treats that very thing, "
+    "or | missing if it does not. Write nothing else.\n\nQuestion: {question}\n\n"
+    "Title: {title}\nAbstract: {text}"
+)
+SIGNALS = ("check", "details", "reranker")
+MAX_FALSE, MIN_CAUGHT = 0.03, 0.5
 
 
 def outcome(row: dict) -> str:
@@ -37,35 +48,88 @@ def outcome(row: dict) -> str:
     return "different" if row["type"] == "unindexed" and not row["flagged"] else "other"
 
 
-def summarize(rows: list[dict]) -> dict:
-    """`rows` with `refused_now`: the check said no to every cited paper."""
+def says_no(reply: str) -> bool:
+    return reply.strip().lower().startswith("no")
+
+
+def misses(reply: str) -> bool:
+    """At least one detail is marked missing. A reply without a mark counts as nothing missing."""
+    return re.search(r"\|\s*missing\b", reply, flags=re.IGNORECASE) is not None
+
+
+def cut_for(right: list[float]) -> float:
+    """The highest cut below which at most 3% of the right answers fall."""
+    ordered = sorted(right)
+    return ordered[int(len(ordered) * MAX_FALSE)]
+
+
+def warns(row: dict, signal: str, cut: float | None) -> bool:
+    if signal == "check":
+        return all(says_no(s) for s in row["check"].values())
+    if signal == "details":
+        return all(misses(s) for s in row["details"].values())
+    return row["reranker"] < cut
+
+
+def grade(rows: list[dict], signal: str, cut: float | None = None) -> dict:
     by = {
-        k: [r["refused_now"] for r in rows if outcome(r) == k]
-        for k in ("right", "different", "other")
+        k: [warns(r, signal, cut) for r in rows if outcome(r) == k]
+        for k in ("different", "right", "other")
     }
-    removed, lost = sum(by["different"]), sum(by["right"])
-    test = binomtest(removed, removed + lost, 0.5).pvalue if removed + lost else 1.0
+    caught, false = sum(by["different"]), sum(by["right"])
+    p = binomtest(caught, caught + false, 0.5).pvalue if caught + false else 1.0
     return {
-        "n": {k: len(v) for k, v in by.items()},
-        "removed_different": removed,
-        "lost_right": lost,
-        "refused_other": sum(by["other"]),
-        "share_removed": removed / max(len(by["different"]), 1),
-        "share_lost": lost / max(len(by["right"]), 1),
-        "p": float(test),
-        "meets_rule": removed >= MIN_REMOVED * len(by["different"])
-        and lost <= MAX_LOST * len(by["right"]),
+        "warned_different": [caught, len(by["different"])],
+        "warned_right": [false, len(by["right"])],
+        "warned_other": [sum(by["other"]), len(by["other"])],
+        "cut": cut,
+        "p": float(p),
+        "passes": caught >= MIN_CAUGHT * len(by["different"])
+        and false <= MAX_FALSE * len(by["right"]),
     }
+
+
+def winner(grades: dict[str, dict]) -> str | None:
+    ok = [s for s, g in grades.items() if g["passes"]]
+    return max(
+        ok,
+        key=lambda s: (grades[s]["warned_different"][0], -grades[s]["warned_right"][0]),
+        default=None,
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("step", choices=("used", "reused"))
+    parser.add_argument("step", choices=("llm", "rerank", "decide"))
+    parser.add_argument("questions", choices=("used", "reused"))
+    parser.add_argument("--signal", choices=SIGNALS, help="for reused: the winner")
     parser.add_argument("--llm-config", type=Path, default=Path("configs/llm/vllm.yaml"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
+    if args.questions == "reused" and args.signal is None:
+        parser.error("the reused questions are for one signal: --signal")
     arxiv = args.results_dir / "arxiv"
-    splits = ("calib", "test") if args.step == "used" else ("confirm",)
+    out = arxiv / f"source_check_{args.questions}.json"
+
+    if args.step == "decide":
+        result = json.loads(out.read_text(encoding="utf-8"))
+        rows = [r for r in result["rows"] if outcome(r) != "none"]
+        if args.questions == "used":
+            cut = cut_for([r["reranker"] for r in rows if outcome(r) == "right"])
+            grades = {s: grade(rows, s, cut if s == "reranker" else None) for s in SIGNALS}
+            result |= {"grades": grades, "winner": winner(grades)}
+        else:
+            used = json.loads((arxiv / "source_check_used.json").read_text(encoding="utf-8"))
+            if used["winner"] != args.signal:
+                raise SystemExit(f"the winner on the used questions is {used['winner']}")
+            g = grade(rows, args.signal, used["grades"][args.signal]["cut"])
+            result |= {"grades": {args.signal: g}}
+            result["show_warning"] = g["passes"] and g["p"] < 0.05
+        print(json.dumps({k: v for k, v in result.items() if k != "rows"}, indent=1))
+        out.write_text(json.dumps(result, indent=1), encoding="utf-8")
+        return
+
+    splits = ("calib", "test") if args.questions == "used" else ("confirm",)
     questions = [
         r
         for s in splits
@@ -78,33 +142,58 @@ def main() -> None:
             p = json.loads(line)
             if p["id"] in need:
                 docs[p["id"]] = {"doc_id": p["id"], "title": p["title"], "text": p["abstract"]}
-    llm = make_client(load_llm_config(args.llm_config), Path("cache"))
 
-    def look(r: dict) -> dict:
-        sources = [docs[d] for d in r["single"]["context"]]
-        a = answer_question(llm, r["question"], sources, version="cite-check")
-        row = {k: r[k] for k in ("qid", "type", "gold", "flagged")}
-        row |= {"abstained": a.abstained, "cited": a.cited_doc_ids, "says": {}, "seconds": 0.0}
-        for d in [] if a.abstained else a.cited_doc_ids:
-            prompt = PROMPT.format(
-                question=r["question"], title=docs[d]["title"], text=docs[d]["text"]
-            )
-            reply = llm.generate(prompt, system=SYSTEM)
-            row["says"][d] = reply.text.strip().lower()[:20]
-            row["seconds"] += reply.seconds
-        # An unreadable reply keeps the answer.
-        said = row["says"].values()
-        row["refused_now"] = bool(said) and all(s.startswith("no") for s in said)
-        return row
+    if args.step == "llm":
+        llm = make_client(load_llm_config(args.llm_config), Path("cache"))
+        wanted = [s for s in ("check", "details") if args.signal in (None, s)]
 
-    with ThreadPoolExecutor(4) as pool:
-        rows = list(pool.map(look, questions))
-    result = summarize(rows)
-    checked = [r["seconds"] for r in rows if r["says"]]
-    result["mean_seconds"] = sum(checked) / max(len(checked), 1)
-    print(json.dumps(result, indent=1))
-    out = arxiv / f"source_check_{args.step}.json"
-    out.write_text(json.dumps(result | {"rows": rows}, indent=1), encoding="utf-8")
+        def look(r: dict) -> dict:
+            sources = [docs[d] for d in r["single"]["context"]]
+            a = answer_question(llm, r["question"], sources, version="cite-check")
+            row = {k: r[k] for k in ("qid", "type", "gold", "flagged", "question")}
+            row |= {"abstained": a.abstained, "cited": a.cited_doc_ids, "seconds": {}}
+            for name in wanted:
+                system, prompt = (
+                    (CHECK_SYSTEM, CHECK) if name == "check" else (DETAILS_SYSTEM, DETAILS)
+                )
+                row[name], row["seconds"][name] = {}, 0.0
+                for d in [] if a.abstained else a.cited_doc_ids:
+                    text = prompt.format(
+                        question=r["question"], title=docs[d]["title"], text=docs[d]["text"]
+                    )
+                    reply = llm.generate(text, system=system)
+                    row[name][d] = reply.text
+                    row["seconds"][name] += reply.seconds
+            return row
+
+        with ThreadPoolExecutor(8) as pool:
+            rows = list(pool.map(look, questions))
+    else:
+        import torch
+        from sentence_transformers import CrossEncoder
+        from try_models import RERANKER, TASK
+
+        rows = json.loads(out.read_text(encoding="utf-8"))["rows"]
+        model = CrossEncoder(
+            RERANKER,
+            local_files_only=True,
+            max_length=1024,
+            prompts={"papers": TASK},
+            default_prompt_name="papers",
+            model_kwargs={"dtype": torch.float16},
+        )
+        pairs = [(n, d) for n, r in enumerate(rows) if not r["abstained"] for d in r["cited"]]
+        scores = model.predict(
+            [
+                (rows[n]["question"], f"Title: {docs[d]['title']}\n\nAbstract: {docs[d]['text']}")
+                for n, d in pairs
+            ],
+            batch_size=16,
+        )
+        for (n, _), score in zip(pairs, scores, strict=True):
+            rows[n]["reranker"] = max(rows[n].get("reranker", float("-inf")), float(score))
+    out.write_text(json.dumps({"rows": rows}, indent=1), encoding="utf-8")
+    print(args.step, args.questions, len(rows), "questions ->", out)
 
 
 if __name__ == "__main__":

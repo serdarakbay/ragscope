@@ -56,6 +56,7 @@ class Answer:
     cached: bool
     backend: str
     model: str
+    truncated: bool = False  # the reply used every token it was allowed, so it may be cut
 
 
 def build_prompt(
@@ -125,4 +126,5 @@ def answer_question(
         cached=res.cached,
         backend=res.backend,
         model=res.model,
+        truncated=res.output_tokens >= getattr(llm, "max_tokens", float("inf")),
     )

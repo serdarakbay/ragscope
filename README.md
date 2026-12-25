@@ -183,6 +183,7 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType 'appl
 
 With the gate on, the response adds `evidence_score` and a `gate` block (`signal`, `threshold`,
 `passed`, `calibrated`), and `abstain_reason` says whether the `gate` or the `model` abstained.
+`truncated` is true when the answer reached the length limit of the model, so its end may be missing.
 
 Docker. Once the arXiv corpus is ingested and indexed (M2 above), Qdrant and the API start together
 on http://localhost:8000:

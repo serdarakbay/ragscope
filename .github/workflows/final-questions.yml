@@ -1,0 +1,39 @@
+# Temporary, never merge: writes the final test questions while the laptop is off. Two jobs in a row, because
+# one job may run for 6 hours at most; the second continues from the replies of the first.
+name: Final questions
+on:
+  push:
+    branches: [cloud-final-questions]
+permissions:
+  contents: read
+jobs:
+  first:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps: &steps
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install -q pydantic==2.14.4 pyyaml==6.0.4
+      - uses: actions/download-artifact@v5
+        continue-on-error: true
+        with:
+          name: replies-first
+          path: out/llm
+      - run: python cloud/ask.py 330
+        env:
+          PYTHONPATH: src
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: replies-${{ github.job }}
+          path: out/llm
+          retention-days: 30
+  second:
+    needs: first
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    steps: *steps

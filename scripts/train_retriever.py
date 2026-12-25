@@ -14,6 +14,7 @@ from pathlib import Path
 import numpy as np
 
 from ragscope.config import load_answer_eval_config, load_config
+from ragscope.data.arxiv import ARXIV_DIR
 from ragscope.data.beir import dataset_name, load_dataset
 from ragscope.eval.answers import load_items
 from ragscope.retrieve.bm25 import load_or_build_bm25
@@ -62,14 +63,14 @@ def main() -> None:
         SentenceTransformerTrainer,
         SentenceTransformerTrainingArguments,
     )
-    from sentence_transformers.losses import CachedMultipleNegativesRankingLoss
+    from sentence_transformers.sentence_transformer.losses import CachedMultipleNegativesRankingLoss
 
     cfg = load_answer_eval_config(args.config)
     pipe_cfg = load_config(cfg.pipeline_config)
     data = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
     docs, name = data.docs, dataset_name(pipe_cfg.dataset)
     items = [i for i in load_items(cfg, "train", "train_set.jsonl")[1] if i["type"] == "answerable"]
-    sets_dir = Path(pipe_cfg.dataset)
+    sets_dir = ARXIV_DIR
     evaluation = {
         json.loads(line)["source_id"]
         for s in SETS

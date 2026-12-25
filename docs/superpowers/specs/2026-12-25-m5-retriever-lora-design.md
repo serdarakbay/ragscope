@@ -60,6 +60,19 @@ to stop if dense or hybrid loses more than 0.02 on any set.
 Every 95% CI is below 0. The model got better at finding abstracts for questions written the way the
 training questions were, and worse at everything else. So the pilot model does not go to the final test.
 
+## Second and last attempt: a weaker adapter (rule written before the run, 2026-12-25)
+
+Made after seeing the failure above, and reported as such. No new training: the weights are set
+between the base model (0) and the tuned one (1).
+
+1. Try strength 0.7, 0.6, 0.5, 0.4, 0.3 on the BEIR dev splits, from the top, and take the first where
+   neither dense nor hybrid loses more than 0.015 nDCG@10 on any set. The margin under 0.02 is for
+   the choice itself.
+2. Only that model encodes the arXiv corpus. Same gate as the pilot: hybrid hit@5 at least 0.02 above
+   the untuned hybrid on the 239 questions, weight chosen on the 139.
+3. If both hold: the final test on the 1,000 new questions and the BEIR test splits (no loss over 0.02),
+   each once. If not: the untuned model stays, the result is reported, no third attempt.
+
 ## If the pilot passes (needs approval)
 
 More training questions, the index rebuilt, and one final test on about 1,000 new questions: tuned

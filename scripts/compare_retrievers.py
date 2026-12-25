@@ -47,6 +47,7 @@ def main() -> None:
     parser.add_argument("--model", type=Path, required=True)
     parser.add_argument("--configs", type=Path, default=Path("configs/arxiv"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
+    parser.add_argument("--name", default="retriever_pilot", help="of the result file")
     args = parser.parse_args()
     import torch
     from sentence_transformers import SentenceTransformer
@@ -76,7 +77,9 @@ def main() -> None:
             model.half()
         if not corpus_files[label].is_file():
             texts = [d.full_text for d in data.docs.values()]
-            emb = model.encode(texts, batch_size=64, normalize_embeddings=True)
+            emb = model.encode(
+                texts, batch_size=64, normalize_embeddings=True, show_progress_bar=True
+            )
             np.save(corpus_files[label], emb.astype(np.float32))
         q = model.encode([prefix + t for t in questions], normalize_embeddings=True)
         emb = np.load(corpus_files[label], mmap_mode="r")
@@ -132,7 +135,7 @@ def main() -> None:
         "only_untuned_finds": sum(x < y for x, y in zip(a, b, strict=True)),
         "go": diff >= 0.02,
     }
-    out = args.results_dir / "arxiv" / "retriever_pilot.json"
+    out = args.results_dir / "arxiv" / f"{args.name}.json"
     out.write_text(json.dumps(result, indent=1), encoding="utf-8")
     for g in groups:
         for label, w in chosen.items():

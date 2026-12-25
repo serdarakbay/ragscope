@@ -3,6 +3,8 @@
 import importlib.util
 from pathlib import Path
 
+import pytest
+
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 
 
@@ -36,3 +38,14 @@ def test_weight_ties_go_to_mrr_then_to_the_nearest_to_half():
     assert choose({0.1: row, 0.4: row, 0.9: row}) == 0.4
     assert choose({0.1: row | {"mrr@10": 0.81}, 0.5: row}) == 0.1
     assert choose({0.1: row | {"hit@5": 0.91, "mrr@10": 0.1}, 0.5: row}) == 0.1
+
+
+def test_strength_moves_weights_between_the_two_models(monkeypatch):
+    torch = pytest.importorskip("torch")
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    between = load("scale_adapter").between
+    base = {"w": torch.tensor([0.0, 2.0]), "ids": torch.tensor([1, 2])}
+    tuned = {"w": torch.tensor([1.0, 4.0]), "ids": torch.tensor([1, 2])}
+    assert between(base, tuned, 0.5)["w"].tolist() == [0.5, 3.0]
+    assert between(base, tuned, 0.0)["w"].tolist() == [0.0, 2.0]
+    assert between(base, tuned, 0.5)["ids"].tolist() == [1, 2]

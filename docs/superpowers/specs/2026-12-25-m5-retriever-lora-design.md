@@ -26,6 +26,26 @@ Status: pilot approved by the owner on 2026-12-25. The full run needs a new appr
 - **Go** if hit@5 of the tuned hybrid is at least 0.02 above today's on the 239. Otherwise stop and
   report the result. All of these questions were used before, so the numbers are no test result.
 
+## Pilot result (2026-12-25): go, narrowly
+
+661 training questions, exact search over the whole corpus, weight 0.5 chosen for both models
+(`results/arxiv/retriever_pilot.json`). On the 239 questions:
+
+| | hit@5 | MRR@10 |
+|---|---|---|
+| Dense alone, untuned | 0.782 | 0.711 |
+| Dense alone, tuned | 0.883 | 0.830 |
+| BM25 | 0.854 | 0.802 |
+| Hybrid, untuned | 0.891 | 0.842 |
+| Hybrid, tuned | 0.916 | 0.874 |
+
+The dense model gains a lot, the hybrid little: +0.025 hit@5 [0.000, +0.054], 9 papers found only by
+the tuned hybrid and 3 only by the untuned one. That passes the rule (0.02), but the interval touches
+0, so it is a reason for the larger test and not evidence of a gain. BEIR was not checked yet.
+
+Seen on the side: untuned dense search finds 0.813 on the 139 questions when it is exact, against 0.777
+through the Qdrant index. The hybrid is the same both ways (0.942 and 0.891).
+
 ## If the pilot passes (needs approval)
 
 More training questions, the index rebuilt, and one final test on about 1,000 new questions: tuned

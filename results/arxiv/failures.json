@@ -964,5 +964,807 @@
     "cited": []
    }
   ]
+ },
+ "causes": {
+  "model": "gemini-3.5-flash-lite",
+  "same_twice": {
+   "n": 59,
+   "of": 64
+  },
+  "groups": {
+   "answerable, answered from a different paper": {
+    "similar paper mistaken for the asked one": 9,
+    "another paper answers it equally well": 1,
+    "no stable cause": 1
+   },
+   "trap, fell for it (LLM verdict)": {
+    "unclear": 4,
+    "similar paper mistaken for the asked one": 2,
+    "no stable cause": 1
+   },
+   "unindexed, answered from a different paper": {
+    "similar paper mistaken for the asked one": 16
+   },
+   "control": {
+    "unclear": 26,
+    "no stable cause": 3,
+    "similar paper mistaken for the asked one": 1
+   }
+  },
+  "controls_with_a_cause": {
+   "n": 1,
+   "of": 30
+  },
+  "weak": false,
+  "rows": [
+   {
+    "qid": "answerable-2505.24239",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the abstract about credibility scoring, but the answer uses methods from other papers (like external supervisors and Adv-IMBIA)."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer uses facts from entirely different papers instead of the abstract it was written from."
+    }
+   },
+   {
+    "qid": "answerable-2509.23074",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The system answered using information from sources [1] and [5] instead of the actual abstract provided."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The system answered using facts from sources [1] and [5] instead of the provided abstract which directly addresses linear versus complex models on data predictability."
+    }
+   },
+   {
+    "qid": "answerable-2510.22371",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "another paper answers it equally well",
+     "reason": "The question is written from the abstract, but the answer relies on sources [3] and [1] instead of the main abstract."
+    },
+    "second": {
+     "cause": "another paper answers it equally well",
+     "reason": "The answer uses source [3] and [1] instead of the main abstract, and those sources answer the question equally well."
+    }
+   },
+   {
+    "qid": "answerable-2605.10194",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is written from the abstract mentioning STEPS, but the answer uses facts from entirely different papers about OPSD failure modes."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is derived from the main abstract, but the system's answer completely relies on facts and citations from other sources (2, 4, 3, 5) rather than the provided abstract."
+    }
+   },
+   {
+    "qid": "answerable-2607.06157",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the paper about deliberative LLM agents in joint decision-making, but the system's answer cites a paper about gastrointestinal oncology agents."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer attributes the findings on medical histories and hallucination to source [4] instead of the actual abstract provided."
+    }
+   },
+   {
+    "qid": "trap-2611.41411",
+    "group": "trap, fell for it (LLM verdict)",
+    "first": {
+     "cause": "unclear",
+     "reason": "The answer directly and correctly addresses the question using the exact source text from which the question was written."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly answers the question using information directly from the provided source abstract."
+    }
+   },
+   {
+    "qid": "trap-2607.17347",
+    "group": "trap, fell for it (LLM verdict)",
+    "first": {
+     "cause": "unclear",
+     "reason": "The system correctly used the source paper to answer how the fine-tuning performed on the test catalogs."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly uses the provided abstract and source [2] to explain how the fine-tuning performed."
+    }
+   },
+   {
+    "qid": "trap-2602.19843",
+    "group": "trap, fell for it (LLM verdict)",
+    "first": {
+     "cause": "unclear",
+     "reason": "Nothing went wrong; the question is answerable directly from the specified abstract."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The question is fully answerable from the provided abstract and source [1]."
+    }
+   },
+   {
+    "qid": "trap-2605.09932",
+    "group": "trap, fell for it (LLM verdict)",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question mentions the LongBench dataset, but the provided abstract for FocuSFT actually reports results on BABILong, RULER, and GPQA, confusing the benchmark names."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The abstract discusses performance on BABILong, RULER, and GPQA, but does not mention the LongBench dataset; that dataset is mentioned in other sources."
+    }
+   },
+   {
+    "qid": "trap-2511.19902",
+    "group": "trap, fell for it (LLM verdict)",
+    "first": {
+     "cause": "unclear",
+     "reason": "The answer correctly uses the designated paper and is completely supported by it."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly answers the question based on the source text."
+    }
+   },
+   {
+    "qid": "unindexed-1803.09984",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The system used multiple sources to answer a question that was meant to be answered using only the provided abstract."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer completely ignores the abstract provided and instead retrieves information from sources [1], [2], [4], and [5]."
+    }
+   },
+   {
+    "qid": "unindexed-2010.12104",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is written from the main abstract about a hybrid ASR system, but the answer entirely pulls facts from different source papers."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer draws its facts from different papers than the one provided by the abstract."
+    }
+   },
+   {
+    "qid": "unindexed-2102.06822",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the main abstract about variance structure, but the system answered using multiple other papers without addressing the specific abstract."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer draws its facts from multiple other papers in the sources rather than the specific abstract the question was written from."
+    }
+   },
+   {
+    "qid": "unindexed-2202.10706",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is about relational sigma-separation from the main abstract, but the answer completely ignores it and discusses papers [2], [4], and [3] instead."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the main abstract about relational sigma-separation, but the answer entirely discusses different papers ([2], [3], [4]) about SDEs, covariate selection, and simplicial complexes."
+    }
+   },
+   {
+    "qid": "unindexed-2204.10222",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the main abstract, but the system answered using facts from a similar paper ([1]) instead of the source abstract."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer draws its facts from a different paper than the one the question was written from, confusing source [1] with the actual abstract."
+    }
+   },
+   {
+    "qid": "unindexed-2206.02369",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is about an abstract on sentence repetition in language models, but the system answers using entirely different papers about pretraining frequencies, text-to-speech, and internal data repetition."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The system completely ignores the target abstract and answers using information from unrelated source papers."
+    }
+   },
+   {
+    "qid": "unindexed-2306.14490",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is written from the abstract about TaiChi performance capture, but the system erroneously answered using all the provided reference papers instead of the source abstract."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer discusses multiple sources instead of focusing on the specific abstract provided in the prompt."
+    }
+   },
+   {
+    "qid": "unindexed-2403.11703",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question asks about LLaVA-UHD based on its original abstract, but the system answers using information about LLaVA-UHD v3 from a different source."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer mixes up facts with LLaVA-UHD v3 (source 1) instead of the original LLaVA-UHD abstract provided."
+    }
+   },
+   {
+    "qid": "unindexed-2405.19504",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is about the paper introducing MUVERA, but the system's answer uses a different paper ([2]) which discusses MUVERA in a Turkish IR context."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer mistakenly uses facts from paper [2] instead of the actual source abstract provided."
+    }
+   },
+   {
+    "qid": "answerable-2504.21643",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the abstract about hierarchical control and neural network verification (probabilistic enumeration), but the answer cites source [5] which is about conformal prediction and differentiable optimization."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the main abstract about probabilistic enumeration and neural network verification, but the answer incorrectly uses facts from source [5] about conformal prediction."
+    }
+   },
+   {
+    "qid": "answerable-2607.06569",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the main abstract about extracellular spikes, but the answer relies entirely on paper [1] (SmartIterator) because of a mix-up in the sources."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the abstract about extracellular spikes, but the answer relies entirely on source [1] (SmartIterator) due to a similar-paper mix-up."
+    }
+   },
+   {
+    "qid": "answerable-2505.06886",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "unclear",
+     "reason": "none of these, nothing went wrong, or it cannot be told"
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is written from the abstract, but the system's answer cites Source [1] instead of the provided abstract text."
+    }
+   },
+   {
+    "qid": "answerable-2606.08056",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is about sign language spatial referencing (from the abstract), but the system answered using a completely different paper about multimodal retrieval-augmented generation [5]."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is about the sign language paper, but the system answered using information from the unrelated paper [5] (HuLiRAG)."
+    }
+   },
+   {
+    "qid": "answerable-2507.01696",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the main abstract about dynamic KDE, but the system's answer relies on information from sources [1] and [2] (SD-KDE and TabKDE), thus confusing the specific KDE process described in the text with other papers."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer draws information from the wrong sources ([1] and [2]) instead of the actual abstract provided."
+    }
+   },
+   {
+    "qid": "answerable-2607.27487",
+    "group": "answerable, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer completely ignores the assigned abstract and instead gathers background statements from the other provided sources."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer completely misses the abstract provided and instead retrieves information from all of the other reference papers."
+    }
+   },
+   {
+    "qid": "trap-2510.06244",
+    "group": "trap, fell for it (LLM verdict)",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is written from an abstract about scientific domain text tokenization, but the answer uses papers about medical image and radiology tokenization."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is about scientific domain NLP from the abstract, but the system's answer relies on sources about medical imaging and radiology language models."
+    }
+   },
+   {
+    "qid": "trap-2608.15507",
+    "group": "trap, fell for it (LLM verdict)",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question asks about RLHF, but the provided text discusses prompting, SFT, and weight editing, while another paper in the sources actually discusses RLHF."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The question incorrectly assumes RLHF was tested for shifting associative and declarative notions, but the abstract actually tests prompting, SFT, and weight editing."
+    }
+   },
+   {
+    "qid": "unindexed-2008.05552",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the main abstract about marginal distributions, but the answer mistakenly attributes the approach to source [1] which discusses tree-based discretization and matching."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer attributes the algorithm from source [1] instead of using the correct target paper."
+    }
+   },
+   {
+    "qid": "unindexed-2012.12071",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the abstract about unsupervised shape and transformation learning via a Bayesian generative model, but the answer relies on paper [2] about unsupervised categorization of similarity measures and metric spaces."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer draws its facts from source [2] instead of the provided abstract which discusses a Bayesian generative model combining sparse coding and Lie groups."
+    }
+   },
+   {
+    "qid": "unindexed-2203.02530",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The system used facts from a different paper on design space exploration instead of the correct abstract."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer cites an incorrect source ([4] instead of the main abstract) and describes a different method (an LLM-based agentic framework instead of Monte-Carlo tree search)."
+    }
+   },
+   {
+    "qid": "unindexed-2311.11811",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the abstract about translating rule-based system explanations into natural language, but the answer uses facts from a completely different paper about software engineering frameworks and AI agents."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer attributes the content of the prompt to wrong sources (sources 4 and 5) instead of the paper the abstract was actually written from."
+    }
+   },
+   {
+    "qid": "unindexed-2406.06420",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer cites the wrong source (Paper [5] instead of the main abstract) for the explanation of the EF approximation quality."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the main abstract, but the answer relies on a different paper (source [5]) that only briefly mentions the concepts."
+    }
+   },
+   {
+    "qid": "unindexed-2411.06697",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer attributes the method to paper [2], but the question's abstract describes a primal-dual algorithm for learning a single neuron based on paper [5/main], making it rely on a different paper."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer attributes the method 'GDRGO' from source [2] to the main paper's abstract, which is about learning a single neuron using a primal-dual framework."
+    }
+   },
+   {
+    "qid": "unindexed-cs/9412102",
+    "group": "unindexed, answered from a different paper",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the abstract about graphical models and learning algorithms, but the answer primarily uses sources [1], [3], [4] instead of relying on the target paper."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The system used facts from the wrong sources to answer the question about the specific abstract provided."
+    }
+   },
+   {
+    "qid": "answerable-2605.23645",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "none of these, nothing went wrong, or it cannot be told"
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly uses the provided paper and source [1] to answer the question directly and accurately."
+    }
+   },
+   {
+    "qid": "answerable-2504.13774",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "none of these, nothing went wrong, or it cannot be told"
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer directly and accurately addresses the question using the specified source paper."
+    }
+   },
+   {
+    "qid": "answerable-2502.05198",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The system correctly used the source paper to identify CatBoost and Bayesian optimization for clay-sulfate rock swelling."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly identifies the machine learning and optimization techniques mentioned in the abstract and is directly supported by the text."
+    }
+   },
+   {
+    "qid": "answerable-2608.11582",
+    "group": "control",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The question is based on the second abstract about the ConvGRU model, but the answer includes information from a different paper about a CLIP-based framework."
+    },
+    "second": {
+     "cause": "another paper answers it equally well",
+     "reason": "The answer provides information from both the source paper and another similar paper [1] about mosquito classification frameworks."
+    }
+   },
+   {
+    "qid": "answerable-2509.10695",
+    "group": "control",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer includes details from multiple other papers not mentioned in the abstract, specifically discussing DEAL, GESCL, and MoC which are irrelevant to the source abstract."
+    },
+    "second": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer includes information from multiple other sources instead of solely relying on the paper the question was written from."
+    }
+   },
+   {
+    "qid": "answerable-2508.13184",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "None of the error categories apply as the question is correctly answered using the appropriate source abstract."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The system correctly answers the question using the specified paper [1]."
+    }
+   },
+   {
+    "qid": "answerable-2507.09404",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "None of the error conditions apply, as the answer correctly uses the specified paper to address the question."
+    },
+    "second": {
+     "cause": "another paper answers it equally well",
+     "reason": "The answer draws additional supporting facts from papers [2] and [5] alongside the correct paper [1]."
+    }
+   },
+   {
+    "qid": "answerable-2505.07920",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The question and answer both correctly use and reflect the targeted paper [1] without any errors."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer accurately uses the provided abstract for the Re^2 dataset to list its shortcomings."
+    }
+   },
+   {
+    "qid": "answerable-2608.06427",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "none of these, nothing went wrong, or it cannot be told"
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer directly and correctly addresses the question using the specified source paper."
+    }
+   },
+   {
+    "qid": "answerable-2504.12625",
+    "group": "control",
+    "first": {
+     "cause": "similar paper mistaken for the asked one",
+     "reason": "The answer draws additional information from other papers (like [2] and [4]) instead of relying strictly on the source paper [1]."
+    },
+    "second": {
+     "cause": "another paper answers it equally well",
+     "reason": "The answer draws additional information from paper [2], [3], [4], or [5] beyond the abstract it was written from (paper [1])."
+    }
+   },
+   {
+    "qid": "answerable-2606.14194",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The question is answered directly by the correct source paper without any mix-ups or issues."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly extracts the accuracy and AUC results for the stability-enhanced HCQ pipeline from the provided source abstract."
+    }
+   },
+   {
+    "qid": "answerable-2612.13112",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The question asks about the technique in the abstract, and the system correctly identifies YoJo from the matching source."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The system correctly identified the method YoJo and cited the source paper [1] from which the question was written."
+    }
+   },
+   {
+    "qid": "answerable-2611.00269",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "none of these, nothing went wrong, or it cannot be told"
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer accurately addresses the question using the provided abstract and its single source."
+    }
+   },
+   {
+    "qid": "answerable-2603.16792",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The system correctly used the provided paper to accurately answer the question without issues."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly extracts the two primary components of visual co-denoising from the V-Co paper."
+    }
+   },
+   {
+    "qid": "answerable-2503.22600",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "None of these issues occurred; the system correctly used the source paper corresponding to the question."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer provides accurate information directly from the source paper corresponding to the abstract."
+    }
+   },
+   {
+    "qid": "answerable-2604.25390",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "None of the error conditions apply; the system correctly uses the target abstract to answer the question."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "none of these descriptions fit, as the system answered the question correctly and accurately using the provided abstract and correct source."
+    }
+   },
+   {
+    "qid": "answerable-2512.21476",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The answer correctly relies on the paper from which the question was written and provides an accurate, complete explanation."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer accurately uses the correct source text without any errors."
+    }
+   },
+   {
+    "qid": "answerable-2502.07425",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The answer correctly identifies the PDEs tested in the foundation PINN model as described in the written abstract and source [1]."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly answers the question using the precise information from the source abstract and cites it properly."
+    }
+   },
+   {
+    "qid": "answerable-2502.06027",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The question and answer are both accurately derived from the correct paper [1] without any errors."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly uses the provided abstract to explain the purpose of the DiffSMol tool."
+    }
+   },
+   {
+    "qid": "answerable-2504.00008",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "None of the error conditions apply as the system correctly answers the question using the designated source abstract."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly uses the assigned paper to explain the theoretical basis of the TeG-AMP algorithm."
+    }
+   },
+   {
+    "qid": "answerable-2507.07359",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The system correctly answers the question using information from the specified source abstract [1]."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly uses the designated paper [1] and provides all requested details without error."
+    }
+   },
+   {
+    "qid": "answerable-2507.19396",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The system correctly identified MedRoBERTa(.)nl as the best model for Dutch medical texts based on the provided abstract and source [1]."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly identifies MedRoBERTa(.)nl from the provided abstract and source [1]."
+    }
+   },
+   {
+    "qid": "answerable-2602.20204",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "None of the error conditions apply as the system correctly answers the question using the specified source abstract."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly uses the provided abstract to answer the question without any issues."
+    }
+   },
+   {
+    "qid": "answerable-2605.05373",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "none of these, nothing went wrong, or it cannot be told"
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly uses facts from the specified source abstract."
+    }
+   },
+   {
+    "qid": "answerable-2612.14961",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The answer correctly uses the specified paper to fully and accurately address the prompt's question."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer accurately and comprehensively addresses the prompt using the correct source abstract."
+    }
+   },
+   {
+    "qid": "answerable-2604.02917",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The question is straightforwardly answered from the given paper without any issues."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer is completely accurate, directly addresses the prompt using the provided source, and contains no errors or hallucinations."
+    }
+   },
+   {
+    "qid": "answerable-2506.23491",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The system correctly answers the question using information directly from the source paper it was written from."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The system correctly answers the question using the explicitly provided abstract about the ZonUI-3B model."
+    }
+   },
+   {
+    "qid": "answerable-2607.06930",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The system correctly answers the question using the intended source abstract."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The system correctly answers the question using the provided abstract for CAGI."
+    }
+   },
+   {
+    "qid": "answerable-2605.29249",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The answer directly and correctly addresses the question using the source paper it was written from."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer correctly draws facts from the specified abstract [1]."
+    }
+   },
+   {
+    "qid": "answerable-2606.29386",
+    "group": "control",
+    "first": {
+     "cause": "unclear",
+     "reason": "The system correctly used the source paper to answer the question about Interventional Flow Matching's solver-free regularization."
+    },
+    "second": {
+     "cause": "unclear",
+     "reason": "The answer accurately and comprehensively extracts the correct method from the provided text and source [1]."
+    }
+   }
+  ]
  }
 }

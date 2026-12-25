@@ -64,13 +64,22 @@ the name, but it was not in the first 10 results. The refusal is right; the sear
 
 ## Causes the rules cannot see
 
-*Not run yet.* `scripts/failures.py causes` asks Gemini 3.5 Flash-Lite, which wrote neither the
-questions nor the answers, for one cause per case: vague question, another paper answers it equally
-well, similar paper mistaken for the asked one, broken question, or unclear. It covers the 34 cases
-of rows 1, 2 and 4. The model is not told what the rules found, and 30 right answers are mixed in as
-controls. It answers twice, with the order of the causes reversed, and a cause counts only if both
-answers agree. The labels are called weak if fewer than 80% agree or if more than 3 of the 30 controls
-get a cause. Either way they describe the cases; they do not measure anything.
+An LLM assigned these causes from the question, the abstract behind it, the sources and the answer
+(`scripts/failures.py causes`, Gemini 3.5 Flash-Lite, which wrote neither the questions nor the answers).
+They describe the cases; they do not measure anything. The model was not told what the rules found, 30
+right answers were mixed in as controls, and it answered twice with the causes in reverse order. A cause
+counts only if both answers agree, which happened for 59 of 64 cases. One of the 30 controls got a cause.
+
+| Cause | Answerable, different paper (11) | Not in the index (16) | Trap (7) |
+|---|---|---|---|
+| Similar paper mistaken for the asked one | 9 | 16 | 2 |
+| Another paper answers it equally well | 1 | 0 | 0 |
+| Unclear, or nothing went wrong | 0 | 0 | 4 |
+| The two answers disagree | 1 | 0 | 1 |
+
+So the 27 cases are mostly one mistake: the question means one paper, and the model takes a similar one for
+it. For 4 of the 7 traps this model sees no clear error, another reason to draw no conclusion from
+them.
 
 ## What was tried
 

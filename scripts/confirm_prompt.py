@@ -5,7 +5,8 @@
     uv run python scripts/confirm_prompt.py judge     # LLM judge: only the API
 
 Three steps, because the search models and the LLM server do not fit in memory together. Each step
-writes results/arxiv/prompt_final.json; the judge step needs nothing but that file.
+writes results/arxiv/prompt_final.json; the judge step needs nothing but that file. The decision
+after the Holm correction comes from scripts/final_decisions.py.
 """
 
 import argparse
@@ -18,7 +19,7 @@ from ragscope.eval.coverage import citation_coverage
 from ragscope.eval.faithfulness import _answer_claims, judge_claims, split_claims
 from ragscope.eval.stats import paired_bootstrap_ci, paired_randomization_test
 from ragscope.generate.answer import answer_question
-from ragscope.llm import make_client
+from ragscope.llm import LLMBadResponse, make_client
 
 OLD, NEW = "m3-v1", "cite-check"
 N_ANSWERABLE, MARGIN, SEED = 240, 0.03, 42
@@ -30,7 +31,20 @@ def select(items: list[dict]) -> list[dict]:
     return answerable + [i for i in items if i["type"] != "answerable"]
 
 
-def compare(new: list[float], old: list[float]) -> dict:
+def check_retrieval(pipe_cfg) -> None:
+    """The rule fixes the sources: the hybrid with weighted fusion at 0.5."""
+    r = pipe_cfg.retrieval
+    if (r.method, r.fusion, r.dense_weight) != ("hybrid", "weighted", 0.5):
+        raise SystemExit(
+            "The final test needs hybrid search with weighted fusion at 0.5, but the config says "
+            f"{r.method}, {r.fusion}, {r.dense_weight}. Is this an older checkout of configs/?"
+        )
+
+
+def compare(new: list[float], old: list[float]) -> dict | None:
+    """None when there is nothing to compare."""
+    if not old:
+        return None
     mean, low, high = paired_bootstrap_ci(new, old, seed=SEED)
     return {
         "old": sum(old) / len(old),
@@ -44,7 +58,7 @@ def summarize(rows: list[dict]) -> dict:
     """`rows`: one per question with type, gold, flagged and, per prompt, text, cited, abstained,
     supported (one label per claim, None if unreadable), cited_supported and trap verdict."""
 
-    def pair(chosen: list[dict], value) -> dict:
+    def pair(chosen: list[dict], value) -> dict | None:
         return compare([value(r[NEW]) for r in chosen], [value(r[OLD]) for r in chosen])
 
     def share(labels: list[bool | None]) -> float:
@@ -55,11 +69,13 @@ def summarize(rows: list[dict]) -> dict:
     both = [r for r in answerable if all(any(x is not None for x in r[p]["supported"]) for p in (OLD, NEW))]  # fmt: skip # noqa: E501
     cited = [r for r in both if all(any(x is not None for x in r[p]["cited_supported"]) for p in (OLD, NEW))]  # fmt: skip # noqa: E501
     unindexed = [r for r in rows if r["type"] == "unindexed" and not r["flagged"]]
+    flagged = [r for r in rows if r["type"] == "unindexed" and r["flagged"]]
     traps = [r for r in rows if r["type"] == "trap"]
     primary = pair(both, lambda a: share(a["supported"]))
-    primary["p"] = paired_randomization_test(
-        [share(r[NEW]["supported"]) for r in both], [share(r[OLD]["supported"]) for r in both]
-    )
+    if primary is not None:
+        primary["p"] = paired_randomization_test(
+            [share(r[NEW]["supported"]) for r in both], [share(r[OLD]["supported"]) for r in both]
+        )
     recall = compare(
         *([float(r["gold"] in r[p]["cited"] and not r[p]["abstained"]) for r in answerable] for p in (NEW, OLD))  # noqa: E501
     )  # fmt: skip
@@ -68,6 +84,7 @@ def summarize(rows: list[dict]) -> dict:
         "faithfulness": primary,
         "citation_recall": recall,
         "unindexed_refused": refused,
+        "unindexed_flagged_refused": pair(flagged, lambda a: float(a["abstained"])),
         "cited_support": pair(cited, lambda a: share(a["cited_supported"])),
         "coverage": pair(both, lambda a: a["coverage"]),
         "abstention_answerable": pair(answerable, lambda a: float(a["abstained"])),
@@ -78,7 +95,8 @@ def summarize(rows: list[dict]) -> dict:
             }  # noqa: E501
             for p in (OLD, NEW)
         },  # fmt: skip
-        "keep_new_prompt": primary["difference"]["ci_low"] > 0
+        "keep_new_prompt_before_holm": None not in (primary, recall, refused)
+        and primary["difference"]["ci_low"] > 0
         and recall["difference"]["mean"] >= -MARGIN
         and refused["difference"]["mean"] >= -MARGIN,
     }
@@ -151,10 +169,15 @@ def judge(rows: list[dict], llm, workers: int) -> None:
         r, p = t
         if r[p]["abstained"]:
             return "refused"
+        if not r[p]["text"].strip():
+            return "unclear"
         prompt = (
             f"Abstract: {r['source_text']}\n\nQuestion: {r['question']}\n\nAnswer: {r[p]['text']}"
         )
-        word = llm.generate(prompt, system=TRAP_SYSTEM).text.strip().upper().strip(".")
+        try:
+            word = llm.generate(prompt, system=TRAP_SYSTEM).text.strip().upper().strip(".")
+        except LLMBadResponse:
+            return "unclear"
         return {"NOTICED": "noticed", "FELL": "fell"}.get(word, "unclear")
 
     traps = [(r, p) for r, p in todo if r["type"] == "trap"]
@@ -172,10 +195,23 @@ def main() -> None:
     args = parser.parse_args()
     cfg = load_answer_eval_config(args.config)
     out = args.results_dir / "arxiv" / "prompt_final.json"
+
+    def save(result: dict) -> None:
+        out.write_text(json.dumps(result, indent=1), encoding="utf-8")
+
     if args.step == "sources":
-        result = {"rows": sources(cfg, load_config(cfg.pipeline_config))}
+        pipe_cfg = load_config(cfg.pipeline_config)
+        check_retrieval(pipe_cfg)
+        result = {
+            "pipeline_config": cfg.pipeline_config.as_posix(),
+            "retrieval": pipe_cfg.retrieval.model_dump(),
+            "rerank_model": pipe_cfg.rerank.model,
+            "rows": sources(cfg, pipe_cfg),
+        }
     else:
         result = json.loads(out.read_text(encoding="utf-8"))
+        for stale in ("judge_model", "summary"):
+            result.pop(stale, None)
         name = cfg.generators["local"] if args.step == "answers" else cfg.judge_llm
         llm = make_client(load_llm_config(name), Path("cache"))
         if args.step == "answers":
@@ -183,9 +219,10 @@ def main() -> None:
             result["generator"] = llm.model
         else:
             judge(result["rows"], llm, args.workers)
+            save(result)  # hours of judging must survive an error in the summary
             result = {"judge_model": llm.model, "summary": summarize(result["rows"])} | result
             print(json.dumps(result["summary"], indent=1))
-    out.write_text(json.dumps(result, indent=1), encoding="utf-8")
+    save(result)
     print(args.step, "done:", len(result["rows"]), "questions ->", out)
 
 

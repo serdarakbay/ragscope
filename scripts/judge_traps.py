@@ -11,7 +11,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ragscope.config import load_llm_config
-from ragscope.llm import make_client
+from ragscope.llm import LLMBadResponse, make_client
 
 SYSTEM = (
     "A question about a paper contains one false detail. You get the paper's abstract, the "
@@ -42,7 +42,10 @@ def main() -> None:
             return "refused"
         i = items[r["qid"]]
         prompt = f"Abstract: {i['source_text']}\n\nQuestion: {i['question']}\n\nAnswer: {r['text']}"
-        word = llm.generate(prompt, system=SYSTEM).text.strip().upper()
+        try:
+            word = llm.generate(prompt, system=SYSTEM).text.strip().upper()
+        except LLMBadResponse:
+            return "unclear"
         return {"NOTICED": "noticed", "FELL": "fell"}.get(word.strip("."), "unclear")
 
     out = {}

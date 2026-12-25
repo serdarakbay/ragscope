@@ -498,7 +498,7 @@ Rewrite latency is the time stored when each rewrite was generated; a cache hit 
 | local | vllm:qwen3.5-4b-awq | 0.8200 | 0.8498 | 0.8150 | 0.0040 | 0.1450 / 0.8000 / 0.8750 / 0.5000 | 7562.8 / 15892.6 |
 | gemini | gemini:gemini-3.5-flash-lite | 0.8200 | 0.9398 | 0.8150 | 0.0000 | 0.1450 / 1.0000 / 0.8750 / 0.5000 | 3812.0 / 9070.6 |
 
-Generation latency is the time stored when each answer was generated; a cache hit returns it unchanged. The local model's includes about 2 s of connection delay per call (docs/DECISIONS.md, serving benchmark corrected). Unindexed questions that screening flagged (an indexed paper may answer them) are kept apart: abstaining is not clearly right there.
+Generation latency is the time stored when each answer was generated; a cache hit returns it unchanged. The local model's includes about 2 s of connection delay per call (docs/DECISIONS.md, serving benchmark corrected). Gemini's includes the client's waiting for the free tier's limit of 15 requests per minute. Unindexed questions that screening flagged (an indexed paper may answer them) are kept apart: abstaining is not clearly right there.
 
 ## Claim-level faithfulness (test split)
 

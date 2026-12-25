@@ -13,10 +13,10 @@ correction, and results that came out negative are reported as such.
 | Do BEIR settings carry over to arXiv? | No. The dense weight tuned on BEIR (0.7) finds the right paper in the top 5 for 82% of 239 new questions, a weight of 0.5 for 89% |
 | Does query rewriting help? (pre-registered) | No. It never beats the best system without it, and it hurts on FiQA |
 | How good are the cited answers? (247 questions) | The right paper is among the 5 sources for 82% of the answerable questions; citation precision is 0.85 with the local 4B model and 0.94 with Gemini Flash Lite |
-| Do the sources support the answers? (LLM judge) | 95% of the claims with Gemini, 72% with the local model. Almost all of the gap is claims the local model leaves without a citation: 28% of its claims against 4% |
-| Can a better prompt close that gap? | Most of it, it seems: asked to cite in every sentence, the local model goes from 76% to 95% supported claims on 200 questions used before. The test on new questions is next |
+| Do the sources support the answers? (LLM judge) | On average per answer, 95% of the claims with Gemini and 72% with the local model. Almost all of the gap is claims the local model leaves without a citation: 28% of its claims against 4% |
+| Can a better prompt close that gap? | Most of it, it seems: asked to cite in every sentence, the local model goes from 76% to 95% supported claims (on average per answer) on 200 questions used before. The test on new questions is next |
 | Does an agent that searches again help? | A little, but so does searching again without an LLM. On 239 new questions the right paper is cited for 88% with one search, 90% with a no-LLM retry and 90% with the agent; agent against retry is not significant (p = 0.62) |
-| Does an evidence gate before the LLM help? | Not as first calibrated: it refused 92.5% of the answerable questions. Recalibrated, it removes wrong answers better than chance on new questions (p = 0.0004) but refuses 17% of the answerable ones, so it stays off by default |
+| Does an evidence gate before the LLM help? | Not as first calibrated: it refused 92.5% of the answerable questions. Recalibrated, it removes wrong answers better than chance on new questions (p = 0.0004) but refuses 30% of the answerable ones (14% without the gate), so it stays off by default |
 | Is temperature 0 reproducible? | One request at a time: 3 identical runs. At concurrency 8: the text differs on 35% of the questions |
 | vLLM or Ollama? (8 requests at once) | vLLM 310 tokens/s; Ollama 48 as installed and 172 with 8 parallel slots. One request at a time they are close (63 and 56). They run different 4-bit builds of the model |
 

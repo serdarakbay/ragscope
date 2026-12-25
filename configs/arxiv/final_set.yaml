@@ -1,7 +1,8 @@
 # Questions for the last comparisons of M5, each run once: the tuned retriever on all answerable ones,
 # the citation prompt on the first 240 of them plus the unindexed and trap ones. From papers of no
-# other set.
-pipeline_config: configs/arxiv/serve.yaml
+# other set. The path is read from the current folder; the file has a name of its own, so a checkout
+# with an older serve.yaml stops instead of searching with other settings.
+pipeline_config: configs/arxiv/final_frozen.yaml
 question_llm: configs/llm/gemma-judge.yaml
 judge_llm: configs/llm/gemma-judge.yaml
 generators:

@@ -93,14 +93,15 @@ The 239 arXiv questions, weight 0.5 chosen for both (`results/arxiv/retriever_sc
 | Hybrid, strength 0.7 | 0.916 | 0.870 |
 
 Hybrid +0.025 [0.000, +0.050], 8 papers found only by the tuned hybrid, 2 only by the untuned one: the
-same gain as at full strength for about a third of the loss on FiQA. So the final test takes place
-(`docs/EVAL_PROTOCOL.md`, section 8).
+same gain as at full strength, with a smaller loss on FiQA (dense -0.011 instead of -0.035, hybrid
+-0.013 instead of -0.021). So the final test takes place (`docs/EVAL_PROTOCOL.md`, section 8).
 
 ## If the pilot passes (needs approval)
 
 More training questions, the index rebuilt, and one final test on about 1,000 new questions: tuned
 against untuned hybrid, hit@5, paired bootstrap 95% CI and randomization test. The tuned model becomes
-the default only if the CI is above 0 and no BEIR set loses more than 0.02 nDCG@10.
+the default only if the CI is above 0, the Holm-adjusted p is below 0.05 (`docs/EVAL_PROTOCOL.md`,
+section 8) and no BEIR set loses more than 0.02 nDCG@10.
 
 ## Known limits
 

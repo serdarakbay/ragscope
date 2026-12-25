@@ -4,7 +4,8 @@
 
 Exact search with the corpus vectors that scripts/compare_retrievers.py left in the model folder,
 fusion weight 0.5 for both. Primary: hit@5 of the hybrid on all answerable questions. Then nDCG@10
-on the BEIR test splits, where no set may lose more than 0.02.
+on the BEIR test splits, where no set may lose more than 0.02. The arXiv part is saved before BEIR
+starts. The decision after the Holm correction comes from scripts/final_decisions.py.
 """
 
 import argparse
@@ -33,7 +34,7 @@ def difference(new: list[float], old: list[float]) -> dict:
 
 
 def verdict(hit: dict, beir: dict) -> bool:
-    """The tuned model becomes the default only if the gain is clear and no BEIR set suffers."""
+    """Before Holm: the gain is clear (95% CI above 0) and no BEIR set suffers."""
     losses = [row[s]["difference"]["mean"] for row in beir.values() for s in ("dense", "hybrid")]
     return hit["difference"]["ci_low"] > 0 and min(losses) >= LIMIT
 
@@ -90,6 +91,15 @@ def main() -> None:
     }
     systems = {k: scores(v) for k, v in ranks.items()}
     print(json.dumps({"n": len(items), "systems": systems, "hybrid_hit@5": primary}, indent=1))
+    result = {
+        "n": len(items),
+        "weight": WEIGHT,
+        "systems": systems,
+        "hybrid_hit@5": primary,
+        "ranks": {i["qid"]: {k: v[n] for k, v in ranks.items()} for n, i in enumerate(items)},
+    }
+    out = args.results_dir / "arxiv" / "retriever_final.json"
+    out.write_text(json.dumps(result, indent=1), encoding="utf-8")
 
     beir = {}
     for name in BEIR_IDS:
@@ -115,17 +125,8 @@ def main() -> None:
         }
         print(name, json.dumps(beir[name]), flush=True)
 
-    result = {
-        "n": len(items),
-        "weight": WEIGHT,
-        "systems": systems,
-        "hybrid_hit@5": primary,
-        "beir_test_ndcg@10": beir,
-        "new_default": verdict(primary, beir),
-        "ranks": {i["qid"]: {k: v[n] for k, v in ranks.items()} for n, i in enumerate(items)},
-    }
-    print("tuned model becomes the default:", result["new_default"])
-    out = args.results_dir / "arxiv" / "retriever_final.json"
+    result |= {"beir_test_ndcg@10": beir, "new_default_before_holm": verdict(primary, beir)}
+    print("tuned model passes, before Holm:", result["new_default_before_holm"])
     out.write_text(json.dumps(result, indent=1), encoding="utf-8")
 
 

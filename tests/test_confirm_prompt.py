@@ -1,12 +1,15 @@
 """scripts/confirm_prompt.py with fake models: selection, judging and the decision rule."""
 
 import importlib.util
+import json
+import sys
 from pathlib import Path
 
 import pytest
 
+from ragscope.config import load_config
 from ragscope.generate.answer import ABSTAIN_PHRASE, SYSTEMS
-from ragscope.llm import FakeLLM
+from ragscope.llm import FakeLLM, LLMBadResponse
 
 SCRIPTS = Path(__file__).parents[1] / "scripts"
 
@@ -64,7 +67,7 @@ def test_more_citations_raise_faithfulness_and_keep_the_prompt(script):
     assert (s["coverage"]["old"], s["coverage"]["new"]) == (0.5, 1.0)
     assert s["cited_support"]["difference"]["mean"] == 0
     assert s["citation_recall"]["new"] == s["unindexed_refused"]["new"] == 1.0
-    assert s["traps"]["cite-check"]["noticed"] == 4 and s["keep_new_prompt"] is True
+    assert s["traps"]["cite-check"]["noticed"] == 4 and s["keep_new_prompt_before_holm"] is True
 
 
 def test_prompt_goes_when_it_stops_refusing(script):
@@ -74,4 +77,108 @@ def test_prompt_goes_when_it_stops_refusing(script):
         if r["type"] == "unindexed":
             r["cite-check"]["abstained"] = False
     script.judge(rows, FakeLLM(judge), workers=2)
-    assert script.summarize(rows)["keep_new_prompt"] is False
+    assert script.summarize(rows)["keep_new_prompt_before_holm"] is False
+
+
+def judged(script, rows: list[dict]) -> list[dict]:
+    script.answers(rows, FakeLLM(generator))
+    script.judge(rows, FakeLLM(judge), workers=2)
+    return rows
+
+
+def test_a_blocked_trap_verdict_is_unclear(script):
+    def blocked(prompt: str, system: str) -> str:
+        if prompt.startswith("Abstract"):
+            raise LLMBadResponse("no text")
+        return judge(prompt, system)
+
+    rows = [question(n, "trap") for n in range(2)]
+    script.answers(rows, FakeLLM(generator))
+    script.judge(rows, FakeLLM(blocked), workers=2)
+    assert {r[p]["trap"] for r in rows for p in ("m3-v1", "cite-check")} == {"unclear"}
+
+
+def test_an_empty_trap_answer_is_unclear_without_a_call(script):
+    rows = [question(0, "trap")]
+    script.answers(rows, FakeLLM(generator))
+    for p in ("m3-v1", "cite-check"):
+        rows[0][p]["text"] = ""
+    llm = FakeLLM(judge)
+    script.judge(rows, llm, workers=1)
+    assert rows[0]["cite-check"]["trap"] == "unclear" and not llm.calls
+
+
+def test_a_missing_measure_does_not_keep_the_prompt(script):
+    s = script.summarize(judged(script, [question(n, "answerable") for n in range(4)]))
+    assert s["faithfulness"]["difference"]["ci_low"] > 0
+    assert s["unindexed_refused"] is None and s["keep_new_prompt_before_holm"] is False
+
+
+def test_nothing_judged_gives_no_faithfulness(script):
+    rows = judged(script, [question(n, "answerable") for n in range(2)])
+    for r in rows:
+        r["m3-v1"]["supported"] = [None]
+    s = script.summarize(rows)
+    assert s["faithfulness"] is None and s["keep_new_prompt_before_holm"] is False
+
+
+def test_flagged_unindexed_questions_are_reported_apart(script):
+    rows = [question(n, k) for k in ("answerable", "unindexed") for n in range(3)]
+    rows[-1]["flagged"] = True
+    s = script.summarize(judged(script, rows))
+    assert (s["unindexed_refused"]["n"], s["unindexed_flagged_refused"]["n"]) == (2, 1)
+
+
+@pytest.mark.parametrize("change", [{"dense_weight": 0.7}, {"fusion": "rrf"}])
+def test_sources_need_the_retrieval_of_the_rule(script, change):
+    cfg = load_config(SCRIPTS.parent / "configs" / "arxiv" / "final_frozen.yaml")
+    script.check_retrieval(cfg)
+    other = cfg.model_copy(update={"retrieval": cfg.retrieval.model_copy(update=change)})
+    with pytest.raises(SystemExit, match="0.5"):
+        script.check_retrieval(other)
+
+
+@pytest.fixture
+def run(script, monkeypatch, tmp_path):
+    """Run one step of the script on `prompt_final.json` with a fake LLM."""
+    out = tmp_path / "arxiv" / "prompt_final.json"
+    out.parent.mkdir()
+    config = SCRIPTS.parent / "configs" / "arxiv" / "final_set.yaml"
+    monkeypatch.chdir(SCRIPTS.parent)
+
+    def step(name: str, llm: FakeLLM) -> dict:
+        monkeypatch.setattr(script, "make_client", lambda *_: llm)
+        args = ["x", name, "--config", str(config), "--results-dir", str(tmp_path)]
+        monkeypatch.setattr(sys, "argv", args)
+        script.main()
+        return json.loads(out.read_text(encoding="utf-8"))
+
+    step.out = out
+    return step
+
+
+def test_a_second_run_replaces_the_summary(run):
+    rows = [question(n, k) for k in ("answerable", "unindexed", "trap") for n in range(2)]
+    run.out.write_text(json.dumps({"rows": rows}), encoding="utf-8")
+    run("answers", FakeLLM(generator))
+    assert run("judge", FakeLLM(judge))["summary"]["faithfulness"]["new"] == 1.0
+
+    def strict(prompt: str, system: str) -> str:
+        return judge(prompt, system) if prompt.startswith(("Split", "Abstract")) else "no"
+
+    assert run("judge", FakeLLM(strict))["summary"]["faithfulness"]["new"] == 0.0
+    assert not {"summary", "judge_model"} & run("answers", FakeLLM(generator)).keys()
+
+
+def test_judged_rows_are_saved_before_the_summary(run, script, monkeypatch):
+    run.out.write_text(json.dumps({"rows": [question(0, "answerable")]}), encoding="utf-8")
+    run("answers", FakeLLM(generator))
+
+    def broken(rows):
+        raise RuntimeError("summary")
+
+    monkeypatch.setattr(script, "summarize", broken)
+    with pytest.raises(RuntimeError, match="summary"):
+        run("judge", FakeLLM(judge))
+    saved = json.loads(run.out.read_text(encoding="utf-8"))["rows"][0]
+    assert saved["cite-check"]["supported"] == [True, True]

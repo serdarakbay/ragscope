@@ -184,7 +184,14 @@ answered more of the questions they should refuse.
 
 `configs/arxiv/final_set.yaml`: 1,000 answerable, 40 unindexed and 40 trap questions from papers of no
 other set. Two choices are tested on it, each once. The two primary p-values get a Holm correction; if
-the retriever test does not take place, there is only one.
+the retriever test does not take place, there is only one. Both tests use fusion weight
+0.5, which `configs/arxiv/final_frozen.yaml` fixes for the search of test 2.
+
+**Rule for a new default (added on 2026-12-25, before any final question was read):** the 95% CI of the
+primary must be above 0 *and* its Holm-adjusted p below 0.05, next to the conditions named below. If only
+one of the tests runs, its raw p counts. The first version asked for the interval only, which is not
+corrected for two tests, so this makes the rule stricter. Each script reports its own part as "before
+Holm"; `scripts/final_decisions.py` reads both results and gives the two decisions.
 
 1. **Tuned retriever** against the untuned one, on all answerable questions. It takes place only if the
    model passes the gates in `docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md`. Primary:
@@ -199,8 +206,8 @@ the retriever test does not take place, there is only one.
      questions refused.
    - *Reported next to it:* citation coverage, support of cited claims, abstention on answerable
      questions, and the traps it falls for, as the judge counts them.
-   - `cite-check` stays the server's prompt if the 95% CI of the primary is above 0 and both conditions
-     hold. Otherwise the server goes back to `m3-v1`.
+   - `cite-check` stays the server's prompt if the rule above and both conditions hold. Otherwise the
+     server goes back to `m3-v1`.
 
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
 questions; its limits are in the README.

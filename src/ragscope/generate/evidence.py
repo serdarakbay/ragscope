@@ -8,7 +8,7 @@ says that the sentence has the most words in common.
 import re
 from dataclasses import asdict, dataclass
 
-from ragscope.eval.coverage import _CITATION, _END, _WORD
+from ragscope.eval.coverage import _CITATION, _END, _WORD, leads
 
 MIN_SCORE = 0.3  # share of the claim's words; below it no sentence is shown
 
@@ -36,7 +36,8 @@ def spans(text: str) -> list[tuple[int, int]]:
 
 def claims(answer: str, n_sources: int) -> list[tuple[int, int, str]]:
     """(position of the bracket, source number, the sentence it is cited for) in reading order.
-    A citation after the full stop, or alone on its line, belongs to the sentence before it."""
+    A citation after the full stop, or alone on its line, belongs to the sentence before it,
+    unless it leads its own ("[1] A. [2] B.")."""
     parts = [(s, e, _CITATION.sub("", answer[s:e]).strip(" .*")) for s, e in spans(answer)]
     out = []
     for m in _CITATION.finditer(answer):
@@ -45,7 +46,9 @@ def claims(answer: str, n_sources: int) -> list[tuple[int, int, str]]:
             continue
         start, _, text = before[-1]
         lead = answer[start : m.start()]
-        if len(before) > 1 and not _WORD.search(_CITATION.sub("", lead)):
+        line = answer.rfind("\n", 0, m.start()) + 1
+        own = leads(answer[line:].split("\n")[0], m.start() - line)
+        if len(before) > 1 and not own and not _WORD.search(_CITATION.sub("", lead)):
             text = before[-2][2]  # "... done. [1] The next sentence"
         numbers = dict.fromkeys(int(x) for x in re.findall(r"\d+", m[0]))
         out += [(m.start(), n, text) for n in numbers if 1 <= n <= n_sources]

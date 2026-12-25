@@ -77,9 +77,12 @@ counts only if both answers agree, which happened for 59 of 64 cases. One of the
 | Unclear, or nothing went wrong | 0 | 0 | 4 |
 | The two answers disagree | 1 | 0 | 1 |
 
-So the 27 cases are mostly one mistake: the question means one paper, and the model takes a similar one for
-it. For 4 of the 7 traps this model sees no clear error, another reason to draw no conclusion from
-them.
+A second LLM (Claude) read the 27 cases without these labels. For the 16 questions about papers that are not in the
+index the two agree: none of the answers fits the question, because a similar paper was taken for the asked
+one. For the 11 answerable questions they do not: the second reader found 5 answers fine as asked, 4
+arguable and only 2 wrong, mostly because the question names no paper ("the proposed framework"). So
+the clear failure is the first group. For 4 of the 7 traps the first model sees no clear error,
+another reason to draw no conclusion from them.
 
 ## What was tried
 

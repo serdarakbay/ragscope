@@ -1,0 +1,9 @@
+{
+  "text": "How does the SCRAG framework improve upon the limitations of standard large language models when predicting how social media communities will react to specific content?",
+  "input_tokens": 355,
+  "output_tokens": 27,
+  "seconds": 76.68782052499955,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

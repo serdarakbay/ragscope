@@ -1,0 +1,9 @@
+{
+  "text": "What were the effects of implementing proportional voting systems in the participatory budgeting process of Aarau, Switzerland?",
+  "input_tokens": 325,
+  "output_tokens": 20,
+  "seconds": 211.95689268599972,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary reason that node-anchored Subgraph GNNs underperform compared to MPNNs and heuristics in practical MILP branching applications?",
+  "input_tokens": 342,
+  "output_tokens": 31,
+  "seconds": 780.1909337599991,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

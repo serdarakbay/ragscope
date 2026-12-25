@@ -1,0 +1,9 @@
+{
+  "text": "What training approach and reward system were used to develop AliyunConsoleAgent for verifying cloud console documentation?",
+  "input_tokens": 429,
+  "output_tokens": 21,
+  "seconds": 85.71878929200011,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the Temporal Smoothness Doubly Robust (TSDR) framework utilize a weight-decay regularizer to reduce estimator variance?",
+  "input_tokens": 338,
+  "output_tokens": 26,
+  "seconds": 53.45979316900048,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

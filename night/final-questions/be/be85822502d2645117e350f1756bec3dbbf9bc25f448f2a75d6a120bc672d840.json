@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary stages involved in the HEIMAT framework for reducing bias in language models?",
+  "input_tokens": 277,
+  "output_tokens": 20,
+  "seconds": 992.5276493719994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

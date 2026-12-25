@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the local Decision Predicate Graph in the context of tree ensemble models?",
+  "input_tokens": 376,
+  "output_tokens": 19,
+  "seconds": 53.10484212799929,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

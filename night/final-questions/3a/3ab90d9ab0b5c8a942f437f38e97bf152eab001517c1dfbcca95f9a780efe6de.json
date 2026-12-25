@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary objectives of the FASTER framework in the context of processing long financial advisory videos?",
+  "input_tokens": 367,
+  "output_tokens": 20,
+  "seconds": 730.6372744559994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

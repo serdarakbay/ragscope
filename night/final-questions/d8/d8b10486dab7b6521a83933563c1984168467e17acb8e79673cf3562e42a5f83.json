@@ -1,0 +1,9 @@
+{
+  "text": "How does the RamPINN model separate resonant signals from non-resonant ones when reconstructing Raman spectra?",
+  "input_tokens": 341,
+  "output_tokens": 20,
+  "seconds": 26.984928691999812,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

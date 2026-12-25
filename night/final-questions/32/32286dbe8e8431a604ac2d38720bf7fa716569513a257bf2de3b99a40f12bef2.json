@@ -1,0 +1,9 @@
+{
+  "text": "What are the advantages of the proposed conditional autoencoder framework compared to previous linear and nonlinear concept erasure techniques?",
+  "input_tokens": 314,
+  "output_tokens": 21,
+  "seconds": 293.63304075899987,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

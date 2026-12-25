@@ -1,0 +1,9 @@
+{
+  "text": "What is the name of the unsupervised diffusion model developed to identify HIE lesions in neonatal ADC images?",
+  "input_tokens": 430,
+  "output_tokens": 20,
+  "seconds": 130.7334305179993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

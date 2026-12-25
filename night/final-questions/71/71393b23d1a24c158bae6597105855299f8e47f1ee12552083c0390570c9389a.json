@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the CASPER framework in the context of spatial transcriptomics?",
+  "input_tokens": 244,
+  "output_tokens": 17,
+  "seconds": 54.54499404800026,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

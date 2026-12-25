@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary components and capabilities of the ECHO health assistant?",
+  "input_tokens": 355,
+  "output_tokens": 13,
+  "seconds": 33.32910391800033,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

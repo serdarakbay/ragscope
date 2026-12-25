@@ -1,0 +1,9 @@
+{
+  "text": "How does the selection of a high-cost model by LLM routers vary across different types of sensitive content when prompt lengths are kept consistent?",
+  "input_tokens": 476,
+  "output_tokens": 28,
+  "seconds": 337.3214702080004,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

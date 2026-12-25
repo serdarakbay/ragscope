@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed machine-learning scanner perform against the Hide-and-Seek dataset compared to other existing tools?",
+  "input_tokens": 399,
+  "output_tokens": 23,
+  "seconds": 52.63909013500006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the Skill-R1 framework improve the efficiency and compatibility of skill optimization compared to traditional methods like prompt engineering or model alignment?",
+  "input_tokens": 413,
+  "output_tokens": 27,
+  "seconds": 50.21766784300007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

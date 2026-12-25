@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary advantage of the proximity kernel over conventional methods for handling missing data?",
+  "input_tokens": 243,
+  "output_tokens": 17,
+  "seconds": 30.036896942000002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the SAHC-NS approach improve the selection of informative negative samples compared to traditional methods that rely only on final matching scores?",
+  "input_tokens": 359,
+  "output_tokens": 27,
+  "seconds": 137.7330578680012,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

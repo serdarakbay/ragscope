@@ -1,0 +1,9 @@
+{
+  "text": "What capabilities does the proposed training-free framework provide for agents navigating complex settings?",
+  "input_tokens": 240,
+  "output_tokens": 16,
+  "seconds": 234.16363739100052,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What are the benefits of using k-MIP attention in graph transformers regarding computational resources and the size of graphs that can be processed?",
+  "input_tokens": 387,
+  "output_tokens": 27,
+  "seconds": 67.15019570599998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

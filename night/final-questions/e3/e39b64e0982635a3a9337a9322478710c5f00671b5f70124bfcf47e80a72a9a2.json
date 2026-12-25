@@ -1,0 +1,9 @@
+{
+  "text": "What evidence is provided to support the theory that superposition is a key driver of adversarial examples in neural networks?",
+  "input_tokens": 238,
+  "output_tokens": 21,
+  "seconds": 131.18460006600003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

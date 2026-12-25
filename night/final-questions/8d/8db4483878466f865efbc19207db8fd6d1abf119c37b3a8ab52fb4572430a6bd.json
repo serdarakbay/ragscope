@@ -1,0 +1,9 @@
+{
+  "text": "What positive urban outcomes are linked to the implementation of form-based codes according to the study's results?",
+  "input_tokens": 291,
+  "output_tokens": 22,
+  "seconds": 33.26599357099985,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

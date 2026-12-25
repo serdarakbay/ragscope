@@ -1,0 +1,9 @@
+{
+  "text": "What causes the discrepancy between the training distribution and the energy-based interpretation of the learned score in diffusion models?",
+  "input_tokens": 310,
+  "output_tokens": 22,
+  "seconds": 33.89425367700005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

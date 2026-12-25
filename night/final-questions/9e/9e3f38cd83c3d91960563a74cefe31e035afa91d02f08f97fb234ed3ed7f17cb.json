@@ -1,0 +1,9 @@
+{
+  "text": "What is the maximum number of parameters in the Transformer models for which the researchers successfully reconstructed all projection matrices and layer assignments?",
+  "input_tokens": 318,
+  "output_tokens": 24,
+  "seconds": 173.60777293399997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

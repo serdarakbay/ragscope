@@ -1,0 +1,9 @@
+{
+  "text": "Which machine learning model and specific window configuration yielded the best results for predicting daily log-returns of the NEPSE Index?",
+  "input_tokens": 381,
+  "output_tokens": 24,
+  "seconds": 41.54805382199993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

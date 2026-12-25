@@ -1,0 +1,9 @@
+{
+  "text": "How does the MimicDreamer framework address the differences in visual appearance and camera perspective between human demonstration videos and robot execution?",
+  "input_tokens": 364,
+  "output_tokens": 25,
+  "seconds": 489.62438499700056,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

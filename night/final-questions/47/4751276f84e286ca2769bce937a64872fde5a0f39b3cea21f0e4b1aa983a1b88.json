@@ -1,0 +1,9 @@
+{
+  "text": "What is the impact of the proposed backdoor attack on the alignment rate of a model when a trigger word is used?",
+  "input_tokens": 295,
+  "output_tokens": 23,
+  "seconds": 129.56921777699972,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

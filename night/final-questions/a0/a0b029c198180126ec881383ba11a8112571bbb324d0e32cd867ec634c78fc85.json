@@ -1,0 +1,9 @@
+{
+  "text": "Which deep learning architectures were examined for their effectiveness in identifying lung cancer?",
+  "input_tokens": 392,
+  "output_tokens": 14,
+  "seconds": 91.44062037299955,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

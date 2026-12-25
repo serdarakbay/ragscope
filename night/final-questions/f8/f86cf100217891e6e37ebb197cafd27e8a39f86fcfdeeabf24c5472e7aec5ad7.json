@@ -1,0 +1,9 @@
+{
+  "text": "How does the SPIRE system improve the speed of learning new motor skill combinations compared to controllers starting from scratch?",
+  "input_tokens": 299,
+  "output_tokens": 22,
+  "seconds": 110.82955424900047,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What was the performance of the RAG framework in terms of precision, recall, and F1-score when tested on serious and fatal accidents in Florida?",
+  "input_tokens": 390,
+  "output_tokens": 31,
+  "seconds": 42.780244692,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

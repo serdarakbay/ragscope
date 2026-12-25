@@ -1,0 +1,9 @@
+{
+  "text": "How does the application of temperature scaling affect the soft-label Bayes-error estimator's output for a classifier with a constant error rate?",
+  "input_tokens": 408,
+  "output_tokens": 28,
+  "seconds": 270.26355337599944,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "Does SpikeVideoFormer achieve quadratic temporal complexity $\\mathcal{O}(T^2)$ for video-based vision tasks?",
+  "input_tokens": 363,
+  "output_tokens": 24,
+  "seconds": 117.77351378000094,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

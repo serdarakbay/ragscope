@@ -1,0 +1,9 @@
+{
+  "text": "What method does this research propose to measure the degree of invariance and projection inaccuracies within a given feature space using snapshot data?",
+  "input_tokens": 329,
+  "output_tokens": 24,
+  "seconds": 102.15253507099987,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

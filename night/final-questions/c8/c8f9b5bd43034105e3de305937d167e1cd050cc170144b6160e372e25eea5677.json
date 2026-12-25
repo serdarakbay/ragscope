@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed diffusion-based framework ensure that only authorized individuals can recover the original identity of an anonymized face?",
+  "input_tokens": 298,
+  "output_tokens": 24,
+  "seconds": 134.04585714699988,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

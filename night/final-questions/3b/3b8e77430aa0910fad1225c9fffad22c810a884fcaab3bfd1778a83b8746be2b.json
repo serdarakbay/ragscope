@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of genetic programming for feature construction affect the predictive accuracy of survival trees?",
+  "input_tokens": 307,
+  "output_tokens": 18,
+  "seconds": 70.99162372799947,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What was the percentage of colorectal cancer cases in the ODBB that were answered incorrectly by all nine evaluated language models?",
+  "input_tokens": 490,
+  "output_tokens": 24,
+  "seconds": 148.85179950200063,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What does the authors' experiment demonstrate regarding the relationship between a single semantic authority and multiple independently generated executable artifacts?",
+  "input_tokens": 323,
+  "output_tokens": 22,
+  "seconds": 32.397955695000746,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

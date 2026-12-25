@@ -1,0 +1,9 @@
+{
+  "text": "What did the BadScientist framework reveal about the ability of AI-driven review systems to detect fabricated research papers?",
+  "input_tokens": 267,
+  "output_tokens": 23,
+  "seconds": 34.15509580200023,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

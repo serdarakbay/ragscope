@@ -1,0 +1,9 @@
+{
+  "text": "What capabilities does the Seed1.8 model provide for interacting with real-world environments?",
+  "input_tokens": 206,
+  "output_tokens": 18,
+  "seconds": 97.47966492400155,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

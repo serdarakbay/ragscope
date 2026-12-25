@@ -1,0 +1,9 @@
+{
+  "text": "Which specific language models performed best for aligning items to skill and domain labels?",
+  "input_tokens": 257,
+  "output_tokens": 15,
+  "seconds": 278.2592311080007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

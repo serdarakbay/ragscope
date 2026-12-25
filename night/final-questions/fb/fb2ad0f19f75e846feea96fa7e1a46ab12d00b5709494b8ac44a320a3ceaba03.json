@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the TruVaRImp algorithm in the context of CASHomon sets?",
+  "input_tokens": 276,
+  "output_tokens": 19,
+  "seconds": 24.29082289200005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

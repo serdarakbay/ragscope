@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary advantages of the COFAP framework compared to traditional machine-learning methods for predicting gas adsorption in covalent organic frameworks?",
+  "input_tokens": 291,
+  "output_tokens": 27,
+  "seconds": 41.32363741999998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

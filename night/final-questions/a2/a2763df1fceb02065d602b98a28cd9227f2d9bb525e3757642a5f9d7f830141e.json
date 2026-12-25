@@ -1,0 +1,9 @@
+{
+  "text": "What is the average reduction in hallucination scores achieved by the adaptive mitigation strategies introduced in this study?",
+  "input_tokens": 236,
+  "output_tokens": 20,
+  "seconds": 99.57374009399973,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

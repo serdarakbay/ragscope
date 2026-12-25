@@ -1,0 +1,9 @@
+{
+  "text": "What method did the authors develop to automatically detect self-admitted technical debt within issue tracking platforms?",
+  "input_tokens": 385,
+  "output_tokens": 20,
+  "seconds": 30.865221531000003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

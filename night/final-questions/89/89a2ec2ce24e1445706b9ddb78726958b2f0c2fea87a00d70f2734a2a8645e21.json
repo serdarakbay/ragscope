@@ -1,0 +1,9 @@
+{
+  "text": "What method was used to create the ViLegalNLI dataset to ensure the quality and consistency of the legal annotations?",
+  "input_tokens": 368,
+  "output_tokens": 23,
+  "seconds": 401.26217109899994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

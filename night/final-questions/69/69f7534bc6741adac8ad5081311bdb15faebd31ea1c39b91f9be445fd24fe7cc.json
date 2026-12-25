@@ -1,0 +1,9 @@
+{
+  "text": "What are the performance gains and resource costs associated with using AC-ODM on the Pythia-1B model?",
+  "input_tokens": 341,
+  "output_tokens": 23,
+  "seconds": 45.17960712099921,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

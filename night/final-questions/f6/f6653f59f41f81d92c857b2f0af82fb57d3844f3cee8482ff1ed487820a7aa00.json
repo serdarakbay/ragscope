@@ -1,0 +1,9 @@
+{
+  "text": "What technique does the proposed algorithm use to adjust the scale of token representations after attention heads are removed?",
+  "input_tokens": 295,
+  "output_tokens": 20,
+  "seconds": 168.65524948599978,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

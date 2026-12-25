@@ -1,0 +1,9 @@
+{
+  "text": "What are the benefits of the Positional Encoding Projected Sampling method compared to existing top-performing techniques in terms of parameter efficiency and performance?",
+  "input_tokens": 297,
+  "output_tokens": 27,
+  "seconds": 38.54242287699981,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

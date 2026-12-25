@@ -1,0 +1,9 @@
+{
+  "text": "What is the cause of the performance decline observed when applying hindsight relabeling to preference-conditioned multi-objective reinforcement learning?",
+  "input_tokens": 421,
+  "output_tokens": 25,
+  "seconds": 31.093741560000126,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

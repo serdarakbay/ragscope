@@ -1,0 +1,9 @@
+{
+  "text": "What method does DataVinci employ to manage strings that contain both semantic and syntactic components?",
+  "input_tokens": 367,
+  "output_tokens": 18,
+  "seconds": 26.159950710999965,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How many image-question pairs are included in the English version of CFBenchmark-MM?",
+  "input_tokens": 309,
+  "output_tokens": 18,
+  "seconds": 88.2555124770006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

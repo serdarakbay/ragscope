@@ -1,0 +1,9 @@
+{
+  "text": "How does the KL divergence influence the organization of the latent space in a Variational Autoencoder?",
+  "input_tokens": 268,
+  "output_tokens": 19,
+  "seconds": 33.45539483199991,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

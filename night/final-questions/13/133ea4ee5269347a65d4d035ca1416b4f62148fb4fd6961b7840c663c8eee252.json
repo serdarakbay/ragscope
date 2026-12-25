@@ -1,0 +1,9 @@
+{
+  "text": "What method was developed to enhance the precision of hypothesis generation in knowledge graph abductive reasoning by addressing issues like oversensitivity and space collapse?",
+  "input_tokens": 337,
+  "output_tokens": 28,
+  "seconds": 97.67500574499991,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

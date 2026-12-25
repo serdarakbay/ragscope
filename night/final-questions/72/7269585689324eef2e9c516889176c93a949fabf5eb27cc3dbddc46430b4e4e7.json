@@ -1,0 +1,9 @@
+{
+  "text": "What method does this research introduce to assess the uncertainty of large language model evaluations for natural language generation?",
+  "input_tokens": 234,
+  "output_tokens": 20,
+  "seconds": 125.99843650399998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

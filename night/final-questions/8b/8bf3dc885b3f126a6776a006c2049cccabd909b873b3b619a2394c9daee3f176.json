@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the Semantic-aware Logit Adjustment (SLA) technique?",
+  "input_tokens": 223,
+  "output_tokens": 18,
+  "seconds": 166.2794146690003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

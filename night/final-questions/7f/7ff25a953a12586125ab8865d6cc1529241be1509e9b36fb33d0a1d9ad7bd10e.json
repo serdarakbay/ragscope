@@ -1,0 +1,9 @@
+{
+  "text": "What are the three different clustering methods compared in this research regarding blockchain transaction data?",
+  "input_tokens": 221,
+  "output_tokens": 16,
+  "seconds": 20.00282090099995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

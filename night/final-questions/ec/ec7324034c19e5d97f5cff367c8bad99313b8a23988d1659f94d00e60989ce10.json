@@ -1,0 +1,9 @@
+{
+  "text": "How does the accuracy of Long Short-Term Memory models compare to Synthesized Load Profiles when predicting daily residential power needs?",
+  "input_tokens": 342,
+  "output_tokens": 24,
+  "seconds": 28.034022190000087,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

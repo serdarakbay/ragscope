@@ -1,0 +1,9 @@
+{
+  "text": "How does the sensitivity of vector direction compare to that of vector magnitude when quantizing weights in the LLaMA-2-7B model?",
+  "input_tokens": 403,
+  "output_tokens": 29,
+  "seconds": 59.09305786499999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

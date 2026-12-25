@@ -1,0 +1,9 @@
+{
+  "text": "Which specific components of the NOVAK framework are essential for the stable training of deep networks that do not utilize skip connections?",
+  "input_tokens": 385,
+  "output_tokens": 24,
+  "seconds": 377.516141563,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

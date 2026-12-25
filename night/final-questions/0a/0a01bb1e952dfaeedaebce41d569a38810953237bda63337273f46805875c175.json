@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of pretrained latent variable models improve the performance of Latent-CFM compared to existing flow matching techniques?",
+  "input_tokens": 309,
+  "output_tokens": 25,
+  "seconds": 229.33695961600006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

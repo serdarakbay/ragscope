@@ -1,0 +1,9 @@
+{
+  "text": "What biological process in the hippocampal CA1 area served as the inspiration for the router's expert selection method?",
+  "input_tokens": 357,
+  "output_tokens": 22,
+  "seconds": 48.859645738000836,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

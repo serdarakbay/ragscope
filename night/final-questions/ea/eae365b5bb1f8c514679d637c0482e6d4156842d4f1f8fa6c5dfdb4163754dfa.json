@@ -1,0 +1,9 @@
+{
+  "text": "How did the performance of a model using species center and spread compare to equivariant pooling when predicting species counts at 400 eV?",
+  "input_tokens": 504,
+  "output_tokens": 27,
+  "seconds": 102.54868269599865,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

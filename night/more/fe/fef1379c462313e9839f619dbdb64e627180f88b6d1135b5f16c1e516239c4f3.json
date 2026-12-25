@@ -1,0 +1,9 @@
+{
+  "text": "How does EvoGAN utilize an evolutionary algorithm and a pre-trained classifier to produce diverse facial images with specific complex expressions?",
+  "input_tokens": 300,
+  "output_tokens": 24,
+  "seconds": 38.69286346899999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

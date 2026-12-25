@@ -1,0 +1,9 @@
+{
+  "text": "What are the three primary components that make up the Brain-Inspired Analogical Generator?",
+  "input_tokens": 276,
+  "output_tokens": 17,
+  "seconds": 387.6950881129999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

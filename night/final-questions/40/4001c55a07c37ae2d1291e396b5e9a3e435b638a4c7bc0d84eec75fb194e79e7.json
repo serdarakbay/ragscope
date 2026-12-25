@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary objective of the OrderMoE framework when deploying mixture-of-experts models on edge infrastructure?",
+  "input_tokens": 340,
+  "output_tokens": 23,
+  "seconds": 57.6833070040002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

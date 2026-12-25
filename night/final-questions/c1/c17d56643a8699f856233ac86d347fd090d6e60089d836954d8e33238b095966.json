@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the TD-STGT framework and what are the results of its performance in Canadian cities?",
+  "input_tokens": 242,
+  "output_tokens": 23,
+  "seconds": 79.854962791,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

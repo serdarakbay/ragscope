@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary advantage of the v-Means algorithm compared to k-means regarding the initial setup of cluster counts?",
+  "input_tokens": 272,
+  "output_tokens": 24,
+  "seconds": 78.87692209700072,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

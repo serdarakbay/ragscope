@@ -1,0 +1,9 @@
+{
+  "text": "What factor is more influential than layout variety in helping CLIP-style encoders generalize their understanding of left-right relationships?",
+  "input_tokens": 272,
+  "output_tokens": 23,
+  "seconds": 235.23647380500006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

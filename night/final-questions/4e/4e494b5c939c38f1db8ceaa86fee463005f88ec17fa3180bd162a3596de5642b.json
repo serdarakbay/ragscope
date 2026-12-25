@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary advantages of using the MoE$^2$-LoRA method for fine-tuning Mixture-of-Experts models?",
+  "input_tokens": 320,
+  "output_tokens": 27,
+  "seconds": 27.142264169000555,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

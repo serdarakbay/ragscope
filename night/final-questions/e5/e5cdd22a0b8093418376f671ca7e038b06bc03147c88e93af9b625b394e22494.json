@@ -1,0 +1,9 @@
+{
+  "text": "What specific aspects of deep learning does this survey examine in relation to Lipschitz continuity?",
+  "input_tokens": 213,
+  "output_tokens": 16,
+  "seconds": 43.308877333000055,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

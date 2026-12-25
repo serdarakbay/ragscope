@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed method use conformal prediction to evaluate bias in content moderation models?",
+  "input_tokens": 288,
+  "output_tokens": 16,
+  "seconds": 116.21068523900067,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

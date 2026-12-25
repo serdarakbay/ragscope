@@ -1,0 +1,9 @@
+{
+  "text": "What does the MC\u00b2 benchmark aim to assess regarding how multi-modal large language models handle conflicting information from different sources?",
+  "input_tokens": 266,
+  "output_tokens": 24,
+  "seconds": 61.12743003799915,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

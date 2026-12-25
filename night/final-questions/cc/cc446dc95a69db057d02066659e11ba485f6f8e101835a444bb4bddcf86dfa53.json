@@ -1,0 +1,9 @@
+{
+  "text": "How does the performance of MGT-B on the Omni-MATH dataset compare to that of standard decoding?",
+  "input_tokens": 453,
+  "output_tokens": 22,
+  "seconds": 51.47797960599928,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

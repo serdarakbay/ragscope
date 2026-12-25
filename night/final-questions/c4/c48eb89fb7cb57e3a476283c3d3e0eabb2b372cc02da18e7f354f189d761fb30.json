@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary drawbacks of using segmentation tools directly in medical vision-language agents?",
+  "input_tokens": 425,
+  "output_tokens": 18,
+  "seconds": 19.95963982699959,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

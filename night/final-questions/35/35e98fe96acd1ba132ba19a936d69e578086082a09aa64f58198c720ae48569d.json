@@ -1,0 +1,9 @@
+{
+  "text": "What is the name of the deep reinforcement learning framework designed to optimize V2X communication scheduling for collaborative perception?",
+  "input_tokens": 328,
+  "output_tokens": 22,
+  "seconds": 55.85530894199928,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

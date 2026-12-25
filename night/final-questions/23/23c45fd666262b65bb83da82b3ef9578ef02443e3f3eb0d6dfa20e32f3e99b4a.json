@@ -1,0 +1,9 @@
+{
+  "text": "Under what specific condition is it possible to achieve sublinear regret in a stochastic linear bandit problem with partially observed action coordinates?",
+  "input_tokens": 348,
+  "output_tokens": 24,
+  "seconds": 49.32370502200047,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

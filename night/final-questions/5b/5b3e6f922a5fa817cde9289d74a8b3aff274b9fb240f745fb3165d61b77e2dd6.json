@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed method of exchanging hidden-layer activations compare to other federated learning techniques like FedProx and SCAFFOLD in terms of model precision?",
+  "input_tokens": 227,
+  "output_tokens": 31,
+  "seconds": 98.9876745549999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

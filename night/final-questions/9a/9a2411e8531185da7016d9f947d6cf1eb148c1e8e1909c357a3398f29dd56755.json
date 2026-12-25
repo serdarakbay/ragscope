@@ -1,0 +1,9 @@
+{
+  "text": "How does the SCOPE model perform compared to CSDI when evaluating block-missing data metrics?",
+  "input_tokens": 301,
+  "output_tokens": 20,
+  "seconds": 1280.6976462960001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What technique is introduced to mitigate over-optimization in reward models by limiting extreme reward values through batch-level constraints?",
+  "input_tokens": 397,
+  "output_tokens": 23,
+  "seconds": 55.47838074599986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

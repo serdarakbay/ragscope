@@ -1,0 +1,9 @@
+{
+  "text": "What method is proposed to improve the accuracy of predicting a species' geographic distribution when only minimal observational data is available?",
+  "input_tokens": 273,
+  "output_tokens": 23,
+  "seconds": 60.02263544000016,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

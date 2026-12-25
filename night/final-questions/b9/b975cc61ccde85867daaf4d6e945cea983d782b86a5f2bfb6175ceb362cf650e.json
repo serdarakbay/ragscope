@@ -1,0 +1,9 @@
+{
+  "text": "Which of the four investigated methods for learning cardiac motion priors demonstrated the most consistent adaptation trajectory over 50 iterations?",
+  "input_tokens": 283,
+  "output_tokens": 23,
+  "seconds": 236.618539391,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

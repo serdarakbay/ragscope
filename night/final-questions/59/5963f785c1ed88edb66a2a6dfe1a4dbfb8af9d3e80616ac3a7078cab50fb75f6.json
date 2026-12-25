@@ -1,0 +1,9 @@
+{
+  "text": "What allows the DiSI framework to adjust the balance between image perception and distortion during the inference stage?",
+  "input_tokens": 290,
+  "output_tokens": 20,
+  "seconds": 119.35192225200001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

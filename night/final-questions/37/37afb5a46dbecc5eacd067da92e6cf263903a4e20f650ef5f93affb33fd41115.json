@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary drawbacks of traditional data-driven weather prediction methods that the ARROW framework aims to address?",
+  "input_tokens": 346,
+  "output_tokens": 23,
+  "seconds": 487.528863981,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

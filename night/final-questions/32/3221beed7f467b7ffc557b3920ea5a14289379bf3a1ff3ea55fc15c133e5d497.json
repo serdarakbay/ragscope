@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary shortcomings of existing graph generative models when applied to the creation of synthetic brain connectomes?",
+  "input_tokens": 369,
+  "output_tokens": 21,
+  "seconds": 600.912020039,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

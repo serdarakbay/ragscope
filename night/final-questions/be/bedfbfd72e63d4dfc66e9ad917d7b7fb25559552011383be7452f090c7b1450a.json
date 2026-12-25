@@ -1,0 +1,9 @@
+{
+  "text": "What new theoretical guarantees regarding the convergence speed of Iterative Markovian Fitting are established in this study?",
+  "input_tokens": 246,
+  "output_tokens": 20,
+  "seconds": 33.1677312060001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

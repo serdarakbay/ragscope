@@ -1,0 +1,9 @@
+{
+  "text": "How does the nested unfolding network (NUN) separate the processes of image restoration and segmentation?",
+  "input_tokens": 301,
+  "output_tokens": 19,
+  "seconds": 94.13116992899995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

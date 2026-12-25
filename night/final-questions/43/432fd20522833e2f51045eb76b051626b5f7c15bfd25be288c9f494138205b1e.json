@@ -1,0 +1,9 @@
+{
+  "text": "What method was introduced to improve the selection of models when labeled anomalies are unavailable?",
+  "input_tokens": 369,
+  "output_tokens": 16,
+  "seconds": 47.23422633600012,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

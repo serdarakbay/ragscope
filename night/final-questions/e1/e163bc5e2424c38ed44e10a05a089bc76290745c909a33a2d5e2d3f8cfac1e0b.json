@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the MTHGNN model in the context of recommending short-form news videos?",
+  "input_tokens": 248,
+  "output_tokens": 22,
+  "seconds": 201.629142625,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

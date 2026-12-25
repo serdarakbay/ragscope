@@ -1,0 +1,9 @@
+{
+  "text": "How does the EHBOS method improve upon the original HBOS approach to better identify anomalies?",
+  "input_tokens": 274,
+  "output_tokens": 19,
+  "seconds": 381.9483218979999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What are the three primary technical components used in the Aegis Protocol to ensure security in AI agent ecosystems?",
+  "input_tokens": 347,
+  "output_tokens": 21,
+  "seconds": 136.44505238200054,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

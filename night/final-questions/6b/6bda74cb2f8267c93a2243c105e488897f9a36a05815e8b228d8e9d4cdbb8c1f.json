@@ -1,0 +1,9 @@
+{
+  "text": "Which software framework and supercomputing system were utilized to optimize the parallel performance of the Fish School Behaviour algorithm?",
+  "input_tokens": 283,
+  "output_tokens": 21,
+  "seconds": 137.1773337479999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the SEANN method utilize Pooled Effect Sizes to improve deep neural network performance in epidemiological research?",
+  "input_tokens": 267,
+  "output_tokens": 21,
+  "seconds": 208.5475128420003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

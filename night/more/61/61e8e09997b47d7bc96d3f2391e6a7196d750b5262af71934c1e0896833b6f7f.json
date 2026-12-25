@@ -1,0 +1,9 @@
+{
+  "text": "What is the composition and size of the ViHealthQA dataset created for Vietnamese medical question answering?",
+  "input_tokens": 226,
+  "output_tokens": 19,
+  "seconds": 43.120053188000014,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

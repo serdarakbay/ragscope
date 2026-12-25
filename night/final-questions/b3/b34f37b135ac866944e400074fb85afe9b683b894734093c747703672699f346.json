@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary limitations of current medical knowledge retrieval and reasoning methods that the Med-R$^3$ framework aims to solve?",
+  "input_tokens": 404,
+  "output_tokens": 26,
+  "seconds": 252.1568242960002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

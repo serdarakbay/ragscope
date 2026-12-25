@@ -1,0 +1,9 @@
+{
+  "text": "What approach do the authors suggest to improve the transferability of pre-training for time series classification?",
+  "input_tokens": 275,
+  "output_tokens": 20,
+  "seconds": 29.67125183799999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

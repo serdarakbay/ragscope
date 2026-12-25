@@ -1,0 +1,9 @@
+{
+  "text": "Which coordination strategy resulted in the lowest number of security breaches during the perimeter-defense simulation?",
+  "input_tokens": 397,
+  "output_tokens": 18,
+  "seconds": 35.48917443300002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

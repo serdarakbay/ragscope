@@ -1,0 +1,9 @@
+{
+  "text": "Do top-tier large language models consistently provide the same outcome when presented with difficult legal inquiries?",
+  "input_tokens": 226,
+  "output_tokens": 19,
+  "seconds": 316.17733721800005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

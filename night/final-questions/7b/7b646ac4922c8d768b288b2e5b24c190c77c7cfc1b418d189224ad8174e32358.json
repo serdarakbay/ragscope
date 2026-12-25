@@ -1,0 +1,9 @@
+{
+  "text": "How does the FlexSIPP algorithm manage the rescheduling of a late agent without causing a chain reaction of delays for others?",
+  "input_tokens": 292,
+  "output_tokens": 24,
+  "seconds": 51.81910533600012,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

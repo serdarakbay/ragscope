@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary objective of the PATFinger framework in the context of multimodal dataset ownership?",
+  "input_tokens": 336,
+  "output_tokens": 18,
+  "seconds": 73.30266647500002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

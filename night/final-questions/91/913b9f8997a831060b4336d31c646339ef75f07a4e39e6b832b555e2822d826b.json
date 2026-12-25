@@ -1,0 +1,9 @@
+{
+  "text": "How does the VIG-RL framework improve upon traditional retrieval-augmented systems for integrating visual evidence into text?",
+  "input_tokens": 238,
+  "output_tokens": 22,
+  "seconds": 48.344315471999835,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

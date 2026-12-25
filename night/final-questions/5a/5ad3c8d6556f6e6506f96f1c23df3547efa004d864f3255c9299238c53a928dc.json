@@ -1,0 +1,9 @@
+{
+  "text": "What is the name of the generative framework developed to create new disulfide-containing allicin derivatives for killing mosquitoes?",
+  "input_tokens": 269,
+  "output_tokens": 22,
+  "seconds": 27.8606971600002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does DoLQ perform when discovering partial differential equations from observational data?",
+  "input_tokens": 261,
+  "output_tokens": 14,
+  "seconds": 67.5822941869992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What approach does MESCoder use to handle the difficulties of creating runnable code across various front-end frameworks?",
+  "input_tokens": 369,
+  "output_tokens": 21,
+  "seconds": 20.086014024999713,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

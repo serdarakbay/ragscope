@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary purpose of the Mandela-Bench dataset?",
+  "input_tokens": 412,
+  "output_tokens": 12,
+  "seconds": 38.32985658700001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

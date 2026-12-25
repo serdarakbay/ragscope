@@ -1,0 +1,9 @@
+{
+  "text": "What metric can be used to predict whether a Soft Actor-Critic run will diverge more effectively than tracking dormant units?",
+  "input_tokens": 317,
+  "output_tokens": 23,
+  "seconds": 246.6445273830002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

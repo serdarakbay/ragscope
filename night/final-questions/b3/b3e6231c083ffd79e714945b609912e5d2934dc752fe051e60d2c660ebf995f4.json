@@ -1,0 +1,9 @@
+{
+  "text": "What capabilities allow LabOS to integrate digital reasoning with actual laboratory work?",
+  "input_tokens": 195,
+  "output_tokens": 14,
+  "seconds": 148.8602614800002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

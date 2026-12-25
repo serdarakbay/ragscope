@@ -1,0 +1,9 @@
+{
+  "text": "How did the use of theory-based prompts affect the performance of vision-language models in predicting player engagement?",
+  "input_tokens": 282,
+  "output_tokens": 22,
+  "seconds": 196.1873449310001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

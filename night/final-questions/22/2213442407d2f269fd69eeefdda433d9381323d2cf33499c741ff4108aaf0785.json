@@ -1,0 +1,9 @@
+{
+  "text": "How does the DEPO pipeline reduce the computational expenses and data requirements typically associated with reinforcement learning for large reasoning models?",
+  "input_tokens": 302,
+  "output_tokens": 23,
+  "seconds": 106.15682866600037,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

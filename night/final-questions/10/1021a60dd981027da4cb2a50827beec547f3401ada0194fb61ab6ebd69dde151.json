@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the SEM-HD framework in the context of breast cancer risk assessment?",
+  "input_tokens": 381,
+  "output_tokens": 19,
+  "seconds": 39.54866172999937,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

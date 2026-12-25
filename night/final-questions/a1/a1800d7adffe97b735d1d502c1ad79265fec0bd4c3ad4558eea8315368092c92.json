@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the SteerBench benchmark?",
+  "input_tokens": 420,
+  "output_tokens": 11,
+  "seconds": 73.53663862699977,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What specific types of patient data does the CognitiveTwin framework combine to forecast personalized patterns of cognitive deterioration?",
+  "input_tokens": 269,
+  "output_tokens": 20,
+  "seconds": 108.69235785699993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

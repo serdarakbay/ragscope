@@ -1,0 +1,9 @@
+{
+  "text": "What specific capabilities are necessary for a multimodal large laboratory model to achieve pano-native understanding?",
+  "input_tokens": 401,
+  "output_tokens": 18,
+  "seconds": 340.94887412200023,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

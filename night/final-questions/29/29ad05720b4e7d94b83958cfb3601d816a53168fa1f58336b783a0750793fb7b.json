@@ -1,0 +1,9 @@
+{
+  "text": "Which specific parameter-efficient fine-tuning alternatives were found to be more effective than standard LoRA for improving mathematical reasoning via RLVR?",
+  "input_tokens": 315,
+  "output_tokens": 27,
+  "seconds": 55.08276929100066,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

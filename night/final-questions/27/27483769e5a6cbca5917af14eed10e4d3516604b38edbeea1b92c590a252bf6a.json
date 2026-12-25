@@ -1,0 +1,9 @@
+{
+  "text": "How does the WAR-CRAFT system improve the performance of Web API recommenders compared to other refinement methods?",
+  "input_tokens": 400,
+  "output_tokens": 22,
+  "seconds": 29.097695978000047,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

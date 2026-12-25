@@ -1,0 +1,9 @@
+{
+  "text": "How does EgoLAM perform across five LIBERO suites when policies are pretrained on its codes?",
+  "input_tokens": 326,
+  "output_tokens": 18,
+  "seconds": 63.39105897400077,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

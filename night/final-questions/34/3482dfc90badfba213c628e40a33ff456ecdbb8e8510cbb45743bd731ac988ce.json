@@ -1,0 +1,9 @@
+{
+  "text": "How does the MRExtrap method utilize convolutional autoencoders to forecast the progression of brain aging in MRI images?",
+  "input_tokens": 371,
+  "output_tokens": 23,
+  "seconds": 27.6196281739999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

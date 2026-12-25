@@ -1,0 +1,9 @@
+{
+  "text": "Does the accuracy of image segmentation significantly influence the effectiveness of predictive models in identifying Triple-Negative Breast Cancer subtypes?",
+  "input_tokens": 323,
+  "output_tokens": 22,
+  "seconds": 128.01965465799913,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the MAT-Cell framework improve the accuracy of single-cell annotation compared to scPilot and Chain-of-Thought baselines?",
+  "input_tokens": 389,
+  "output_tokens": 28,
+  "seconds": 12.875830857000437,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

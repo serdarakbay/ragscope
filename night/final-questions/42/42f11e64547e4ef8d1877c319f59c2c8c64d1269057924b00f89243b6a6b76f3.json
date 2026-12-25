@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed multi-agent system utilize the MeSH hierarchy to improve the process of creating training data for biomedical language models?",
+  "input_tokens": 341,
+  "output_tokens": 26,
+  "seconds": 125.16723026399995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

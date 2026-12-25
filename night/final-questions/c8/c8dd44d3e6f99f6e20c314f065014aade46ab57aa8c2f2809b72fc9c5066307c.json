@@ -1,0 +1,9 @@
+{
+  "text": "How did the retrieval-based LLM method perform compared to the BERT baseline across the seven languages studied in the SIGMORPHON 2023 task?",
+  "input_tokens": 261,
+  "output_tokens": 32,
+  "seconds": 35.64938360999986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

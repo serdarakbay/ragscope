@@ -1,0 +1,9 @@
+{
+  "text": "What was the accuracy rate of the hyperdimensional computing framework when identifying network intrusions using the NSL-KDD dataset?",
+  "input_tokens": 237,
+  "output_tokens": 24,
+  "seconds": 40.66786384199986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

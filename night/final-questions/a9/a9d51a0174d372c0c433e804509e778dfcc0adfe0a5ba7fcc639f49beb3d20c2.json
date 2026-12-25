@@ -1,0 +1,9 @@
+{
+  "text": "How does PrivMeSA perform on an emergency-department benchmark built from the eICU Collaborative Research Database?",
+  "input_tokens": 350,
+  "output_tokens": 22,
+  "seconds": 50.76682773399989,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

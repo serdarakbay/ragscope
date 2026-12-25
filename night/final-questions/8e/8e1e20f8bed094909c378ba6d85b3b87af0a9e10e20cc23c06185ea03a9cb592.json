@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed LLM chaining method compare to single prompt strategies in terms of prompt length and planning reliability?",
+  "input_tokens": 273,
+  "output_tokens": 22,
+  "seconds": 54.345528801,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

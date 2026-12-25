@@ -1,0 +1,9 @@
+{
+  "text": "How did the application of neural networks impact the known limits of key recovery attacks on the SKINNYn/n cipher?",
+  "input_tokens": 382,
+  "output_tokens": 24,
+  "seconds": 84.38824337799997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

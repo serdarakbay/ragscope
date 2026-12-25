@@ -1,0 +1,9 @@
+{
+  "text": "What is the term used to describe the performance loss that occurs when graph neural networks are trained across clients with significantly different topologies?",
+  "input_tokens": 368,
+  "output_tokens": 25,
+  "seconds": 54.81004817300072,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

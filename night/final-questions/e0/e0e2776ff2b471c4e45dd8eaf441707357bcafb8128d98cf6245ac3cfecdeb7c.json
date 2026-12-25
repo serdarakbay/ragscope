@@ -1,0 +1,9 @@
+{
+  "text": "What method is proposed to ensure that neural networks maintain a specific mean squared error when encountering unfamiliar wireless channels without needing real-time parameter adjustments?",
+  "input_tokens": 335,
+  "output_tokens": 28,
+  "seconds": 245.79903494099926,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

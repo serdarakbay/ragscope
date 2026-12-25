@@ -1,0 +1,9 @@
+{
+  "text": "How does the Reason Popper-ly framework utilize inductive logic programming to improve the accuracy of multi-step reasoning in large language models?",
+  "input_tokens": 333,
+  "output_tokens": 26,
+  "seconds": 103.9244501459998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

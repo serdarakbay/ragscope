@@ -1,0 +1,9 @@
+{
+  "text": "What improvements in user engagement and interaction were observed after implementing GenFacet on JD.com's platform?",
+  "input_tokens": 334,
+  "output_tokens": 21,
+  "seconds": 163.52620344299976,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

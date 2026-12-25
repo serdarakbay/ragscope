@@ -1,0 +1,9 @@
+{
+  "text": "Which sequence model architecture proved most effective at maintaining high rewards during significant sensor loss in MuJoCo benchmarks?",
+  "input_tokens": 265,
+  "output_tokens": 21,
+  "seconds": 92.90490312399925,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the RECOM dataset of 15,000 r/AskReddit questions perform when evaluating LLMs with 150B parameters?",
+  "input_tokens": 428,
+  "output_tokens": 32,
+  "seconds": 142.58271788599995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

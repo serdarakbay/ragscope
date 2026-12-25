@@ -1,0 +1,9 @@
+{
+  "text": "How does UniQueR differ from previous feedforward models like DUSt3R in its approach to representing 3D scene geometry?",
+  "input_tokens": 320,
+  "output_tokens": 27,
+  "seconds": 63.437982276,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

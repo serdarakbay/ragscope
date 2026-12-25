@@ -1,0 +1,9 @@
+{
+  "text": "What happened to the cost and the number of tool turns when the knowledge base was modified for progressive disclosure?",
+  "input_tokens": 405,
+  "output_tokens": 21,
+  "seconds": 605.7945330279999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

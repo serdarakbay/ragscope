@@ -1,0 +1,9 @@
+{
+  "text": "How does the DeltaStar policy compare to the LLL algorithm in terms of the number of basic row operations required?",
+  "input_tokens": 252,
+  "output_tokens": 23,
+  "seconds": 66.53242851100003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

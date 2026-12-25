@@ -1,0 +1,9 @@
+{
+  "text": "How does the size of a language model affect the rate at which its entropy calibration improves?",
+  "input_tokens": 418,
+  "output_tokens": 18,
+  "seconds": 85.11625071300114,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

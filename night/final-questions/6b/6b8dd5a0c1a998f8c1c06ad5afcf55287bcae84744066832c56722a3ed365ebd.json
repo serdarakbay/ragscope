@@ -1,0 +1,9 @@
+{
+  "text": "How does the HOPE framework utilize a specific training dataset to perform network compression?",
+  "input_tokens": 275,
+  "output_tokens": 15,
+  "seconds": 250.83803989899934,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

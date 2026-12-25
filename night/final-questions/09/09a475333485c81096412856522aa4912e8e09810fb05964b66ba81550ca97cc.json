@@ -1,0 +1,9 @@
+{
+  "text": "What is the effect of the Local Prototype Reconstruction regularizer on speech translation and multilingual ASR performance?",
+  "input_tokens": 336,
+  "output_tokens": 20,
+  "seconds": 291.49063664799996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

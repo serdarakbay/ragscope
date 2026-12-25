@@ -1,0 +1,9 @@
+{
+  "text": "What discrepancy exists between the ability of multimodal large language models to identify basic symbols and their performance on advanced reasoning problems?",
+  "input_tokens": 242,
+  "output_tokens": 23,
+  "seconds": 54.48259372800021,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

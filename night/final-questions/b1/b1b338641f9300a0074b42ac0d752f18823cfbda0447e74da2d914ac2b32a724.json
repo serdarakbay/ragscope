@@ -1,0 +1,9 @@
+{
+  "text": "What approach is used to create test cases automatically while keeping training expenses low and maintaining performance?",
+  "input_tokens": 221,
+  "output_tokens": 18,
+  "seconds": 31.629911766000077,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

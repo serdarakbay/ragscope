@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary goal of the hierarchical mixture density classification mechanism used in the SemiOccam network?",
+  "input_tokens": 280,
+  "output_tokens": 20,
+  "seconds": 315.65556192799977,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

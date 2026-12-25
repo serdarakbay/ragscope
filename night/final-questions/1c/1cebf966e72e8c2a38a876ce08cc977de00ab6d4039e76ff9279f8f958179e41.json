@@ -1,0 +1,9 @@
+{
+  "text": "What are the three components used to determine the guiding gradient within the DiffusionReward framework?",
+  "input_tokens": 360,
+  "output_tokens": 17,
+  "seconds": 445.4201069419996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

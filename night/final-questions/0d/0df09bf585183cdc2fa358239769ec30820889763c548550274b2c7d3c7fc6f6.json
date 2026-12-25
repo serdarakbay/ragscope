@@ -1,0 +1,9 @@
+{
+  "text": "How does the RePrompt framework improve the process of expanding short text prompts for image generation?",
+  "input_tokens": 291,
+  "output_tokens": 18,
+  "seconds": 93.19545130199992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

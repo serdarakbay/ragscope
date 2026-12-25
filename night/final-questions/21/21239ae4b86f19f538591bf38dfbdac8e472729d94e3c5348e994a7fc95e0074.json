@@ -1,0 +1,9 @@
+{
+  "text": "How does the implementation of shared memory and approval gates affect the effectiveness of human-AI teams?",
+  "input_tokens": 231,
+  "output_tokens": 19,
+  "seconds": 58.568895096000006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

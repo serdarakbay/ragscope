@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of tensor networks to represent states and potentials impact storage and processing time in wavefunction flows?",
+  "input_tokens": 291,
+  "output_tokens": 21,
+  "seconds": 53.67852956399929,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

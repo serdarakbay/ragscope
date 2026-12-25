@@ -1,0 +1,9 @@
+{
+  "text": "What are the binary and multi-class accuracy rates achieved by the IntrusionX framework when tested on the NSL-KDD dataset?",
+  "input_tokens": 269,
+  "output_tokens": 28,
+  "seconds": 75.83076898199943,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed cost-aware stopping rule perform when paired with the Upper Confidence Bound (UCB) acquisition function?",
+  "input_tokens": 334,
+  "output_tokens": 24,
+  "seconds": 62.88271935800003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What are the four symbolic states used to categorize the relationship between agent reasoning and their final decisions?",
+  "input_tokens": 230,
+  "output_tokens": 19,
+  "seconds": 131.14220554600024,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

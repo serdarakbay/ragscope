@@ -1,0 +1,9 @@
+{
+  "text": "How can an optimal tradeoff between two ranking scores be determined when the class priors differ across the compared performances?",
+  "input_tokens": 396,
+  "output_tokens": 21,
+  "seconds": 154.01198627200029,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "Which specific types of medical documents were used to create the BioPulse-QA benchmark?",
+  "input_tokens": 385,
+  "output_tokens": 17,
+  "seconds": 63.35629189899919,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

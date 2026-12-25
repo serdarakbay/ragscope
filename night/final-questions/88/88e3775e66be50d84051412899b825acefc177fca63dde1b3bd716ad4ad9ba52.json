@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers discover regarding the link between pretraining loss reductions and the success of goal-oriented molecule creation?",
+  "input_tokens": 369,
+  "output_tokens": 23,
+  "seconds": 136.83160613400014,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

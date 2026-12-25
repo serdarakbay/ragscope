@@ -1,0 +1,9 @@
+{
+  "text": "What method does FedGALA use to align frozen language models with graph neural networks to avoid the information loss associated with discrete tokenization?",
+  "input_tokens": 349,
+  "output_tokens": 27,
+  "seconds": 76.07036696399996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

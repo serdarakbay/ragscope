@@ -1,0 +1,9 @@
+{
+  "text": "How does the energy consumption estimate change when using a cache-aware hybrid model compared to the EcoLogits output-based approach for AI-driven software development tasks?",
+  "input_tokens": 436,
+  "output_tokens": 33,
+  "seconds": 35.59846524900058,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

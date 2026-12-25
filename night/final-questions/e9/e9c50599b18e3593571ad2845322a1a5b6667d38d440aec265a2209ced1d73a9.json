@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary advantages of the LX Topic method compared to traditional topic modeling techniques?",
+  "input_tokens": 308,
+  "output_tokens": 17,
+  "seconds": 56.802506952999465,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

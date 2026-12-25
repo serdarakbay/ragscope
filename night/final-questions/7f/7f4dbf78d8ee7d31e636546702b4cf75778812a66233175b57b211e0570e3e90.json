@@ -1,0 +1,9 @@
+{
+  "text": "What method does the proposed adaptive approach use to choose and refine policies while staying within online interaction limits?",
+  "input_tokens": 397,
+  "output_tokens": 20,
+  "seconds": 177.50511705799997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

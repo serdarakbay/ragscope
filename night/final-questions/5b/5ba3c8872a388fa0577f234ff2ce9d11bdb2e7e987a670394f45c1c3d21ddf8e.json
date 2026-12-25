@@ -1,0 +1,9 @@
+{
+  "text": "What percentage of conference sponsors in the computer vision field are linked to surveillance or military uses?",
+  "input_tokens": 294,
+  "output_tokens": 18,
+  "seconds": 99.9981516390003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

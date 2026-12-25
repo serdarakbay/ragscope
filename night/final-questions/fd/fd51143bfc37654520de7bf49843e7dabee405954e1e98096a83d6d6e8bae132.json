@@ -1,0 +1,9 @@
+{
+  "text": "How does LiteCa minimize the memory requirements associated with feature caching in Diffusion Transformers?",
+  "input_tokens": 273,
+  "output_tokens": 16,
+  "seconds": 57.30925390999994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

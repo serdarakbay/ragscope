@@ -1,0 +1,9 @@
+{
+  "text": "How does the performance of AI coding models regarding security and accuracy change when moving from single-turn to multi-turn tasks?",
+  "input_tokens": 351,
+  "output_tokens": 25,
+  "seconds": 82.68606692699996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

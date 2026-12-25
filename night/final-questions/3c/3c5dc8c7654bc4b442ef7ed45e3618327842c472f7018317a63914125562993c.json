@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary aspects of personalization that the ToolSpectrum benchmark uses to assess how large language models select tools?",
+  "input_tokens": 294,
+  "output_tokens": 23,
+  "seconds": 24.40332267099984,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

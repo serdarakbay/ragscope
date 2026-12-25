@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary difference between the Bayesian-network simulated target and standard LLM simulators in terms of their ability to mimic human belief changes?",
+  "input_tokens": 376,
+  "output_tokens": 28,
+  "seconds": 27.391279284999882,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

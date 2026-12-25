@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary advantages of the HELVAE model compared to existing multimodal VAEs?",
+  "input_tokens": 264,
+  "output_tokens": 18,
+  "seconds": 810.9159059889998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

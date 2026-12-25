@@ -1,0 +1,9 @@
+{
+  "text": "How does the A-H-EFT method compare to static H-EFT-VA and HEA in terms of fidelity and gradient variance?",
+  "input_tokens": 353,
+  "output_tokens": 30,
+  "seconds": 99.87588710099999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

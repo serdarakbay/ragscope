@@ -1,0 +1,9 @@
+{
+  "text": "How does the choice of temporal feature extraction method affect the performance of EEG foundation models across different downstream applications?",
+  "input_tokens": 253,
+  "output_tokens": 21,
+  "seconds": 107.31901467100033,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

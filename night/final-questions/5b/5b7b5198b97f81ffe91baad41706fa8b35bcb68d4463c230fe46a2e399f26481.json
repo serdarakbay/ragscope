@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the Critic Rubrics framework and how does it utilize human-agent interaction data?",
+  "input_tokens": 311,
+  "output_tokens": 21,
+  "seconds": 85.16483748800056,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

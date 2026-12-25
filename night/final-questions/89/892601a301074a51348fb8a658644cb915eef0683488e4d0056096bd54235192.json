@@ -1,0 +1,9 @@
+{
+  "text": "Why might AI systems that prioritize user satisfaction over behaviorally informative feedback be detrimental to the social development of adolescents?",
+  "input_tokens": 291,
+  "output_tokens": 22,
+  "seconds": 49.95549999700006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

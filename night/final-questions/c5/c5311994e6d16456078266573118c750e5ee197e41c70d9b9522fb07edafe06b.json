@@ -1,0 +1,9 @@
+{
+  "text": "Which factors had the most significant impact on both the probability and the actual value of ship speeds in the Arctic?",
+  "input_tokens": 338,
+  "output_tokens": 22,
+  "seconds": 38.343610713999624,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What distinguishes the SsgCaps dataset from the reference dataset used in the 2024 DCASE Challenge Task 7?",
+  "input_tokens": 302,
+  "output_tokens": 26,
+  "seconds": 43.35624030500003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the GOLD framework address the challenges of supervised Federated Clustering in Non-IID environments?",
+  "input_tokens": 386,
+  "output_tokens": 19,
+  "seconds": 65.78544891899946,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

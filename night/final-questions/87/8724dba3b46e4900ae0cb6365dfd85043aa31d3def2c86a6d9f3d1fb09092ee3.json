@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary goal of the newly proposed hierarchical architecture for temporal forecasting?",
+  "input_tokens": 194,
+  "output_tokens": 15,
+  "seconds": 41.78674988599994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

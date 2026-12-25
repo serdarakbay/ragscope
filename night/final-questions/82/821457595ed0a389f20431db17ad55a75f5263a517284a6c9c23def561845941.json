@@ -1,0 +1,9 @@
+{
+  "text": "What is the accuracy and parameter count of the EmoNet framework when tested on the SAVEE, RAVDESS, and TESS datasets?",
+  "input_tokens": 323,
+  "output_tokens": 29,
+  "seconds": 235.40646547199958,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the Antiphony framework perform compared to standard detectors and MLLMs across six different benchmark tests?",
+  "input_tokens": 342,
+  "output_tokens": 22,
+  "seconds": 125.80671343900008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

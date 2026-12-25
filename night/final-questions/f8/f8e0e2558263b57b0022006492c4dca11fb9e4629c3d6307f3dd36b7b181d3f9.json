@@ -1,0 +1,9 @@
+{
+  "text": "What are the four specific cognitive abilities that the RoboDeliberator benchmark is designed to assess in humanoid robots?",
+  "input_tokens": 366,
+  "output_tokens": 22,
+  "seconds": 129.04918809700007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

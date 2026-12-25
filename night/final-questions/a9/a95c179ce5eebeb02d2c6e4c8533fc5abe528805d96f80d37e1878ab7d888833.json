@@ -1,0 +1,9 @@
+{
+  "text": "What specific modifications to the Audio Spectrogram Transformer were developed to better integrate patient and recording metadata for classifying lung sounds?",
+  "input_tokens": 319,
+  "output_tokens": 23,
+  "seconds": 55.33769512700019,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

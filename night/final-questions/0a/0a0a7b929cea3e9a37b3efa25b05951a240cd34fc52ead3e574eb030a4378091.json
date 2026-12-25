@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed reverse sampler handle the dynamics of L\\'evy-driven generative models to overcome the difficulties associated with nonlocal reverse processes?",
+  "input_tokens": 309,
+  "output_tokens": 28,
+  "seconds": 132.6906087719999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the root mean squared error of the baryonification expression on large scales according to the CAMELS suite of simulations?",
+  "input_tokens": 416,
+  "output_tokens": 24,
+  "seconds": 96.12835130200074,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

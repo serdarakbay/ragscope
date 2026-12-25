@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of learned constitutions impact the success rate of controlling a model's behavior compared to techniques that omit them?",
+  "input_tokens": 334,
+  "output_tokens": 25,
+  "seconds": 327.01882936200036,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

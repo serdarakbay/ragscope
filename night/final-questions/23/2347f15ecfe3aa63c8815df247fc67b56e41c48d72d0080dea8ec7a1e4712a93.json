@@ -1,0 +1,9 @@
+{
+  "text": "How does the MT-NAM model compare to the standard NAM in terms of processing speed and performance when using the T3A mechanism?",
+  "input_tokens": 336,
+  "output_tokens": 27,
+  "seconds": 110.62166771800003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

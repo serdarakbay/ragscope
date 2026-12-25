@@ -1,0 +1,9 @@
+{
+  "text": "What is the name of the specialized attention component developed to improve the identification of various abnormalities in chest X-ray images?",
+  "input_tokens": 318,
+  "output_tokens": 24,
+  "seconds": 58.34821920600007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

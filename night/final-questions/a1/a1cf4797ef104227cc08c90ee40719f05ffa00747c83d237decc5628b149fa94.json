@@ -1,0 +1,9 @@
+{
+  "text": "What types of downstream applications were used to test the effectiveness of of the visual representations learned by the Toto models?",
+  "input_tokens": 238,
+  "output_tokens": 22,
+  "seconds": 110.4698749750005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

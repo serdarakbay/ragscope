@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed entropy-based adaptive reasoning approach affect the average game results compared to a standard large language model when playing Tic-Tac-Toe?",
+  "input_tokens": 302,
+  "output_tokens": 30,
+  "seconds": 37.88164733500071,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

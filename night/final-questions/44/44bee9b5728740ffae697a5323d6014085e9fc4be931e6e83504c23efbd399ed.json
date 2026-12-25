@@ -1,0 +1,9 @@
+{
+  "text": "How did the success rate of human players compare to that of the tested large language models in the \"Haunted House\" game?",
+  "input_tokens": 282,
+  "output_tokens": 26,
+  "seconds": 56.013936376999936,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

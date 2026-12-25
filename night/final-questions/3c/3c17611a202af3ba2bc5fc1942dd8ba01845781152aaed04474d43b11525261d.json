@@ -1,0 +1,9 @@
+{
+  "text": "Which specific image generation models were analyzed to examine gender bias in medical professions?",
+  "input_tokens": 418,
+  "output_tokens": 15,
+  "seconds": 71.83136098799969,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

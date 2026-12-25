@@ -1,0 +1,9 @@
+{
+  "text": "How does the application of causal minimality improve the interpretability and controllability of latent representations in generative models?",
+  "input_tokens": 298,
+  "output_tokens": 21,
+  "seconds": 448.4271290610004,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

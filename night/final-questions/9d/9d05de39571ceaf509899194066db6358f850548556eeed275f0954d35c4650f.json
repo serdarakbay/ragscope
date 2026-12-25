@@ -1,0 +1,9 @@
+{
+  "text": "What is the name of the large-scale dataset created to pretrain the SToFM model?",
+  "input_tokens": 316,
+  "output_tokens": 20,
+  "seconds": 46.612344320000375,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

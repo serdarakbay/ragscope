@@ -1,0 +1,9 @@
+{
+  "text": "What does the research suggest about whether bidirectional supervision leads to a single, direction-independent representation of a fact?",
+  "input_tokens": 289,
+  "output_tokens": 22,
+  "seconds": 62.85841540900037,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

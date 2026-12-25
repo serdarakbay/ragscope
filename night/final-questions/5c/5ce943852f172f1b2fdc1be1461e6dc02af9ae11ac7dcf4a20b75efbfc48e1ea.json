@@ -1,0 +1,9 @@
+{
+  "text": "What causes Physics-Informed Neural Networks to converge to wrong solutions even when the loss is low, and how can this be corrected?",
+  "input_tokens": 245,
+  "output_tokens": 27,
+  "seconds": 30.93094927300001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

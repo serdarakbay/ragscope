@@ -1,0 +1,9 @@
+{
+  "text": "What method is used to approximate the low-dimensional manifold in the proposed classification framework?",
+  "input_tokens": 315,
+  "output_tokens": 17,
+  "seconds": 83.87615650999987,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

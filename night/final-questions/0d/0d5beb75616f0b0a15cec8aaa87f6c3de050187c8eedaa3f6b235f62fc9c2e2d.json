@@ -1,0 +1,9 @@
+{
+  "text": "What factors positively influence the average transmission rate of the described system?",
+  "input_tokens": 360,
+  "output_tokens": 13,
+  "seconds": 551.0133990640002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What method does this research introduce to reduce the negative effects of slow nodes in distributed learning environments?",
+  "input_tokens": 215,
+  "output_tokens": 19,
+  "seconds": 39.87156576799998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

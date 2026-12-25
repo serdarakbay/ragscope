@@ -1,0 +1,9 @@
+{
+  "text": "How does the TCA framework address the issue of uniform reward distribution in generative retrieval?",
+  "input_tokens": 385,
+  "output_tokens": 16,
+  "seconds": 45.521208325999396,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the SafeTalkCoach framework and its associated dataset?",
+  "input_tokens": 233,
+  "output_tokens": 15,
+  "seconds": 237.19519219699941,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

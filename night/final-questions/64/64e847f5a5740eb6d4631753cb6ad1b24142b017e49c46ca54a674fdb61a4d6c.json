@@ -1,0 +1,9 @@
+{
+  "text": "How does the Probe of Internal Recognition distinguish between a model that is intentionally withholding information and one that lacks the knowledge entirely?",
+  "input_tokens": 412,
+  "output_tokens": 24,
+  "seconds": 71.46168007400001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

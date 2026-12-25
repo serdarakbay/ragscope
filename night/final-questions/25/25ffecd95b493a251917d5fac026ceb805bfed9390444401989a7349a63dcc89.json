@@ -1,0 +1,9 @@
+{
+  "text": "What tools does the Game Reasoning Arena library utilize to manage model deployment, API connectivity, and the distributed running of tasks?",
+  "input_tokens": 202,
+  "output_tokens": 24,
+  "seconds": 68.10273835899898,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "Why do the authors believe that the Biasing Features metric may incorrectly identify chain-of-thought reasoning as unfaithful?",
+  "input_tokens": 299,
+  "output_tokens": 24,
+  "seconds": 39.11944909700014,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

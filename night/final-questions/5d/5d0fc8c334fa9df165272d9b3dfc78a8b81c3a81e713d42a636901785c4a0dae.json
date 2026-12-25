@@ -1,0 +1,9 @@
+{
+  "text": "What approach does the DGF framework employ to mitigate the issue of over-smoothing in time series predictions?",
+  "input_tokens": 275,
+  "output_tokens": 21,
+  "seconds": 93.57248203999916,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

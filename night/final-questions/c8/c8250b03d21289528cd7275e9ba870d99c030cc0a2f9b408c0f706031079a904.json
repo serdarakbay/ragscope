@@ -1,0 +1,9 @@
+{
+  "text": "What are the three primary components of the Agentic Military AI Governance Framework designed to manage control failures?",
+  "input_tokens": 280,
+  "output_tokens": 20,
+  "seconds": 68.47525427200026,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

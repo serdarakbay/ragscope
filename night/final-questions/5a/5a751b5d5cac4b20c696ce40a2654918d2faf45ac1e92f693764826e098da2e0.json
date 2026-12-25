@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed defense mechanism prevent the cloning of proprietary model capabilities while maintaining low computational costs?",
+  "input_tokens": 320,
+  "output_tokens": 19,
+  "seconds": 47.005757377999544,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

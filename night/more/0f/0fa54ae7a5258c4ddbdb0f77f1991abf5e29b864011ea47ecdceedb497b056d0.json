@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed benchmark address the potential for bias found in existing NLP interpretability datasets?",
+  "input_tokens": 188,
+  "output_tokens": 18,
+  "seconds": 53.982125937,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

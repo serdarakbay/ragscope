@@ -1,0 +1,9 @@
+{
+  "text": "What performance metrics did the CTRAG system achieve in its final deployed version?",
+  "input_tokens": 378,
+  "output_tokens": 15,
+  "seconds": 34.598966993999056,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

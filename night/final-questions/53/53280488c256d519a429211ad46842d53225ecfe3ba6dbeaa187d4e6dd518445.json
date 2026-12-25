@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary differences between HALT and traditional white-box or black-box methods for detecting hallucinations?",
+  "input_tokens": 342,
+  "output_tokens": 22,
+  "seconds": 147.44796397100072,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

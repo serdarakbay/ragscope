@@ -1,0 +1,9 @@
+{
+  "text": "What systemic issues prevent the integration of biomedical data in India, and what structural changes are suggested to overcome them?",
+  "input_tokens": 369,
+  "output_tokens": 22,
+  "seconds": 43.52388027299958,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

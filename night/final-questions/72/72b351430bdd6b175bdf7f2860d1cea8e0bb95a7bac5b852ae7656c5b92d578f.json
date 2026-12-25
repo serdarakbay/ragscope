@@ -1,0 +1,9 @@
+{
+  "text": "What is the theoretical performance of the proposed Track-and-Stop algorithm regarding cost as the error rate decreases?",
+  "input_tokens": 236,
+  "output_tokens": 22,
+  "seconds": 171.78071584099962,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

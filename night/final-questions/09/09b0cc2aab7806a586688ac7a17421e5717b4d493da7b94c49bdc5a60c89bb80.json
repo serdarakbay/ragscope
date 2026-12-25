@@ -1,0 +1,9 @@
+{
+  "text": "What improvements in business metrics were observed during online testing of the Unified Generative Ranking system on Taobao's recommendation service?",
+  "input_tokens": 388,
+  "output_tokens": 25,
+  "seconds": 77.14459268100018,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

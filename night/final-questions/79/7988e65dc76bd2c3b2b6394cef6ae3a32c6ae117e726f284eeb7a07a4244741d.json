@@ -1,0 +1,9 @@
+{
+  "text": "What was the primary reason for the failure of the AI agents tested on the NatureBench benchmark?",
+  "input_tokens": 282,
+  "output_tokens": 19,
+  "seconds": 40.46165744199993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

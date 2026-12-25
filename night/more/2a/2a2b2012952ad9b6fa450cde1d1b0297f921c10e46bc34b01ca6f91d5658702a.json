@@ -1,0 +1,9 @@
+{
+  "text": "What technique does the proposed deep learning method use to perform clustering on concurrent radar signals?",
+  "input_tokens": 171,
+  "output_tokens": 17,
+  "seconds": 41.749781517,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

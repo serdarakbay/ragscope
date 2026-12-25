@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the CFRecs framework when applied to Zillow's dataset?",
+  "input_tokens": 320,
+  "output_tokens": 19,
+  "seconds": 55.69434732300033,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

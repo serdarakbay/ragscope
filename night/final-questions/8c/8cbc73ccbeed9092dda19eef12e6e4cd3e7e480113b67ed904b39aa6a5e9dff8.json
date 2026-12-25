@@ -1,0 +1,9 @@
+{
+  "text": "What method did the authors use to improve retriever performance and overcome the failures of standard fine-tuning?",
+  "input_tokens": 312,
+  "output_tokens": 20,
+  "seconds": 973.5572291060007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

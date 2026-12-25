@@ -1,0 +1,9 @@
+{
+  "text": "What are the limitations of conventional machine learning when applied to energy management in smart grids?",
+  "input_tokens": 371,
+  "output_tokens": 17,
+  "seconds": 455.951700138,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary intended application for the Granite Vision model?",
+  "input_tokens": 288,
+  "output_tokens": 12,
+  "seconds": 35.28390742900001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

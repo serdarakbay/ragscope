@@ -1,0 +1,9 @@
+{
+  "text": "What specific problems does the ReCal framework aim to solve regarding reward signals in reinforcement learning for LLM routing?",
+  "input_tokens": 320,
+  "output_tokens": 22,
+  "seconds": 33.96728451199988,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

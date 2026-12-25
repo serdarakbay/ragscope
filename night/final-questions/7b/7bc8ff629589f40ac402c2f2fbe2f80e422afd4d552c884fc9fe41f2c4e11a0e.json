@@ -1,0 +1,9 @@
+{
+  "text": "What approach did the researchers use to suggest and evaluate potential modifications to brain representations without employing actual physical stimulation?",
+  "input_tokens": 476,
+  "output_tokens": 21,
+  "seconds": 125.70795017999998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

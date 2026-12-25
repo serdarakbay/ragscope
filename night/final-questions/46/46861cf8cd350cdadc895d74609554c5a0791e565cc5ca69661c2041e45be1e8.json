@@ -1,0 +1,9 @@
+{
+  "text": "What methods can be used to decrease the tendency of large language models to recommend aggressive responses in strategic simulations?",
+  "input_tokens": 251,
+  "output_tokens": 21,
+  "seconds": 40.51701844600029,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

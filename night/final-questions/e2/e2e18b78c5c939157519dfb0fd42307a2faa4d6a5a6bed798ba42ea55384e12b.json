@@ -1,0 +1,9 @@
+{
+  "text": "What was the change in the highest performance score among multimodal large language models on the Razavi-Bench between May 2024 and November 2026?",
+  "input_tokens": 241,
+  "output_tokens": 35,
+  "seconds": 69.9796417159996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

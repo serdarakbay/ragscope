@@ -1,0 +1,9 @@
+{
+  "text": "How does Gacha Decoding achieve variety in language model outputs compared to traditional methods that rely on token entropy?",
+  "input_tokens": 304,
+  "output_tokens": 21,
+  "seconds": 105.43758538800103,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

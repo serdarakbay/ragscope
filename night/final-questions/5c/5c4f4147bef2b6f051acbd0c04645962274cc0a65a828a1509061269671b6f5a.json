@@ -1,0 +1,9 @@
+{
+  "text": "How does DecisionRank improve upon its generative teacher model in terms of performance and efficiency?",
+  "input_tokens": 318,
+  "output_tokens": 17,
+  "seconds": 164.84001758700003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What did the surveyed software engineers prioritize over broader social concerns like privacy or employment loss when managing risks in agentic AI?",
+  "input_tokens": 274,
+  "output_tokens": 24,
+  "seconds": 82.51695788900179,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What were the primary themes identified in the analysis of teenagers' online conversations regarding artificial intelligence?",
+  "input_tokens": 329,
+  "output_tokens": 18,
+  "seconds": 184.7056188309998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

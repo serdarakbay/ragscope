@@ -1,0 +1,9 @@
+{
+  "text": "What specific game-theoretic metrics are utilized by the NeuroGame Transformer to determine the significance of tokens?",
+  "input_tokens": 374,
+  "output_tokens": 20,
+  "seconds": 53.64589273199999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

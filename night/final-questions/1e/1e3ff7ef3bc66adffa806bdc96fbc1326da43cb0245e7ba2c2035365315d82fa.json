@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary features and goals of the GView forensic analysis tool?",
+  "input_tokens": 217,
+  "output_tokens": 15,
+  "seconds": 146.56662619299982,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

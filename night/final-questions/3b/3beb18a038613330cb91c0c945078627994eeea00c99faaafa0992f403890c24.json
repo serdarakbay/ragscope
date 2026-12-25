@@ -1,0 +1,9 @@
+{
+  "text": "How does the VISTA framework prevent the loss of previously acquired latent features during the training of deep learning models?",
+  "input_tokens": 237,
+  "output_tokens": 22,
+  "seconds": 33.37283662700008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

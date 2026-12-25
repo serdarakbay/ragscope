@@ -1,0 +1,9 @@
+{
+  "text": "What method does PathSleuth employ to identify which specific tissue areas contribute to a model's prediction?",
+  "input_tokens": 334,
+  "output_tokens": 22,
+  "seconds": 135.3404875569995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

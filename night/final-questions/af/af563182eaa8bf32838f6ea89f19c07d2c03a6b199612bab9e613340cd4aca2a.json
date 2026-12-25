@@ -1,0 +1,9 @@
+{
+  "text": "How does the Recursive Harness Distillation method enhance the success rates of robotic manipulation in both physical and simulated settings?",
+  "input_tokens": 303,
+  "output_tokens": 22,
+  "seconds": 68.84052571599977,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

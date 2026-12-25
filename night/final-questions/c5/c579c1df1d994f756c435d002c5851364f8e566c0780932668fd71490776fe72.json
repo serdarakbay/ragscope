@@ -1,0 +1,9 @@
+{
+  "text": "How does the LITEN framework enable a robot to improve its performance on complicated tasks after an initial failure?",
+  "input_tokens": 323,
+  "output_tokens": 21,
+  "seconds": 89.30281519300001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

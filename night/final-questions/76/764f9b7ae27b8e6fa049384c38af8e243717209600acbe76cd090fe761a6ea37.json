@@ -1,0 +1,9 @@
+{
+  "text": "What are the performance metrics and processing speeds of the three machine learning architectures used in ML-IAM v1.0 compared to traditional Integrated Assessment Models?",
+  "input_tokens": 343,
+  "output_tokens": 30,
+  "seconds": 98.9041801000003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "Do current large language models typically stop processing when they encounter dangerous information while completing an otherwise safe assignment?",
+  "input_tokens": 421,
+  "output_tokens": 20,
+  "seconds": 230.6293710609998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

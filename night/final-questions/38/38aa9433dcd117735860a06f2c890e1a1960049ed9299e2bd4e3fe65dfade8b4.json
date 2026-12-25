@@ -1,0 +1,9 @@
+{
+  "text": "How does the MARS framework manage the trade-off between risk and reward across different market environments?",
+  "input_tokens": 254,
+  "output_tokens": 20,
+  "seconds": 43.87341940799888,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

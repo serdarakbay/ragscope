@@ -1,0 +1,9 @@
+{
+  "text": "What method is used to ensure that distributed stochastic controllers maintain network-level stability?",
+  "input_tokens": 189,
+  "output_tokens": 16,
+  "seconds": 133.8288683640003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

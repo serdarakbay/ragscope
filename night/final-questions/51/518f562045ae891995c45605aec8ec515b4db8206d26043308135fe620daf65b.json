@@ -1,0 +1,9 @@
+{
+  "text": "How does the BAPE method resolve the problem of gradient imbalance and ensure the Bayes optimal decision rule when dealing with long-tailed data?",
+  "input_tokens": 393,
+  "output_tokens": 27,
+  "seconds": 27.595922929000153,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

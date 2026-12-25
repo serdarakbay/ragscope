@@ -1,0 +1,9 @@
+{
+  "text": "What is the accuracy rate of the EfficientNetV2S model when used for identifying invasive ductal carcinoma?",
+  "input_tokens": 345,
+  "output_tokens": 22,
+  "seconds": 31.03102493499955,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

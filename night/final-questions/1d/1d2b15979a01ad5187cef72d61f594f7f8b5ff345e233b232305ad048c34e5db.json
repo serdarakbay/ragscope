@@ -1,0 +1,9 @@
+{
+  "text": "What are the performance metrics and risk detection capabilities of the SENTRY platform compared to traditional assessment methods?",
+  "input_tokens": 317,
+  "output_tokens": 20,
+  "seconds": 54.519912276000014,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What are the different design variables that RefactorPlatform allows researchers to test when evaluating coding agents?",
+  "input_tokens": 341,
+  "output_tokens": 19,
+  "seconds": 71.9574499499995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

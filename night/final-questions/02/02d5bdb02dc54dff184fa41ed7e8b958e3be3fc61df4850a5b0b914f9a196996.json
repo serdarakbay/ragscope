@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose and composition of the REALM dataset?",
+  "input_tokens": 208,
+  "output_tokens": 12,
+  "seconds": 76.3907457410005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

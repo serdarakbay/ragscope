@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed biologically inspired method improve the recognition of minority classes in imbalanced datasets?",
+  "input_tokens": 290,
+  "output_tokens": 18,
+  "seconds": 46.45590356299999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

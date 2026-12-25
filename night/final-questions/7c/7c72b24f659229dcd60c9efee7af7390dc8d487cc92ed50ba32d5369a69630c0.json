@@ -1,0 +1,9 @@
+{
+  "text": "What is the regret performance of the proposed weighted aggregation mechanism compared to traditional EM-based weight estimation methods?",
+  "input_tokens": 351,
+  "output_tokens": 21,
+  "seconds": 40.23126819400022,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

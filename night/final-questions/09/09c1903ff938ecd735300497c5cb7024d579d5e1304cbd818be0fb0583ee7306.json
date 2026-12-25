@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary components required to create robust norm enforcement systems that prevent language model agents from gaining an unfair competitive edge?",
+  "input_tokens": 308,
+  "output_tokens": 25,
+  "seconds": 71.87825031600005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

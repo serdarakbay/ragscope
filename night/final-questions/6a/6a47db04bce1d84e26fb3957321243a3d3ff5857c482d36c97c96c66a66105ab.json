@@ -1,0 +1,9 @@
+{
+  "text": "What specific technologies and models were utilized to build the inclusive learning platform?",
+  "input_tokens": 242,
+  "output_tokens": 14,
+  "seconds": 30.252633680999907,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the counterfactual situation testing framework differ from traditional situation testing in how it creates its test groups?",
+  "input_tokens": 408,
+  "output_tokens": 21,
+  "seconds": 52.75499564100028,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

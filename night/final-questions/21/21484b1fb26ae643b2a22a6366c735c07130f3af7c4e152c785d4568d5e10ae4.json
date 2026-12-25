@@ -1,0 +1,9 @@
+{
+  "text": "Can data-driven equation-discovery techniques be used to create simplified models of tropical cyclone intensification that are comparable to physics-based models?",
+  "input_tokens": 333,
+  "output_tokens": 27,
+  "seconds": 104.01167816199995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

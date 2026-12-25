@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the SITA framework in the context of the Lean proof assistant?",
+  "input_tokens": 259,
+  "output_tokens": 18,
+  "seconds": 109.095905399,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

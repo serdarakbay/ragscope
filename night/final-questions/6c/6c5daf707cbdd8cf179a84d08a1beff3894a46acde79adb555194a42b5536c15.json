@@ -1,0 +1,9 @@
+{
+  "text": "How does GazeMem determine which items should be documented in detail to assist with long-video question answering?",
+  "input_tokens": 344,
+  "output_tokens": 22,
+  "seconds": 66.87587042499945,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

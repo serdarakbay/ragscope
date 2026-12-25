@@ -1,0 +1,9 @@
+{
+  "text": "Does the acceptance rate of speculative decoding decrease as the length of a chain-of-thought increases?",
+  "input_tokens": 437,
+  "output_tokens": 20,
+  "seconds": 56.99534779600003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

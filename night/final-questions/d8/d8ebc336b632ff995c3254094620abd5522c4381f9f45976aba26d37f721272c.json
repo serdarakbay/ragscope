@@ -1,0 +1,9 @@
+{
+  "text": "How does the nature of features identified by sparse autoencoders change as they move from the initial to the deeper layers of the FlatASCEND model?",
+  "input_tokens": 422,
+  "output_tokens": 29,
+  "seconds": 111.71148514600009,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

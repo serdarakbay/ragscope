@@ -1,0 +1,9 @@
+{
+  "text": "How does SDSNet reduce the computational complexity of subspace clustering to linear time?",
+  "input_tokens": 239,
+  "output_tokens": 15,
+  "seconds": 167.4589674910003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

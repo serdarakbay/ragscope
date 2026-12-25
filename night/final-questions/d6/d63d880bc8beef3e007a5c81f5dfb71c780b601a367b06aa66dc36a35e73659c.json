@@ -1,0 +1,9 @@
+{
+  "text": "How does the Alice framework improve upon traditional passive learning methods for supervising more capable language models with weaker ones?",
+  "input_tokens": 363,
+  "output_tokens": 21,
+  "seconds": 96.72630585199977,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

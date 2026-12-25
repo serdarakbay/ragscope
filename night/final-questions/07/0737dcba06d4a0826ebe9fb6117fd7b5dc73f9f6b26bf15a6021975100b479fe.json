@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose and composition of the CineSubBench benchmark?",
+  "input_tokens": 347,
+  "output_tokens": 13,
+  "seconds": 28.1635891370006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What approach does EvoStage use to prevent the generation of incorrect algorithm designs caused by a lack of understanding of the problem's internal workings?",
+  "input_tokens": 387,
+  "output_tokens": 28,
+  "seconds": 154.40930867000134,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

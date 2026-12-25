@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary goals and components of the MMAC benchmark for assessing audio captioning models?",
+  "input_tokens": 261,
+  "output_tokens": 19,
+  "seconds": 52.18873419600095,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

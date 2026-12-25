@@ -1,0 +1,9 @@
+{
+  "text": "What specific improvements in factual precision and hallucination reduction were observed when using the DSPy framework?",
+  "input_tokens": 318,
+  "output_tokens": 19,
+  "seconds": 328.77515117999974,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

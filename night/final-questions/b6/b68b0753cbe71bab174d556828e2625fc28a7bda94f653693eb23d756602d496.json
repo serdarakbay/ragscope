@@ -1,0 +1,9 @@
+{
+  "text": "What method did the authors use to create the training data for the NagaNLP toolkit?",
+  "input_tokens": 394,
+  "output_tokens": 17,
+  "seconds": 68.65847470900007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the performance of uncertified empirical thresholding compare to its stated error budget in synthetic and real-world tests?",
+  "input_tokens": 330,
+  "output_tokens": 24,
+  "seconds": 61.37244687499992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

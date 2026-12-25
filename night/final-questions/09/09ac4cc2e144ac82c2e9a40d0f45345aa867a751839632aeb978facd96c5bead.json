@@ -1,0 +1,9 @@
+{
+  "text": "How do collaborative networks of malicious AI agents pose a risk to democratic processes?",
+  "input_tokens": 248,
+  "output_tokens": 15,
+  "seconds": 91.0906556810005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

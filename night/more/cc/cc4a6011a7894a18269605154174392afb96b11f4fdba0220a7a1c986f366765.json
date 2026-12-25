@@ -1,0 +1,9 @@
+{
+  "text": "Which specific brain regions and measurements were most effective for machine-learning models to distinguish between radiologically isolated syndrome and clinically isolated syndrome?",
+  "input_tokens": 413,
+  "output_tokens": 26,
+  "seconds": 61.65933038100002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

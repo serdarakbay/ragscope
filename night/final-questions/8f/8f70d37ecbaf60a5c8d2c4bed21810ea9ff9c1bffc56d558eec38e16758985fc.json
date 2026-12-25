@@ -1,0 +1,9 @@
+{
+  "text": "Did incorporating clinical waveform data enhance the precision of mortality risk predictions for patients in intensive care compared to previous standard models?",
+  "input_tokens": 197,
+  "output_tokens": 23,
+  "seconds": 390.90893844399943,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What are the performance improvements of SIMSplat compared to existing baseline methods in terms of grounding precision and scenario success?",
+  "input_tokens": 307,
+  "output_tokens": 23,
+  "seconds": 55.688102133999564,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

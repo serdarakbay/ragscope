@@ -1,0 +1,9 @@
+{
+  "text": "What approach does the proposed framework use to improve the accuracy of locating evidence within tunnel engineering documents?",
+  "input_tokens": 260,
+  "output_tokens": 19,
+  "seconds": 116.910706388,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

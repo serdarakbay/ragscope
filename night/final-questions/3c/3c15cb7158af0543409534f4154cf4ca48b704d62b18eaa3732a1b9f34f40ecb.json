@@ -1,0 +1,9 @@
+{
+  "text": "What hardware was utilized to develop the second version of the Fanar AI platform?",
+  "input_tokens": 493,
+  "output_tokens": 16,
+  "seconds": 63.041915728000276,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

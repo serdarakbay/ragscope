@@ -1,0 +1,9 @@
+{
+  "text": "How does the C-MTP method handle the supervision of latent representations compared to previous continuous Chain-of-Thought techniques?",
+  "input_tokens": 277,
+  "output_tokens": 25,
+  "seconds": 101.07289620700067,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How has the predictive accuracy of traditional Hebrew weather sayings changed over the last few decades?",
+  "input_tokens": 472,
+  "output_tokens": 17,
+  "seconds": 784.5154169279995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

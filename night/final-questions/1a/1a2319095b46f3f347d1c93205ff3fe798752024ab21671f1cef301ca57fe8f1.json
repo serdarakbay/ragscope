@@ -1,0 +1,9 @@
+{
+  "text": "What does MagicGUI-RMS use to provide detailed action analysis and maintain versatility across different GUI tasks?",
+  "input_tokens": 317,
+  "output_tokens": 20,
+  "seconds": 206.2305940290007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

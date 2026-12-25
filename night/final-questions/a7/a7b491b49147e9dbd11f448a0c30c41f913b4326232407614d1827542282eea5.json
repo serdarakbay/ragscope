@@ -1,0 +1,9 @@
+{
+  "text": "How often did incorrect computer-aided detection alerts draw the gaze of endoscopists in the retrospective and prospective studies?",
+  "input_tokens": 434,
+  "output_tokens": 24,
+  "seconds": 122.66032620099986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

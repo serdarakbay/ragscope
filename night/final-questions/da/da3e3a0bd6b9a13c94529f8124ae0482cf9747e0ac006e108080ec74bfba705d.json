@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed automated cleaning framework compare to manual data cleaning in terms of its impact on classification accuracy?",
+  "input_tokens": 289,
+  "output_tokens": 21,
+  "seconds": 167.9724355899998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

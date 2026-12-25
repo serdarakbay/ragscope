@@ -1,0 +1,9 @@
+{
+  "text": "How is the flux fraction determined in the proposed machine-learning approach for simulating multi-material flows?",
+  "input_tokens": 229,
+  "output_tokens": 20,
+  "seconds": 22.031962656999895,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

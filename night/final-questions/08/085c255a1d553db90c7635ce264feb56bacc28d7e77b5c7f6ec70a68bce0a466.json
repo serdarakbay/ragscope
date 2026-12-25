@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary limitations of current graph prompt tuning methods that GFMate intends to address?",
+  "input_tokens": 339,
+  "output_tokens": 19,
+  "seconds": 61.09857551699997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

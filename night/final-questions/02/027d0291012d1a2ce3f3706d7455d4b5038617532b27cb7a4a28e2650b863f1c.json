@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the SPY-Bench dataset and what are its components?",
+  "input_tokens": 384,
+  "output_tokens": 17,
+  "seconds": 60.184243949000006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

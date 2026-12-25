@@ -1,0 +1,9 @@
+{
+  "text": "How does the Divergence-Guided Reasoning Curriculum (DGRC) address the issue of teacher models providing incorrect reasoning during the knowledge distillation process?",
+  "input_tokens": 399,
+  "output_tokens": 29,
+  "seconds": 158.64460822900014,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

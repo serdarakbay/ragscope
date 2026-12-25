@@ -1,0 +1,9 @@
+{
+  "text": "What theoretical frameworks are utilized in the proposed neurosymbolic kernel design to integrate differentiable logic with symbolic reasoning?",
+  "input_tokens": 228,
+  "output_tokens": 21,
+  "seconds": 302.6721192639998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

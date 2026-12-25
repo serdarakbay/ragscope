@@ -1,0 +1,9 @@
+{
+  "text": "Under what conditions regarding the maximum eigenvalue of the value transformation does the predicted convergence to two clusters occur?",
+  "input_tokens": 299,
+  "output_tokens": 20,
+  "seconds": 74.77050997599986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

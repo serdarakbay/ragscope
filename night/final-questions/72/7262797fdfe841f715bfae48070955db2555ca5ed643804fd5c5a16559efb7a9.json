@@ -1,0 +1,9 @@
+{
+  "text": "What method was used to create stable and generalizable mappings between imagined and perceived brain activity at the group level?",
+  "input_tokens": 258,
+  "output_tokens": 22,
+  "seconds": 47.58441308900001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

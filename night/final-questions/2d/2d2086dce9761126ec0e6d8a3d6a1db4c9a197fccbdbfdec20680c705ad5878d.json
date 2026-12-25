@@ -1,0 +1,9 @@
+{
+  "text": "What are the advantages of using asynchronous digital circuits on FPGAs for neuromorphic computing compared to standard digital methods?",
+  "input_tokens": 242,
+  "output_tokens": 23,
+  "seconds": 44.78824271599842,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

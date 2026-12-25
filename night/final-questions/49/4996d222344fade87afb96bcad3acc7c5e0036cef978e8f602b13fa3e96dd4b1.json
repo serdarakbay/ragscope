@@ -1,0 +1,9 @@
+{
+  "text": "How does the FIRME system improve the accuracy of matching observations compared to a historical registry that lacks alias memory?",
+  "input_tokens": 400,
+  "output_tokens": 22,
+  "seconds": 44.81525025600001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

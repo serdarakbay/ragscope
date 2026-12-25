@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary purpose of the CARB framework in the context of small language model agents?",
+  "input_tokens": 261,
+  "output_tokens": 18,
+  "seconds": 97.75440830800017,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

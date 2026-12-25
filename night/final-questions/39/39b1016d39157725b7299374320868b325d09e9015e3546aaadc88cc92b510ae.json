@@ -1,0 +1,9 @@
+{
+  "text": "What are the three primary characteristics of the visual action workspace used by the World Action Agent?",
+  "input_tokens": 403,
+  "output_tokens": 18,
+  "seconds": 39.45228377100011,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

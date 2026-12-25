@@ -1,0 +1,9 @@
+{
+  "text": "How does the LiNC method utilize trust parameters and Gaussian Mixture Models to improve model accuracy in the presence of mislabeled medical images?",
+  "input_tokens": 325,
+  "output_tokens": 26,
+  "seconds": 118.2481086480002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

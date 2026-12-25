@@ -1,0 +1,9 @@
+{
+  "text": "What are the five distinct phases of the REDI pipeline used to prepare scientific data for AI?",
+  "input_tokens": 285,
+  "output_tokens": 19,
+  "seconds": 101.48500203399999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

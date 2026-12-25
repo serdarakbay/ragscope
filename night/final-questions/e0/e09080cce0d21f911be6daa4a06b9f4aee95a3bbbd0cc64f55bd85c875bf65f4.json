@@ -1,0 +1,9 @@
+{
+  "text": "How does the Selective Abstraction framework improve the balance between factual accuracy and the amount of information retained in long-form model outputs?",
+  "input_tokens": 343,
+  "output_tokens": 26,
+  "seconds": 54.514285764000306,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

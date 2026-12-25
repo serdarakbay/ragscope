@@ -1,0 +1,9 @@
+{
+  "text": "How does the EDIT method determine when to stop the denoising process in diffusion-based large language models?",
+  "input_tokens": 329,
+  "output_tokens": 21,
+  "seconds": 135.80564796099998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

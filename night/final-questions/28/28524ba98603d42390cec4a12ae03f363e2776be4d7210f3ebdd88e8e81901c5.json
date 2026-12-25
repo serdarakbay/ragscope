@@ -1,0 +1,9 @@
+{
+  "text": "What are the three primary components of the AI Flow framework designed to overcome resource and bandwidth limitations?",
+  "input_tokens": 356,
+  "output_tokens": 19,
+  "seconds": 46.52827624999918,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

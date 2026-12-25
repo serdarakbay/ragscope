@@ -1,0 +1,9 @@
+{
+  "text": "How does sharing the same age or gender as a poster influence the social judgments and levels of empathy expressed by commenters on r/AmItheAsshole?",
+  "input_tokens": 376,
+  "output_tokens": 31,
+  "seconds": 208.84458271200037,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

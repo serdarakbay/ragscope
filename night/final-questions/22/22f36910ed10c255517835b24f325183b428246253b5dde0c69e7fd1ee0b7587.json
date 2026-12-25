@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of Transcoders compare to Sparse Autoencoders in terms of identifying the relationship between image segments and the generation of visually based tokens?",
+  "input_tokens": 307,
+  "output_tokens": 30,
+  "seconds": 1055.036186622001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What factors contribute to the prevalence of American English as the standard setting in large language models?",
+  "input_tokens": 396,
+  "output_tokens": 18,
+  "seconds": 46.979542409000715,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

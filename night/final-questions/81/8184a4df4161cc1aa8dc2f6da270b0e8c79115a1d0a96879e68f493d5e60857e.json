@@ -1,0 +1,9 @@
+{
+  "text": "How does the Bayesian posterior distinguish between different algorithms that yield identical predictive results?",
+  "input_tokens": 290,
+  "output_tokens": 15,
+  "seconds": 64.50193387799936,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

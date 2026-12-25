@@ -1,0 +1,9 @@
+{
+  "text": "How does the FlowPath method improve the modeling of irregularly sampled time series compared to traditional fixed interpolation techniques?",
+  "input_tokens": 288,
+  "output_tokens": 21,
+  "seconds": 117.53969917799986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What method was developed to implement action-level backdoor attacks on trajectory optimization models, and how does it ensure both effectiveness and stealth?",
+  "input_tokens": 262,
+  "output_tokens": 26,
+  "seconds": 49.23997966199977,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What method did the researchers use to measure how a student model's preferences for various traits are affected by data from a teacher model with a different trait?",
+  "input_tokens": 294,
+  "output_tokens": 31,
+  "seconds": 122.10017562800022,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

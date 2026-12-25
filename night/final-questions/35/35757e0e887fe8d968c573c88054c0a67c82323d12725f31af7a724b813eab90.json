@@ -1,0 +1,9 @@
+{
+  "text": "How does using English data for expert pruning affect the performance of Mixture-of-Experts models when processing Lithuanian compared to using Lithuanian data?",
+  "input_tokens": 300,
+  "output_tokens": 27,
+  "seconds": 192.23474562799993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

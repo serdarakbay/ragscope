@@ -1,0 +1,9 @@
+{
+  "text": "How does the MONA method prevent reward hacking in five-step environments using LLMs for delegated oversight?",
+  "input_tokens": 249,
+  "output_tokens": 21,
+  "seconds": 78.25128597000003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

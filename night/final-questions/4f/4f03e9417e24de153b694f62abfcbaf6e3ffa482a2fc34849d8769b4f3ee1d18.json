@@ -1,0 +1,9 @@
+{
+  "text": "What does the research reveal about the relationship between Massive Activations in Graph Transformers and areas of extreme graph curvature?",
+  "input_tokens": 234,
+  "output_tokens": 22,
+  "seconds": 69.93024867900021,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the FLINT architecture improve storage efficiency and retrieval speed compared to token-level late-interaction models?",
+  "input_tokens": 337,
+  "output_tokens": 22,
+  "seconds": 74.81219897399933,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

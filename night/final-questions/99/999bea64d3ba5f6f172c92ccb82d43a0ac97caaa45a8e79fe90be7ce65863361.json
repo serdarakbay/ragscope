@@ -1,0 +1,9 @@
+{
+  "text": "How does the Glance system reduce the computational overhead typically associated with separate reranking and answering models in retrieval-augmented generation?",
+  "input_tokens": 392,
+  "output_tokens": 24,
+  "seconds": 49.269642535,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

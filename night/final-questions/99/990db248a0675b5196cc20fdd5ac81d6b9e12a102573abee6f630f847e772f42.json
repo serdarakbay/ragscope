@@ -1,0 +1,9 @@
+{
+  "text": "What enhancements were made to the Relative Representations framework to improve the exchange of information between different neural architectures?",
+  "input_tokens": 227,
+  "output_tokens": 20,
+  "seconds": 348.389999452,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

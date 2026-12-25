@@ -1,0 +1,9 @@
+{
+  "text": "What are the performance advantages of RepairFormer compared to current state-of-the-art methods in terms of speed and success rates?",
+  "input_tokens": 314,
+  "output_tokens": 27,
+  "seconds": 145.8914016710005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

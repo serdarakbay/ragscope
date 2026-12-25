@@ -1,0 +1,9 @@
+{
+  "text": "How does the Score-Fusion model lower the requirements for data and computing power when learning 3D representations?",
+  "input_tokens": 312,
+  "output_tokens": 22,
+  "seconds": 98.31713969000066,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

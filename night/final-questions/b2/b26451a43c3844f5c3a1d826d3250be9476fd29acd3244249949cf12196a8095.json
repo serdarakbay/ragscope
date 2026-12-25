@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary discrepancies between the rental rates used for exchange contract settlements and the actual revenue sources for operators?",
+  "input_tokens": 402,
+  "output_tokens": 22,
+  "seconds": 77.8038568500001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the ReDiF approach differ from traditional step distillation in terms of how the student model is optimized?",
+  "input_tokens": 367,
+  "output_tokens": 22,
+  "seconds": 75.5856668790002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

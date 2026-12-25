@@ -1,0 +1,9 @@
+{
+  "text": "What was the impact of combining various internal mechanisms on the F1 scores for task- and class-incremental learning settings?",
+  "input_tokens": 415,
+  "output_tokens": 24,
+  "seconds": 87.32253341299997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

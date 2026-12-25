@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the AirRadar deep neural network?",
+  "input_tokens": 240,
+  "output_tokens": 12,
+  "seconds": 15.955992454000807,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

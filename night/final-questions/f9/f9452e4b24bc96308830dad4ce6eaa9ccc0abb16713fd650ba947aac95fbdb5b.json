@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the ADAPT estimator within the described proactive autoscaling framework?",
+  "input_tokens": 274,
+  "output_tokens": 17,
+  "seconds": 8.078204019000168,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

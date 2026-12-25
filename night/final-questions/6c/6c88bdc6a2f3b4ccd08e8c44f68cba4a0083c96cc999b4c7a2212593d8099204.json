@@ -1,0 +1,9 @@
+{
+  "text": "What new metrics and framework were created to assess the performance of risk predictions that use intervals instead of single values?",
+  "input_tokens": 351,
+  "output_tokens": 22,
+  "seconds": 503.4657630970005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

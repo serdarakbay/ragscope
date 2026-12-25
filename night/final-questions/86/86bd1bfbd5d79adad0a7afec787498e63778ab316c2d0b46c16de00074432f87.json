@@ -1,0 +1,9 @@
+{
+  "text": "What are the two specific shortcomings of the GRPO algorithm that the EXPO method aims to address?",
+  "input_tokens": 407,
+  "output_tokens": 20,
+  "seconds": 31.790649865999512,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

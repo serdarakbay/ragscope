@@ -1,0 +1,9 @@
+{
+  "text": "How do Graph Neural Networks help improve the efficiency of multi-agent epistemic planning?",
+  "input_tokens": 277,
+  "output_tokens": 17,
+  "seconds": 113.49298959299995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

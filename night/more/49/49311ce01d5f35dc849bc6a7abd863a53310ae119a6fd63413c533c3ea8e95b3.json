@@ -1,0 +1,9 @@
+{
+  "text": "What theoretical framework was utilized to analyze the differences between the creative methods of Image Generative AI and Conceptual Art?",
+  "input_tokens": 229,
+  "output_tokens": 22,
+  "seconds": 14.296851667999931,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

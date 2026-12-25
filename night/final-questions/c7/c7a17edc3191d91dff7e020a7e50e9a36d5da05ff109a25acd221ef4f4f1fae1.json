@@ -1,0 +1,9 @@
+{
+  "text": "How does the choice between multiplicative and additive quantization schemes influence noise amplification and spectral distortion during the training of high-dimensional linear regression models?",
+  "input_tokens": 339,
+  "output_tokens": 27,
+  "seconds": 30.312694485000065,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

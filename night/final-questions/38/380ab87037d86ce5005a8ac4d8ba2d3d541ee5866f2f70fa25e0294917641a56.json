@@ -1,0 +1,9 @@
+{
+  "text": "What are the three specific components of the EvalMem framework used to diagnose errors in LLM-based memory systems?",
+  "input_tokens": 352,
+  "output_tokens": 23,
+  "seconds": 167.36926287999995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

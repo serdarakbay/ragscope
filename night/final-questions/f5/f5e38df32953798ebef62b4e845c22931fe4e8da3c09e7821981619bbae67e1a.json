@@ -1,0 +1,9 @@
+{
+  "text": "How does the PoLR method improve the efficiency of Self-Consistency during the inference process?",
+  "input_tokens": 291,
+  "output_tokens": 18,
+  "seconds": 227.90216262900003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

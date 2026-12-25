@@ -1,0 +1,9 @@
+{
+  "text": "How does the addition of an acceleration-based loss function affect the accuracy of Human Activity Recognition when using synthetic IMU data?",
+  "input_tokens": 429,
+  "output_tokens": 25,
+  "seconds": 100.314283564,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

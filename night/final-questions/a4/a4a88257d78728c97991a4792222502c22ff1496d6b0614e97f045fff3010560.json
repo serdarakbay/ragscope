@@ -1,0 +1,9 @@
+{
+  "text": "What specific type of wavelets are used to create the WaLRUS implementation of the SaFARi framework?",
+  "input_tokens": 217,
+  "output_tokens": 22,
+  "seconds": 217.97518332599975,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

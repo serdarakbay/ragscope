@@ -1,0 +1,9 @@
+{
+  "text": "What impact does the choice of agent architecture have on performance when the underlying language model remains the same?",
+  "input_tokens": 367,
+  "output_tokens": 20,
+  "seconds": 51.19349820500008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

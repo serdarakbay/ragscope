@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers discover regarding the performance of language models when processing different versions of Basque and Spanish?",
+  "input_tokens": 227,
+  "output_tokens": 20,
+  "seconds": 43.133371908999834,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

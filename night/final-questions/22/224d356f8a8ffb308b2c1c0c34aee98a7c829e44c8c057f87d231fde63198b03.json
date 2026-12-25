@@ -1,0 +1,9 @@
+{
+  "text": "How does NexusRAG improve upon traditional relation-free graph retrieval methods to better identify bridging evidence?",
+  "input_tokens": 316,
+  "output_tokens": 20,
+  "seconds": 58.42961011599982,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

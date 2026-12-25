@@ -1,0 +1,9 @@
+{
+  "text": "What are the pass@1 results for Gemini 3.1 Pro Preview, Claude Fable 5, and GPT-6-Astra on the MathVis benchmark?",
+  "input_tokens": 269,
+  "output_tokens": 35,
+  "seconds": 60.00108719699983,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

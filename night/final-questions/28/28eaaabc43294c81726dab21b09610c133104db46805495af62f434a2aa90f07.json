@@ -1,0 +1,9 @@
+{
+  "text": "How does the CoCo framework utilize executable code to improve the precision of text-to-image generation?",
+  "input_tokens": 376,
+  "output_tokens": 21,
+  "seconds": 38.880502494999746,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

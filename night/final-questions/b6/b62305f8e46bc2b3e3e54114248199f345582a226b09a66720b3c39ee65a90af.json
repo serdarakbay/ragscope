@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the GMAIL framework in the context of utilizing synthetic imagery for training vision-language models?",
+  "input_tokens": 351,
+  "output_tokens": 23,
+  "seconds": 71.06895197199992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

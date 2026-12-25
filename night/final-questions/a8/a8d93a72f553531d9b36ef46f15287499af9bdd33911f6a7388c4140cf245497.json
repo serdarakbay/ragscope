@@ -1,0 +1,9 @@
+{
+  "text": "How does the GRAIL framework improve the preservation of necessary information compared to previous top-performing multi-domain unlearning techniques?",
+  "input_tokens": 296,
+  "output_tokens": 25,
+  "seconds": 33.782924787999946,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

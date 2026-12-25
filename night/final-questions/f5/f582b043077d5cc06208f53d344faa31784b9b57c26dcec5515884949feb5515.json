@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed two-stage strategy improve the efficiency of the high-fidelity Newton method?",
+  "input_tokens": 322,
+  "output_tokens": 19,
+  "seconds": 283.6490262790003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

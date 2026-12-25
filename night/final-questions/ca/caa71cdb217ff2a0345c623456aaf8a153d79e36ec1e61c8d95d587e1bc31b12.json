@@ -1,0 +1,9 @@
+{
+  "text": "How does the sequence of data in the Verb Variation curriculum affect the accuracy of smaller models?",
+  "input_tokens": 286,
+  "output_tokens": 18,
+  "seconds": 66.91165954499957,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What techniques does the HD-BWDM framework employ to handle outliers and the challenges of high-dimensional data?",
+  "input_tokens": 268,
+  "output_tokens": 22,
+  "seconds": 181.02518428199983,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

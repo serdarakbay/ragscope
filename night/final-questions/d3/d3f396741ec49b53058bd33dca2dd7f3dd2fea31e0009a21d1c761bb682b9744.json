@@ -1,0 +1,9 @@
+{
+  "text": "How does RECAP perform on the MovieLens dataset compared to self-critique methods?",
+  "input_tokens": 344,
+  "output_tokens": 18,
+  "seconds": 105.32657467100034,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

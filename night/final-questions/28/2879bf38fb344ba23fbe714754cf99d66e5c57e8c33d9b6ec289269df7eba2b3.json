@@ -1,0 +1,9 @@
+{
+  "text": "What percentage of discrepancies between a recitation transcript and the original text are considered non-errors?",
+  "input_tokens": 460,
+  "output_tokens": 18,
+  "seconds": 212.623561204,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

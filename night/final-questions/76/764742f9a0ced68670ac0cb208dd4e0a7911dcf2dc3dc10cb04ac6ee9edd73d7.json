@@ -1,0 +1,9 @@
+{
+  "text": "How does the SharedRep-RLHF approach differ from MaxMin-RLHF in how it handles reward model learning across different groups?",
+  "input_tokens": 297,
+  "output_tokens": 27,
+  "seconds": 82.04517778700028,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

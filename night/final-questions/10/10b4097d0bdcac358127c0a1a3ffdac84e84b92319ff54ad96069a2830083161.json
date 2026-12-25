@@ -1,0 +1,9 @@
+{
+  "text": "How does the PhysMind framework enhance the performance of vision-language models when answering counterfactual queries compared to GPT-5.5?",
+  "input_tokens": 275,
+  "output_tokens": 27,
+  "seconds": 443.12626862399884,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

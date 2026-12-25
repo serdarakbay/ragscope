@@ -1,0 +1,9 @@
+{
+  "text": "What is the computational complexity regarding score evaluations required for the DDRaM algorithm to converge?",
+  "input_tokens": 296,
+  "output_tokens": 18,
+  "seconds": 31.50408880499981,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

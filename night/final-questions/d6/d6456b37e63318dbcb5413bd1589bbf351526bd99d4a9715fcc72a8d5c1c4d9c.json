@@ -1,0 +1,9 @@
+{
+  "text": "What is the effect of increasing the number of kernels on the gains in representation?",
+  "input_tokens": 313,
+  "output_tokens": 16,
+  "seconds": 274.30076726100003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

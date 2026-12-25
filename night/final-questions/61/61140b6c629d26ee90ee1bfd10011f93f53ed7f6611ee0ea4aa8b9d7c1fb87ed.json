@@ -1,0 +1,9 @@
+{
+  "text": "What computational methods are utilized by Logic-Logit to effectively extract rules for modeling preferences?",
+  "input_tokens": 336,
+  "output_tokens": 18,
+  "seconds": 126.46877487399979,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

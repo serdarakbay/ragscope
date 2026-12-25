@@ -1,0 +1,9 @@
+{
+  "text": "What are the three primary elements that comprise the Memory-Augmented Social Simulation framework to improve the quality of AI-authored social science papers?",
+  "input_tokens": 272,
+  "output_tokens": 28,
+  "seconds": 174.25432500199986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

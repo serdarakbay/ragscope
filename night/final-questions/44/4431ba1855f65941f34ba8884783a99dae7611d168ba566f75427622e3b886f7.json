@@ -1,0 +1,9 @@
+{
+  "text": "What approach do the authors suggest to improve the reliability and consistency of VQA-NLE models?",
+  "input_tokens": 236,
+  "output_tokens": 20,
+  "seconds": 54.58180402500001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

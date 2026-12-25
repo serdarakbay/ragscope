@@ -1,0 +1,9 @@
+{
+  "text": "What method does EAPO use to provide dense supervision for improving the quality of evidence retrieval in long-context reasoning?",
+  "input_tokens": 278,
+  "output_tokens": 24,
+  "seconds": 39.43313579100004,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

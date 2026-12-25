@@ -1,0 +1,9 @@
+{
+  "text": "How does the HERALD moderator perform when using a 1024-parameter MLP for classification?",
+  "input_tokens": 501,
+  "output_tokens": 22,
+  "seconds": 148.71123165000063,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

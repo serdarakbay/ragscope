@@ -1,0 +1,9 @@
+{
+  "text": "How does the choice of floating-point precision affect the ability of the Orthrus architecture to maintain identical output sequences compared to its reference model?",
+  "input_tokens": 322,
+  "output_tokens": 28,
+  "seconds": 62.58850644299946,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

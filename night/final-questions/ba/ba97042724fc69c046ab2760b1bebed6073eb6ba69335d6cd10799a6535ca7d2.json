@@ -1,0 +1,9 @@
+{
+  "text": "Which element of the model had a greater impact on performance: the message-passing structure or the variable-aware representation?",
+  "input_tokens": 526,
+  "output_tokens": 24,
+  "seconds": 88.24928337500023,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What specific modifications were made to the GATv2 architecture to create the EEG-tGAT model for classifying affordances?",
+  "input_tokens": 301,
+  "output_tokens": 26,
+  "seconds": 34.22421240299991,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

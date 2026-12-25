@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed cheat-sheet ICL method compare to many-shot and retrieval-based ICL in terms of efficiency and effectiveness?",
+  "input_tokens": 208,
+  "output_tokens": 28,
+  "seconds": 88.607079118,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What approach does the paper suggest to enable robots to better handle unfamiliar and changing surroundings?",
+  "input_tokens": 249,
+  "output_tokens": 17,
+  "seconds": 79.02602644499984,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

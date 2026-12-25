@@ -1,0 +1,9 @@
+{
+  "text": "What is the relationship between the Context Generation Game and one-way communication complexity?",
+  "input_tokens": 392,
+  "output_tokens": 16,
+  "seconds": 160.7674970750004,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

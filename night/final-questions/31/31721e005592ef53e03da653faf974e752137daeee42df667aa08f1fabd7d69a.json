@@ -1,0 +1,9 @@
+{
+  "text": "How does the BaKlaVa technique manage memory distribution for KV-caches to improve efficiency in large language models?",
+  "input_tokens": 271,
+  "output_tokens": 23,
+  "seconds": 56.176446725999995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

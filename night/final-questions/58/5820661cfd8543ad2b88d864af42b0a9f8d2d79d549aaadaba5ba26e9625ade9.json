@@ -1,0 +1,9 @@
+{
+  "text": "How do agent states help in quantifying the impact of post-training on the behavior of large language model agents?",
+  "input_tokens": 234,
+  "output_tokens": 22,
+  "seconds": 124.53554873400026,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

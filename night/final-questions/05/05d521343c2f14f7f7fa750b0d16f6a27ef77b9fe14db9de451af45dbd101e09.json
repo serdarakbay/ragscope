@@ -1,0 +1,9 @@
+{
+  "text": "What are the four structural requirements used to determine if an AI's behavior follows a consistent policy?",
+  "input_tokens": 309,
+  "output_tokens": 20,
+  "seconds": 284.90497241699995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

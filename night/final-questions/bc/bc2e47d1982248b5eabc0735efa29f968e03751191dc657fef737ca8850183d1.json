@@ -1,0 +1,9 @@
+{
+  "text": "How does the SQRL framework improve the prediction of molecular activity when available datasets are small or contain noise?",
+  "input_tokens": 194,
+  "output_tokens": 21,
+  "seconds": 83.25534834299992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the LSTM+BNN model compare to standard industrial reference models in terms of prediction error across a large set of actual buildings?",
+  "input_tokens": 387,
+  "output_tokens": 27,
+  "seconds": 365.5243905389998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

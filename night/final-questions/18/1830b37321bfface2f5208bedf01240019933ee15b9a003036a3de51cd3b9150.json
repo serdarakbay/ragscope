@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary purpose of the CycleChart framework in relation to chart generation and interpretation?",
+  "input_tokens": 312,
+  "output_tokens": 18,
+  "seconds": 95.95420145200023,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

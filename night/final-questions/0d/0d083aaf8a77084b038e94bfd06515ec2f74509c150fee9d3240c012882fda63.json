@@ -1,0 +1,9 @@
+{
+  "text": "What method did the researchers use to create event representations from autobiographical stories?",
+  "input_tokens": 361,
+  "output_tokens": 15,
+  "seconds": 75.03727011599995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

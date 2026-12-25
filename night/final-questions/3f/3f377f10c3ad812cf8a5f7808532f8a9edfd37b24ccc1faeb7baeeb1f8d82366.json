@@ -1,0 +1,9 @@
+{
+  "text": "What does this paper examine regarding the relationship between generative AI and the Parry-Lord theory of oral poetry?",
+  "input_tokens": 155,
+  "output_tokens": 21,
+  "seconds": 48.93753400800051,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

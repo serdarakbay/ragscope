@@ -1,0 +1,9 @@
+{
+  "text": "How does the Embedding Density framework enhance the precision of image classification?",
+  "input_tokens": 175,
+  "output_tokens": 13,
+  "seconds": 33.784461896999346,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

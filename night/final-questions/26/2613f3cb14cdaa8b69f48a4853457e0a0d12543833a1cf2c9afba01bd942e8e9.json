@@ -1,0 +1,9 @@
+{
+  "text": "How does the linear decay-to-zero learning rate schedule compare to cosine decay in terms of performance and computational efficiency when training large language models?",
+  "input_tokens": 323,
+  "output_tokens": 29,
+  "seconds": 40.242398586999116,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

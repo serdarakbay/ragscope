@@ -1,0 +1,9 @@
+{
+  "text": "What are the advantages of the IF-Beta framework compared to previous data pruning techniques used in knowledge distillation?",
+  "input_tokens": 399,
+  "output_tokens": 21,
+  "seconds": 84.37696893700007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

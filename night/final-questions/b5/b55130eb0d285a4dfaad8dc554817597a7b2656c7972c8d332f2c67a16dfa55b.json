@@ -1,0 +1,9 @@
+{
+  "text": "What mechanism does Dual-Flow RL use to adjust exploration based on the current state?",
+  "input_tokens": 267,
+  "output_tokens": 17,
+  "seconds": 127.01752070899988,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

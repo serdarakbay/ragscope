@@ -1,0 +1,9 @@
+{
+  "text": "What is the proposed method for creating proper scoring rules for survival data that is subject to right censoring?",
+  "input_tokens": 336,
+  "output_tokens": 20,
+  "seconds": 42.38399677999996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

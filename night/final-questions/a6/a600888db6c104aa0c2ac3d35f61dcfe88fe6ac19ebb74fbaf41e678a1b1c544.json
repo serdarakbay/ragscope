@@ -1,0 +1,9 @@
+{
+  "text": "What approach is proposed to mitigate the performance decline caused by clients leaving an asynchronous decentralized federated learning network?",
+  "input_tokens": 278,
+  "output_tokens": 21,
+  "seconds": 26.20230257100002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

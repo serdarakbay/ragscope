@@ -1,0 +1,9 @@
+{
+  "text": "How does the Mixture-of-Control (MoC) approach improve representation learning during the adaptation process?",
+  "input_tokens": 260,
+  "output_tokens": 21,
+  "seconds": 89.04445998999927,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

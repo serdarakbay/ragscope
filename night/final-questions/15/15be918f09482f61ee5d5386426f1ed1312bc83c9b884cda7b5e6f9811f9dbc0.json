@@ -1,0 +1,9 @@
+{
+  "text": "What is the name of the prototype system developed to automate the gathering of instruction-action data pairs using GPS and NLP?",
+  "input_tokens": 314,
+  "output_tokens": 24,
+  "seconds": 99.10998847200062,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

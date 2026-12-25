@@ -1,0 +1,9 @@
+{
+  "text": "What method did the researchers use to differentiate between a model's ability to generalize clinical data and its tendency to memorize specific patient information?",
+  "input_tokens": 291,
+  "output_tokens": 27,
+  "seconds": 892.7580800750002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

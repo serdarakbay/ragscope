@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the Gradient Magnitude-based Token Selection (GMTS) approach in the context of RLVR training?",
+  "input_tokens": 294,
+  "output_tokens": 25,
+  "seconds": 226.34275854600037,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

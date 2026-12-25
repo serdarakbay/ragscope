@@ -1,0 +1,9 @@
+{
+  "text": "What causes the appearance of artifacts in the attention maps of the DINOv2 model?",
+  "input_tokens": 281,
+  "output_tokens": 18,
+  "seconds": 62.01337739999963,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

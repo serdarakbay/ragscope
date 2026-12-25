@@ -1,0 +1,9 @@
+{
+  "text": "How do forward-KL and reverse-KL objectives differ in their impact on mass forgetting and old-component drift when training on Gaussian modes with equal covariance?",
+  "input_tokens": 441,
+  "output_tokens": 31,
+  "seconds": 185.75661201899948,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

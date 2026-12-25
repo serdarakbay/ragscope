@@ -1,0 +1,9 @@
+{
+  "text": "What are the different categories into which Hopfield network states can be organized?",
+  "input_tokens": 321,
+  "output_tokens": 15,
+  "seconds": 102.61040239800059,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

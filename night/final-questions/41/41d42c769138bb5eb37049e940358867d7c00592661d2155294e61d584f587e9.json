@@ -1,0 +1,9 @@
+{
+  "text": "Why does the differentiable finite element method outperform physics-informed neural networks when calculating layer moduli for pavement systems?",
+  "input_tokens": 326,
+  "output_tokens": 21,
+  "seconds": 41.29759149399979,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

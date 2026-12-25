@@ -1,0 +1,9 @@
+{
+  "text": "What explains the consistent geometric pattern found in deterministic sampling paths across different types of data and diffusion model versions?",
+  "input_tokens": 148,
+  "output_tokens": 21,
+  "seconds": 949.21672915,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

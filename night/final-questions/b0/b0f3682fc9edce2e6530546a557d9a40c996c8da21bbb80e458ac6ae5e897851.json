@@ -1,0 +1,9 @@
+{
+  "text": "What mechanism does the researchers' model use to influence the difficulty of generated text?",
+  "input_tokens": 218,
+  "output_tokens": 16,
+  "seconds": 34.02354284499961,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

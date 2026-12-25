@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed VES-Gamma acquisition function compare to Max-value Entropy Search and Expected Improvement in practical tests?",
+  "input_tokens": 254,
+  "output_tokens": 23,
+  "seconds": 156.7066494620003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

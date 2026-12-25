@@ -1,0 +1,9 @@
+{
+  "text": "What approach does the TACFN model use to address the issue of redundant features during cross-modal interaction?",
+  "input_tokens": 332,
+  "output_tokens": 21,
+  "seconds": 49.929977448000045,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

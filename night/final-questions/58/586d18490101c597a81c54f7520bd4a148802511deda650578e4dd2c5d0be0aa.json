@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of adaptive redundancy for important features affect the accuracy of document retrieval in communication channels prone to errors?",
+  "input_tokens": 260,
+  "output_tokens": 23,
+  "seconds": 104.63696125600109,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the RoboHarness design framework in the context of robotic agents?",
+  "input_tokens": 201,
+  "output_tokens": 18,
+  "seconds": 91.28179424200016,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

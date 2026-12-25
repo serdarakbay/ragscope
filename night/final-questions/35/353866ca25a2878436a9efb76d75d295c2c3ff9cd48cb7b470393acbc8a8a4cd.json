@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary contribution of this research regarding uncertainty bounds for multi-output functions in RKHSs?",
+  "input_tokens": 250,
+  "output_tokens": 21,
+  "seconds": 20.39234844099974,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

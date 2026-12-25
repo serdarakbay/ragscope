@@ -1,0 +1,9 @@
+{
+  "text": "How does the availability of quantum computing resources and quantum data outputs affect the success of membership inference attacks on QML models?",
+  "input_tokens": 315,
+  "output_tokens": 24,
+  "seconds": 40.16325837399927,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

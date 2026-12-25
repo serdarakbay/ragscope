@@ -1,0 +1,9 @@
+{
+  "text": "What specific training modifications and regularization methods were used to enhance the performance and stability of the small language model?",
+  "input_tokens": 287,
+  "output_tokens": 21,
+  "seconds": 23.286468510000304,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

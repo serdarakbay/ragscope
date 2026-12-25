@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed AI framework enhance the accuracy of chemical substance identification in GC-MS analysis when interfering substances are present?",
+  "input_tokens": 359,
+  "output_tokens": 24,
+  "seconds": 48.74704190299963,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

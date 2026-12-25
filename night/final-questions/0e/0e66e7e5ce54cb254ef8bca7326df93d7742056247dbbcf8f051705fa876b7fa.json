@@ -1,0 +1,9 @@
+{
+  "text": "Does the use of RLVR in the Ariadne framework enable Vision-Language Models to solve spatial reasoning tasks that were previously impossible for the base model to complete?",
+  "input_tokens": 289,
+  "output_tokens": 32,
+  "seconds": 76.46548231999998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

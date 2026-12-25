@@ -1,0 +1,9 @@
+{
+  "text": "What specific techniques does Asymmetric Policy Optimization use to prevent the loss of general knowledge and reduce excessive verbosity during the training of multimodal models?",
+  "input_tokens": 427,
+  "output_tokens": 28,
+  "seconds": 160.20900510399952,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

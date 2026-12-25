@@ -1,0 +1,9 @@
+{
+  "text": "What geometric factors can reduce the residual margin in reconstruction-based inference?",
+  "input_tokens": 373,
+  "output_tokens": 14,
+  "seconds": 107.31738797699973,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the integration of TDA features into a Long Short-Term Memory (LSTM) network improve OEE forecasting accuracy compared to seasonal benchmarks?",
+  "input_tokens": 326,
+  "output_tokens": 29,
+  "seconds": 145.96290917499937,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

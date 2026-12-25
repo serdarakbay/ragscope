@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the SAFE-GAD framework in the context of graph anomaly detection?",
+  "input_tokens": 295,
+  "output_tokens": 18,
+  "seconds": 30.603562604000217,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

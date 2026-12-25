@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed masked diffusion language model incorporate graph structure into its processing of text sequences?",
+  "input_tokens": 288,
+  "output_tokens": 18,
+  "seconds": 22.469391882999844,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

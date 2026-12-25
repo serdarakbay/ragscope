@@ -1,0 +1,9 @@
+{
+  "text": "How does CausalOPD improve average path correctness compared to API-compatible sequence-level OPD across five different domains?",
+  "input_tokens": 446,
+  "output_tokens": 24,
+  "seconds": 48.041015623999556,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

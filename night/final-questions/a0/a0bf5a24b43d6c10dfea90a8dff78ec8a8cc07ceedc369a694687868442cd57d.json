@@ -1,0 +1,9 @@
+{
+  "text": "How did the use of chrono initialisation compare to conventional initialisation in terms of the speed and success of networks learning long dependencies on the tested tasks?",
+  "input_tokens": 420,
+  "output_tokens": 30,
+  "seconds": 67.56584205799982,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

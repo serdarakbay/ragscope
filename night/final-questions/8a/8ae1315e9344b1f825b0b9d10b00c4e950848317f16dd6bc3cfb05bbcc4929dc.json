@@ -1,0 +1,9 @@
+{
+  "text": "What specific components does the TimeGS framework employ to ensure temporal consistency across periods and to create adaptive kernels for modeling variations?",
+  "input_tokens": 334,
+  "output_tokens": 24,
+  "seconds": 74.889478327,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

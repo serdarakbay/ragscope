@@ -1,0 +1,9 @@
+{
+  "text": "How does the TurboConn architecture improve the reasoning capabilities of large language models?",
+  "input_tokens": 371,
+  "output_tokens": 15,
+  "seconds": 142.91663947100005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

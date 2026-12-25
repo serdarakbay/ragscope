@@ -1,0 +1,9 @@
+{
+  "text": "What specific architectural approach does the GRAM model use to acquire spatial audio representations?",
+  "input_tokens": 319,
+  "output_tokens": 15,
+  "seconds": 62.998059173999536,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed framework improve upon standard ant colony optimization for coordinating multiple robots in complex settings?",
+  "input_tokens": 299,
+  "output_tokens": 19,
+  "seconds": 62.154839267999705,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

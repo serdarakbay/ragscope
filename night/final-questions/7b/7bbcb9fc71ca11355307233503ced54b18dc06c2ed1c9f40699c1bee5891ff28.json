@@ -1,0 +1,9 @@
+{
+  "text": "What specific hardware and language models were utilized to test the edge-based gateway system for virtual agents?",
+  "input_tokens": 324,
+  "output_tokens": 20,
+  "seconds": 42.844810898000105,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How do attribution-based methods compare to magnitude and activation baselines when identifying unnecessary neuron rows in large language models?",
+  "input_tokens": 295,
+  "output_tokens": 23,
+  "seconds": 23.544742406000296,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

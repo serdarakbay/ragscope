@@ -1,0 +1,9 @@
+{
+  "text": "What factors contribute to the estimation error of rational value risk?",
+  "input_tokens": 318,
+  "output_tokens": 12,
+  "seconds": 35.79006094899978,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

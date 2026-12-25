@@ -1,0 +1,9 @@
+{
+  "text": "How do emotional interventions impact the strategic decision-making processes of small language models across different game-theoretic scenarios?",
+  "input_tokens": 253,
+  "output_tokens": 22,
+  "seconds": 69.59421993199976,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

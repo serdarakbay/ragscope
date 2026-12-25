@@ -1,0 +1,9 @@
+{
+  "text": "What technique was developed to fix the gradient errors in FlashAttention-3 and achieve results comparable to FP32 attention?",
+  "input_tokens": 441,
+  "output_tokens": 24,
+  "seconds": 237.1413543970002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

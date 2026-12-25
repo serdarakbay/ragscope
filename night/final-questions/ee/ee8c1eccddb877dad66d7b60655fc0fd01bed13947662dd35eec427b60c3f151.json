@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the GRACE metric in the context of knowledge distillation?",
+  "input_tokens": 356,
+  "output_tokens": 16,
+  "seconds": 54.98255313499976,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

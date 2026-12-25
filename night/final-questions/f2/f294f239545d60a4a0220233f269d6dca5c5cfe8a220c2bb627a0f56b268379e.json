@@ -1,0 +1,9 @@
+{
+  "text": "How does the Stream Aligner method improve the performance and efficiency of large language models during the text generation process?",
+  "input_tokens": 340,
+  "output_tokens": 22,
+  "seconds": 154.87806492299978,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does RESYNC perform in terms of latency and deadline adherence compared to synchronous large models during live replay with 1 ms arrivals?",
+  "input_tokens": 356,
+  "output_tokens": 27,
+  "seconds": 192.10603373499998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

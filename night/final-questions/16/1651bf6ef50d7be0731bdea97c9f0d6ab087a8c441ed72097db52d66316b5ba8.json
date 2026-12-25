@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed diffusion process improve the preservation of long-term temporal patterns compared to traditional methods?",
+  "input_tokens": 279,
+  "output_tokens": 20,
+  "seconds": 66.55033321600013,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

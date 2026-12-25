@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the ImpForge pipeline and the CrossGuard system?",
+  "input_tokens": 299,
+  "output_tokens": 15,
+  "seconds": 580.7689287109997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

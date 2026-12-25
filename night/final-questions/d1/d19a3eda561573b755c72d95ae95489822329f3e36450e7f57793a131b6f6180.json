@@ -1,0 +1,9 @@
+{
+  "text": "How does the TokCode framework improve the quality of reconstructed images compared to existing receiver-side recovery methods when a significant portion of tokens are lost?",
+  "input_tokens": 349,
+  "output_tokens": 29,
+  "seconds": 142.09805301200004,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

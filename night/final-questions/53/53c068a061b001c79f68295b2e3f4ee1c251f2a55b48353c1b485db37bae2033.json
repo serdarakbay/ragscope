@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary mechanism used by the Cliff method to achieve unsupervised disentanglement?",
+  "input_tokens": 241,
+  "output_tokens": 16,
+  "seconds": 127.83456625500003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

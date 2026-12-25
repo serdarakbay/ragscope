@@ -1,0 +1,9 @@
+{
+  "text": "What approach did EDF implement to help technicians identify patterns and diagnose conditions within varying amounts of hydropower plant time-series data?",
+  "input_tokens": 269,
+  "output_tokens": 24,
+  "seconds": 150.80265226099982,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

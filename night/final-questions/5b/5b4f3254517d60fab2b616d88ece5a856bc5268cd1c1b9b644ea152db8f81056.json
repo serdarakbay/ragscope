@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary advantages and disadvantages of the FoldA method compared to traditional alignment techniques?",
+  "input_tokens": 275,
+  "output_tokens": 18,
+  "seconds": 260.289848894,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What method does Athena-PRM use to create high-quality labeled data without relying on expensive manual annotations or noisy automated processes?",
+  "input_tokens": 409,
+  "output_tokens": 26,
+  "seconds": 268.56234777300006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

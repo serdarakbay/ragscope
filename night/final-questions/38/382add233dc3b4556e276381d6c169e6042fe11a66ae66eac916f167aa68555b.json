@@ -1,0 +1,9 @@
+{
+  "text": "Which specific theories of computational humor were used to ground the RAGthoven system's design?",
+  "input_tokens": 431,
+  "output_tokens": 20,
+  "seconds": 928.0751037589998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

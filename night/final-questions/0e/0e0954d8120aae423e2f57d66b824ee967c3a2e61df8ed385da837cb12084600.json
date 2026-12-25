@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed diffusion-based framework resolve the conflict between memory efficiency and detail preservation in world models?",
+  "input_tokens": 296,
+  "output_tokens": 21,
+  "seconds": 280.7593504180004,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

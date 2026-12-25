@@ -1,0 +1,9 @@
+{
+  "text": "What are the four specific domains covered by the CausalPhys benchmark?",
+  "input_tokens": 358,
+  "output_tokens": 14,
+  "seconds": 42.642753480000465,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

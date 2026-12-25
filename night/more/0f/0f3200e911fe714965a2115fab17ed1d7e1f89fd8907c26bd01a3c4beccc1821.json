@@ -1,0 +1,9 @@
+{
+  "text": "Why is the proposed continual learning technique suitable for applications that require strict data privacy?",
+  "input_tokens": 393,
+  "output_tokens": 16,
+  "seconds": 68.338040309,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

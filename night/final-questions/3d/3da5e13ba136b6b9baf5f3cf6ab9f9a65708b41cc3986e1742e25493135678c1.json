@@ -1,0 +1,9 @@
+{
+  "text": "How does the SpaDAG framework improve upon traditional VLM-based agents when addressing spatial reasoning tasks?",
+  "input_tokens": 339,
+  "output_tokens": 20,
+  "seconds": 49.1199310789998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

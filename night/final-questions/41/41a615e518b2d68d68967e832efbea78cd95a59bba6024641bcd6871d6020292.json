@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed bandit-based approach improve the selection of trajectory prompts compared to the Prompting Decision Transformer?",
+  "input_tokens": 256,
+  "output_tokens": 22,
+  "seconds": 132.08662128600008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

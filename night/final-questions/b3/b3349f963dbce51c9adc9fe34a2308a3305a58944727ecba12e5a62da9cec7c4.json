@@ -1,0 +1,9 @@
+{
+  "text": "How does FedInteract handle the aggregation of updates to leverage client synergies while maintaining overall diversity?",
+  "input_tokens": 311,
+  "output_tokens": 18,
+  "seconds": 111.90336771800003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

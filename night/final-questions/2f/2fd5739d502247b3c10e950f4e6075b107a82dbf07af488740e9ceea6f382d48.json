@@ -1,0 +1,9 @@
+{
+  "text": "What methodology did the researchers use to identify governance-related themes within a large dataset of AI product reviews?",
+  "input_tokens": 348,
+  "output_tokens": 21,
+  "seconds": 105.41509379399986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

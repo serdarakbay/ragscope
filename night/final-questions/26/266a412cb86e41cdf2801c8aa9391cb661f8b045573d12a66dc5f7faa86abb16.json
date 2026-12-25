@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary components of the AdapThink framework used to improve the efficiency of reasoning in language models?",
+  "input_tokens": 283,
+  "output_tokens": 22,
+  "seconds": 55.71525061299997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

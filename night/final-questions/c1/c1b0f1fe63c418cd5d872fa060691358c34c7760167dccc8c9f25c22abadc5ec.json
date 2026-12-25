@@ -1,0 +1,9 @@
+{
+  "text": "Did the researchers find that imagined-speech patterns recorded via EEG could be successfully transferred from one individual to another?",
+  "input_tokens": 414,
+  "output_tokens": 22,
+  "seconds": 51.14662593699995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

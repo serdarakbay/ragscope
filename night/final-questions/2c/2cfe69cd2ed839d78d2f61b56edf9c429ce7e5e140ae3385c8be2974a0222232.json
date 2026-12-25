@@ -1,0 +1,9 @@
+{
+  "text": "How does the implementation of tag-contrastive guidance affect the accuracy of non-verbal vocalization class realization in the model?",
+  "input_tokens": 310,
+  "output_tokens": 25,
+  "seconds": 68.6144595299993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

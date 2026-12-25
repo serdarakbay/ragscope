@@ -1,0 +1,9 @@
+{
+  "text": "What are the three specific network environments that the SGT-CD-IDS-FI_V2 framework was designed to monitor for security threats?",
+  "input_tokens": 379,
+  "output_tokens": 29,
+  "seconds": 61.531837469000266,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

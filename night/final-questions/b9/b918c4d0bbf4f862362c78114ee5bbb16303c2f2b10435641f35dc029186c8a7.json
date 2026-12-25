@@ -1,0 +1,9 @@
+{
+  "text": "What issues did the authors identify in existing methods for assessing the performance of GraphRAG systems?",
+  "input_tokens": 259,
+  "output_tokens": 19,
+  "seconds": 95.22142199100017,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

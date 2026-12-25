@@ -1,0 +1,9 @@
+{
+  "text": "How does PerfGuard utilize a single-dimensional scoring system within its Performance-Aware Selection Modeling (PASM) mechanism?",
+  "input_tokens": 357,
+  "output_tokens": 24,
+  "seconds": 106.09420114500062,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

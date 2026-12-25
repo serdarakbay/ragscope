@@ -1,0 +1,9 @@
+{
+  "text": "How does the G2D method compare to GRPO in terms of computational expense and performance on the MATH-500 benchmark using the Qwen2.5-7B model?",
+  "input_tokens": 480,
+  "output_tokens": 38,
+  "seconds": 206.8509276320001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

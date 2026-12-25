@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers discover regarding the performance of various table-level embedding models across different tasks?",
+  "input_tokens": 228,
+  "output_tokens": 19,
+  "seconds": 91.44022668300022,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

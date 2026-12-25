@@ -1,0 +1,9 @@
+{
+  "text": "What does the GROVE diagnostic tool use to determine if a protein candidate is specifically tailored to its intended function rather than just resembling a reference sequence?",
+  "input_tokens": 340,
+  "output_tokens": 29,
+  "seconds": 70.53627614799984,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

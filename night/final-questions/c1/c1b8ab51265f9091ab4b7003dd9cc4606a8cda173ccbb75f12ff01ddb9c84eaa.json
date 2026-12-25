@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers find regarding the impact of artist gender on CLIP model scores after controlling for variables like the era of creation and the medium of the artwork?",
+  "input_tokens": 499,
+  "output_tokens": 31,
+  "seconds": 40.83216556500008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

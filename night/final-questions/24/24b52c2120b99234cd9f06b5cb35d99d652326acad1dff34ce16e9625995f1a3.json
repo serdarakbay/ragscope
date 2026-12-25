@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the EcoL2 metric introduced in this study?",
+  "input_tokens": 256,
+  "output_tokens": 15,
+  "seconds": 87.28068741900006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

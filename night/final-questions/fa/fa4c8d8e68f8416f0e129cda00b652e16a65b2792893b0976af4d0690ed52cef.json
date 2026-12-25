@@ -1,0 +1,9 @@
+{
+  "text": "Which specific type of framing generally yielded better results than Role-Play when evaluating the large language models?",
+  "input_tokens": 383,
+  "output_tokens": 20,
+  "seconds": 284.9358964139992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

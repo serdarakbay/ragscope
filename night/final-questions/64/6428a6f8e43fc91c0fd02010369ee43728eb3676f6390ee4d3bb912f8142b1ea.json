@@ -1,0 +1,9 @@
+{
+  "text": "What mathematical framework does the causal abstraction network utilize to integrate diverse and subjective causal viewpoints from different agents?",
+  "input_tokens": 371,
+  "output_tokens": 20,
+  "seconds": 68.45399424799962,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

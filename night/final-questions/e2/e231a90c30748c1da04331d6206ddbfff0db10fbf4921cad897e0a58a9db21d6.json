@@ -1,0 +1,9 @@
+{
+  "text": "How did the researchers determine which aspects of the model's internal representation were most critical for replicating fly social interactions?",
+  "input_tokens": 228,
+  "output_tokens": 23,
+  "seconds": 48.26818951399946,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

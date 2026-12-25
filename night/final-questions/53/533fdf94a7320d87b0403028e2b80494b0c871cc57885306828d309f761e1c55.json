@@ -1,0 +1,9 @@
+{
+  "text": "How does the diversity of personality traits within a simulated community of AI agents influence the distribution of their opinions and the level of group segregation?",
+  "input_tokens": 338,
+  "output_tokens": 27,
+  "seconds": 44.021463103000315,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

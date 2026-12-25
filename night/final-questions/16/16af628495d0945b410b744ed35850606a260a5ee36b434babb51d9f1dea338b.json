@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary benefits of using Tlow to convert semantic embeddings into a latent space?",
+  "input_tokens": 379,
+  "output_tokens": 18,
+  "seconds": 75.77991434,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

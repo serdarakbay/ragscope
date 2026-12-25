@@ -1,0 +1,9 @@
+{
+  "text": "What was used to verify that the proposed cross-facility federated learning framework is suitable for scientific use?",
+  "input_tokens": 280,
+  "output_tokens": 21,
+  "seconds": 107.83028619799984,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

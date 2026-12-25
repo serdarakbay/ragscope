@@ -1,0 +1,9 @@
+{
+  "text": "How does asking for simpler language impact the ability of large language models to handle unclear references in dialogue?",
+  "input_tokens": 304,
+  "output_tokens": 20,
+  "seconds": 74.15731304400015,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the R$^2$OPL method utilize student reasoning and teacher signals differently based on whether a trajectory ends in success or failure?",
+  "input_tokens": 339,
+  "output_tokens": 28,
+  "seconds": 174.6351136400001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

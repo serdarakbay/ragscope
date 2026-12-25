@@ -1,0 +1,9 @@
+{
+  "text": "What is the query complexity of the proposed randomized algorithm for determining the winner of a district-based election given a specific margin of victory and error probability?",
+  "input_tokens": 472,
+  "output_tokens": 30,
+  "seconds": 133.32658137499948,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

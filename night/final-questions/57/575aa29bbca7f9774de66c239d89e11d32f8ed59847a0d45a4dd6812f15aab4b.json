@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary purpose of the Consistent Flow Distillation method in the context of 3D object creation?",
+  "input_tokens": 246,
+  "output_tokens": 22,
+  "seconds": 195.59134903700004,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

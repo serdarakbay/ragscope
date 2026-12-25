@@ -1,0 +1,9 @@
+{
+  "text": "What method do the authors propose to help small language models determine when to request external assistance during pretraining?",
+  "input_tokens": 417,
+  "output_tokens": 21,
+  "seconds": 68.4365432070008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

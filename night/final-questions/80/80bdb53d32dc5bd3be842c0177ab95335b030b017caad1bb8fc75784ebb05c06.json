@@ -1,0 +1,9 @@
+{
+  "text": "How does the order of multiple-choice options affect the consistency of the original Laya checkpoint's responses?",
+  "input_tokens": 385,
+  "output_tokens": 22,
+  "seconds": 71.15793778900115,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

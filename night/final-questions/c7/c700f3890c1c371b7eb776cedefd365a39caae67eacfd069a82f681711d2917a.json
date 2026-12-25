@@ -1,0 +1,9 @@
+{
+  "text": "What strategy did the LLM-INSTRUCT system use to enhance the precision and reliability of its results?",
+  "input_tokens": 339,
+  "output_tokens": 21,
+  "seconds": 800.0983887009997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

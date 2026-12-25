@@ -1,0 +1,9 @@
+{
+  "text": "Which color transformation method yielded the most accurate alignment when registering H&E stained images with non-linear multimodal images?",
+  "input_tokens": 392,
+  "output_tokens": 23,
+  "seconds": 119.17906915699996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

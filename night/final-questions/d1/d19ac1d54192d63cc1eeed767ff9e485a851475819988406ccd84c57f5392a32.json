@@ -1,0 +1,9 @@
+{
+  "text": "What factors collectively influence the actual behavior of agents that operate via terminal interfaces?",
+  "input_tokens": 290,
+  "output_tokens": 15,
+  "seconds": 77.65365783000016,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What specific hyperprior distribution does the Hierarchical Approximate Bayesian Neural Network employ to improve model stability and effectiveness?",
+  "input_tokens": 266,
+  "output_tokens": 21,
+  "seconds": 83.05448706599964,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

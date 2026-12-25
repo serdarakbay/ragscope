@@ -1,0 +1,9 @@
+{
+  "text": "What method is proposed to reduce the issue of reward over-optimization during reinforcement fine-tuning?",
+  "input_tokens": 286,
+  "output_tokens": 19,
+  "seconds": 68.17624777499987,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

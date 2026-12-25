@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary objective of the MARLIN framework in the context of causal structure discovery?",
+  "input_tokens": 230,
+  "output_tokens": 18,
+  "seconds": 54.34582778699951,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

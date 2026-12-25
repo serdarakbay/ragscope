@@ -1,0 +1,9 @@
+{
+  "text": "How does the ShiftLIF neuron achieve higher representational capacity while avoiding expensive multiplication during synaptic calculations?",
+  "input_tokens": 315,
+  "output_tokens": 20,
+  "seconds": 566.2854570680001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

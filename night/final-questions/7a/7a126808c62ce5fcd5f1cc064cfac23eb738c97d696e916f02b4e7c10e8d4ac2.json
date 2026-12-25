@@ -1,0 +1,9 @@
+{
+  "text": "What method is used to provide a transparent analysis of the reliability of Yolov10's detection confidence?",
+  "input_tokens": 326,
+  "output_tokens": 22,
+  "seconds": 68.90757224000026,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

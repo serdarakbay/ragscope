@@ -1,0 +1,9 @@
+{
+  "text": "What specific neural network architecture was employed to estimate near-field patterns from far-field antenna measurements?",
+  "input_tokens": 232,
+  "output_tokens": 20,
+  "seconds": 25.2992508010002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

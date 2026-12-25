@@ -1,0 +1,9 @@
+{
+  "text": "What are the effects of utilizing a topological loss function on the accuracy of ingredients and actions in recipe generation?",
+  "input_tokens": 235,
+  "output_tokens": 21,
+  "seconds": 82.35413499400056,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

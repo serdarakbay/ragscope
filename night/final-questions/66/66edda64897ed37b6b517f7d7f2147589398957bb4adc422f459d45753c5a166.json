@@ -1,0 +1,9 @@
+{
+  "text": "How do Gaussian processes and TabPFN compare in terms of predictive precision and uncertainty estimation when working with limited datasets?",
+  "input_tokens": 295,
+  "output_tokens": 23,
+  "seconds": 282.6650263570009,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

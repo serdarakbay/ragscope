@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed coupled evolution framework enhance both the tool library and the model's tool-use policy?",
+  "input_tokens": 425,
+  "output_tokens": 22,
+  "seconds": 48.9345867560005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

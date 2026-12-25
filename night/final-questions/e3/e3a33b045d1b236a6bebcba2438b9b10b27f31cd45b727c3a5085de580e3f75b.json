@@ -1,0 +1,9 @@
+{
+  "text": "How does the communication overhead of FedHV compare to that of FSMGDA per participating client?",
+  "input_tokens": 388,
+  "output_tokens": 20,
+  "seconds": 34.037948253999275,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

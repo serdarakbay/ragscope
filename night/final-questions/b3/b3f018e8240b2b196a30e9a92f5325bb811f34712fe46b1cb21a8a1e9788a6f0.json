@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed framework avoid the need to save original data samples for replay during class-incremental learning?",
+  "input_tokens": 392,
+  "output_tokens": 21,
+  "seconds": 116.04129473400008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

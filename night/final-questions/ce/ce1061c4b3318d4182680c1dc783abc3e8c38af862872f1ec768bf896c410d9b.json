@@ -1,0 +1,9 @@
+{
+  "text": "How does the local Bayesian influence function overcome the limitations of traditional influence functions in large-scale neural networks?",
+  "input_tokens": 169,
+  "output_tokens": 21,
+  "seconds": 343.64010909599983,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

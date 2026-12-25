@@ -1,0 +1,9 @@
+{
+  "text": "How does IA-BMA perform when evaluated on image recognition datasets from ImageNet?",
+  "input_tokens": 241,
+  "output_tokens": 17,
+  "seconds": 49.4539118599987,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

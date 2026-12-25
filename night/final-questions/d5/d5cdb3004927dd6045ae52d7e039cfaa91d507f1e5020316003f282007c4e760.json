@@ -1,0 +1,9 @@
+{
+  "text": "What technique does the proposed generative dataset distillation method use to enhance the distribution matching between synthetic and original data?",
+  "input_tokens": 202,
+  "output_tokens": 21,
+  "seconds": 55.66072205800015,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

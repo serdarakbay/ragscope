@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of linguistic prior knowledge in PassGPT+ compare to the performance of PassGPT and PassDiffusion when predicting passwords?",
+  "input_tokens": 332,
+  "output_tokens": 26,
+  "seconds": 52.69512151799972,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

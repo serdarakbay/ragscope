@@ -1,0 +1,9 @@
+{
+  "text": "What are the two distinct types of consumer-time validity identified by the authors?",
+  "input_tokens": 445,
+  "output_tokens": 16,
+  "seconds": 100.15347780000047,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

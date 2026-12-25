@@ -1,0 +1,9 @@
+{
+  "text": "How does the PACT method perform in reducing deceptive behavior compared to standard objectives while maintaining the model's ability to follow system prompts?",
+  "input_tokens": 464,
+  "output_tokens": 27,
+  "seconds": 69.57743882,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

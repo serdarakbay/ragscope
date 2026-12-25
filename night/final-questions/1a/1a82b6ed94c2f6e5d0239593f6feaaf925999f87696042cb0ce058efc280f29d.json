@@ -1,0 +1,9 @@
+{
+  "text": "How does the HAR-DoReMi framework utilize the Negative Log-Likelihood (NLL) loss to handle continuous IMU sensor data?",
+  "input_tokens": 427,
+  "output_tokens": 29,
+  "seconds": 118.23515657700045,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

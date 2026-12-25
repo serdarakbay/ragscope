@@ -1,0 +1,9 @@
+{
+  "text": "What are the five specific components that make up the Mio framework?",
+  "input_tokens": 209,
+  "output_tokens": 13,
+  "seconds": 15.680280907001361,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the performance of DeepSeek-V3 compare to the baseline precision when predicting founder success using VCBench?",
+  "input_tokens": 300,
+  "output_tokens": 23,
+  "seconds": 249.66950092800016,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

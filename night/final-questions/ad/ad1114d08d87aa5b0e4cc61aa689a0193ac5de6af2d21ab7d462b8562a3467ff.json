@@ -1,0 +1,9 @@
+{
+  "text": "What method did the researchers use to improve the identification of cognitive distortions in mental health NLP?",
+  "input_tokens": 263,
+  "output_tokens": 18,
+  "seconds": 46.41232715899969,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

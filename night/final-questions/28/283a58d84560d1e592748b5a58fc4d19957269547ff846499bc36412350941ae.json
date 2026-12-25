@@ -1,0 +1,9 @@
+{
+  "text": "How does the QSLO method compare to ODECE in terms of training speed and performance across different resource allocation problems?",
+  "input_tokens": 336,
+  "output_tokens": 24,
+  "seconds": 47.85560779100001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

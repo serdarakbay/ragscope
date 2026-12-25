@@ -1,0 +1,9 @@
+{
+  "text": "What specific architectural components were used in the proposed pipeline for the SemEval-2026 Task 8 challenge?",
+  "input_tokens": 234,
+  "output_tokens": 24,
+  "seconds": 91.45293216800019,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

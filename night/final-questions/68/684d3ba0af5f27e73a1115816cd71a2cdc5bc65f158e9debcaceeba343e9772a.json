@@ -1,0 +1,9 @@
+{
+  "text": "How did the authors utilize the Llama-3 foundation model to develop QZhou-Embedding?",
+  "input_tokens": 359,
+  "output_tokens": 19,
+  "seconds": 204.33362873999977,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the CPT-Filtering method identify malicious encoded prompts to protect large language models?",
+  "input_tokens": 343,
+  "output_tokens": 18,
+  "seconds": 142.56987645200024,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does Hygiene-NSP perform on the 1,000 instances included in HygieneRoboBench?",
+  "input_tokens": 365,
+  "output_tokens": 23,
+  "seconds": 48.56381532799969,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

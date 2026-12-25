@@ -1,0 +1,9 @@
+{
+  "text": "What happens to the standard dimension estimator when applied to a finite orbit of a group acting by isometries?",
+  "input_tokens": 391,
+  "output_tokens": 21,
+  "seconds": 205.0190397440001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

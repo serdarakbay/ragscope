@@ -1,0 +1,9 @@
+{
+  "text": "What method do the authors suggest for identifying hidden, provider-specific policies in black-box language models?",
+  "input_tokens": 261,
+  "output_tokens": 21,
+  "seconds": 103.28790519400036,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

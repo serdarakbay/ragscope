@@ -1,0 +1,9 @@
+{
+  "text": "How does the Interpret then Deactivate framework remove specific unwanted elements from text-to-image models without harming general image quality?",
+  "input_tokens": 310,
+  "output_tokens": 25,
+  "seconds": 166.26980636900043,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the RELAY method compare to other baseline predictors in terms of performance across the PerturbQA cell lines?",
+  "input_tokens": 424,
+  "output_tokens": 23,
+  "seconds": 263.29705139499947,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

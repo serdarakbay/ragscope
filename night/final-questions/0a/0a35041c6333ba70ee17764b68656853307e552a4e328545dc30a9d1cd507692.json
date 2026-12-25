@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary purpose of the AlgoTune benchmark and how does it assess the capabilities of language models?",
+  "input_tokens": 344,
+  "output_tokens": 21,
+  "seconds": 40.46250040099994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

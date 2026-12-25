@@ -1,0 +1,9 @@
+{
+  "text": "How does the GUICrafter framework minimize the need for costly human-labeled data when training GUI agents?",
+  "input_tokens": 358,
+  "output_tokens": 22,
+  "seconds": 41.674591498000154,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

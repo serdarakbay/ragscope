@@ -1,0 +1,9 @@
+{
+  "text": "What is the average absolute tracking error for CA50 regulation achieved by the proposed framework at the training setpoint?",
+  "input_tokens": 397,
+  "output_tokens": 23,
+  "seconds": 29.91745264100018,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

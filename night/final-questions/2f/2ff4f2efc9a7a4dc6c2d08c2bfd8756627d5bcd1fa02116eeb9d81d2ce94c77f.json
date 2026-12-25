@@ -1,0 +1,9 @@
+{
+  "text": "How does the DiPRL approach address the performance decline typically associated with converting continuous program relaxations into discrete policies?",
+  "input_tokens": 301,
+  "output_tokens": 23,
+  "seconds": 45.288221099999646,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What role does the format of training data play in triggering emergent misalignment compared to the actual meaning of the text?",
+  "input_tokens": 357,
+  "output_tokens": 22,
+  "seconds": 90.63257191999992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary benefits of the top-down feedback architecture implemented in TDFormer?",
+  "input_tokens": 319,
+  "output_tokens": 18,
+  "seconds": 26.084922234999794,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

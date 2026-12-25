@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the EDocNet model and how many different content types can it identify in electronic device documentation?",
+  "input_tokens": 225,
+  "output_tokens": 24,
+  "seconds": 16.803703716999735,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

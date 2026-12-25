@@ -1,0 +1,9 @@
+{
+  "text": "Which classification approach proved more effective for identifying hate speech across the tested languages: supervised two-class models or unsupervised one-class anomaly detectors?",
+  "input_tokens": 384,
+  "output_tokens": 28,
+  "seconds": 259.241889207,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

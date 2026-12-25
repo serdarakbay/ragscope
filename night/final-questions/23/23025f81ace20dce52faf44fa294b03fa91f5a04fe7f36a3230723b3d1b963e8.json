@@ -1,0 +1,9 @@
+{
+  "text": "What methods did the researchers use to determine the quality of the counter-arguments produced by the large language models?",
+  "input_tokens": 291,
+  "output_tokens": 22,
+  "seconds": 32.449201718,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

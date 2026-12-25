@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the newly developed CLIR-Bench dataset?",
+  "input_tokens": 294,
+  "output_tokens": 14,
+  "seconds": 80.02656310200018,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the DStill framework improve the efficiency and accuracy of token drafting compared to the one-step DFlash method?",
+  "input_tokens": 313,
+  "output_tokens": 24,
+  "seconds": 247.696629262,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

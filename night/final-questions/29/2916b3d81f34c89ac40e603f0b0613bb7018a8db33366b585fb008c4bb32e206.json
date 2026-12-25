@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary architectural approach used by Arbiter-K to improve the stability and security of agentic AI systems compared to traditional orchestration methods?",
+  "input_tokens": 333,
+  "output_tokens": 29,
+  "seconds": 57.22951502999999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

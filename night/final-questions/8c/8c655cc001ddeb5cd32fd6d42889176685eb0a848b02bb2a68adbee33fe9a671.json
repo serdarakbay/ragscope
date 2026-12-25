@@ -1,0 +1,9 @@
+{
+  "text": "What were the primary design flaws and violations of software principles found in the large-scale projects created by Cursor using the FD-HITL method?",
+  "input_tokens": 460,
+  "output_tokens": 29,
+  "seconds": 55.2212144669993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

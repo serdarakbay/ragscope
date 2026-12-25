@@ -1,0 +1,9 @@
+{
+  "text": "What are the three elements that contribute to the asymptotic variance in Differentially Private Stochastic Gradient Descent?",
+  "input_tokens": 205,
+  "output_tokens": 19,
+  "seconds": 128.26992100500001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

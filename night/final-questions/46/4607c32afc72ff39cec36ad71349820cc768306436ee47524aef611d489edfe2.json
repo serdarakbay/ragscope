@@ -1,0 +1,9 @@
+{
+  "text": "What method was developed to systematically examine the relationship between visual inputs and the actions of VLA-based driving models?",
+  "input_tokens": 270,
+  "output_tokens": 23,
+  "seconds": 39.537085391999994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

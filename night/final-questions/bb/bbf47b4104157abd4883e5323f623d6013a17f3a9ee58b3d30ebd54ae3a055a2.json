@@ -1,0 +1,9 @@
+{
+  "text": "What are some of the recurring challenges and limitations associated with the co-design of energy-efficient hardware and software for machine learning?",
+  "input_tokens": 261,
+  "output_tokens": 26,
+  "seconds": 15.37191990600013,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

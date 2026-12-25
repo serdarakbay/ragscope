@@ -1,0 +1,9 @@
+{
+  "text": "How does the decay rate of a target distribution's tails influence the minimax rates for score estimation and the accuracy of the resulting samples?",
+  "input_tokens": 327,
+  "output_tokens": 27,
+  "seconds": 69.8542671640007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

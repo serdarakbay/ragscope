@@ -1,0 +1,9 @@
+{
+  "text": "What method does UpLoop use to prevent feature-space discrepancies and maintain the original depth hierarchy when converting a standard LLM into a looped one?",
+  "input_tokens": 365,
+  "output_tokens": 29,
+  "seconds": 71.60374512099997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

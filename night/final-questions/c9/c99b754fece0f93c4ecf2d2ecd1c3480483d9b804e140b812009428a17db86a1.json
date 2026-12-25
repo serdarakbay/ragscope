@@ -1,0 +1,9 @@
+{
+  "text": "What are the three primary objectives a model must achieve when dealing with the Continual Learning Under Backdoor Attack (CLUBA) scenario?",
+  "input_tokens": 324,
+  "output_tokens": 28,
+  "seconds": 5.28772230300001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

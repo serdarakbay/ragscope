@@ -1,0 +1,9 @@
+{
+  "text": "How did the proposed prompt-to-prompt method compare to the diffusion-based baseline regarding the quality of the resulting audio's tempo, dynamics, and melody?",
+  "input_tokens": 287,
+  "output_tokens": 33,
+  "seconds": 139.632374229,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

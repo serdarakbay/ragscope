@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers discover regarding the relationship between specific reasoning features and answer accuracy across different languages?",
+  "input_tokens": 293,
+  "output_tokens": 19,
+  "seconds": 11.08957414499946,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

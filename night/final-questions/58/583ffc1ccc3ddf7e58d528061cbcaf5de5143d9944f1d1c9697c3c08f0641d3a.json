@@ -1,0 +1,9 @@
+{
+  "text": "How did the performance of a fixed hybrid retrieval method compare to rule-based adaptive routing in the studied agentic RAG pipeline?",
+  "input_tokens": 440,
+  "output_tokens": 26,
+  "seconds": 97.80037820100006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

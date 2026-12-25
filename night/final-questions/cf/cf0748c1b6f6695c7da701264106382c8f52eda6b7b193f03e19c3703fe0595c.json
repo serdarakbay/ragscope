@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed method for improving word choice avoid the limitations and costs associated with human-labeled datasets?",
+  "input_tokens": 290,
+  "output_tokens": 21,
+  "seconds": 149.04541757800007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the data complexity of determining query entailment when using the minimal policy violation semantics for $\\text{DL-Lite}_{\\mathcal{R}}$ ontologies?",
+  "input_tokens": 339,
+  "output_tokens": 32,
+  "seconds": 127.59574142700012,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

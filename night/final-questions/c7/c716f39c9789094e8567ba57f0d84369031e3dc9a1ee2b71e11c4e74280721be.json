@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the Soft Tournament Equilibrium differentiable layer?",
+  "input_tokens": 353,
+  "output_tokens": 12,
+  "seconds": 116.15828308700009,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

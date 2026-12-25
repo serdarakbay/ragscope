@@ -1,0 +1,9 @@
+{
+  "text": "How does the Pre-Warm methodology perform on the ImageNet dataset?",
+  "input_tokens": 325,
+  "output_tokens": 14,
+  "seconds": 108.75149357400005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

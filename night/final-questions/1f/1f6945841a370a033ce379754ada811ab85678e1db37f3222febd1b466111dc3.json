@@ -1,0 +1,9 @@
+{
+  "text": "How does the UniVer algorithm improve the efficiency of speculative decoding compared to traditional recursive rejection sampling?",
+  "input_tokens": 309,
+  "output_tokens": 19,
+  "seconds": 59.170966375000035,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

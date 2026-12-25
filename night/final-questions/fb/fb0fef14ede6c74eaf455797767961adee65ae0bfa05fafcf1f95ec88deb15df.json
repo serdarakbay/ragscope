@@ -1,0 +1,9 @@
+{
+  "text": "What mechanisms does the ReMem framework employ to improve how recommendation agents perceive items and handle extensive user history?",
+  "input_tokens": 352,
+  "output_tokens": 21,
+  "seconds": 125.93189454100047,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

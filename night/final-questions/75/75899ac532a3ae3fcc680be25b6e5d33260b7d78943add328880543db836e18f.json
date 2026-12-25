@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary purpose of the Academic Writing Filter described in this study?",
+  "input_tokens": 229,
+  "output_tokens": 15,
+  "seconds": 49.108193366000705,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

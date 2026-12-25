@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed unlearning method reduce algorithmic bias in graph machine learning models without requiring additional training?",
+  "input_tokens": 321,
+  "output_tokens": 20,
+  "seconds": 44.109881589,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

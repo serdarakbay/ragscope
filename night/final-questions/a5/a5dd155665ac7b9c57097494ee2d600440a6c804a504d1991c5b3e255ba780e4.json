@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed soft supervision method compare to Gold-SFT and other distillation techniques in improving tool-use accuracy for the Qwen3-1.7B model?",
+  "input_tokens": 402,
+  "output_tokens": 35,
+  "seconds": 195.03948594200006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

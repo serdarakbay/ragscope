@@ -1,0 +1,9 @@
+{
+  "text": "What are the advantages of using temporal basis function models regarding training speed, latency, and data requirements for closed-loop neural stimulation?",
+  "input_tokens": 412,
+  "output_tokens": 26,
+  "seconds": 122.25748252499989,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

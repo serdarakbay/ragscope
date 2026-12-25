@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers discover when they expanded the original study to include different tasks, preference types, and a new model?",
+  "input_tokens": 266,
+  "output_tokens": 24,
+  "seconds": 39.802382109000064,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

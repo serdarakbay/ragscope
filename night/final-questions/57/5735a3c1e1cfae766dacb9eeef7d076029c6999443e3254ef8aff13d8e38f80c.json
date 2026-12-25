@@ -1,0 +1,9 @@
+{
+  "text": "How does the ReDiPPO framework utilize reference answers and the difference between value estimates to improve the training of large language models for math problems?",
+  "input_tokens": 343,
+  "output_tokens": 29,
+  "seconds": 103.66694822200043,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

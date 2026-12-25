@@ -1,0 +1,9 @@
+{
+  "text": "What approach is proposed to improve the reliability of passenger load estimation when dealing with inconsistent data from various sensors?",
+  "input_tokens": 240,
+  "output_tokens": 21,
+  "seconds": 42.37633038600143,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

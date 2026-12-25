@@ -1,0 +1,9 @@
+{
+  "text": "What is the relationship between the depth and diversity of symbolic reasoning and the stability of grounding in the SciNets framework?",
+  "input_tokens": 326,
+  "output_tokens": 24,
+  "seconds": 26.215193727999804,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary focus of the PACO method when improving the interaction between black-box language model agents?",
+  "input_tokens": 259,
+  "output_tokens": 22,
+  "seconds": 55.25257402199986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How did the size of the language model affect its ability to transfer knowledge across different clinical domains?",
+  "input_tokens": 379,
+  "output_tokens": 19,
+  "seconds": 57.33984698799941,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

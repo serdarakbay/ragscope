@@ -1,0 +1,9 @@
+{
+  "text": "What method does this research propose to improve the quality of data catalog metadata using large language models?",
+  "input_tokens": 334,
+  "output_tokens": 19,
+  "seconds": 39.214359257999604,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

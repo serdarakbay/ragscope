@@ -1,0 +1,9 @@
+{
+  "text": "What methods were tested to account for the impact of engine wear on fuel consumption estimates for the Airbus A320-214?",
+  "input_tokens": 298,
+  "output_tokens": 28,
+  "seconds": 755.0169862659995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What methods did the researchers use to analyze memory usage and performance when attempting to accelerate LLM inference on CPUs?",
+  "input_tokens": 213,
+  "output_tokens": 22,
+  "seconds": 74.4091852040001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

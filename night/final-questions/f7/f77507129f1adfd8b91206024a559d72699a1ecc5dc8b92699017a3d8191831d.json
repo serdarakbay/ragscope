@@ -1,0 +1,9 @@
+{
+  "text": "How did the initial version of the ATHENA virtual assistant affect the efficiency and consistency of petroleum engineering experts when performing well-planning activities compared to a standard RAG system?",
+  "input_tokens": 265,
+  "output_tokens": 34,
+  "seconds": 86.88484880400028,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

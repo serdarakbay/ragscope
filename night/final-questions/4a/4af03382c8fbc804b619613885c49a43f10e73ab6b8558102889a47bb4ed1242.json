@@ -1,0 +1,9 @@
+{
+  "text": "What is the precision rate of the Adaptive Incident Prioritization algorithm when evaluated by experts across one thousand different client organizations?",
+  "input_tokens": 410,
+  "output_tokens": 23,
+  "seconds": 35.218482586999926,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

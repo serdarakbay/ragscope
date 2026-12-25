@@ -1,0 +1,9 @@
+{
+  "text": "How does the Student-Aware Teaching method improve the performance of a student model compared to a teacher that does not use a learner profile?",
+  "input_tokens": 368,
+  "output_tokens": 27,
+  "seconds": 50.06970218199967,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

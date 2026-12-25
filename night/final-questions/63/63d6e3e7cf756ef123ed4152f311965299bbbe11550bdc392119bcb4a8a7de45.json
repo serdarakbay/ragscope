@@ -1,0 +1,9 @@
+{
+  "text": "In what scenarios does the coordination of AI agents provide a benefit over basic scientific processes?",
+  "input_tokens": 337,
+  "output_tokens": 17,
+  "seconds": 47.31006635199992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

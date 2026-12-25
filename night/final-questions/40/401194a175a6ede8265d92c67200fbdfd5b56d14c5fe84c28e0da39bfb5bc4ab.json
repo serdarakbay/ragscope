@@ -1,0 +1,9 @@
+{
+  "text": "What are the four primary elements of the proposed architecture designed to integrate LLM agents into medical facilities?",
+  "input_tokens": 434,
+  "output_tokens": 20,
+  "seconds": 31.044057516000066,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

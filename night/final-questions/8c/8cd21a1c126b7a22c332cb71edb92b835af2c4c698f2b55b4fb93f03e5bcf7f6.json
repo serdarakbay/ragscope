@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of alignment techniques based on solver feedback compare to supervised fine-tuning and non-SFT methods in terms of the percentage of fully-constrained sketches produced?",
+  "input_tokens": 325,
+  "output_tokens": 35,
+  "seconds": 55.337614009999925,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

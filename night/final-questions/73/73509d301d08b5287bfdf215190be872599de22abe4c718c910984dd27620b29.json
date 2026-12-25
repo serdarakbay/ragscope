@@ -1,0 +1,9 @@
+{
+  "text": "What is the relationship between model size, sparsity, and the balance between performance and clarity in these language models?",
+  "input_tokens": 269,
+  "output_tokens": 22,
+  "seconds": 55.142204748999575,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

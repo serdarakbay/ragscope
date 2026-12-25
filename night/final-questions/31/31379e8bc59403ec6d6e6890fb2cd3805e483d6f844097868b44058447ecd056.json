@@ -1,0 +1,9 @@
+{
+  "text": "What technique is used to manage the intense gradients caused by concentrated Gaussian sources in this hybrid modeling approach?",
+  "input_tokens": 255,
+  "output_tokens": 20,
+  "seconds": 197.67089703999955,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

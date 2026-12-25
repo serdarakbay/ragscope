@@ -1,0 +1,9 @@
+{
+  "text": "What is the maximum increase in recognition accuracy achieved by the proposed diffusion-based method in simulated environment mismatch situations?",
+  "input_tokens": 238,
+  "output_tokens": 22,
+  "seconds": 146.6015356370001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

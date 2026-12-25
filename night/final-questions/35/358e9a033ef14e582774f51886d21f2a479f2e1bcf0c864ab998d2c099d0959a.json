@@ -1,0 +1,9 @@
+{
+  "text": "How does the CyFA architecture organize its stored associations to improve the retrieval of older information compared to standard Linear RNNs?",
+  "input_tokens": 347,
+  "output_tokens": 24,
+  "seconds": 79.74446230600006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

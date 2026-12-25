@@ -1,0 +1,9 @@
+{
+  "text": "How does the Agent Communication Protocol (ACP) utilize gRPC for its general-purpose communication?",
+  "input_tokens": 405,
+  "output_tokens": 19,
+  "seconds": 36.67615469299926,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

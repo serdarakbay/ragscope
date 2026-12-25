@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of spoken queries instead of written ones affect the frequency of hallucinations in multimodal models?",
+  "input_tokens": 238,
+  "output_tokens": 20,
+  "seconds": 95.07510712400017,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

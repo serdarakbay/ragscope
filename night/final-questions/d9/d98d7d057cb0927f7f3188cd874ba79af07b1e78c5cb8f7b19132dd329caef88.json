@@ -1,0 +1,9 @@
+{
+  "text": "How does Optimistic Policy Regularization improve upon standard Proximal Policy Optimization in terms of performance across Atari games?",
+  "input_tokens": 435,
+  "output_tokens": 22,
+  "seconds": 42.12659004899979,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

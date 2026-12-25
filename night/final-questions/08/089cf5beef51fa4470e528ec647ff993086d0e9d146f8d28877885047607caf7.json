@@ -1,0 +1,9 @@
+{
+  "text": "How does the PRR runtime improve the decoding speed of long-context large language models using dynamic sparse attention?",
+  "input_tokens": 258,
+  "output_tokens": 22,
+  "seconds": 210.9605419300001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

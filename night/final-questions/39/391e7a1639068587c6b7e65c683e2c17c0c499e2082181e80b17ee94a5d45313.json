@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose and composition of the TLUE benchmark?",
+  "input_tokens": 295,
+  "output_tokens": 12,
+  "seconds": 28.19726785400053,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

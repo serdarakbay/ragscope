@@ -1,0 +1,9 @@
+{
+  "text": "What are the three specific tasks developed to evaluate the ability of vision language models to perform imaginative perception?",
+  "input_tokens": 329,
+  "output_tokens": 20,
+  "seconds": 33.08817473599993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

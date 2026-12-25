@@ -1,0 +1,9 @@
+{
+  "text": "How did the PathMarker model perform compared to other leading foundation models when measuring cellular and tissue structures?",
+  "input_tokens": 404,
+  "output_tokens": 20,
+  "seconds": 50.05514908100031,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What method does SA$^{2}$GFM use to enhance domain-adaptive representations and improve robustness?",
+  "input_tokens": 302,
+  "output_tokens": 20,
+  "seconds": 47.169220114999916,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

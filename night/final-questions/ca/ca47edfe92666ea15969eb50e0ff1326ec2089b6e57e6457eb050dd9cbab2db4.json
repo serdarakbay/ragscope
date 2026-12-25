@@ -1,0 +1,9 @@
+{
+  "text": "What is the benefit of using a snake-like movement pattern for robots relying solely on inertial sensors for navigation?",
+  "input_tokens": 262,
+  "output_tokens": 22,
+  "seconds": 22.860018282000965,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

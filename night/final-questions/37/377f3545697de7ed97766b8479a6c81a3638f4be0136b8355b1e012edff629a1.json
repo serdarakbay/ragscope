@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary objective of the Quadrant-based Tuning framework in the context of large language model fine-tuning?",
+  "input_tokens": 408,
+  "output_tokens": 24,
+  "seconds": 60.584100947000024,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

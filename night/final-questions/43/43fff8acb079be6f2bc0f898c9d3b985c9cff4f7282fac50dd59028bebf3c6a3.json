@@ -1,0 +1,9 @@
+{
+  "text": "How does the inclusion of a trainable positional encoding module affect a single-layer Transformer's ability to generalize and its susceptibility to adversarial attacks?",
+  "input_tokens": 209,
+  "output_tokens": 28,
+  "seconds": 116.99218422599995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

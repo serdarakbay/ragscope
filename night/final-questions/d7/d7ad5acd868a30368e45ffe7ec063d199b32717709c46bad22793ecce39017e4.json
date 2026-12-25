@@ -1,0 +1,9 @@
+{
+  "text": "How does the TAME framework utilize Sparse Autoencoders to address the issue of chain-of-thought obfuscation in vision-language models?",
+  "input_tokens": 392,
+  "output_tokens": 28,
+  "seconds": 92.00312628899974,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

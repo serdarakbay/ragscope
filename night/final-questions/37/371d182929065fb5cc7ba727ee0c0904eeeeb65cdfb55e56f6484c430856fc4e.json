@@ -1,0 +1,9 @@
+{
+  "text": "How does the Domain-Contextualized Concept Graph (DCG) approach the integration of domain information compared to traditional knowledge graph systems?",
+  "input_tokens": 400,
+  "output_tokens": 27,
+  "seconds": 332.70981074999963,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

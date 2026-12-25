@@ -1,0 +1,9 @@
+{
+  "text": "How does the process of quantization affect the reliability and clarity of self-explanations produced by large language models?",
+  "input_tokens": 354,
+  "output_tokens": 23,
+  "seconds": 178.4554606519996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

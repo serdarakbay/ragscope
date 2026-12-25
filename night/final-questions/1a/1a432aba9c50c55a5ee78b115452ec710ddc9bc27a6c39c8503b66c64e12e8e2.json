@@ -1,0 +1,9 @@
+{
+  "text": "What metric is used to describe the sampling efficiency of product-reference diffusion algorithms based on the geometry of the data path?",
+  "input_tokens": 313,
+  "output_tokens": 24,
+  "seconds": 170.2850017820001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What are the benefits of using the CGM-FAS deep-learning method over traditional Gaussian Process models for predicting non-ergodic path effects?",
+  "input_tokens": 384,
+  "output_tokens": 29,
+  "seconds": 70.32109123200007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

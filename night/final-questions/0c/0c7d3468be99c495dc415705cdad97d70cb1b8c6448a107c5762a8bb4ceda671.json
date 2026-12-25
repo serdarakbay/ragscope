@@ -1,0 +1,9 @@
+{
+  "text": "How did medical experts perform when trying to tell the difference between artificial tumors and actual ones?",
+  "input_tokens": 411,
+  "output_tokens": 18,
+  "seconds": 232.86925209199944,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How much did the proposed hybrid model increase the precision of power generation forecasts compared to the physics-based approach?",
+  "input_tokens": 368,
+  "output_tokens": 22,
+  "seconds": 71.79178035899986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

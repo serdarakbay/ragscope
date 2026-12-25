@@ -1,0 +1,9 @@
+{
+  "text": "What are the three primary software testing and verification strategies examined in this research?",
+  "input_tokens": 288,
+  "output_tokens": 15,
+  "seconds": 314.88910719399973,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What theoretical framework is used to demonstrate that the central flow is the limit of gradient descent?",
+  "input_tokens": 363,
+  "output_tokens": 18,
+  "seconds": 80.56765705600014,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

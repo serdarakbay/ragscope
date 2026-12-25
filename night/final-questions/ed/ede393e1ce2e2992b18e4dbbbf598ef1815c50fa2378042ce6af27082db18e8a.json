@@ -1,0 +1,9 @@
+{
+  "text": "How does this research expand upon previous rate-distortion analyses regarding the action spaces available in bandit problems?",
+  "input_tokens": 197,
+  "output_tokens": 20,
+  "seconds": 78.58205508299989,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

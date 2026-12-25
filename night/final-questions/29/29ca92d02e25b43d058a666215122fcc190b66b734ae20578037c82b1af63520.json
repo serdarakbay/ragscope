@@ -1,0 +1,9 @@
+{
+  "text": "Which retrieval method yielded the best performance scores in this study?",
+  "input_tokens": 428,
+  "output_tokens": 12,
+  "seconds": 44.31075343900011,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

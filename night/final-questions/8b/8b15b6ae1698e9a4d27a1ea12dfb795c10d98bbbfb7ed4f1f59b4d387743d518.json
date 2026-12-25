@@ -1,0 +1,9 @@
+{
+  "text": "How does the presence of entangling gates in two-qubit models affect the way they store context compared to single-qubit models?",
+  "input_tokens": 284,
+  "output_tokens": 28,
+  "seconds": 201.0388965340003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

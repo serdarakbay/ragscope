@@ -1,0 +1,9 @@
+{
+  "text": "How does the CAARL method utilize Large Language Models to improve the transparency and accuracy of coevolving time series predictions?",
+  "input_tokens": 217,
+  "output_tokens": 24,
+  "seconds": 59.83370100400043,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

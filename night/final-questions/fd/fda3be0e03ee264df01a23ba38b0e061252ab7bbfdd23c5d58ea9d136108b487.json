@@ -1,0 +1,9 @@
+{
+  "text": "What specific mechanism does the Review-Instruct framework employ to improve the variety and complexity of synthesized multi-turn dialogue instructions?",
+  "input_tokens": 332,
+  "output_tokens": 24,
+  "seconds": 108.20829916000002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

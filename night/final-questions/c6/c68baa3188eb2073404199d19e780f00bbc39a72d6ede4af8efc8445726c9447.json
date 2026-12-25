@@ -1,0 +1,9 @@
+{
+  "text": "How does increasing the number of hops affect classification precision when the signal-to-noise ratio is moderate?",
+  "input_tokens": 277,
+  "output_tokens": 21,
+  "seconds": 61.34081782599992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

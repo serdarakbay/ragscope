@@ -1,0 +1,9 @@
+{
+  "text": "How does the performance of a fine-tuned DeBERTa model compare to Jev in terms of the amount of labeled data required to achieve superior results on hate speech and CLINC150 tasks?",
+  "input_tokens": 520,
+  "output_tokens": 41,
+  "seconds": 805.3469392850002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "Which deep learning model architecture proved most effective for predicting left ventricular ejection fraction using the EchoNet-Dynamic dataset?",
+  "input_tokens": 363,
+  "output_tokens": 22,
+  "seconds": 35.57692531700013,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

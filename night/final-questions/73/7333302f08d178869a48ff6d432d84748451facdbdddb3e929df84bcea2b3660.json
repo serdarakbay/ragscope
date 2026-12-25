@@ -1,0 +1,9 @@
+{
+  "text": "What were the outcomes of the anomaly search performed on ZTF fields using the PineForest algorithm?",
+  "input_tokens": 205,
+  "output_tokens": 19,
+  "seconds": 124.05286162500124,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

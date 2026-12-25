@@ -1,0 +1,9 @@
+{
+  "text": "What mechanism does the proposed symbolic reasoning scaffold use to prevent the buildup of logical errors during multi-step inference?",
+  "input_tokens": 267,
+  "output_tokens": 22,
+  "seconds": 27.78006724600027,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

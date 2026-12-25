@@ -1,0 +1,9 @@
+{
+  "text": "What is the term used to describe inherent data patterns that act as triggers for model errors without being intentionally added?",
+  "input_tokens": 242,
+  "output_tokens": 22,
+  "seconds": 91.44246034499974,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

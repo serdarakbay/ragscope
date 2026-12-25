@@ -1,0 +1,9 @@
+{
+  "text": "How does the CF-MoE approach differ from traditional agentic-RL methods in how it assigns credit for expert selection and action production?",
+  "input_tokens": 253,
+  "output_tokens": 28,
+  "seconds": 36.76126061400009,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

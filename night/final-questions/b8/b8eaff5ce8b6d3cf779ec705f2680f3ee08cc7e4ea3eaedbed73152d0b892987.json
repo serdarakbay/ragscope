@@ -1,0 +1,9 @@
+{
+  "text": "What mechanism does the proposed curriculum learning framework use to dynamically modify the sampling rates of various data distributions?",
+  "input_tokens": 356,
+  "output_tokens": 20,
+  "seconds": 353.042773443,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

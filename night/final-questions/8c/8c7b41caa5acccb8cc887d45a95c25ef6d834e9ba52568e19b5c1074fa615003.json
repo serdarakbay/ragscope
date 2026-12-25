@@ -1,0 +1,9 @@
+{
+  "text": "What computational approach does AAVGen utilize to create new AAV capsids with improved stability, production capacity, and kidney targeting?",
+  "input_tokens": 352,
+  "output_tokens": 26,
+  "seconds": 83.56899356299982,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

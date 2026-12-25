@@ -1,0 +1,9 @@
+{
+  "text": "Does a higher quality of image reconstruction always lead to improved downstream results or lower task-specific losses?",
+  "input_tokens": 415,
+  "output_tokens": 20,
+  "seconds": 332.631351043,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

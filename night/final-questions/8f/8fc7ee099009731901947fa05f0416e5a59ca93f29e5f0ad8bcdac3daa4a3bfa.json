@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed framework handle reward learning when the available demonstrations are provided by several different agents with varying degrees of imperfection?",
+  "input_tokens": 289,
+  "output_tokens": 24,
+  "seconds": 29.308659203999923,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

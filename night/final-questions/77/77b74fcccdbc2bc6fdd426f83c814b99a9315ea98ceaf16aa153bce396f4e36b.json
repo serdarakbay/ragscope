@@ -1,0 +1,9 @@
+{
+  "text": "Which specific transformer model yielded the best results for identifying mental health conditions in Reddit data?",
+  "input_tokens": 334,
+  "output_tokens": 17,
+  "seconds": 144.38222124899949,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

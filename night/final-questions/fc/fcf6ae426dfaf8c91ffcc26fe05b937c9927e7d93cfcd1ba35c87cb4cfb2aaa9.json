@@ -1,0 +1,9 @@
+{
+  "text": "What does the \"name-free gap\" represent in the context of music generation controllability?",
+  "input_tokens": 357,
+  "output_tokens": 18,
+  "seconds": 55.199807505000535,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

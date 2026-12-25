@@ -1,0 +1,9 @@
+{
+  "text": "What specific components does the DP-TabImage framework utilize to generate private paired tabular and image data?",
+  "input_tokens": 345,
+  "output_tokens": 20,
+  "seconds": 21.627785295999274,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

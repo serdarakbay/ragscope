@@ -1,0 +1,9 @@
+{
+  "text": "How do multilingual models compare to monolingual ones in terms of their ability to generalize across different English dialects for disinformation detection?",
+  "input_tokens": 406,
+  "output_tokens": 25,
+  "seconds": 208.21354826100003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

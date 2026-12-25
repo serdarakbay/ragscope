@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the edge automorphism ratio (EAR) in the context of evaluating Graph Neural Networks?",
+  "input_tokens": 384,
+  "output_tokens": 21,
+  "seconds": 35.5171694189994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

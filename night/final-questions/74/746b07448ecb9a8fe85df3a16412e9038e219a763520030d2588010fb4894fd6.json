@@ -1,0 +1,9 @@
+{
+  "text": "What mechanism does FORLER use to prevent a single device's poor policy from negatively impacting the combined model?",
+  "input_tokens": 290,
+  "output_tokens": 22,
+  "seconds": 61.66834601199935,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

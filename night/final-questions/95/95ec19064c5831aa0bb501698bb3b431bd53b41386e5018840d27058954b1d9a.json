@@ -1,0 +1,9 @@
+{
+  "text": "How does the COSTGRAD selector improve the efficiency of action search in token-based world models compared to using all tokens?",
+  "input_tokens": 332,
+  "output_tokens": 24,
+  "seconds": 102.64111478199993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

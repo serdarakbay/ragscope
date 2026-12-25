@@ -1,0 +1,9 @@
+{
+  "text": "yes",
+  "input_tokens": 380,
+  "output_tokens": 1,
+  "seconds": 20.616969569999924,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

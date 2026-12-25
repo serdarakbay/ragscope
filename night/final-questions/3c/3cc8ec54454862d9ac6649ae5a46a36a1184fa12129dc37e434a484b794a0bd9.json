@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed method improve the efficiency and performance of rerankers when dealing with lengthy texts?",
+  "input_tokens": 189,
+  "output_tokens": 20,
+  "seconds": 57.28855235799983,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

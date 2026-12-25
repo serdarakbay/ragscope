@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed AI safety system ensure that worker agents adhere to their designated action contracts?",
+  "input_tokens": 144,
+  "output_tokens": 18,
+  "seconds": 54.92823752899858,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

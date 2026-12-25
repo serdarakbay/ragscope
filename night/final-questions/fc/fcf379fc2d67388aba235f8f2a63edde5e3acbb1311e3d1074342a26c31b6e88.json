@@ -1,0 +1,9 @@
+{
+  "text": "What is the effect of providing specific value hierarchies in system prompts on a model's ability to align with a desired ranking during value conflicts?",
+  "input_tokens": 302,
+  "output_tokens": 28,
+  "seconds": 28.627517244000046,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

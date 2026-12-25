@@ -1,0 +1,9 @@
+{
+  "text": "What was the average success rate of the top-performing model in identifying malicious event timestamps within the Cyber Defense Benchmark?",
+  "input_tokens": 427,
+  "output_tokens": 23,
+  "seconds": 153.71708410100018,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

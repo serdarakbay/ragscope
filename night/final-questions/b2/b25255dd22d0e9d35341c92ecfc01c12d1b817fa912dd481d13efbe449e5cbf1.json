@@ -1,0 +1,9 @@
+{
+  "text": "Which model demonstrated the fastest response time in the study's assessment of mathematical reasoning?",
+  "input_tokens": 314,
+  "output_tokens": 17,
+  "seconds": 135.02818702100012,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

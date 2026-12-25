@@ -1,0 +1,9 @@
+{
+  "text": "How does the selection of a baseline model influence the reported performance gains and confidence levels for Chronos-Bolt and Chronos-2 when predicting electricity demand?",
+  "input_tokens": 404,
+  "output_tokens": 31,
+  "seconds": 51.09554373699939,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

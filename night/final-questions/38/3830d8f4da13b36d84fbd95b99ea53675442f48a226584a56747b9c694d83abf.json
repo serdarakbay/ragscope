@@ -1,0 +1,9 @@
+{
+  "text": "What distinguishes the proposed Hamiltonian dynamics-based approach from conventional techniques for finding Nash equilibria in zero-sum games?",
+  "input_tokens": 219,
+  "output_tokens": 22,
+  "seconds": 87.88438868700001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

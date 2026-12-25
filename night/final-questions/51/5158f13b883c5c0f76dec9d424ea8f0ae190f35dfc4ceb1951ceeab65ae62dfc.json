@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed navigation framework improve long-term efficiency for multiple robots in unstructured settings compared to traditional obstacle avoidance?",
+  "input_tokens": 305,
+  "output_tokens": 23,
+  "seconds": 120.03286326400121,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

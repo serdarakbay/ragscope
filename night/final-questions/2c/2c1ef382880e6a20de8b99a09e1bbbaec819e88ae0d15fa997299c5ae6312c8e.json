@@ -1,0 +1,9 @@
+{
+  "text": "How does the SFT-GO method modify the training process to improve how large language models handle tokens of varying importance?",
+  "input_tokens": 319,
+  "output_tokens": 24,
+  "seconds": 87.00880269499976,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

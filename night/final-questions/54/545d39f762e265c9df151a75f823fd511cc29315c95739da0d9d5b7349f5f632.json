@@ -1,0 +1,9 @@
+{
+  "text": "What measures are suggested to improve the way multilingual multimodal foundation models process negation?",
+  "input_tokens": 233,
+  "output_tokens": 15,
+  "seconds": 213.76034359999903,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

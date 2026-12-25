@@ -1,0 +1,9 @@
+{
+  "text": "What is the basis for adjusting the learning rate and batch size in the proposed adaptive scheduling method?",
+  "input_tokens": 204,
+  "output_tokens": 19,
+  "seconds": 24.32968729499953,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

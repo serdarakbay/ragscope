@@ -1,0 +1,9 @@
+{
+  "text": "How did the researchers increase the size of their initial small dataset to create a larger, balanced parallel corpus?",
+  "input_tokens": 387,
+  "output_tokens": 21,
+  "seconds": 86.86165058299957,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

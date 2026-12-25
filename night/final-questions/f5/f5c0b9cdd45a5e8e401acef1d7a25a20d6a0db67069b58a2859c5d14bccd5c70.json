@@ -1,0 +1,9 @@
+{
+  "text": "What mechanism does AIFIND use to prevent feature drift and catastrophic forgetting during the incremental learning process?",
+  "input_tokens": 249,
+  "output_tokens": 20,
+  "seconds": 152.25459834199955,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the Certainty-Guided Reasoning method determine when to stop the inference process early?",
+  "input_tokens": 251,
+  "output_tokens": 18,
+  "seconds": 34.69802163799977,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What were the improvements in MRR@3 and MRR@10 when the proposed hard-negative mining framework was tested on a cloud services enterprise dataset?",
+  "input_tokens": 264,
+  "output_tokens": 32,
+  "seconds": 48.86455911899998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

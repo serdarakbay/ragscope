@@ -1,0 +1,9 @@
+{
+  "text": "Which scientific field showed the worst performance for extended formula transcriptions across both context scenarios?",
+  "input_tokens": 389,
+  "output_tokens": 17,
+  "seconds": 65.99114857700079,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

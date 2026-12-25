@@ -1,0 +1,9 @@
+{
+  "text": "How does training agents in a wide variety of procedurally created settings affect their ability to perform in real-world environments without further adjustment?",
+  "input_tokens": 306,
+  "output_tokens": 27,
+  "seconds": 61.04669448200002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

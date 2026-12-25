@@ -1,0 +1,9 @@
+{
+  "text": "How does the SMTPO framework address the problem of inaccurate feedback from LLM-based user simulators during multi-turn interactions?",
+  "input_tokens": 337,
+  "output_tokens": 26,
+  "seconds": 110.883273852,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

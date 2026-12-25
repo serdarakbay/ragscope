@@ -1,0 +1,9 @@
+{
+  "text": "What happens to the length of the layer sequences when the difficulty of the questions increases?",
+  "input_tokens": 434,
+  "output_tokens": 17,
+  "seconds": 46.56803808099994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

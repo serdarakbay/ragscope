@@ -1,0 +1,9 @@
+{
+  "text": "What mechanism does TrustFed use to facilitate calibration between different medical institutions by utilizing internal model representations?",
+  "input_tokens": 340,
+  "output_tokens": 19,
+  "seconds": 142.20849327199994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

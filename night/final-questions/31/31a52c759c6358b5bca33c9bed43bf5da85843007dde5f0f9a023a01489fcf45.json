@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers discover regarding the way machine learning models identify knot classifications when using data from Molecular Dynamics simulations?",
+  "input_tokens": 285,
+  "output_tokens": 22,
+  "seconds": 97.37661927799991,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

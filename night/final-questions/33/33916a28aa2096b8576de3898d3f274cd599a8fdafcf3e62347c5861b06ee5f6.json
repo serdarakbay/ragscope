@@ -1,0 +1,9 @@
+{
+  "text": "How does the AdvGuard framework identify coordinated attempts to extract system prompts from large language models?",
+  "input_tokens": 397,
+  "output_tokens": 18,
+  "seconds": 34.21700784799941,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

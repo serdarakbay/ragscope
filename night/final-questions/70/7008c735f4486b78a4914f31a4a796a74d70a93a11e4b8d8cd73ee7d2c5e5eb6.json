@@ -1,0 +1,9 @@
+{
+  "text": "What concept does the author propose as a unifying explanation for unusual generalization patterns in deep learning?",
+  "input_tokens": 260,
+  "output_tokens": 18,
+  "seconds": 196.26278468800047,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

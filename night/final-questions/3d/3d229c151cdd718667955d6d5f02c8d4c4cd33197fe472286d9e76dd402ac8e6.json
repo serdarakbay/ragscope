@@ -1,0 +1,9 @@
+{
+  "text": "How does the integration of query-independent document utility affect the performance of first-stage retrieval and subsequent re-ranking?",
+  "input_tokens": 407,
+  "output_tokens": 24,
+  "seconds": 48.39004410999996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

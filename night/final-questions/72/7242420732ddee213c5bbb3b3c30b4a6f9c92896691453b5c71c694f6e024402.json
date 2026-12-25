@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed neural estimator improve portfolio replication using U.S. stock market data compared to traditional analytical methods?",
+  "input_tokens": 258,
+  "output_tokens": 23,
+  "seconds": 66.44437600699985,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

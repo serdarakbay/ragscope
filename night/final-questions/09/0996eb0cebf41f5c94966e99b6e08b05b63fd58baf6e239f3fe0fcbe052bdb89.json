@@ -1,0 +1,9 @@
+{
+  "text": "What approach does this framework use to balance high predictive accuracy with the need for transparency in heterogeneous data regression?",
+  "input_tokens": 301,
+  "output_tokens": 21,
+  "seconds": 86.4440678689989,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

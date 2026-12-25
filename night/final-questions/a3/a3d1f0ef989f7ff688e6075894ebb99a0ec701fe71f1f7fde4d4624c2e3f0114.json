@@ -1,0 +1,9 @@
+{
+  "text": "What is the relationship between gradient equilibrium and Blackwell approachability in terms of algorithmic implementation?",
+  "input_tokens": 293,
+  "output_tokens": 17,
+  "seconds": 242.9074896029997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

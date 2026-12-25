@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers discover regarding the relationship between a token's commit confidence and its accuracy during factual recall tasks in DiffusionGemma 26B?",
+  "input_tokens": 393,
+  "output_tokens": 31,
+  "seconds": 35.826613068999904,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

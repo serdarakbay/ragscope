@@ -1,0 +1,9 @@
+{
+  "text": "What characteristics of deep Jacobians are used to explain the implicit bias of gradient-based training in deep networks?",
+  "input_tokens": 286,
+  "output_tokens": 22,
+  "seconds": 29.218140664999737,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

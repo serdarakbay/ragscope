@@ -1,0 +1,9 @@
+{
+  "text": "How does the prompted weak supervision method compare to direct VLM classification in identifying hate speech across different languages?",
+  "input_tokens": 276,
+  "output_tokens": 21,
+  "seconds": 42.430461177000325,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

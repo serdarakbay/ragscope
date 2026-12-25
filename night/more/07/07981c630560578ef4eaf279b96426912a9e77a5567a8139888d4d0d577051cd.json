@@ -1,0 +1,9 @@
+{
+  "text": "What methods were investigated to enhance a specialized wake-word detector by utilizing speech recognition acoustic modeling data?",
+  "input_tokens": 222,
+  "output_tokens": 20,
+  "seconds": 94.53642338899999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

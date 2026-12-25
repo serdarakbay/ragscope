@@ -1,0 +1,9 @@
+{
+  "text": "What were the differences in report length and the number of concerns identified between xPeer and human reviewers?",
+  "input_tokens": 413,
+  "output_tokens": 20,
+  "seconds": 37.508449906999886,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

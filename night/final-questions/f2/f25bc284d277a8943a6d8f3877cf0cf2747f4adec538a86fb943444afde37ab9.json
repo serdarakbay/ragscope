@@ -1,0 +1,9 @@
+{
+  "text": "What method does RadarGen use to create synthetic automotive radar point clouds from images?",
+  "input_tokens": 251,
+  "output_tokens": 16,
+  "seconds": 49.746825344999934,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

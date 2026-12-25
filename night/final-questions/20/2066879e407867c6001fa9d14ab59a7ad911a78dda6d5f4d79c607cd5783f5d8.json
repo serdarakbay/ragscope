@@ -1,0 +1,9 @@
+{
+  "text": "What is the parameter count of the SmolRGPT model, and how does its performance compare to larger models on warehouse spatial reasoning tasks?",
+  "input_tokens": 279,
+  "output_tokens": 27,
+  "seconds": 47.15558114800115,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

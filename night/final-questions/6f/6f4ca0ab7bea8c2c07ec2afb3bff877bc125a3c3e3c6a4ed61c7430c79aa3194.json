@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers discover regarding how large language models process the logic behind Moore's paradox?",
+  "input_tokens": 308,
+  "output_tokens": 19,
+  "seconds": 78.10630634900008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

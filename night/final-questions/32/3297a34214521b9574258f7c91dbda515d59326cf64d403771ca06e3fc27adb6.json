@@ -1,0 +1,9 @@
+{
+  "text": "What is the relationship between code designed for human readability and the ability of AI to modify it without changing its meaning?",
+  "input_tokens": 237,
+  "output_tokens": 23,
+  "seconds": 76.61808038100025,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed fine-tuning technique improve the ability of transformer-based models to generalize across different tasks?",
+  "input_tokens": 239,
+  "output_tokens": 22,
+  "seconds": 83.2871164319995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

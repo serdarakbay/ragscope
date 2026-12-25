@@ -1,0 +1,9 @@
+{
+  "text": "What mechanism does NLPOpt-Net use to ensure that its predictions remain feasible within the constraint manifold?",
+  "input_tokens": 366,
+  "output_tokens": 21,
+  "seconds": 79.95550781299971,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

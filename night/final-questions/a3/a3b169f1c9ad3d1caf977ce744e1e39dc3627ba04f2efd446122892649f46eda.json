@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the Structured Authority Injection protocol in the context of LLM-based autonomous agents?",
+  "input_tokens": 312,
+  "output_tokens": 21,
+  "seconds": 100.6186239829999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

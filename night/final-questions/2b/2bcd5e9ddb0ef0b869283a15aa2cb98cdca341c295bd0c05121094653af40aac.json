@@ -1,0 +1,9 @@
+{
+  "text": "What is the recommended bit-width for quantization when applying ResNet-18 to the ImageNet dataset?",
+  "input_tokens": 257,
+  "output_tokens": 22,
+  "seconds": 150.205801084001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

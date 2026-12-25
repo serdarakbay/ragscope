@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the AG-Fusion method and how does it improve 3D object detection in difficult environments?",
+  "input_tokens": 281,
+  "output_tokens": 24,
+  "seconds": 38.791417277000164,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

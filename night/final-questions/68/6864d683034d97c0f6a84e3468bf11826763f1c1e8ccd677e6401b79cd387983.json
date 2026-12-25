@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary objective of the Third-Party Challenge-Response Identity Verification (TP-CRIV) framework for AI models?",
+  "input_tokens": 354,
+  "output_tokens": 26,
+  "seconds": 208.77113199200176,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

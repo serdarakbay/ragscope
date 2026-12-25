@@ -1,0 +1,9 @@
+{
+  "text": "What components are used in the reward models developed to enhance the robustness of NORA-1.5 policies?",
+  "input_tokens": 356,
+  "output_tokens": 22,
+  "seconds": 78.23106333099986,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

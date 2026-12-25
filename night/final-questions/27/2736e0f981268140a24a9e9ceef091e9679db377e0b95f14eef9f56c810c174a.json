@@ -1,0 +1,9 @@
+{
+  "text": "What mechanisms does MOOSE-Copilot use to allow researchers to guide the generation of scientific hypotheses?",
+  "input_tokens": 287,
+  "output_tokens": 20,
+  "seconds": 54.72559994900075,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

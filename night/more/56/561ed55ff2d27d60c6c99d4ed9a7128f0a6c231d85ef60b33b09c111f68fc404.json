@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary goal of the MultiTASC scheduler when managing the forwarding decisions of various devices?",
+  "input_tokens": 278,
+  "output_tokens": 20,
+  "seconds": 18.210639955999966,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

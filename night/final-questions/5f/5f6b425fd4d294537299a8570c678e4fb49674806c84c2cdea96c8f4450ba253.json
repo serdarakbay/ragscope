@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the Arabidopsis Genomics-Phenomics (AGP) Dataset?",
+  "input_tokens": 392,
+  "output_tokens": 17,
+  "seconds": 218.8510464850001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

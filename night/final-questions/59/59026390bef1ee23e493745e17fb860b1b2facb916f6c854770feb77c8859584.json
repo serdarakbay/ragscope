@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed layered watermarking approach compare to single-layer techniques in terms of detection accuracy after round-trip translation attacks on Bangla text?",
+  "input_tokens": 362,
+  "output_tokens": 29,
+  "seconds": 157.9890106759999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

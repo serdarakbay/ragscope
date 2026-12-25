@@ -1,0 +1,9 @@
+{
+  "text": "What method does the SBFA approach use to identify a single bit flip that reduces LLM accuracy while remaining undetected within the weight distribution?",
+  "input_tokens": 430,
+  "output_tokens": 27,
+  "seconds": 108.50341482000022,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

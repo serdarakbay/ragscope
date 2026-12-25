@@ -1,0 +1,9 @@
+{
+  "text": "Does utilizing a Joint Embedding Predictive Architecture for self-supervised pretraining on polymer molecular graphs improve results when there is a limited amount of labeled data?",
+  "input_tokens": 216,
+  "output_tokens": 29,
+  "seconds": 35.79004077499849,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

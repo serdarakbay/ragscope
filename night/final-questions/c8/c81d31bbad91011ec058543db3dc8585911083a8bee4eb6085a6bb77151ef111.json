@@ -1,0 +1,9 @@
+{
+  "text": "How does the BugSweeper framework identify flaws in Solidity functions without relying on expert-defined preprocessing rules?",
+  "input_tokens": 308,
+  "output_tokens": 21,
+  "seconds": 62.081004984000174,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the VVTRec method in the context of radio interferometric data reconstruction?",
+  "input_tokens": 294,
+  "output_tokens": 20,
+  "seconds": 120.30886204799998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

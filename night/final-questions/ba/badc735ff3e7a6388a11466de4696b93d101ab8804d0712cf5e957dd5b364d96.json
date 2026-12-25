@@ -1,0 +1,9 @@
+{
+  "text": "How does the Matryoshka Agent framework structure its decision-making process to handle complex, long-term machine learning engineering problems?",
+  "input_tokens": 360,
+  "output_tokens": 27,
+  "seconds": 30.25872135999998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the AdaRAS framework enhance the accuracy of large language models during inference without requiring extra training or sampling?",
+  "input_tokens": 263,
+  "output_tokens": 22,
+  "seconds": 70.73281154000006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

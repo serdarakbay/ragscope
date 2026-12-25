@@ -1,0 +1,9 @@
+{
+  "text": "What approach does the RED network use to handle the problem of incomplete motion data caused by event under-reporting?",
+  "input_tokens": 339,
+  "output_tokens": 22,
+  "seconds": 39.83521468799972,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

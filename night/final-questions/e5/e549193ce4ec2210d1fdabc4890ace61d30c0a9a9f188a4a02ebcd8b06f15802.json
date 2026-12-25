@@ -1,0 +1,9 @@
+{
+  "text": "How does the AnomSep system generate both an anomaly score and an audible explanation for its detections?",
+  "input_tokens": 260,
+  "output_tokens": 20,
+  "seconds": 66.02725180500056,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

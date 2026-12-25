@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed on-device detection tool compare to the AASIST baseline in terms of precision and processing velocity?",
+  "input_tokens": 251,
+  "output_tokens": 23,
+  "seconds": 110.3801389119999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

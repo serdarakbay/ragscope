@@ -1,0 +1,9 @@
+{
+  "text": "How does the size of a batch affect a model's ability to generalize according to the findings of HGCNet?",
+  "input_tokens": 283,
+  "output_tokens": 24,
+  "seconds": 164.31922803799898,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

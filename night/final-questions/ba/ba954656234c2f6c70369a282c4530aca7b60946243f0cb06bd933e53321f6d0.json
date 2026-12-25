@@ -1,0 +1,9 @@
+{
+  "text": "What training methods were used to develop the GR-3 vision-language-action model?",
+  "input_tokens": 323,
+  "output_tokens": 18,
+  "seconds": 209.11431831100003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

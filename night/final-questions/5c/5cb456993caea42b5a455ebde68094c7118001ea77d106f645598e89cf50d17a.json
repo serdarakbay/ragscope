@@ -1,0 +1,9 @@
+{
+  "text": "Does optimizing merged-model weights without regularization improve performance in scenarios where no data is available for each class?",
+  "input_tokens": 288,
+  "output_tokens": 21,
+  "seconds": 66.04024152599959,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

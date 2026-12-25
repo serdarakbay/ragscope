@@ -1,0 +1,9 @@
+{
+  "text": "What did the evaluation of various Video LLMs reveal regarding the primary cause of their failures in the ClueProbe benchmark?",
+  "input_tokens": 362,
+  "output_tokens": 24,
+  "seconds": 168.16718144200013,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

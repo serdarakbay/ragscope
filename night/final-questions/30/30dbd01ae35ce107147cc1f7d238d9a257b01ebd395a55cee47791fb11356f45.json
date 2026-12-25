@@ -1,0 +1,9 @@
+{
+  "text": "How does the AdInject method utilize online advertisements to compromise the security of Vision-Language Model web agents?",
+  "input_tokens": 387,
+  "output_tokens": 21,
+  "seconds": 31.843057792999844,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

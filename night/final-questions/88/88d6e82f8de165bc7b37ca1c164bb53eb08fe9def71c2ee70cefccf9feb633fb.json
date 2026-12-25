@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary objective of the MiD-ERC framework in the context of multimodal emotion recognition?",
+  "input_tokens": 331,
+  "output_tokens": 20,
+  "seconds": 90.51668922099998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

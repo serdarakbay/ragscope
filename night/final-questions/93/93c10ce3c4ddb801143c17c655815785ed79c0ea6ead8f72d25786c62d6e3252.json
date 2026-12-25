@@ -1,0 +1,9 @@
+{
+  "text": "How does the LLM-SRec method improve the way large language models process the order of a user's previous interactions?",
+  "input_tokens": 328,
+  "output_tokens": 26,
+  "seconds": 64.7573695609999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

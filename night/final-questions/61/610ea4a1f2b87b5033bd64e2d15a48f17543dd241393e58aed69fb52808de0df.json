@@ -1,0 +1,9 @@
+{
+  "text": "What is the minimum number of queries required for a non-adaptive quantum algorithm to identify the best arm when the reward gap is constant?",
+  "input_tokens": 421,
+  "output_tokens": 27,
+  "seconds": 215.00032205800017,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What factors contribute to a smaller generalization gap and a more favorable likelihood landscape in imitation learning?",
+  "input_tokens": 317,
+  "output_tokens": 18,
+  "seconds": 101.40725827800088,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

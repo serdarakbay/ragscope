@@ -1,0 +1,9 @@
+{
+  "text": "What are the five specific characteristics used by the CLEAR framework to evaluate the description of identified medical conditions?",
+  "input_tokens": 280,
+  "output_tokens": 20,
+  "seconds": 82.05278721099967,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

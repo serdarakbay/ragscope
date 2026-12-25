@@ -1,0 +1,9 @@
+{
+  "text": "How does the MIST method determine the significance of individual tokens when shortening reasoning chains?",
+  "input_tokens": 305,
+  "output_tokens": 17,
+  "seconds": 105.22173927099902,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

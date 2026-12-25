@@ -1,0 +1,9 @@
+{
+  "text": "How do open-source multimodal large language models compare to specialized systems when performing zero-shot face identification?",
+  "input_tokens": 259,
+  "output_tokens": 21,
+  "seconds": 69.48905267900045,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

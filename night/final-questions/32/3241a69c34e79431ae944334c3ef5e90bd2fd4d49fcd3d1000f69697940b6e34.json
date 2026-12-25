@@ -1,0 +1,9 @@
+{
+  "text": "How does the Socratic-SWE framework utilize an agent's past performance to create new training exercises?",
+  "input_tokens": 342,
+  "output_tokens": 21,
+  "seconds": 214.56972903799942,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

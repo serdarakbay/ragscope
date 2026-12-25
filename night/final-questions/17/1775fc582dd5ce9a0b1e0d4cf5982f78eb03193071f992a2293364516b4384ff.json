@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary benefits and features of the OPTIKIT framework for organizations lacking specialized model optimization skills?",
+  "input_tokens": 262,
+  "output_tokens": 21,
+  "seconds": 71.87845741500132,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the AdaSID framework manage the occurrence of identical or similar codes for different items?",
+  "input_tokens": 380,
+  "output_tokens": 18,
+  "seconds": 30.138093335999656,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

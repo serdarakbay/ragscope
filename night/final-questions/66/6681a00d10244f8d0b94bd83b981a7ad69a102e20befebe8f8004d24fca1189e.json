@@ -1,0 +1,9 @@
+{
+  "text": "How did the researchers create a large-scale collection of verifiable music notation reasoning tasks?",
+  "input_tokens": 306,
+  "output_tokens": 17,
+  "seconds": 426.7287417739999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What are the three specific stages that IdeaScientist uses to break down the process of generating research ideas?",
+  "input_tokens": 331,
+  "output_tokens": 21,
+  "seconds": 26.119450935000714,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

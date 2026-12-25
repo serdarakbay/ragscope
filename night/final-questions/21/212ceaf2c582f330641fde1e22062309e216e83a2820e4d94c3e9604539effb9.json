@@ -1,0 +1,9 @@
+{
+  "text": "How does the Relative Intelligence Index determine the quality of a model's output?",
+  "input_tokens": 362,
+  "output_tokens": 16,
+  "seconds": 47.90146427799982,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the PolyPersona framework perform when using 8-bit quantization for the LoRA adapters?",
+  "input_tokens": 346,
+  "output_tokens": 20,
+  "seconds": 118.10860645899993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

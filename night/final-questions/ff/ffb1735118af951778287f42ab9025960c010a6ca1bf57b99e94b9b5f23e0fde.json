@@ -1,0 +1,9 @@
+{
+  "text": "What technique did the authors implement to enhance the feature interaction of dual-tower networks in Tencent's ad retrieval system while maintaining efficiency?",
+  "input_tokens": 367,
+  "output_tokens": 27,
+  "seconds": 84.9286428510004,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

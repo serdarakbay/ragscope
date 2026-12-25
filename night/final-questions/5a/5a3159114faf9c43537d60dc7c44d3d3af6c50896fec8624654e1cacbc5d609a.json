@@ -1,0 +1,9 @@
+{
+  "text": "How does the Amortized Fr\u00e9chet Distance loss differ from the standard FD-loss in terms of how it handles marginal moments and scalability?",
+  "input_tokens": 361,
+  "output_tokens": 29,
+  "seconds": 37.64669496200008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

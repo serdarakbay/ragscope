@@ -1,0 +1,9 @@
+{
+  "text": "Can a small group of specific feed-forward neurons be used to identify hallucinations as effectively as using full internal representations?",
+  "input_tokens": 277,
+  "output_tokens": 23,
+  "seconds": 75.01849783999933,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

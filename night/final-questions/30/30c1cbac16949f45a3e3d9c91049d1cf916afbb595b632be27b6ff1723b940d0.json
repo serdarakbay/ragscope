@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed correction method perform when adapting a cost model to the new hardware using the Join Order Benchmark dataset?",
+  "input_tokens": 483,
+  "output_tokens": 23,
+  "seconds": 185.8457211870009,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

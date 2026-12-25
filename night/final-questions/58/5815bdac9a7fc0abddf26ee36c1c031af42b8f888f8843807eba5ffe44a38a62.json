@@ -1,0 +1,9 @@
+{
+  "text": "What specific meteorological indicator is included in the RainfallBench dataset that is not found in other similar data collections?",
+  "input_tokens": 379,
+  "output_tokens": 21,
+  "seconds": 81.50931958000001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

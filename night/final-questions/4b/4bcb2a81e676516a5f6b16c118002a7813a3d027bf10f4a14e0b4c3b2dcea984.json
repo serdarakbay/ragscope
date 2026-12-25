@@ -1,0 +1,9 @@
+{
+  "text": "How did the implementation of a tri-agent pipeline and a Structured Knowledge Tree affect the frequency of factual errors and the timing of plot revelations in the detective game?",
+  "input_tokens": 290,
+  "output_tokens": 32,
+  "seconds": 164.98472697399984,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does REANIMATOR utilize the MS MARCO dataset to produce synthetic relevance labels?",
+  "input_tokens": 260,
+  "output_tokens": 17,
+  "seconds": 81.27333692999855,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

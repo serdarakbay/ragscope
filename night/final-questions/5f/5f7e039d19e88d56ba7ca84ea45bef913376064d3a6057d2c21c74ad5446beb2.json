@@ -1,0 +1,9 @@
+{
+  "text": "How does CliffCompaction ensure that the condensed information remains accurate and avoids the accumulation of context drift?",
+  "input_tokens": 399,
+  "output_tokens": 20,
+  "seconds": 33.58988506700007,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

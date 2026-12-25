@@ -1,0 +1,9 @@
+{
+  "text": "What method is proposed to reduce the reliance of Transformer models on domain-specific tokens to improve their performance on out-of-domain sentiment classification?",
+  "input_tokens": 377,
+  "output_tokens": 29,
+  "seconds": 136.45116383799999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

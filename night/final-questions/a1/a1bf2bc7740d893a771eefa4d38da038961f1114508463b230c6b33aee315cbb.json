@@ -1,0 +1,9 @@
+{
+  "text": "What method is proposed to estimate the effectiveness of synthetic positive samples for classification without having to train a model?",
+  "input_tokens": 315,
+  "output_tokens": 21,
+  "seconds": 44.35094709100008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary mechanism used by Manifold Matching to shape the latent space of an autoencoder?",
+  "input_tokens": 387,
+  "output_tokens": 20,
+  "seconds": 65.65548755999953,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does CFGComposer improve upon simple epsilon blending when combining diffusion models for audio-text-to-motion generation?",
+  "input_tokens": 322,
+  "output_tokens": 24,
+  "seconds": 60.199362796,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

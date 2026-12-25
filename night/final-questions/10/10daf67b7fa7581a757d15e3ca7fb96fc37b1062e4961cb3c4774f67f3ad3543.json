@@ -1,0 +1,9 @@
+{
+  "text": "What technique does GNDPO employ to prevent gradient instability during the distillation process?",
+  "input_tokens": 245,
+  "output_tokens": 15,
+  "seconds": 234.05899135400023,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

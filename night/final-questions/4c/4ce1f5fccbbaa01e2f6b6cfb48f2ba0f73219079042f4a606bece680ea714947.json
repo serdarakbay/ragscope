@@ -1,0 +1,9 @@
+{
+  "text": "How can the application of weak-form equation learning and kernel density estimation help in modeling the movement of fall armyworm larvae when available data is limited?",
+  "input_tokens": 277,
+  "output_tokens": 30,
+  "seconds": 38.86069715600024,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

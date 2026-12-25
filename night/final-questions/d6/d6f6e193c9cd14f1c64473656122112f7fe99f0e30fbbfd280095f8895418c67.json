@@ -1,0 +1,9 @@
+{
+  "text": "What are the three real-time analysis tools integrated into the TeleEMS Server to assist with pre-arrival medical decision-making?",
+  "input_tokens": 433,
+  "output_tokens": 26,
+  "seconds": 60.81185814200035,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

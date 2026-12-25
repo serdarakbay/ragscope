@@ -1,0 +1,9 @@
+{
+  "text": "What were the average acceptance percentages for code lines and general suggestions during the GitHub Copilot rollout at Zoominfo?",
+  "input_tokens": 233,
+  "output_tokens": 22,
+  "seconds": 81.76931813200008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

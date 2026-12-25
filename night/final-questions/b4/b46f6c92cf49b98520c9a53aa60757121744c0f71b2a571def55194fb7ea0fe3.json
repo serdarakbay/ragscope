@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary obstacles preventing current multimodal large language models from serving as personalized assistants for adolescent idiopathic scoliosis care?",
+  "input_tokens": 289,
+  "output_tokens": 23,
+  "seconds": 125.33579668800121,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

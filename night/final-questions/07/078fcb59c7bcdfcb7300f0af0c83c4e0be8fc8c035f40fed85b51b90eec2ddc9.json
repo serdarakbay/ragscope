@@ -1,0 +1,9 @@
+{
+  "text": "How does the Behavioral Expression Factor (BEF) perform when evaluated on the HumanEval dataset?",
+  "input_tokens": 367,
+  "output_tokens": 19,
+  "seconds": 63.318038838000575,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

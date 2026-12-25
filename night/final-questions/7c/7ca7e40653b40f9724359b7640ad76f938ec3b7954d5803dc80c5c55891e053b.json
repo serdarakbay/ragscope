@@ -1,0 +1,9 @@
+{
+  "text": "What are the names of the proposed methods that combine gradient-boosted decision trees with TabPFN and large language models?",
+  "input_tokens": 399,
+  "output_tokens": 25,
+  "seconds": 40.336788969999816,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

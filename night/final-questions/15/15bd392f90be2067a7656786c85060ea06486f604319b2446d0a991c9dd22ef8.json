@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the AROMMA framework in relation to the representation of individual molecules and their mixtures?",
+  "input_tokens": 236,
+  "output_tokens": 22,
+  "seconds": 47.73990819500068,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What approach is used to determine the continuous dynamics that maintain a specific pattern distribution?",
+  "input_tokens": 296,
+  "output_tokens": 16,
+  "seconds": 30.41787113600003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

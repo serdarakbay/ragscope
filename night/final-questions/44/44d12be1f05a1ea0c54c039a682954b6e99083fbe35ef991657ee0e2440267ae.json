@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the DP-$\\mu$P framework in the context of training large-scale models with differential privacy?",
+  "input_tokens": 302,
+  "output_tokens": 25,
+  "seconds": 167.328934635,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

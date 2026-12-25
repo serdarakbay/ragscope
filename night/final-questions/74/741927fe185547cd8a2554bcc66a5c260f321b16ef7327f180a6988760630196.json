@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed transfer-aware data allocation method compare to standard data-proportional sampling in terms of performance?",
+  "input_tokens": 330,
+  "output_tokens": 23,
+  "seconds": 57.98169001400038,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

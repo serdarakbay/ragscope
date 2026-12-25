@@ -1,0 +1,9 @@
+{
+  "text": "How does the neural covariance estimator compare to the most effective alternative in terms of risk reduction and risk-adjusted returns over a 26-year test period?",
+  "input_tokens": 401,
+  "output_tokens": 32,
+  "seconds": 186.35144648700043,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

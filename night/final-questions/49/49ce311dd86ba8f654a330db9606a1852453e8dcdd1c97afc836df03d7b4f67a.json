@@ -1,0 +1,9 @@
+{
+  "text": "How does the ceLLMate framework mitigate the risks associated with prompt injection attacks in browser-using agents?",
+  "input_tokens": 285,
+  "output_tokens": 21,
+  "seconds": 48.36807664300005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

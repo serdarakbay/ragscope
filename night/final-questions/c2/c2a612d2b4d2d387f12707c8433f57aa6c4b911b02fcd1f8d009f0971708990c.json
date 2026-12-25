@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary reasons why the authors believe a single-step approach to removing visual tokens is ineffective?",
+  "input_tokens": 387,
+  "output_tokens": 22,
+  "seconds": 67.64864354600013,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the MD-VQA benchmark and protocol?",
+  "input_tokens": 356,
+  "output_tokens": 14,
+  "seconds": 31.13761221400091,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

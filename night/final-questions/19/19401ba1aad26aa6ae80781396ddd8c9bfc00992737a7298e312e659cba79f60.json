@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers develop to evaluate how different combinations of samples and targets affect the speed of model training?",
+  "input_tokens": 237,
+  "output_tokens": 21,
+  "seconds": 65.70745811000006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

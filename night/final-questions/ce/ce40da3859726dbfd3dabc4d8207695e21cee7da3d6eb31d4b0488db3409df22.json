@@ -1,0 +1,9 @@
+{
+  "text": "What mathematical theorem is used to create the unitary that enables the extension of Bell sampling to systems with dimensions greater than two?",
+  "input_tokens": 531,
+  "output_tokens": 24,
+  "seconds": 955.898865893,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

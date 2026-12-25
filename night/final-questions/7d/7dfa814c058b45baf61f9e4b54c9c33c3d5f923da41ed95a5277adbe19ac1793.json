@@ -1,0 +1,9 @@
+{
+  "text": "What framework does this study use to organize the systematization of watermarking for large language models in the context of big data?",
+  "input_tokens": 305,
+  "output_tokens": 25,
+  "seconds": 27.946755958999972,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

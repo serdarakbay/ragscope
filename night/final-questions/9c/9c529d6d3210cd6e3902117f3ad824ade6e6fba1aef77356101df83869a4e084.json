@@ -1,0 +1,9 @@
+{
+  "text": "What method does the proposed framework use to determine the range of the conditional average treatment effect when censoring is informative?",
+  "input_tokens": 277,
+  "output_tokens": 22,
+  "seconds": 26.080703806999736,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

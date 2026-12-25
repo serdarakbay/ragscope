@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the JSON documents provided in the conformance packs described in this study?",
+  "input_tokens": 403,
+  "output_tokens": 18,
+  "seconds": 203.68033713500063,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

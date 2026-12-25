@@ -1,0 +1,9 @@
+{
+  "text": "Which of the three deep learning weather prediction architectures showed the most resilience to variations in hyperparameters?",
+  "input_tokens": 245,
+  "output_tokens": 18,
+  "seconds": 70.56439743400006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

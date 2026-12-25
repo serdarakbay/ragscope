@@ -1,0 +1,9 @@
+{
+  "text": "How does LayerLoom manage the memory requirements of its staggered fine-tuning microbatches?",
+  "input_tokens": 442,
+  "output_tokens": 18,
+  "seconds": 79.03061915600028,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

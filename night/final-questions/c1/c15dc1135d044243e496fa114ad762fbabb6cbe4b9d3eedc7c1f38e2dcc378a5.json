@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary criteria used in the proposed evaluation pipeline to assess the performance of trajectory predictors?",
+  "input_tokens": 319,
+  "output_tokens": 20,
+  "seconds": 47.513124785999935,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

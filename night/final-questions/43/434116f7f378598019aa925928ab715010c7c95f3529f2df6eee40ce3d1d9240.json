@@ -1,0 +1,9 @@
+{
+  "text": "Which loading techniques provided the most significant decreases in token consumption for the SynthProc and ScienceWorld benchmarks?",
+  "input_tokens": 269,
+  "output_tokens": 20,
+  "seconds": 33.986460393000016,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

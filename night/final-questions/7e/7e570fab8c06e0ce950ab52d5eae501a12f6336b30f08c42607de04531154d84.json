@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary objective of the interactive installation known as LLMscape?",
+  "input_tokens": 165,
+  "output_tokens": 15,
+  "seconds": 38.19446273499943,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

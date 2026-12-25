@@ -1,0 +1,9 @@
+{
+  "text": "What did the researchers discover regarding the relationship between the volume of History of Present Illness data and the accuracy of diagnoses?",
+  "input_tokens": 233,
+  "output_tokens": 23,
+  "seconds": 51.88997806500015,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

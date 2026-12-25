@@ -1,0 +1,9 @@
+{
+  "text": "What technique does SP-CRL employ to reduce semantic leakage and improve the quality of conditional representations?",
+  "input_tokens": 263,
+  "output_tokens": 19,
+  "seconds": 197.6149417889992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

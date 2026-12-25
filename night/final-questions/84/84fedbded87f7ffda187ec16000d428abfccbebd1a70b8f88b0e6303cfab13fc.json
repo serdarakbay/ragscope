@@ -1,0 +1,9 @@
+{
+  "text": "How does the O$^2$DENet module improve the ability of enzyme-substrate interaction models to handle data that differs significantly from their training sets?",
+  "input_tokens": 290,
+  "output_tokens": 30,
+  "seconds": 28.830885497000054,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

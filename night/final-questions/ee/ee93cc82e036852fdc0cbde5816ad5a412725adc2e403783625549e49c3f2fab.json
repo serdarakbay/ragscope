@@ -1,0 +1,9 @@
+{
+  "text": "How does the content subspace identified by the $H^0$ kernel compare to the subspace used by LEACE in terms of CounterFact fact retrieval performance?",
+  "input_tokens": 445,
+  "output_tokens": 31,
+  "seconds": 68.7770284029998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

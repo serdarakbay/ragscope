@@ -1,0 +1,9 @@
+{
+  "text": "What method did the researchers use to handle the imbalance in their training data when predicting COVID-19 severity?",
+  "input_tokens": 288,
+  "output_tokens": 22,
+  "seconds": 42.974094410999896,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

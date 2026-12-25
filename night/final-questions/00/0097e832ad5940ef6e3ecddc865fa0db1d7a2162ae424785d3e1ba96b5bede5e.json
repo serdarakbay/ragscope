@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary limitations of current protein inverse folding techniques that the RadDiff method aims to address?",
+  "input_tokens": 315,
+  "output_tokens": 20,
+  "seconds": 61.887266581000006,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

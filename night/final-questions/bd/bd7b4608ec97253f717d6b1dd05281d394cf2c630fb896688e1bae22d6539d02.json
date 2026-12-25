@@ -1,0 +1,9 @@
+{
+  "text": "What are the characteristics of the programming language Sutra in terms of its type system and its compiled output?",
+  "input_tokens": 428,
+  "output_tokens": 21,
+  "seconds": 532.0929016709997,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

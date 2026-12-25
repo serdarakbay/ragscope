@@ -1,0 +1,9 @@
+{
+  "text": "What are some of the specific downstream applications that the OmniESI framework can be used for?",
+  "input_tokens": 364,
+  "output_tokens": 18,
+  "seconds": 61.61633948300005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

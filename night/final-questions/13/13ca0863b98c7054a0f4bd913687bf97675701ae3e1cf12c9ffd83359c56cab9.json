@@ -1,0 +1,9 @@
+{
+  "text": "What components were added to the lightweight VAD to improve its performance in noisy settings without increasing model size or requiring fine-tuning?",
+  "input_tokens": 308,
+  "output_tokens": 26,
+  "seconds": 39.01899467600015,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

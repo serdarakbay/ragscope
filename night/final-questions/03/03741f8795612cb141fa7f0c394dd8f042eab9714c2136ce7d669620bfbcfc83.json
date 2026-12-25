@@ -1,0 +1,9 @@
+{
+  "text": "What method did the researchers use to accelerate the inference algorithm for identifying particle motion and groupings?",
+  "input_tokens": 358,
+  "output_tokens": 18,
+  "seconds": 76.33644472900005,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the Internal Coherence Maximization method affect the frequency of social biases in language models compared to standard chatbot versions?",
+  "input_tokens": 321,
+  "output_tokens": 24,
+  "seconds": 57.48408681500001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

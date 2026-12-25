@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary technical components of the $\\Delta$-NeRF framework designed for incremental 3D reconstruction?",
+  "input_tokens": 356,
+  "output_tokens": 22,
+  "seconds": 84.255525347,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the domain-adaptive model compare to the standard bias detector in terms of its false positive rate?",
+  "input_tokens": 336,
+  "output_tokens": 21,
+  "seconds": 44.13031206599999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the HMED mechanism isolate the impact of Meta-Skill revisions from the initial state of discovery?",
+  "input_tokens": 355,
+  "output_tokens": 21,
+  "seconds": 154.72639534200061,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

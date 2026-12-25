@@ -1,0 +1,9 @@
+{
+  "text": "What advantages do tensorized neural networks offer beyond the reduction of model size?",
+  "input_tokens": 291,
+  "output_tokens": 15,
+  "seconds": 37.57916645099999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

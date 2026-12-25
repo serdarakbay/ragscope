@@ -1,0 +1,9 @@
+{
+  "text": "How does the survey categorize the different types of algorithms used in Clustered Federated Learning?",
+  "input_tokens": 272,
+  "output_tokens": 18,
+  "seconds": 1147.910081304999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

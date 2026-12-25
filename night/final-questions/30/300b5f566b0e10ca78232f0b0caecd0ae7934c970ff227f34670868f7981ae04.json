@@ -1,0 +1,9 @@
+{
+  "text": "What method is used to bridge the representation difference between crystal generative models and pretrained machine learning interatomic potentials to enhance the stability of generated structures?",
+  "input_tokens": 312,
+  "output_tokens": 28,
+  "seconds": 50.540039409999736,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

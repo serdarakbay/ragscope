@@ -1,0 +1,9 @@
+{
+  "text": "What is the maximum amount of storage space that can be saved by using the proposed data selection algorithm?",
+  "input_tokens": 235,
+  "output_tokens": 20,
+  "seconds": 24.675600206,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

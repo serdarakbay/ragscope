@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary concept used to model feature evolution in the proposed NCPTM-CIL method?",
+  "input_tokens": 364,
+  "output_tokens": 20,
+  "seconds": 26.911137863,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

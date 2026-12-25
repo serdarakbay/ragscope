@@ -1,0 +1,9 @@
+{
+  "text": "How does the integration of reinforcement learning affect the performance of a 7B parameter model compared to human specialists and leading foundation models in rocket design?",
+  "input_tokens": 233,
+  "output_tokens": 29,
+  "seconds": 54.71434451500001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

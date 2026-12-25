@@ -1,0 +1,9 @@
+{
+  "text": "What approach does the UNBOX framework use to identify the concepts a black-box vision model has learned without having access to its internal parameters or training data?",
+  "input_tokens": 345,
+  "output_tokens": 31,
+  "seconds": 57.877103370999976,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

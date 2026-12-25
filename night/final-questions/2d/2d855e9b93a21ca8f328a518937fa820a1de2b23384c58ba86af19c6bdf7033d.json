@@ -1,0 +1,9 @@
+{
+  "text": "How does the ChemBOMAS framework improve the speed and success of Bayesian optimization in chemical research?",
+  "input_tokens": 281,
+  "output_tokens": 19,
+  "seconds": 34.17294557199989,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

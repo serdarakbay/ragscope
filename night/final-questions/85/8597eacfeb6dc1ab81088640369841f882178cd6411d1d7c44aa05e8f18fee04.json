@@ -1,0 +1,9 @@
+{
+  "text": "How does the RL-DAUNCE method compare to the standard ensemble Kalman filter when applied to the Madden-Julian Oscillation?",
+  "input_tokens": 384,
+  "output_tokens": 26,
+  "seconds": 800.6265720290003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the TIER reward framework differ from trajectory-supervised rewards in terms of how it provides supervision?",
+  "input_tokens": 296,
+  "output_tokens": 21,
+  "seconds": 39.83034386400141,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

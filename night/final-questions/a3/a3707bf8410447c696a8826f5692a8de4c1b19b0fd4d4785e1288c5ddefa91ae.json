@@ -1,0 +1,9 @@
+{
+  "text": "What are the three primary contributions of the RSHallu study regarding hallucinations in remote sensing multimodal large language models?",
+  "input_tokens": 396,
+  "output_tokens": 23,
+  "seconds": 38.58311813199998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

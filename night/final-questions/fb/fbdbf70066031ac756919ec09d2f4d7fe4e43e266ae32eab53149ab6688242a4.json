@@ -1,0 +1,9 @@
+{
+  "text": "Why is a training objective based solely on covariates unable to guarantee that a representation is sufficient for causal identification?",
+  "input_tokens": 372,
+  "output_tokens": 21,
+  "seconds": 170.8806781379999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

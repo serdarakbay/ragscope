@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the Abs2Sim and AEROBAT framework in the context of assessing AI agent conduct?",
+  "input_tokens": 263,
+  "output_tokens": 23,
+  "seconds": 92.72766663999937,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

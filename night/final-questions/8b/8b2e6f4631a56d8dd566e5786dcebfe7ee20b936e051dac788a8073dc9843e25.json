@@ -1,0 +1,9 @@
+{
+  "text": "How does DeFlow avoid the computational costs of differentiating through ODE solvers while maintaining the expressive power of iterative generation?",
+  "input_tokens": 194,
+  "output_tokens": 22,
+  "seconds": 548.259829737,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

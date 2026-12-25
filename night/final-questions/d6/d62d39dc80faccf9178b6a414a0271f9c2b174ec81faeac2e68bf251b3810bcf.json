@@ -1,0 +1,9 @@
+{
+  "text": "What were the reported AUC values for the 45 classifier-based studies analyzed in this systematic review?",
+  "input_tokens": 392,
+  "output_tokens": 21,
+  "seconds": 95.9007629179996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

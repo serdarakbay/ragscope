@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary components of the MTCNet architecture designed to improve traffic scene analysis from drones?",
+  "input_tokens": 396,
+  "output_tokens": 21,
+  "seconds": 16.674297090000003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

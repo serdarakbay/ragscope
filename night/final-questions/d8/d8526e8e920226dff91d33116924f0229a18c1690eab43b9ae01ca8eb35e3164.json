@@ -1,0 +1,9 @@
+{
+  "text": "What does the Sahara benchmark reveal about the impact of policy-driven data disparities on the performance of large language models across African languages?",
+  "input_tokens": 234,
+  "output_tokens": 26,
+  "seconds": 165.71521339800074,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

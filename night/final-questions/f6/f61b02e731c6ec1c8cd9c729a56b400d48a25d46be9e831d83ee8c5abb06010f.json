@@ -1,0 +1,9 @@
+{
+  "text": "What are some of the ways that the RUBEN tool can be utilized to evaluate the security and robustness of large language models?",
+  "input_tokens": 146,
+  "output_tokens": 25,
+  "seconds": 197.98069201900034,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

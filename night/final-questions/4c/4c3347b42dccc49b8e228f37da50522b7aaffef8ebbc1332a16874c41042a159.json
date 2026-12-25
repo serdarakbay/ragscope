@@ -1,0 +1,9 @@
+{
+  "text": "What are the effects of using datasets with varying levels of complexity on the performance and sample efficiency of small language models during RLVR in scenarios with limited data?",
+  "input_tokens": 333,
+  "output_tokens": 31,
+  "seconds": 102.95185495700002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

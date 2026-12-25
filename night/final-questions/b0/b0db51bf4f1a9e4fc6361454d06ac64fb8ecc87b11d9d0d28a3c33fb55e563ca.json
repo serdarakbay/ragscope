@@ -1,0 +1,9 @@
+{
+  "text": "What are the primary advantages of using Clipping-Free Policy Optimization over traditional clipping methods during the post-training of large language models?",
+  "input_tokens": 244,
+  "output_tokens": 26,
+  "seconds": 79.142684782,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What were the specific energy and time efficiency gains achieved by the AI-driven system compared to traditional periodic control?",
+  "input_tokens": 430,
+  "output_tokens": 22,
+  "seconds": 261.18868328,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

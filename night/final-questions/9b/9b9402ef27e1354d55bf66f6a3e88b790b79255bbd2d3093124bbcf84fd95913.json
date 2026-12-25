@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the TraceView tool in the context of automated program repair agents?",
+  "input_tokens": 353,
+  "output_tokens": 18,
+  "seconds": 86.3590329499998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

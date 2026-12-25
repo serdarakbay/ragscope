@@ -1,0 +1,9 @@
+{
+  "text": "Why are standard attribution techniques, such as influence functions, ineffective for analyzing on-policy training in reinforcement learning?",
+  "input_tokens": 351,
+  "output_tokens": 22,
+  "seconds": 142.141356326,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

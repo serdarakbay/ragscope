@@ -1,0 +1,9 @@
+{
+  "text": "What are the specific conditions under which the precision of flow matching decreases when compared to MCMC for PDE-based inverse problems?",
+  "input_tokens": 296,
+  "output_tokens": 25,
+  "seconds": 63.426724869999816,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

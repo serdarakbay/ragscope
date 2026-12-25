@@ -1,0 +1,9 @@
+{
+  "text": "What did the AISLE evaluation reveal about the relationship between a language model's performance in digital simulations versus its success when conducting actual physical experiments?",
+  "input_tokens": 405,
+  "output_tokens": 29,
+  "seconds": 36.21053310800016,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

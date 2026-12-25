@@ -1,0 +1,9 @@
+{
+  "text": "What factors influence the reliability of open-source AI agents when automating hardware design tasks using local language models?",
+  "input_tokens": 335,
+  "output_tokens": 21,
+  "seconds": 108.45667494400004,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

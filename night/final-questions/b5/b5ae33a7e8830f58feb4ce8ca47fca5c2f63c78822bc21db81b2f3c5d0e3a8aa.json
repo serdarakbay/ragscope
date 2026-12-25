@@ -1,0 +1,9 @@
+{
+  "text": "What factors influence whether Bayesian ridge and conformal prediction intervals provide similar or different uncertainty estimates for Next Generation Reservoir Computing?",
+  "input_tokens": 258,
+  "output_tokens": 22,
+  "seconds": 39.191338672999336,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of counterexample feedback affect the performance of a Boolean-program repair agent in terms of verifier calls and task coverage?",
+  "input_tokens": 302,
+  "output_tokens": 28,
+  "seconds": 44.156539825000436,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

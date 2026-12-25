@@ -1,0 +1,9 @@
+{
+  "text": "How does CRL-VLA perform on the Meta-World benchmark in terms of anti-forgetting and forward adaptation?",
+  "input_tokens": 317,
+  "output_tokens": 24,
+  "seconds": 72.32664499900056,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

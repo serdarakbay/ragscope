@@ -1,0 +1,9 @@
+{
+  "text": "What technique does the proposed method use to estimate the embeddings of target subwords?",
+  "input_tokens": 218,
+  "output_tokens": 16,
+  "seconds": 53.20982276099994,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

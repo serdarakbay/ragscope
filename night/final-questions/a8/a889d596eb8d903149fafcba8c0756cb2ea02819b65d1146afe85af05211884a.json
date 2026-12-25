@@ -1,0 +1,9 @@
+{
+  "text": "How does the OneLatent framework impact the length of model outputs and overall accuracy compared to standard chain-of-thought prompting?",
+  "input_tokens": 266,
+  "output_tokens": 26,
+  "seconds": 11.657528345000173,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

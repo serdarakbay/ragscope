@@ -1,0 +1,9 @@
+{
+  "text": "How did the performance of zero-shot large language models compare to supervised classifiers when predicting the severity of weather-induced power outages?",
+  "input_tokens": 236,
+  "output_tokens": 26,
+  "seconds": 127.44006149000052,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

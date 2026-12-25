@@ -1,0 +1,9 @@
+{
+  "text": "What is the proposed relationship between the shape of local extrema in the loss landscape and a hydrological model's ability to generalize?",
+  "input_tokens": 253,
+  "output_tokens": 25,
+  "seconds": 31.518397902000288,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the time complexity and regret bound of the proposed algorithm for two-dimensional outcome spaces?",
+  "input_tokens": 317,
+  "output_tokens": 19,
+  "seconds": 164.6597341690001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

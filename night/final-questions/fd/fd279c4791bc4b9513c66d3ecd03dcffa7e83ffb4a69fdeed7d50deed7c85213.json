@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the layer attribution framework when analyzing the behavior of AI agents?",
+  "input_tokens": 246,
+  "output_tokens": 17,
+  "seconds": 38.572442632001184,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

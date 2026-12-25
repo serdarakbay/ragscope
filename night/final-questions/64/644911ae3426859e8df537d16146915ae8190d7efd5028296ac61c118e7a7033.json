@@ -1,0 +1,9 @@
+{
+  "text": "What method did data scientists use to determine the specific retrieval needs for a RAG system within a maritime company?",
+  "input_tokens": 221,
+  "output_tokens": 22,
+  "seconds": 104.89339784299955,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

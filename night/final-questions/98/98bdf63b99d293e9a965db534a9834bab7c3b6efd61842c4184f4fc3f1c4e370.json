@@ -1,0 +1,9 @@
+{
+  "text": "How does the measure-theoretic framework of causal spaces apply to the analysis of causal effects at the level of random variables?",
+  "input_tokens": 303,
+  "output_tokens": 24,
+  "seconds": 191.31453002299895,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

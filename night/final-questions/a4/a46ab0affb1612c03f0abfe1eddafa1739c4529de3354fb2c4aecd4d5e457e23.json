@@ -1,0 +1,9 @@
+{
+  "text": "How does the newly introduced method for heart rate estimation compare to previous machine learning and traditional techniques in terms of accuracy?",
+  "input_tokens": 247,
+  "output_tokens": 23,
+  "seconds": 118.86596203699992,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "Which machine learning techniques were tested for the automated determination of the reconstruction error threshold in Autoencoder-based anomaly detection?",
+  "input_tokens": 173,
+  "output_tokens": 23,
+  "seconds": 80.66246664800019,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

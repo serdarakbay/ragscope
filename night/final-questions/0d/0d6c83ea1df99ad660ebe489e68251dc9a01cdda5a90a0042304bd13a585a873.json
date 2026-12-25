@@ -1,0 +1,9 @@
+{
+  "text": "How does the C2FMAE framework address the trade-off between capturing global meaning and maintaining local detail in visual pre-training?",
+  "input_tokens": 334,
+  "output_tokens": 27,
+  "seconds": 220.23184734999995,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

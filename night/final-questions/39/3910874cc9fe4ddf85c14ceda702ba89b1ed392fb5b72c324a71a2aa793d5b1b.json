@@ -1,0 +1,9 @@
+{
+  "text": "What specific technologies were combined to create the AI-based vision system for checking laser-engraved nameplates?",
+  "input_tokens": 281,
+  "output_tokens": 22,
+  "seconds": 47.321022688000085,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does the DiT-ST framework address the limitations that diffusion transformers face when processing full-text captions?",
+  "input_tokens": 325,
+  "output_tokens": 22,
+  "seconds": 605.9543719069998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

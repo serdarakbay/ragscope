@@ -1,0 +1,9 @@
+{
+  "text": "How does the TriForces framework enhance the model's performance on the OMat24 dataset when training data is scarce?",
+  "input_tokens": 269,
+  "output_tokens": 25,
+  "seconds": 40.567773404000036,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

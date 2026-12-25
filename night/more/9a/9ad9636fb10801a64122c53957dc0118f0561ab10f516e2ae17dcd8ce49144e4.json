@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed watermarking method influence the selection of tokens during the text generation process?",
+  "input_tokens": 238,
+  "output_tokens": 18,
+  "seconds": 11.051016976999989,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What approach do the authors propose to identify which specific viewpoints or subjects become more or less prominent during the post-training phase of large language models?",
+  "input_tokens": 283,
+  "output_tokens": 29,
+  "seconds": 105.88330384799974,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the Last-Frame Alignment preprocessing step within the GINIO framework?",
+  "input_tokens": 451,
+  "output_tokens": 19,
+  "seconds": 74.27017751599999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

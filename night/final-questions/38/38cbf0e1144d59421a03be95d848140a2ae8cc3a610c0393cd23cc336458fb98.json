@@ -1,0 +1,9 @@
+{
+  "text": "How does the proposed corpus-adaptive fine-tuning method affect the performance of a 305M-parameter embedder compared to much larger models?",
+  "input_tokens": 472,
+  "output_tokens": 31,
+  "seconds": 65.17364634499972,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What happens to the approximation exponent for power-law spectra when labels become deterministic under logarithmic loss?",
+  "input_tokens": 350,
+  "output_tokens": 19,
+  "seconds": 48.15246670700003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the AGGBench benchmark introduced in this study?",
+  "input_tokens": 275,
+  "output_tokens": 15,
+  "seconds": 38.279254245999255,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

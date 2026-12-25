@@ -1,0 +1,9 @@
+{
+  "text": "How does FLOWSEAL prevent the leakage of private information compared to traditional LLM-based privacy defenses?",
+  "input_tokens": 395,
+  "output_tokens": 21,
+  "seconds": 98.114377677,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

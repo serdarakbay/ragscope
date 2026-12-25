@@ -1,0 +1,9 @@
+{
+  "text": "What recent technological advancements are used to define the updated Intelligent Product 3.0 framework?",
+  "input_tokens": 258,
+  "output_tokens": 18,
+  "seconds": 52.566302221,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

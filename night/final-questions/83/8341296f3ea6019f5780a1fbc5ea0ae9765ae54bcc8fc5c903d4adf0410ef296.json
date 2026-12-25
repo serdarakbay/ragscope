@@ -1,0 +1,9 @@
+{
+  "text": "What method was employed to verify the effectiveness of the selected microfinance institution characteristics?",
+  "input_tokens": 182,
+  "output_tokens": 16,
+  "seconds": 40.37221150100049,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

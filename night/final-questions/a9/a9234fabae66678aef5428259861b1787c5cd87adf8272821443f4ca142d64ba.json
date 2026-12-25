@@ -1,0 +1,9 @@
+{
+  "text": "How does the integration of the proposed Levenberg-Marquardt solver affect the ability of EvoGP to identify governing equations compared to the standard version?",
+  "input_tokens": 341,
+  "output_tokens": 31,
+  "seconds": 140.48505038700023,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

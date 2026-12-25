@@ -1,0 +1,9 @@
+{
+  "text": "Under what specific conditions does the use of overlapping semantic units for trajectory memory improve retrieval performance compared to flat or disjoint methods?",
+  "input_tokens": 399,
+  "output_tokens": 24,
+  "seconds": 32.70735841700025,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How did the frequency of package hallucinations in 2026 frontier models compare to the performance of commercial models from 2024?",
+  "input_tokens": 384,
+  "output_tokens": 29,
+  "seconds": 119.9544951050002,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

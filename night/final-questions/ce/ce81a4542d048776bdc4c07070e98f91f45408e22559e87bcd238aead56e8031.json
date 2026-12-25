@@ -1,0 +1,9 @@
+{
+  "text": "How does AsmEvo perform when optimizing compiled NVIDIA GPU code objects on the H100?",
+  "input_tokens": 404,
+  "output_tokens": 21,
+  "seconds": 69.21018836599978,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the SERA architecture in the context of referring image segmentation?",
+  "input_tokens": 354,
+  "output_tokens": 17,
+  "seconds": 66.60456755199993,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

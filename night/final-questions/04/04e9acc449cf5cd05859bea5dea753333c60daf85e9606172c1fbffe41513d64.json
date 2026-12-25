@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the disentangled distilled encoder (DDE) framework in relation to OOD reasoners?",
+  "input_tokens": 223,
+  "output_tokens": 23,
+  "seconds": 146.5896718439999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

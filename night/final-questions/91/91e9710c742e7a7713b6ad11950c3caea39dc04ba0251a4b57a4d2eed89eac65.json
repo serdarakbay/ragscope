@@ -1,0 +1,9 @@
+{
+  "text": "Does the time $\\tau_\\mathrm{gen}$ increase linearly with the training set size $n$?",
+  "input_tokens": 332,
+  "output_tokens": 20,
+  "seconds": 70.47440275000008,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

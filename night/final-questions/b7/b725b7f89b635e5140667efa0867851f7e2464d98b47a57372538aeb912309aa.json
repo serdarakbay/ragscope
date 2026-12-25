@@ -1,0 +1,9 @@
+{
+  "text": "What proportion of the disparity in writing scores between students of varying socioeconomic statuses is caused by the quality of their arguments compared to their writing style?",
+  "input_tokens": 402,
+  "output_tokens": 28,
+  "seconds": 25.241670883000097,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What distinguishes the socioduality framework from traditional task-stage or output-based analyses when examining human-AI interactions?",
+  "input_tokens": 371,
+  "output_tokens": 24,
+  "seconds": 159.06810534299984,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

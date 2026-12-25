@@ -1,0 +1,9 @@
+{
+  "text": "How did the use of generative AI influence the objective cognitive effort of novice computer science students compared to their own perceptions of that effort?",
+  "input_tokens": 400,
+  "output_tokens": 26,
+  "seconds": 66.03235739299998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

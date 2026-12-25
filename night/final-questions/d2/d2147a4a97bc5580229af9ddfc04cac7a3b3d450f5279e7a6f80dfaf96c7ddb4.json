@@ -1,0 +1,9 @@
+{
+  "text": "What did the authors create to help address the difficulty of making different national security and defense ontologies compatible?",
+  "input_tokens": 237,
+  "output_tokens": 21,
+  "seconds": 46.59381403200001,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

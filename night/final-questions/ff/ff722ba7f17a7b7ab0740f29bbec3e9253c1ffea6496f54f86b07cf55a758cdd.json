@@ -1,0 +1,9 @@
+{
+  "text": "What method did the authors use to create the noisy synthetic data for training their neural network?",
+  "input_tokens": 242,
+  "output_tokens": 18,
+  "seconds": 28.219152043999998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What are the two primary problems that the CABS framework aims to solve regarding the sparsification of task vectors?",
+  "input_tokens": 266,
+  "output_tokens": 22,
+  "seconds": 116.94837729600022,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

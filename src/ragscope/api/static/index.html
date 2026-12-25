@@ -252,10 +252,11 @@ function showAnswer(body) {
   const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;
   const who = { gate: "The evidence gate stopped this question before the model was asked.", model: "The model found the sources not sufficient." }[body.abstain_reason] ?? "";
   const bad = body.uncited ? " This answer cites no source." : body.invalid_citations.length ? ` It cites sources that do not exist: ${body.invalid_citations.join(", ")}.` : "";
+  const cut = body.truncated ? " The answer reached the length limit, so its end may be missing." : "";
   const again = !body.agent?.used ? "" : body.agent.stop === "error"
     ? " The agent searched again but stopped on an error, so this is the first answer (steps in the trace)."
     : ` The first search was not enough, so the agent searched again (${body.agent.searches} searches, steps in the trace).`;
-  $("why").textContent = (who + score + bad + again).trim();
+  $("why").textContent = (who + score + bad + cut + again).trim();
   // The titles first: a reader sees at once when the answer is about another paper than the one meant.
   const papers = body.abstained ? [] : body.citations;
   $("based").hidden = !papers.length;

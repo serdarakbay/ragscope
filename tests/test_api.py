@@ -417,6 +417,13 @@ def test_ask_abstention_flag(tmp_path, monkeypatch):
     assert body["abstained"] is True and body["uncited"] is False and body["citations"] == []
 
 
+def test_ask_says_when_the_answer_was_cut(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, lambda p, s: "word " * 512)  # FakeLLM: a word, a token
+    assert c.post("/ask", json={"query": "fusion"}).json()["truncated"] is True
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply)
+    assert c.post("/ask", json={"query": "fusion"}).json()["truncated"] is False
+
+
 def test_ask_backend_down_503_not_500(tmp_path, monkeypatch):
     def down(prompt, system):
         raise LLMUnavailable("http://localhost:11434/v1", "refused")

@@ -45,13 +45,14 @@ def choose_weight(by_weight: dict[float, dict[str, float]]) -> float:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--model", type=Path, required=True)
+    parser.add_argument("--configs", type=Path, default=Path("configs/arxiv"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
     import torch
     from sentence_transformers import SentenceTransformer
 
-    cfg = load_answer_eval_config(Path("configs/arxiv/answer_eval.yaml"))
-    confirm_cfg = load_answer_eval_config(Path("configs/arxiv/confirm_set.yaml"))
+    cfg = load_answer_eval_config(args.configs / "answer_eval.yaml")
+    confirm_cfg = load_answer_eval_config(args.configs / "confirm_set.yaml")
     pipe_cfg = load_config(cfg.pipeline_config)
     data = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
     ids, name, cache = list(data.docs), dataset_name(pipe_cfg.dataset), Path(pipe_cfg.cache_dir)

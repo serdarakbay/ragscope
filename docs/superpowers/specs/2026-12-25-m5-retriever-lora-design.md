@@ -41,10 +41,24 @@ Status: pilot approved by the owner on 2026-12-25. The full run needs a new appr
 
 The dense model gains a lot, the hybrid little: +0.025 hit@5 [0.000, +0.054], 9 papers found only by
 the tuned hybrid and 3 only by the untuned one. That passes the rule (0.02), but the interval touches
-0, so it is a reason for the larger test and not evidence of a gain. BEIR was not checked yet.
+0, so it is a reason for the larger test and not evidence of a gain.
 
 Seen on the side: untuned dense search finds 0.813 on the 139 questions when it is exact, against 0.777
 through the Qdrant index. The hybrid is the same both ways (0.942 and 0.891).
+
+## BEIR check (2026-12-25): failed
+
+nDCG@10 on the dev splits, exact search, hybrid at weight 0.5 (`scripts/check_beir.py`). The rule was
+to stop if dense or hybrid loses more than 0.02 on any set.
+
+| Set | Dense, untuned to tuned | Hybrid, untuned to tuned |
+|---|---|---|
+| SciFact | 0.771 to 0.751 (-0.019) | 0.775 to 0.763 (-0.012) |
+| NFCorpus | 0.344 to 0.330 (-0.014) | 0.350 to 0.340 (-0.010) |
+| FiQA | 0.421 to 0.386 (**-0.035**) | 0.399 to 0.378 (**-0.021**) |
+
+Every 95% CI is below 0. The model got better at finding abstracts for questions written the way the
+training questions were, and worse at everything else. So the pilot model does not go to the final test.
 
 ## If the pilot passes (needs approval)
 

@@ -188,3 +188,20 @@ def test_a_loss_on_litsearch_stops_the_tuned_model(tmp_path):
     for passes in (True, False):
         (tmp_path / "retriever_litsearch.json").write_text(json.dumps({"passes": passes}))
         assert read(tmp_path, only="retriever") == {"retriever": (passes, 0.02)}
+
+
+def test_reranked_papers_come_first_and_a_system_must_gain(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    models = load("try_models")
+    order = models.reorder({"a": 3.0, "b": 2.0, "c": 1.0}, {"a": -5.0, "b": 4.0})
+    assert list(order) == ["b", "a", "c"]
+
+    def groups(specific, broad):
+        return {
+            "llm_specific": {"tuned": 0.5 + specific, "difference": {"mean": specific}},
+            "llm_broad": {"difference": {"mean": broad}},
+        }
+
+    few = {"specter3": groups(0.02, 0.1), "today+rerank": groups(0.09, -0.03)}
+    assert models.choose(few) is None
+    assert models.choose(few | {"specter3+rerank": groups(0.03, -0.02)}) == "specter3+rerank"

@@ -14,6 +14,7 @@ correction, and results that came out negative are reported as such.
 | Does query rewriting help? (pre-registered) | No. It never beats the best system without it, and it hurts on FiQA |
 | How good are the cited answers? (247 questions) | The right paper is among the 5 sources for 82% of the answerable questions; citation precision is 0.85 with the local 4B model and 0.94 with Gemini Flash Lite |
 | Do the sources support the answers? (LLM judge) | 95% of the claims with Gemini, 72% with the local model. Almost all of the gap is claims the local model leaves without a citation: 28% of its claims against 4% |
+| Can a better prompt close that gap? | Most of it, it seems: asked to cite in every sentence, the local model goes from 76% to 95% supported claims on 200 questions used before. The test on new questions is next |
 | Does an agent that searches again help? | A little, but so does searching again without an LLM. On 239 new questions the right paper is cited for 88% with one search, 90% with a no-LLM retry and 90% with the agent; agent against retry is not significant (p = 0.62) |
 | Does an evidence gate before the LLM help? | Not as first calibrated: it refused 92.5% of the answerable questions. Recalibrated, it removes wrong answers better than chance on new questions (p = 0.0004) but refuses 17% of the answerable ones, so it stays off by default |
 | Is temperature 0 reproducible? | One request at a time: 3 identical runs. At concurrency 8: the text differs on 35% of the questions |
@@ -27,8 +28,10 @@ correction, and results that came out negative are reported as such.
 | FiQA-2018 | 0.251 | hybrid_weighted | 0.422 | +0.171 [+0.150, +0.192] |
 <!-- RESULTS:END -->
 
-> **Status:** the parts below are built and tested. A public demo and a LoRA fine-tune that
-> teaches the local model to cite are next. Every number comes from a run whose output file is in
+> **Status:** the parts below are built and tested. In progress: a LoRA fine-tune of the dense
+> retriever ([design and results so far](docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md)),
+> the final test on 1,080 new questions, and a public demo. A LoRA that teaches the local model to cite
+> was planned first; a change to the prompt did most of that work. Every number comes from a run whose output file is in
 > `results/`. Full tables: [docs/RESULTS.md](docs/RESULTS.md). Why things are the way they are:
 > [docs/DECISIONS.md](docs/DECISIONS.md). How the answers are scored:
 > [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md).
@@ -222,9 +225,10 @@ small paid budget covers the judge cross-check and the repeated Gemini runs.
 - **Rerankers are untuned:** top 50 of hybrid RRF, max length 512, off-the-shelf models.
 - **Latency is a laptop measurement,** one query at a time on an RTX 4060 Laptop GPU, including
   Python overhead. It compares stages with each other; it is not a serving benchmark.
-- **The answers were measured with the old fusion weight.** The dense weight was tuned on BEIR (0.7)
-  and is worse on arXiv; the server now uses 0.5, but the answer, gate and judge results above ran
-  with 0.7 (`configs/arxiv/eval_frozen.yaml`).
+- **The answers were measured with the old fusion weight and the old prompt.** The dense weight was
+  tuned on BEIR (0.7) and is worse on arXiv; the server now uses 0.5 and, for the local model, a prompt
+  that asks for a citation in every sentence. The answer, gate and judge results above ran with 0.7
+  (`configs/arxiv/eval_frozen.yaml`) and the first prompt (`m3-v1`).
 - **arXiv latency is one query at a time.** The server runs one search at a time on the GPU, so
   this is not a throughput or concurrent-load benchmark.
 - **The answer eval set is LLM-written.** Gemma 4 31B writes the questions from abstracts; a

@@ -114,6 +114,25 @@ questions: 246 written by the papers' authors, 351 rewritten by GPT-4 from citat
   does not replace the final test. This only adds a condition to `docs/EVAL_PROTOCOL.md`, section 8.
 - **Leakage:** LitSearch questions whose paper has the title of a training paper are left out.
 
+### LitSearch result (2026-12-25): the gain is not shown for other writers
+
+Recall@5 (specific) and recall@20 (broad), `results/arxiv/retriever_litsearch.json`. No question had to
+be left out. BM25 finds 0.630 of the author-written specific questions; the paper reports 0.626, so the
+setup matches.
+
+| Questions | n | Dense, untuned to tuned | Hybrid, untuned to tuned | Hybrid difference [95% CI] |
+|---|---|---|---|---|
+| **Authors, specific (primary)** | 211 | 0.630 to 0.630 | 0.725 to 0.711 | **-0.014 [-0.052, +0.024]**, p = 0.64 |
+| Authors, broad | 35 | 0.600 to 0.543 | 0.543 to 0.629 | +0.086 [0.000, +0.200] |
+| GPT-4, specific | 231 | 0.522 to 0.485 | 0.571 to 0.561 | -0.011 [-0.048, +0.026] |
+| GPT-4, broad | 120 | 0.555 to 0.513 | 0.573 to 0.544 | -0.029 [-0.087, +0.025] |
+
+By the reading fixed above: **not shown**. The loss is inside the limit of 0.02, so the final test still
+takes place. But the dense model gained 0.11 hit@5 on the 239 arXiv questions and nothing here. The
+two tests differ in the writer of the questions and in the corpus, so this does not prove which of the
+two the gain is tied to; it does mean that a gain on the 1,000 Gemma questions may not be claimed for
+questions by people.
+
 ## If the pilot passes (needs approval)
 
 More training questions, the index rebuilt, and one final test on about 1,000 new questions: tuned

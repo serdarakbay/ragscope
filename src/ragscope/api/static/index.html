@@ -22,6 +22,7 @@
   button.plain { background:none; color:var(--accent); } button:disabled { opacity:.5; cursor:wait; }
   :focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   #answer { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:1rem; white-space:pre-wrap; overflow-wrap:anywhere; }
+  #based { margin:0 0 .6rem; overflow-wrap:anywhere; }
   #answer.abstain, #error { background:var(--warnbg); color:var(--warn); }
   #error { padding:.8rem 1rem; border-radius:6px; }
   a { color:var(--accent); }
@@ -69,7 +70,7 @@
   <div id="examples" hidden><p class="muted">Examples (stored answers, no model call):</p><ul></ul></div>
   <p id="error" role="alert" hidden></p>
   <div id="out" aria-live="polite" hidden>
-    <section id="answer-box"><h2>Answer</h2><div id="answer"></div><p class="muted" id="why"></p></section>
+    <section id="answer-box"><h2>Answer</h2><p id="based" hidden></p><div id="answer"></div><p class="muted" id="why"></p></section>
     <h2 id="papers-title">Papers</h2><ol id="papers"></ol>
     <details><summary>Retrieval trace</summary>
       <p class="muted" id="timings"></p><ol id="steps"></ol><div id="queries"></div>
@@ -202,6 +203,11 @@ function showAnswer(body) {
     ? " The agent searched again but stopped on an error, so this is the first answer (steps in the trace)."
     : ` The first search was not enough, so the agent searched again (${body.agent.searches} searches, steps in the trace).`;
   $("why").textContent = (who + score + bad + again).trim();
+  // The titles first: a reader sees at once when the answer is about another paper than the one meant.
+  const papers = body.abstained ? [] : body.citations;
+  $("based").hidden = !papers.length;
+  $("based").replaceChildren(papers.length > 1 ? "This answer is based on these papers: " : "This answer is based on: ",
+    ...papers.flatMap((c, i) => [i ? "; " : "", el("a", c.title, { href: `#paper-${c.n}` }), ` [${c.n}]`]));
 }
 
 function showPapers(body) {

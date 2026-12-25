@@ -65,12 +65,19 @@ local model and 0.95 for Gemini, so there is room to improve and a level to aim 
    prompts): `cite-check` replaces `m3-v1` if faithfulness rises (95% CI above 0) and the support of
    cited claims does not fall by more than 0.03 (lower end of the 95% CI above -0.03). These questions
    were used before, so the number itself is not reported as a test result.
+   **Outcome (2026-12-25): the rule is met.** Faithfulness 0.952 against 0.756, +0.195 [+0.158,
+   +0.234]; support of cited claims 0.994 against 0.990, +0.004 [-0.004, +0.013]; claims without a
+   citation 34 of 818 against 233 of 870. It falls for 7 of 55 traps (`m3-v1`: 8). The server now
+   uses `cite-check` for the local model.
 2. **Training data from the model itself.** Questions from papers no set uses (written by Gemma, as
    before, about 3,000: 70% answerable, 15% with the right paper left out, 15% trap). The local model
    answers each several times; an answer is kept only if every sentence has a valid citation, the
    right paper is cited, and the NLI model accepts each sentence for its source. Unanswerable
    questions keep only the abstain phrase. This teaches the model its own best behaviour and needs no
    other model's text, so no provider's terms on training with their output apply.
+   Open since 2026-12-25: 4-bit training is advised against for Qwen3.5
+   (https://unsloth.ai/docs/models/qwen3.5/fine-tune); in 16 bits the 2B needs about 5 GB and the
+   4B about 10 GB. 1,000 of the 3,000 questions are written (767 answerable, 233 trap).
 3. **Train** QLoRA on Qwen3.5-4B on a Colab T4. First 100 steps to measure speed and memory, then one
    full run, at most two more for the learning rate. Vision layers stay out.
 4. **Final test, once,** on a new set of 240 answerable, 40 unindexed and 20 trap questions, served by

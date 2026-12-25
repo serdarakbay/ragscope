@@ -31,6 +31,8 @@ _CHECK = (
     "the sources. If a detail does not match them or is missing from them, do not answer a similar "
     f"question instead: reply exactly: {ABSTAIN_PHRASE}"
 )
+# What the server uses for the local model; the evals keep PROMPT_VERSION (docs/DECISIONS.md).
+LOCAL_VERSION = "cite-check"
 SYSTEMS = {
     PROMPT_VERSION: _SYSTEM,
     "cite-rule": _SYSTEM + _RULE,

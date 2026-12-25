@@ -9,7 +9,7 @@ from fastapi.testclient import TestClient
 from ragscope.api.app import create_app
 from ragscope.config import LLMConfig, PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.dataset import load_beir_dir
-from ragscope.generate.answer import ABSTAIN_PHRASE
+from ragscope.generate.answer import ABSTAIN_PHRASE, SYSTEMS
 from ragscope.llm import FakeLLM, LLMUnavailable
 from ragscope.pipeline import Pipeline
 from ragscope.rerank.cross_encoder import merge_reranked
@@ -266,6 +266,19 @@ def test_ask_returns_answer_with_citations(tmp_path, monkeypatch):
     assert body["abstained"] is False and body["uncited"] is False
     assert {"bm25", "generation", "total"} <= set(body["timings_ms"])
     assert body["settings"]["generator"] == "ollama:local-m" and body["settings"]["k_context"] == 3
+
+
+def test_ask_uses_the_checked_prompt_for_the_local_model_only(tmp_path, monkeypatch):
+    systems = []
+
+    def reply(prompt, system):
+        systems.append(system)
+        return answer_reply(prompt, system)
+
+    c, _ = llm_app(tmp_path, monkeypatch, reply, gemini_key=True)
+    for generator in ("ollama:local-m", "gemini:flash-lite"):
+        c.post("/ask", json={"query": "reciprocal rank fusion", "generator": generator})
+    assert systems == [SYSTEMS["cite-check"], SYSTEMS["m3-v1"]]
 
 
 def test_ask_unknown_generator_422_lists_options(tmp_path, monkeypatch):

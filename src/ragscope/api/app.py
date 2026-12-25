@@ -45,7 +45,13 @@ from ragscope.config import (
 )
 from ragscope.gate.gate import GateConfig
 from ragscope.gate.signals import K_AGREE
-from ragscope.generate.answer import ABSTAIN_PHRASE, Answer, answer_question
+from ragscope.generate.answer import (
+    ABSTAIN_PHRASE,
+    LOCAL_VERSION,
+    PROMPT_VERSION,
+    Answer,
+    answer_question,
+)
 from ragscope.llm import (
     BudgetExceeded,
     LLMBadResponse,
@@ -299,8 +305,10 @@ def create_app(
         context = [
             {"doc_id": s["doc_id"], "title": s["title"], "text": s["abstract"]} for s in sources
         ]
-        with llm_errors(f"generation with {name!r}", llm_configs[name]):
-            return answer_question(client_for(name, llm_configs[name]), question, context)
+        cfg = llm_configs[name]
+        version = PROMPT_VERSION if cfg.backend == "gemini" else LOCAL_VERSION
+        with llm_errors(f"generation with {name!r}", cfg):
+            return answer_question(client_for(name, cfg), question, context, version)
 
     def search_again(name: str, question: str, first_ids: list[str], k_context: int) -> AgentResult:
         cfg = llm_configs[name]

@@ -423,3 +423,11 @@ A short log of non-obvious choices and why. Newest last.
   against 0.75), and the agent adds a median of 6.2 s of model time where it runs.
 - **Kept as an option** (`"agent": true` in `/ask`), off by default. Faithfulness of the agent's answers
   was not judged.
+- **The server asks the local model to cite in every sentence (`cite-check`, 2026-12-25).** On 200
+  questions used before, by a rule written before the check (`scripts/judge_prompts.py`, LLM judge):
+  faithfulness 0.952 against 0.756 with `m3-v1`, +0.195 [+0.158, +0.234]. The gain is citations, not
+  better facts: claims that cite a source are supported equally often (0.994 and 0.990), but only 34
+  of 818 claims have no citation, against 233 of 870. The test on new questions comes with the LoRA
+  comparison. The evals already reported keep `m3-v1`, and so does Gemini, which was not tried with
+  the new prompt. One side effect: the model answers some trap questions with a correction instead
+  of the fixed refusal, so the abstention rate understates it there.

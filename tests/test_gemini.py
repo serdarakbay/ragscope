@@ -13,7 +13,7 @@ from ragscope.llm import make_client
 from ragscope.llm.base import LLMBadResponse
 from ragscope.llm.budget import BudgetExceeded
 from ragscope.llm.gemini import GeminiClient, QuotaExhausted
-from ragscope.llm.http import LLMHTTPError, LLMUnavailable
+from ragscope.llm.http import LLMHTTPError, LLMTimeout, LLMUnavailable
 
 
 def _ok_resp(text="ok", in_tok=10, out_tok=5):
@@ -399,3 +399,84 @@ def test_retry_waits_can_be_shortened(monkeypatch, tmp_path):
     with pytest.raises(LLMHTTPError):
         client.generate("hi")
     assert waits == [1, 2]
+
+
+def test_seconds_leave_out_waits_and_failed_attempts(monkeypatch):
+    now = {"t": 0.0}
+    calls = []
+
+    def sleep(dt):
+        now["t"] += dt
+
+    def fake_post(url, payload, headers, timeout):
+        calls.append(1)
+        now["t"] += 5.0 if len(calls) == 1 else 1.0
+        if len(calls) == 1:
+            raise LLMHTTPError(503, "busy", url)
+        return _ok_resp()
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fake_post)
+    cfg = LLMConfig(backend="gemini", model="gemini-3.5-flash-lite")
+    client = GeminiClient(cfg, "k", clock=lambda: now["t"], sleep=sleep)
+    seconds = [client.generate("hi").seconds for _ in range(16)]
+    assert now["t"] > 60  # the backoff and the wait for the 16th request did happen
+    assert seconds == [pytest.approx(1.0)] * 16
+
+
+def _time_out(*a, **k):
+    raise LLMTimeout("u", "timed out")
+
+
+def test_attempts_that_timed_out_stay_charged(monkeypatch, tmp_path):
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", _time_out)
+    client = _budget_client(tmp_path, sleep=lambda s: None, retry_waits=(1, 2))
+    with pytest.raises(LLMTimeout):
+        client.generate("abcd")  # estimate 1 + 100, three attempts
+    assert client.tokens_used == 303
+
+
+def test_success_after_a_timeout_charges_both_attempts(monkeypatch, tmp_path):
+    calls = []
+
+    def post(*a, **k):
+        calls.append(1)
+        return _time_out() if len(calls) == 1 else _usage(20)
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", post)
+    client = _budget_client(tmp_path, sleep=lambda s: None)
+    client.generate("abcd")
+    assert client.tokens_used == 101 + 20
+
+
+def test_retry_after_a_timeout_must_fit_the_budget(monkeypatch, tmp_path):
+    calls, waits = [], []
+
+    def post(*a, **k):
+        calls.append(1)
+        _time_out()
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", post)
+    client = _budget_client(tmp_path, budget=250, sleep=waits.append)
+    with pytest.raises(BudgetExceeded):
+        client.generate("abcd")
+    assert len(calls) == 2 and client.tokens_used == 202
+    assert waits == [2]  # it does not wait for a retry it cannot pay
+
+
+def test_refused_connections_are_refunded(monkeypatch, tmp_path):
+    def refuse(*a, **k):
+        raise LLMUnavailable("u", "refused")
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", refuse)
+    client = _budget_client(tmp_path, budget=150, sleep=lambda s: None, retry_waits=(1, 2))
+    with pytest.raises(LLMUnavailable):
+        client.generate("abcd")
+    assert client.tokens_used == 0
+
+
+def test_leftover_budget_lock_is_an_unavailable_backend(monkeypatch, tmp_path):
+    monkeypatch.setattr("ragscope.llm.budget.LOCK_WAIT", 0.05)
+    client = _budget_client(tmp_path)
+    (tmp_path / "budget.lock").touch()
+    with pytest.raises(LLMUnavailable, match=r"^.*budget\.lock is held.*delete it"):
+        client.generate("hi")

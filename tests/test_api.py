@@ -82,6 +82,59 @@ def test_query_too_long(client):
     assert client.post("/search", json={"query": "a" * 1001}).status_code == 422
 
 
+JSON = {"content-type": "application/json"}
+
+
+@pytest.mark.parametrize("path", ["/search", "/ask"])
+def test_oversized_body_is_refused_before_it_is_parsed(client, path):
+    body = b'{"query": [' + b"[]," * 10_000 + b"[]]}"
+    chunks = (body[i : i + 1000] for i in range(0, len(body), 1000))  # no Content-Length
+    for content in (body, chunks):
+        r = client.post(path, content=content, headers=JSON)
+        assert r.status_code == 413 and "too large" in r.json()["detail"]["message"]
+
+
+def test_declared_length_is_refused_without_reading_the_body():
+    import asyncio
+
+    from ragscope.api.body import BodyLimit
+
+    sent = []
+
+    async def never(*args):
+        raise AssertionError("must not be called")
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {"type": "http", "headers": [(b"content-length", b"99999999")]}
+    asyncio.run(BodyLimit(never)(scope, never, send))
+    assert sent[0]["status"] == 413
+
+
+def test_longest_allowed_query_fits_the_body_limit(client):
+    emoji = b"\\ud83d\\ude00"  # one character, 12 bytes when escaped
+    body = b'{"query": "' + emoji * 1000 + b'"}'
+    assert client.post("/search", content=body, headers=JSON).status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("body", "field"),
+    [
+        (b'{"query": "\\ud800"}', "query"),
+        (b'{"query": "x", "dense_weight": NaN}', "dense_weight"),
+        (b'{"query": "x", "\\ud800": 1}', None),
+        (b'{"query": "x", "rrf_k": 10001}', "rrf_k"),
+    ],
+)
+def test_invalid_values_are_a_422_without_the_input(client, body, field):
+    r = client.post("/search", content=body, headers=JSON)
+    assert r.status_code == 422
+    (error,) = r.json()["detail"]
+    assert set(error) == {"type", "loc", "msg"} and error["loc"] == ["body"] + [field] * bool(field)
+    assert error["msg"]  # the page shows this
+
+
 def test_unknown_field(client):
     assert client.post("/search", json={"query": "x", "top_k": 5}).status_code == 422
 
@@ -741,9 +794,52 @@ def test_ask_agent_searches_again_after_an_abstention(tmp_path, monkeypatch):
     assert body["agent"]["stop"] == "finish" and body["agent"]["searches"] == 1
     assert [s["tool"] for s in body["agent"]["steps"]] == ["search", "finish"]
     t = body["timings_ms"]
-    assert t["agent"] == 1000.0
+    assert t["agent"] == 1000.0 and t["agent_search"] > 0
     stages = sum(v for s, v in t.items() if s != "total")
     assert t["total"] == pytest.approx(stages, abs=0.01)
+
+
+@pytest.mark.parametrize("fails", ["first call", "second call", "second answer", "search"])
+def test_ask_keeps_the_first_answer_when_the_agent_fails(tmp_path, monkeypatch, fails):
+    from ragscope.service import SearchService, Unavailable
+
+    c = _agent_app(tmp_path, monkeypatch)
+    ask = {"query": "cooking pasta quickly", "k_context": 2}
+    first = c.post("/ask", json=ask).json()
+    chat, generate, search = AgentLLM.chat, AgentLLM.generate, SearchService.search
+    down = LLMUnavailable("http://llm")
+
+    def failing_chat(self, messages, tools):
+        if fails == "first call" or (fails == "second call" and len(messages) > 2):
+            raise down
+        return chat(self, messages, tools)
+
+    def failing_generate(self, prompt, *, system=None):
+        if fails == "second answer" and "[1] Reciprocal" in prompt:
+            raise down
+        return generate(self, prompt, system=system)
+
+    def failing_search(self, query, *args, **kwargs):
+        if fails == "search" and query == "reciprocal rank fusion":
+            raise Unavailable("Qdrant does not answer")
+        return search(self, query, *args, **kwargs)
+
+    monkeypatch.setattr(AgentLLM, "chat", failing_chat)
+    monkeypatch.setattr(AgentLLM, "generate", failing_generate)
+    monkeypatch.setattr(SearchService, "search", failing_search)
+    r = c.post("/ask", json=ask | {"agent": True})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["answer"] == first["answer"] and body["results"] == first["results"]
+    assert body["abstained"] is True and body["citations"] == []
+    done = {"second call": ["search"], "second answer": ["search", "finish"]}.get(fails, [])
+    agent = body["agent"]
+    assert agent["used"] is True and agent["stop"] == "error" and agent["bad_calls"] == 0
+    assert [s["tool"] for s in agent["steps"]] == done
+    assert agent["searches"] == done.count("search")
+    t = body["timings_ms"]
+    assert t["agent"] > 0
+    assert t["total"] == pytest.approx(sum(v for s, v in t.items() if s != "total"), abs=0.01)
 
 
 def test_ask_agent_is_not_used_when_the_model_answers(tmp_path, monkeypatch):

@@ -12,13 +12,16 @@ when it is below the gate's threshold.
 The gate is off by default: as calibrated it refuses most answerable questions (DECISIONS, M4).
 With `agent: true`, a model that abstains gets to search again (ragscope.agent) and answers from the
 papers it found; the steps are in `agent`. This needs a local generator, for the tool calls.
+If that second attempt fails, the first answer stands and `agent.stop` is "error".
 With rewrite multi_query the signals come from one extra run of the original query (the
 BM25 and dense stages are not traced per rewritten text).
 A 422 `detail` is FastAPI's validation list for a malformed body, and `{"message", "options"}`
-for settings the server cannot run.
+for settings the server cannot run. A body over 16 KB is a 413 (ragscope.api.body).
 """
 
+import logging
 import threading
+import time
 from collections.abc import Callable, Iterator
 from contextlib import AbstractContextManager, contextmanager, nullcontext
 from functools import partial
@@ -26,6 +29,7 @@ from pathlib import Path
 from typing import Annotated, Literal
 
 from fastapi import FastAPI, Request, Response
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import (
     BaseModel,
@@ -36,6 +40,7 @@ from pydantic import (
 )
 
 from ragscope.agent import AgentConfig, AgentResult, run_agent
+from ragscope.api.body import BodyLimit
 from ragscope.api.limits import Limiter, LimitReached, LimitsConfig, NotInDemo
 from ragscope.config import (
     LLMConfig,
@@ -67,6 +72,8 @@ from ragscope.pipeline import Pipeline
 from ragscope.rewrite import REWRITE_MODES, rewrite_query
 from ragscope.service import RUN_LOCK, BadRequest, SearchService, Unavailable
 
+log = logging.getLogger(__name__)
+
 STATIC = Path(__file__).parent / "static"
 K_MAX = 100
 QUERY_MAX = 1000
@@ -83,7 +90,7 @@ class SearchRequest(BaseModel):
     retriever: Literal["bm25", "dense", "hybrid"] | None = None
     dense_model: str | None = None
     fusion: Literal["rrf", "weighted"] | None = None
-    rrf_k: int | None = Field(None, ge=1)
+    rrf_k: int | None = Field(None, ge=1, le=10_000)
     dense_weight: float | None = Field(None, ge=0.0, le=1.0)
     rerank_model: str | None = None
     rerank_top_n: int | None = Field(None, ge=1, le=100)
@@ -169,6 +176,7 @@ def create_app(
     returns the cross-encoder score of each context doc; the agent uses it too.
     `limits` makes it a public demo server (api/limits.py)."""
     app = FastAPI(title="ragscope")
+    app.add_middleware(BodyLimit)
     limiter = Limiter(limits) if limits else None
     service = SearchService(pipeline, defaults, gate_config, gate_scorer)
     llm_configs = llm_configs or {}
@@ -194,6 +202,12 @@ def create_app(
     def current_options() -> dict:
         return {**fixed_options, "generator": available_generators()}
 
+    @app.exception_handler(RequestValidationError)
+    def invalid_body(_: Request, exc: RequestValidationError) -> JSONResponse:
+        """Without the rejected input: NaN or half a surrogate pair cannot be sent back as JSON."""
+        detail = [{key: e[key] for key in ("type", "loc", "msg")} for e in exc.errors()]
+        return JSONResponse(status_code=422, content={"detail": detail})
+
     @app.exception_handler(BadRequest)
     def bad_request(_: Request, exc: BadRequest) -> JSONResponse:
         detail = {"message": str(exc), "options": current_options()}
@@ -207,23 +221,26 @@ def create_app(
             headers={"Retry-After": str(exc.retry_after)},
         )
 
-    def admit(request: Request, req: "SearchRequest") -> None:
-        """Apply the demo limits. Refused options do not use up a question."""
-        if limiter is None:
-            return
-        asking = isinstance(req, AskRequest)
+    def check_demo_options(req: SearchRequest) -> None:
+        heavy = isinstance(req, AskRequest) and bool(req.agent or req.gate)
         try:
-            heavy = asking and bool(req.agent or req.gate)
             limiter.check_options(req.k, req.rewrite, heavy)
         except NotInDemo as exc:
             raise BadRequest(str(exc)) from exc
+
+    def visitor_of(request: Request) -> str:
         client = request.client.host if request.client else None
-        visitor = limiter.visitor(request.headers.get("x-forwarded-for"), client)
-        (limiter.count_ask if asking else limiter.count_search)(visitor)
+        # A proxy may add its own header line instead of extending the visitor's.
+        forwarded = ",".join(request.headers.getlist("x-forwarded-for"))
+        return limiter.visitor(forwarded, client)
 
     @app.exception_handler(Unavailable)
     def unavailable(_: Request, exc: Unavailable) -> JSONResponse:
-        return JSONResponse(status_code=503, content={"detail": {"message": str(exc)}})
+        message = str(exc)
+        if limiter:  # upstream errors name addresses and accounts: those are for the log only
+            log.warning("%s", exc)
+            message = "The server cannot answer right now. Please try again in a few minutes."
+        return JSONResponse(status_code=503, content={"detail": {"message": message}})
 
     def client_for(name: str, cfg: LLMConfig) -> LLMClient:
         with clients_lock:
@@ -246,16 +263,14 @@ def create_app(
         except LLM_DOWN as exc:
             raise Unavailable(f"{what} failed: {exc}") from exc
         except ValueError as exc:
-            raise BadRequest(f"{what} failed: {exc}") from exc
+            error = Unavailable if limiter else BadRequest  # not something a visitor can fix
+            raise error(f"{what} failed: {exc}") from exc
 
-    def run_search(req: SearchRequest, min_k: int = 0, min_trace: int = 0):
-        """Resolve the settings, rewrite the query if asked, search. Retrieves max(k, min_k)
-        docs; the returned k is the requested one. Traces max(req.trace_depth, min_trace) docs per
-        stage."""
+    def settings_of(req: SearchRequest) -> tuple[RetrievalConfig, RerankConfig]:
         rerank_fields = _given(top_n=req.rerank_top_n)
         if "rerank_model" in req.model_fields_set:  # an explicit null turns reranking off
             rerank_fields["model"] = req.rerank_model
-        retrieval, rerank = service.settings(
+        return service.settings(
             _given(
                 method=req.retriever,
                 dense_model=req.dense_model,
@@ -265,6 +280,12 @@ def create_app(
             ),
             rerank_fields,
         )
+
+    def run_search(req: SearchRequest, min_k: int = 0, min_trace: int = 0):
+        """Resolve the settings, rewrite the query if asked, search. Retrieves max(k, min_k)
+        docs; the returned k is the requested one. Traces max(req.trace_depth, min_trace) docs per
+        stage."""
+        retrieval, rerank = settings_of(req)
         k = req.k if req.k is not None else defaults.k
         rewrite = None
         if req.rewrite != "none":
@@ -292,7 +313,9 @@ def create_app(
 
     @app.post("/search")
     def search(req: SearchRequest, request: Request) -> dict:
-        admit(request, req)
+        if limiter:
+            check_demo_options(req)
+            limiter.count_search(visitor_of(request))
         res, retrieval, rerank, k = run_search(req)
         return {
             "results": service.documents(res.ranking),
@@ -310,27 +333,43 @@ def create_app(
         with llm_errors(f"generation with {name!r}", cfg):
             return answer_question(client_for(name, cfg), question, context, version)
 
-    def search_again(name: str, question: str, first_ids: list[str], k_context: int) -> AgentResult:
+    def search_again(
+        name: str,
+        question: str,
+        first_ids: list[str],
+        k_context: int,
+        on_step: Callable[[dict], None],
+    ) -> AgentResult:
         cfg = llm_configs[name]
-        if cfg.backend == "gemini":
-            raise BadRequest("the agent needs a local generator (vLLM or Ollama) for tool calls")
         settings = (agent_config or AgentConfig()).model_copy(update={"k_context": k_context})
-        try:
-            return run_agent(
-                service,
-                service.score,
-                client_for(name, cfg),
-                question,
-                first_ids,
-                settings,
-                llm_lock=lambda: _llm_lock(cfg),
-            )
-        except LLM_DOWN as exc:
-            raise Unavailable(f"agent with {name!r} failed: {exc}") from exc
+        return run_agent(
+            service,
+            service.score,
+            client_for(name, cfg),
+            question,
+            first_ids,
+            settings,
+            llm_lock=lambda: _llm_lock(cfg),
+            on_step=on_step,
+        )
 
     @app.post("/ask")
     def ask(req: AskRequest, request: Request) -> dict:
-        admit(request, req)
+        if limiter is None:
+            check_ask(req)
+            return run_ask(req)
+        # A question that cannot run does not count; one that fails upstream does.
+        check_demo_options(req)
+        check_ask(req)
+        if req.generator is None:
+            default_generator()
+        with limiter.ask_slot():
+            limiter.count_ask(visitor_of(request))
+            return run_ask(req)
+
+    def check_ask(req: AskRequest) -> None:
+        """Raise BadRequest for what this server cannot run."""
+        settings_of(req)
         if req.gate:
             service.check_gate_ready()
         if req.generator is not None and (
@@ -339,6 +378,8 @@ def create_app(
             raise BadRequest(f"generator {req.generator!r} is not available")
         if req.agent and gate_scorer is None:
             raise BadRequest("agent requested but the server has no cross-encoder")
+
+    def run_ask(req: AskRequest) -> dict:
         res, retrieval, rerank, k = run_search(
             req, min_k=req.k_context, min_trace=K_AGREE if req.gate else 0
         )
@@ -383,22 +424,43 @@ def create_app(
         if req.agent:
             base["agent"] = {"used": answer.abstained}
         if req.agent and answer.abstained:
-            found = search_again(name, req.query, list(res.ranking), req.k_context)
-            base["agent"] |= {
-                "stop": found.stop,
-                "searches": found.searches,
-                "bad_calls": found.bad_calls,
-                "steps": found.steps,
-            }
-            timings["agent"] = round(found.seconds * 1000, 3)
-            if found.context != [s["doc_id"] for s in sources]:
-                sources = [
-                    service.document(n, d, res.ranking.get(d))
-                    for n, d in enumerate(found.context, 1)
-                ]
-                answer = generate(name, req.query, sources)
-                base["results"] = sources
-                timings["generation"] += round(answer.seconds * 1000, 3)
+            if llm_configs[name].backend == "gemini":
+                raise BadRequest(
+                    "the agent needs a local generator (vLLM or Ollama) for tool calls"
+                )
+            steps: list[dict] = []
+            started = time.perf_counter()
+            try:
+                found = search_again(
+                    name, req.query, list(res.ranking), req.k_context, steps.append
+                )
+                if found.context != [s["doc_id"] for s in sources]:
+                    new_sources = [
+                        service.document(n, d, res.ranking.get(d))
+                        for n, d in enumerate(found.context, 1)
+                    ]
+                    answer = generate(name, req.query, new_sources)
+                    base["results"] = sources = new_sources
+                    timings["generation"] += round(answer.seconds * 1000, 3)
+            except (*LLM_DOWN, Unavailable, BadRequest) as exc:  # the first answer stands
+                log.warning("agent with %r failed: %s", name, exc)
+                base["agent"] |= {
+                    "stop": "error",
+                    "searches": sum(s["tool"] == "search" and not s.get("error") for s in steps),
+                    "bad_calls": sum(bool(s.get("error")) for s in steps),
+                    "steps": steps,
+                }
+                # The whole failed attempt: there is no result that splits it.
+                timings["agent"] = round((time.perf_counter() - started) * 1000, 3)
+            else:
+                base["agent"] |= {
+                    "stop": found.stop,
+                    "searches": found.searches,
+                    "bad_calls": found.bad_calls,
+                    "steps": found.steps,
+                }
+                timings["agent"] = round(found.seconds * 1000, 3)
+                timings["agent_search"] = round(found.tool_seconds * 1000, 3)
         by_id = {s["doc_id"]: (n, s) for n, s in enumerate(sources, start=1)}
         citations = [
             {
@@ -409,7 +471,7 @@ def create_app(
             }
             for d in answer.cited_doc_ids
         ]
-        extra = timings["generation"] + timings.get("agent", 0.0)
+        extra = sum(timings.get(s, 0.0) for s in ("generation", "agent", "agent_search"))
         timings["total"] = round(timings["total"] + extra, 3)
         return {
             "answer": answer.text,

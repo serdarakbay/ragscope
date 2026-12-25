@@ -24,6 +24,10 @@ class LLMUnavailable(RuntimeError):
         super().__init__(f"LLM backend unavailable at {url}: {reason}")
 
 
+class LLMTimeout(LLMUnavailable):
+    """No reply in time to a request that was sent: the backend may have done (and billed) it."""
+
+
 def _request_json(
     url: str,
     method: str,
@@ -38,12 +42,18 @@ def _request_json(
     req = urllib.request.Request(url, data=data, headers=req_headers, method=method)
     try:
         with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return json.loads(resp.read().decode("utf-8"))
+            reply = resp.read()
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")
         raise LLMHTTPError(exc.code, body, url) from exc
-    except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as exc:
+    except TimeoutError as exc:  # while connecting, urllib wraps it in a URLError
+        raise LLMTimeout(url, str(exc)) from exc
+    except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
         raise LLMUnavailable(url, str(exc)) from exc
+    try:
+        return json.loads(reply.decode("utf-8"))
+    except ValueError as exc:
+        raise LLMUnavailable(url, "the reply is not JSON") from exc
 
 
 def post_json(url: str, payload: dict, headers: dict[str, str], timeout: float) -> dict:

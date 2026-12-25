@@ -6,9 +6,16 @@ inside, a Qdrant Cloud cluster for the vectors, and Gemini for the answers.
 ## Limits
 
 `configs/demo/limits.yaml`: 10 questions per visitor and 200 in total per day, 20 searches per visitor
-per minute. Rewriting, the gate and the agent are off. The counters live in the process, so run **one
-instance at most**. They keep the demo usable; what caps the cost is a Gemini key from a project
-without billing.
+per minute, 8 questions at the same time. An IPv6 visitor is a whole /64. Rewriting, the gate and the
+agent are off. The counters live in the process, so run **one instance at most**. They start again at
+zero when that instance restarts or goes idle, so they keep the demo usable but do not cap the cost.
+
+The cost cap has to be at the provider. A free Gemini key may not serve users in the EEA, Switzerland
+or the UK, so a public demo needs a paid key, from a Google project of its own. Set a monthly spend cap
+on the Gemini API and one on Cloud Run. Spend is recorded up to 24 hours late, so a cap can be passed
+by about a day of use.
+
+When Gemini or Qdrant fails, visitors get a general message; the reason is in the server log.
 
 ## Measured on 2026-12-24 (local container, 1 CPU, 2 GB)
 
@@ -34,7 +41,7 @@ kill. The image is 3.4 GB.
    ```
 
 3. Deploy `ragscope-demo` with `QDRANT_URL`, `QDRANT_API_KEY` (a read-only key) and `GEMINI_API_KEY` as
-   secrets, at most 1 instance.
+   secrets, at most 1 instance, with the spend caps above in place.
 4. Store the example answers: `uv run python scripts/make_examples.py --url <demo address>`, rebuild.
 
 The demo's settings (`bge-small`, RRF) are not the ones the README measures; the page says so.

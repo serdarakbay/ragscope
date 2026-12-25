@@ -1,15 +1,17 @@
 """Limits of the public demo."""
 
+import threading
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from ragscope.api.app import create_app
-from ragscope.api.limits import Limiter, LimitReached, LimitsConfig, load_limits
+from ragscope.api.limits import Limiter, LimitReached, LimitsConfig, load_limits, visitor_key
 from ragscope.config import LLMConfig, PipelineConfig, load_config
 from ragscope.data.dataset import load_beir_dir
-from ragscope.llm import FakeLLM
+from ragscope.llm import FakeLLM, LLMHTTPError
 from ragscope.pipeline import Pipeline
 
 ROOT = Path(__file__).parents[1]
@@ -71,8 +73,38 @@ def test_visitor_cannot_be_faked_through_the_header(proxies, header, visitor):
     assert limiter.visitor(header, "10.0.0.1") == visitor
 
 
+@pytest.mark.parametrize(
+    ("address", "key"),
+    [
+        ("1.2.3.4", "1.2.3.4"),
+        ("2001:db8:1:2::1", "2001:db8:1:2::/64"),
+        ("2001:db8:1:2:ffff::9", "2001:db8:1:2::/64"),
+        ("::1", "::/64"),
+        ("::ffff:1.2.3.4", "1.2.3.4"),
+        ("not an address", "not an address"),
+    ],
+)
+def test_an_ipv6_visitor_is_a_whole_64(address, key):
+    assert visitor_key(address) == key
+    assert Limiter(LimitsConfig(trusted_proxies=1)).visitor(address, None) == key
+    assert Limiter(LimitsConfig()).visitor(None, address) == key
+
+
+def test_refused_visitors_are_not_stored():
+    limiter = Limiter(LimitsConfig(ask_per_day=1), Clock())
+    limiter.count_ask("a")
+    for v in "bcd":
+        with pytest.raises(LimitReached):
+            limiter.count_ask(v)
+    assert limiter._asks == {"a": 1}
+
+
 @pytest.fixture
 def demo(tmp_path, monkeypatch):
+    return demo_client(tmp_path, monkeypatch)
+
+
+def demo_client(tmp_path, monkeypatch, reply=lambda p, s: "Yes [1].", **limits):
     monkeypatch.setattr("ragscope.api.app._usable", lambda cfg: True)
     cfg = PipelineConfig(name="d", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
     llm = LLMConfig(backend="gemini", model="m")
@@ -81,8 +113,11 @@ def demo(tmp_path, monkeypatch):
         cfg,
         llm_configs={"g": llm},
         rewrite_config=llm,
-        client_factory=lambda c: FakeLLM(lambda p, s: "Yes [1].", model=c.model),
-        limits=LimitsConfig(ask_per_visitor_per_day=1, search_per_visitor_per_minute=2, max_k=5),
+        client_factory=lambda c: FakeLLM(reply, model=c.model),
+        limits=LimitsConfig(
+            **{"ask_per_visitor_per_day": 1, "search_per_visitor_per_minute": 2, "max_k": 5}
+            | limits
+        ),
     )
     return TestClient(app)
 
@@ -115,3 +150,66 @@ def test_demo_configs_load():
     assert load_limits(ROOT / "configs" / "demo" / "limits.yaml").trusted_proxies == 1
     cfg = load_config(ROOT / "configs" / "demo" / "serve.yaml")
     assert cfg.dataset == "arxiv" and cfg.retrieval.dense_model == "BAAI/bge-small-en-v1.5"
+
+
+def test_a_second_forwarded_line_is_read(tmp_path, monkeypatch):
+    c = demo_client(tmp_path, monkeypatch, trusted_proxies=1)
+    codes = []
+    for made_up in ("6.6.6.1", "6.6.6.2"):
+        lines = [("x-forwarded-for", made_up), ("x-forwarded-for", "1.2.3.4")]
+        codes.append(c.post("/ask", json={"query": "rank fusion"}, headers=lines).status_code)
+    assert codes == [200, 429]
+
+
+@pytest.mark.parametrize(
+    "extra", [{"rerank_model": "nope"}, {"dense_model": "nope"}, {"generator": "nope"}]
+)
+def test_a_question_that_cannot_run_does_not_count(demo, extra):
+    assert demo.post("/ask", json={"query": "rank fusion"} | extra).status_code == 422
+    assert demo.post("/ask", json={"query": "rank fusion"}).status_code == 200
+
+
+def test_no_generator_costs_no_question(demo, monkeypatch):
+    monkeypatch.setattr("ragscope.api.app._usable", lambda cfg: False)
+    assert demo.post("/ask", json={"query": "rank fusion"}).status_code == 422
+    monkeypatch.setattr("ragscope.api.app._usable", lambda cfg: True)
+    assert demo.post("/ask", json={"query": "rank fusion"}).status_code == 200
+
+
+SECRET = "project_number:123"
+
+
+@pytest.mark.parametrize("error", [LLMHTTPError(429, SECRET, "http://llm"), ValueError(SECRET)])
+def test_upstream_details_go_to_the_log_only(tmp_path, monkeypatch, caplog, error):
+    def down(prompt, system):
+        raise error
+
+    c = demo_client(tmp_path, monkeypatch, down)
+    r = c.post("/ask", json={"query": "rank fusion"})
+    assert r.status_code == 503 and "try again" in r.json()["detail"]["message"]
+    assert SECRET not in r.text and "http://llm" not in r.text and SECRET in caplog.text
+    assert c.post("/ask", json={"query": "rank fusion"}).status_code == 429  # it did count
+
+
+def test_questions_at_once_are_limited_and_the_place_is_given_back(tmp_path, monkeypatch):
+    started, go_on = threading.Event(), threading.Event()
+
+    def slow(prompt, system):
+        started.set()
+        assert go_on.wait(10)
+        raise ValueError("fails, and still gives its place back")
+
+    c = demo_client(tmp_path, monkeypatch, slow, asks_at_once=1, ask_per_visitor_per_day=2)
+    ask = {"query": "rank fusion"}
+    with ThreadPoolExecutor() as pool:
+        first = pool.submit(c.post, "/ask", json=ask)
+        assert started.wait(10)
+        r = c.post("/ask", json=ask)
+        assert r.status_code == 429 and int(r.headers["retry-after"]) > 0
+        assert "at once" in r.json()["detail"]["message"]
+        assert c.post("/search", json=ask).status_code == 200  # search is not held up
+        go_on.set()
+        assert first.result().status_code == 503
+    # The refused one used up no question: this is the second of two.
+    assert c.post("/ask", json=ask).status_code == 503
+    assert "today" in c.post("/ask", json=ask).json()["detail"]["message"]

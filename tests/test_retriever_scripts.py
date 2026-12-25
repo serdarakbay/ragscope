@@ -167,3 +167,24 @@ def test_a_blocked_trap_verdict_is_unclear(monkeypatch, tmp_path):
     script.main()
     result = json.loads((tmp_path / "arxiv" / "prompt_traps.json").read_text())
     assert result["prompts"]["m3-v1"]["unclear"] == 1
+
+
+def test_litsearch_groups_and_recall(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    lit = load("check_litsearch")
+    assert lit.group({"query_set": "manual_acl", "specificity": 1}) == "author_specific"
+    assert lit.group({"query_set": "inline_nonacl", "specificity": 0}) == "llm_broad"
+    ranking = {"a": 3.0, "b": 2.0, "c": 1.0}
+    assert lit.recall(["b", "z"], ranking, 2) == 0.5 and lit.recall(["c"], ranking, 2) == 0.0
+    assert lit.normal("BERT: Pre-training, v2") == lit.normal("Bert  pre training v2")
+
+
+def test_a_loss_on_litsearch_stops_the_tuned_model(tmp_path):
+    read = load("final_decisions").read
+    done = {"hybrid_hit@5": {"p": 0.02}, "new_default_before_holm": True}
+    (tmp_path / "retriever_final.json").write_text(json.dumps(done))
+    with pytest.raises(SystemExit, match="LitSearch"):
+        read(tmp_path, only="retriever")
+    for passes in (True, False):
+        (tmp_path / "retriever_litsearch.json").write_text(json.dumps({"passes": passes}))
+        assert read(tmp_path, only="retriever") == {"retriever": (passes, 0.02)}

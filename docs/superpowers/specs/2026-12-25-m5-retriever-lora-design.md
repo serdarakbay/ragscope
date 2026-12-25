@@ -96,6 +96,24 @@ Hybrid +0.025 [0.000, +0.050], 8 papers found only by the tuned hybrid, 2 only b
 same gain as at full strength, with a smaller loss on FiQA (dense -0.011 instead of -0.035, hybrid
 -0.013 instead of -0.021). So the final test takes place (`docs/EVAL_PROTOCOL.md`, section 8).
 
+## LitSearch: does the gain survive questions by other people? (rule written before the run, 2026-12-25)
+
+One LLM wrote the training questions and the test questions, so the gain could be its style. LitSearch
+(https://arxiv.org/abs/2407.18940, ODC-By) has 64,183 ACL and ICLR papers and 597 literature
+questions: 246 written by the papers' authors, 351 rewritten by GPT-4 from citations.
+
+- **Systems:** as in the final test: exact search, title and abstract, hybrid at weight 0.5, the
+  untuned model against the tuned one at strength 0.7. Nothing is tuned here.
+- **Metric:** the benchmark's own: recall@5 for specific questions, recall@20 for broad ones.
+- **Primary:** the 211 specific questions written by authors, recall@5 of the hybrid, paired bootstrap
+  95% CI and randomization test. The other groups and dense search alone are reported next to it.
+- **Reading, fixed now:** CI above 0: the gain carries over to other writers. CI includes 0: not shown.
+  CI below 0: the gain is tied to the question style.
+- **Effect on the default:** the same limit as for BEIR. If the hybrid loses more than 0.02 on the
+  primary, the tuned model does not become the default, whatever the 1,000 questions say. A gain here
+  does not replace the final test. This only adds a condition to `docs/EVAL_PROTOCOL.md`, section 8.
+- **Leakage:** LitSearch questions whose paper has the title of a training paper are left out.
+
 ## If the pilot passes (needs approval)
 
 More training questions, the index rebuilt, and one final test on about 1,000 new questions: tuned

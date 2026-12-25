@@ -45,7 +45,13 @@ def read(folder: Path, only: str | None) -> dict[str, tuple[bool, float]]:
         if key not in part:
             raise SystemExit(f"the {name} test is not finished: {path}")
         primary = part["faithfulness" if name == "prompt" else "hybrid_hit@5"]
-        out[name] = (part[key], primary["p"] if primary else 1.0)  # nothing compared: no evidence
+        ok = part[key]
+        if name == "retriever":  # its extra condition, from questions by other writers
+            litsearch = folder / "retriever_litsearch.json"
+            if not litsearch.is_file():
+                raise SystemExit(f"no LitSearch result: {litsearch}")
+            ok = ok and json.loads(litsearch.read_text(encoding="utf-8"))["passes"]
+        out[name] = (ok, primary["p"] if primary else 1.0)  # nothing compared: no evidence
     return out
 
 

@@ -196,6 +196,8 @@ Holm"; `scripts/final_decisions.py` reads both results and gives the two decisio
 1. **Tuned retriever** against the untuned one, on all answerable questions. It takes place only if the
    model passes the gates in `docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md`. Primary:
    hit@5 of the hybrid, paired randomization test.
+   Added on 2026-12-25, before any result: it must also not lose more than 0.02 recall@5 on the
+   author-written LitSearch questions (`scripts/check_litsearch.py`, rule in the design doc).
 2. **Citation prompt** (`scripts/confirm_prompt.py`): `cite-check` against `m3-v1` on the local model,
    served one request at a time, both with the same 5 sources from the untuned hybrid at weight 0.5.
    Questions: the first 240 usable answerable ones in the order they were drawn, and all unindexed

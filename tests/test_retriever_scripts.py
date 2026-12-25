@@ -49,3 +49,16 @@ def test_strength_moves_weights_between_the_two_models(monkeypatch):
     assert between(base, tuned, 0.5)["w"].tolist() == [0.5, 3.0]
     assert between(base, tuned, 0.0)["w"].tolist() == [0.0, 2.0]
     assert between(base, tuned, 0.5)["ids"].tolist() == [1, 2]
+
+
+def test_new_default_needs_a_clear_gain_and_no_large_beir_loss(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    verdict = load("confirm_retriever").verdict
+
+    def beir(loss):
+        flat = {"difference": {"mean": 0.0}}
+        return {"a": {"dense": flat, "hybrid": {"difference": {"mean": loss}}}}
+
+    assert verdict({"difference": {"ci_low": 0.001}}, beir(-0.02))
+    assert not verdict({"difference": {"ci_low": 0.0}}, beir(0.0))
+    assert not verdict({"difference": {"ci_low": 0.01}}, beir(-0.021))

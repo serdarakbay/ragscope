@@ -73,6 +73,29 @@ between the base model (0) and the tuned one (1).
 3. If both hold: the final test on the 1,000 new questions and the BEIR test splits (no loss over 0.02),
    each once. If not: the untuned model stays, the result is reported, no third attempt.
 
+### Result (2026-12-25): both gates passed at strength 0.7
+
+BEIR dev, nDCG@10 change (`results/arxiv/retriever_scaled_beir.json`); 0.7 was the first strength tried:
+
+| Set | Dense | Hybrid |
+|---|---|---|
+| SciFact | -0.002 | -0.003 |
+| NFCorpus | -0.007 | -0.006 |
+| FiQA | -0.011 | -0.013 |
+
+The 239 arXiv questions, weight 0.5 chosen for both (`results/arxiv/retriever_scaled.json`):
+
+| | hit@5 | MRR@10 |
+|---|---|---|
+| Dense alone, untuned | 0.782 | 0.711 |
+| Dense alone, strength 0.7 | 0.891 | 0.842 |
+| Hybrid, untuned | 0.891 | 0.842 |
+| Hybrid, strength 0.7 | 0.916 | 0.870 |
+
+Hybrid +0.025 [0.000, +0.050], 8 papers found only by the tuned hybrid, 2 only by the untuned one: the
+same gain as at full strength for about a third of the loss on FiQA. So the final test takes place
+(`docs/EVAL_PROTOCOL.md`, section 8).
+
 ## If the pilot passes (needs approval)
 
 More training questions, the index rebuilt, and one final test on about 1,000 new questions: tuned

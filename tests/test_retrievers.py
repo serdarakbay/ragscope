@@ -226,3 +226,46 @@ def test_qdrant_api_key_comes_from_the_environment(monkeypatch):
     monkeypatch.setenv("QDRANT_API_KEY", "cloud-key")
     QdrantIndex("https://cloud", "c")
     assert seen["api_key"] == "cloud-key" and seen["url"] == "https://cloud"
+
+
+def test_read_only_accepts_grey_without_writing(caplog):
+    from qdrant_client.models import CollectionStatus as S
+
+    index = _index_with([S.YELLOW, S.GREY])
+    index.wait_until_indexed(confirmations=1, poll=0, read_only=True)
+    assert index.client.optimizer_kicks == 0
+    assert "not optimised" in caplog.text
+
+
+@pytest.mark.parametrize("read_only", [True, False])
+def test_pipeline_passes_read_only_to_the_wait(monkeypatch, read_only):
+    from types import SimpleNamespace
+
+    import ragscope.pipeline as pipeline_mod
+    from ragscope.config import PipelineConfig, RetrievalConfig
+    from ragscope.data.dataset import Dataset
+
+    waits = []
+    index = SimpleNamespace(
+        matches=lambda fingerprint, n: True, wait_until_indexed=lambda **kw: waits.append(kw)
+    )
+    monkeypatch.setattr(pipeline_mod, "DenseEncoder", lambda name: name)
+    monkeypatch.setattr(pipeline_mod, "QdrantIndex", lambda url, name: index)
+    retrieval = RetrievalConfig(method="dense", dense_model="stub")
+    cfg = PipelineConfig(name="x", dataset="x", retrieval=retrieval)
+    data = Dataset(name="x", docs={"a": Doc("a", "t", "x")}, queries={}, qrels={})
+    pipeline_mod.Pipeline(cfg, data, read_only=read_only)
+    assert waits == [{"confirmations": 1, "read_only": read_only}]
+
+
+def test_env_file_with_bom_or_wrong_encoding(monkeypatch, tmp_path):
+    from ragscope.env import read_env_key
+
+    monkeypatch.delenv("TEST_ENV_KEY", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text("TEST_ENV_KEY=abc\n", encoding="utf-8-sig")
+    assert read_env_key("TEST_ENV_KEY", env_file) == "abc"
+    env_file.write_text("TEST_ENV_KEY=abc\n", encoding="utf-16")
+    with pytest.raises(ValueError, match="not UTF-8") as exc:
+        read_env_key("TEST_ENV_KEY", env_file)
+    assert str(env_file) in str(exc.value)

@@ -22,7 +22,7 @@ ServeLLMConfigOption = typer.Option(
 GeneratorConfigOption = typer.Option(
     DEFAULT_GENERATOR_CONFIGS, help="LLM YAML config for /ask; repeat for several."
 )
-LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
+LLMConfigOption = typer.Option(None, help="LLM YAML config; replaces the config's llm block.")
 LimitsOption = typer.Option(None, help="Limits YAML; makes this a public demo server.")
 AgentConfigOption = typer.Option(
     Path("configs/arxiv/agent.yaml"), help="Limits of the /ask agent; defaults without the file."
@@ -113,17 +113,23 @@ def eval_retrieval(
     from ragscope.rewrite import REWRITE_MODES
 
     cfg = load_config(config)
-    if rewrite is not None and rewrite != "none":
+    if llm_config is not None:
+        cfg.llm = load_llm_config(llm_config)
+    if rewrite == "none" and cfg.rewrite.mode != "none":  # switches off the config's own rewrite
+        cfg.rewrite.mode = "none"
+        cfg.name = f"{cfg.name}__none"
+    elif rewrite is not None and rewrite != "none":
         if rewrite not in REWRITE_MODES:
             typer.echo(f"Unknown --rewrite mode {rewrite!r}; choose one of {list(REWRITE_MODES)}")
             raise typer.Exit(code=1)
-        if llm_config is not None:
-            cfg.llm = load_llm_config(llm_config)
         if cfg.llm is None:
             typer.echo(f"--rewrite {rewrite} needs an LLM: pass --llm-config PATH")
             raise typer.Exit(code=1)
-        cfg.rewrite = RewriteConfig(mode=rewrite)
+        cfg.rewrite = cfg.rewrite.model_copy(update={"mode": rewrite})
         cfg.name = f"{cfg.name}__{rewrite}"
+        n = cfg.rewrite.n_variants
+        if rewrite == "multi_query" and n != RewriteConfig().n_variants:
+            cfg.name += f"_n{n}"  # keep the file of a default run
     path = run_config(cfg)
     result = json.loads(path.read_text(encoding="utf-8"))
     if "metrics" in result:
@@ -488,6 +494,7 @@ def serve(
     from functools import cache
 
     import uvicorn
+    from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
     from ragscope.agent import load_agent_config
     from ragscope.api.app import create_app
@@ -497,6 +504,7 @@ def serve(
     from ragscope.gate.gate import GateConfig, load_gate_config
     from ragscope.pipeline import Pipeline
     from ragscope.rerank.cross_encoder import CrossEncoderReranker
+    from ragscope.retrieve.dense import CollectionFailed
 
     cfg = load_config(config)
     dataset = load_dataset(cfg.dataset, cfg.split)
@@ -504,6 +512,14 @@ def serve(
         pipeline = Pipeline(cfg, dataset, preload_all=all_models, read_only=True)
     except ValueError as exc:
         typer.echo(f"serve failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    except (
+        ResponseHandlingException,
+        UnexpectedResponse,
+        CollectionFailed,
+        TimeoutError,
+    ) as exc:
+        typer.echo(f"serve failed: Qdrant at {cfg.qdrant_url}: {exc}")
         raise typer.Exit(code=1) from exc
     pipeline.warm_up()  # the first real request should not pay for cold CUDA kernels
     rewrite_config = _load_llm_config_or_none(llm_config, load_llm_config)

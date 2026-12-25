@@ -1,6 +1,7 @@
 """Dense retrieval: sentence-transformers encoder, embeddings cached on disk, search in Qdrant."""
 
 import json
+import logging
 import time
 from pathlib import Path
 
@@ -9,6 +10,8 @@ import numpy as np
 from ragscope.data.dataset import Doc, corpus_fingerprint
 from ragscope.env import read_env_key
 from ragscope.hf import load_local_first
+
+logger = logging.getLogger(__name__)
 
 _BGE_QUERY = "Represent this sentence for searching relevant passages: "
 
@@ -101,6 +104,10 @@ def encode_corpus_cached(
     return ids, emb, seconds
 
 
+class CollectionFailed(RuntimeError):
+    """Qdrant reports the collection as red."""
+
+
 class QdrantIndex:
     """One Qdrant collection per (dataset, embedding model). Cosine distance, default HNSW."""
 
@@ -165,7 +172,11 @@ class QdrantIndex:
         return time.perf_counter() - start
 
     def wait_until_indexed(
-        self, confirmations: int = 3, timeout: float = 1800.0, poll: float = 1.0
+        self,
+        confirmations: int = 3,
+        timeout: float = 1800.0,
+        poll: float = 1.0,
+        read_only: bool = False,
     ) -> None:
         """Block until Qdrant has finished optimizing (HNSW built), so latency is never
         measured while searches still fall back to brute force.
@@ -173,6 +184,7 @@ class QdrantIndex:
         Done = status green on `confirmations` polls in a row. Right after an upload the
         optimizer may not have started yet, so one green is not enough there (default 3);
         for a collection that was built earlier one green is (`confirmations=1`).
+        Grey (optimizations pending) needs a write to go on; with `read_only` it is accepted.
         """
         from qdrant_client import models
 
@@ -180,8 +192,14 @@ class QdrantIndex:
         while greens < confirmations:
             status = self.client.get_collection(self.collection).status
             if status == models.CollectionStatus.RED:
-                raise RuntimeError(f"Qdrant collection {self.collection!r} is red (failed)")
+                raise CollectionFailed(f"Qdrant collection {self.collection!r} is red (failed)")
             if status == models.CollectionStatus.GREY:  # optimizations pending, not started
+                if read_only:
+                    logger.warning(
+                        "Qdrant collection %r is not optimised; searches may be slower",
+                        self.collection,
+                    )
+                    return
                 self.client.update_collection(
                     self.collection, optimizers_config=models.OptimizersConfigDiff()
                 )

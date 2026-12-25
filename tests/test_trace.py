@@ -119,7 +119,7 @@ class _LoadStubs:
             def matches(self, fingerprint, n_docs):
                 return collection_ready
 
-            def wait_until_indexed(self, confirmations=3):
+            def wait_until_indexed(self, confirmations=3, read_only=False):
                 pass
 
             def ensure(self, ids, emb, fingerprint, payloads=None):

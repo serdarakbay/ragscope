@@ -82,7 +82,7 @@ class Pipeline:
         encoder = DenseEncoder(model)
         index = QdrantIndex(self.cfg.qdrant_url, f"{name}__{model_slug(model)}")
         if index.matches(self.fingerprint, len(dataset.docs)):
-            index.wait_until_indexed(confirmations=1)
+            index.wait_until_indexed(confirmations=1, read_only=self.read_only)
             enc_s = upload_s = None
         elif self.read_only:  # building would delete a collection made from another corpus
             raise ValueError(

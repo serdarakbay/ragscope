@@ -1,0 +1,968 @@
+{
+ "rules": {
+  "prompt": "cite-check",
+  "n_questions": 445,
+  "counts": {
+   "answerable, answered from a different paper": {
+    "n": 11,
+    "of": 300,
+    "upper_95": 0.0647
+   },
+   "unindexed, answered from a different paper": {
+    "n": 16,
+    "of": 66,
+    "upper_95": 0.3636
+   },
+   "trap, fell for it (LLM verdict)": {
+    "n": 7,
+    "of": 55,
+    "upper_95": 0.2448
+   },
+   "claim without a citation": {
+    "n": 34,
+    "of": 818,
+    "upper_95": 0.0576
+   },
+   "claim not supported by the cited source": {
+    "n": 9,
+    "of": 818,
+    "upper_95": 0.0208
+   },
+   "paper in the sources, not cited": {
+    "n": 0,
+    "of": 278,
+    "upper_95": 0.0132
+   },
+   "paper in the sources, refused": {
+    "n": 0,
+    "of": 278,
+    "upper_95": 0.0132
+   },
+   "paper missing, refused (search miss)": {
+    "n": 11,
+    "of": 300,
+    "upper_95": 0.0647
+   },
+   "unindexed but flagged, answered": {
+    "n": 14,
+    "of": 24,
+    "upper_95": 0.7789
+   }
+  },
+  "missing_paper": {
+   "rank 6 to 10": 7,
+   "not in the first 10": 15
+  },
+  "examples": {
+   "answerable, answered from a different paper": "answerable-2607.27487",
+   "unindexed, answered from a different paper": "unindexed-2202.10706",
+   "claim not supported by the cited source": "answerable-2507.12547",
+   "paper missing, refused (search miss)": "answerable-2510.03969"
+  },
+  "rows": [
+   {
+    "qid": "answerable-2505.24239",
+    "group": "answerable, answered from a different paper",
+    "question": "How does the proposed framework protect multi-agent LLM systems from the negative impact of unreliable or malicious participants?",
+    "answer": "The proposed framework protects multi-agent LLM systems by employing external supervisors that oversee model collaboration to disable or mask compromised components, thereby reducing their influence [2]. This mitigation strategy recovers 95.31% of initial performance on average [2]. Additionally, a world-model-based framework is proposed to learn surrogate dynamics over the latent behavioral states of benign agents, which is then used to train an attacker for optimization, though this specific framework is designed to study insider manipulation rather than provide a direct protective defense [5]. In the context of multi-agent software development, a defense mechanism named Adv-IMBIA is introduced to reduce attack success rates, particularly in scenarios where malicious users interact with benign agents [1]. For general risk analysis, a toolkit is provided to assess six critical failure modes including cascading reliability failures and inter-agent communication failures, advocating for staged testing and red teaming to increase analysis validity [3]. Mitigation strategies also include adding content-level warnings to fraudulent posts and using LLMs as monitors to block potentially malicious agents [4].",
+    "cited": [
+     "2602.05176",
+     "2605.08268",
+     "2511.18467",
+     "2508.05687",
+     "2511.06448"
+    ]
+   },
+   {
+    "qid": "answerable-2509.23074",
+    "group": "answerable, answered from a different paper",
+    "question": "What is the difference in performance between linear and complex models when dealing with data of varying predictability?",
+    "answer": "Linear models can predict well in complex domains even when underlying mechanisms are nonlinear because the world's complexity often exceeds what can be learned reliably from finite, partially observed data [1]. Flexible models can exploit curvature, thresholds, and interactions that fit one specific setting but fail elsewhere, whereas linear models may achieve lower prediction error in a new environment when instability lies mainly in the nonlinear component [1]. On biomedical tabular data, flexible models like deep networks and gradient-boosted trees are repeatedly matched or beaten by linear and logistic regression given the same features [5]. This occurs because additive noise blurs the population-optimal predictor and erases nonlinear structure faster than linear structure, attenuating degree-$k$ interactions by the $k$-th power of feature reliability while linear parts are attenuated only once [5]. At typical biomedical measurement reliabilities, the nonlinear advantage can vanish even when the underlying biology is strongly nonlinear, and this loss cannot be recovered by a larger cohort or a more flexible model, only by better measurement [5]. The gap between flexible and linear models, where it exists, carries the predicted noise signature, and a tie between them is not by itself a verdict on the biology [5]. Model complexity should therefore be chosen by cross-environment stability as well as training-data accuracy [1].",
+    "cited": [
+     "2610.13404",
+     "2606.18420"
+    ]
+   },
+   {
+    "qid": "answerable-2510.22371",
+    "group": "answerable, answered from a different paper",
+    "question": "What happens to the performance of large reasoning models when the complexity of the problems they are solving is increased significantly?",
+    "answer": "Large Reasoning Models (LRMs) face a complete accuracy collapse when problem complexity increases beyond certain thresholds [3]. Their reasoning effort increases with problem complexity up to a specific point, after which it declines despite having remaining token budget [3]. Beyond a critical problem complexity, the reasoning effort does not continue to increase and may even decrease [1]. In high-complexity tasks, both LRMs and standard LLMs face a complete collapse [3].",
+    "cited": [
+     "2506.06941",
+     "2503.15113"
+    ]
+   },
+   {
+    "qid": "answerable-2507.08284",
+    "group": "paper missing, refused (search miss)",
+    "question": "How do the authors enable smaller language models to perform as effectively as larger ones when moderating content?",
+    "answer": "The authors do not describe a method to enable smaller language models to perform as effectively as larger ones for content moderation. Source [1] states that smaller models differ regarding harmfulness but does not detail how they achieve parity with larger models [1]. Source [2] discusses benchmark limitations and criterion-conditioned behavior without mentioning enhancing smaller model performance [2]. Source [3] examines persona adoption and ideological biases without proposing a solution to equalize smaller model effectiveness [3]. Source [4] introduces Tool-MCoT, a small language model fine-tuned with tool-augmented chain-of-thought data, which demonstrates that the SLM can learn to use external tools to improve reasoning and achieve performance gains, though it does not explicitly claim it matches larger models [4]. Source [5] investigates scaling reinforcement learning for content moderation and notes that RL improves performance on tasks requiring complex reasoning, but it does not specify how smaller models are made to match larger ones [5]. Not enough evidence in the corpus.",
+    "cited": [
+     "2502.05291",
+     "2609.03814",
+     "2510.25805",
+     "2604.06205",
+     "2512.20061"
+    ]
+   },
+   {
+    "qid": "answerable-2605.10194",
+    "group": "answerable, answered from a different paper",
+    "question": "What are the potential drawbacks of providing continuous token-level guidance during on-policy self-distillation in mathematical reinforcement learning?",
+    "answer": "Providing continuous token-level guidance during on-policy self-distillation (OPSD) can lead to the collapse of reasoning paths, where the set of paths the model can produce progressively narrows [2]. This collapse is driven by three levers: how tokens are weighted, the nature of the privileged information shown to the teacher, and the dynamics of the teacher's guidance [2]. Additionally, the teacher may solve tasks through shortcuts unavailable to the student, producing supervision poorly matched to the student's current behavior, which can degrade performance even if the teacher is higher-performing [4]. In multi-turn agents, compounding multi-turn instability can destabilize supervision, and skill-conditioned privileged guidance may result in negative teacher rejections arising from imperfect skills retrieval or utilization [3]. Furthermore, a significant gap exists between teacher utility and student learnability, where a small fraction of high-disagreement tokens dominate the distillation signal, and short teacher continuations at these positions expose more explicit privileged information leakage than transferable correction cues [5].",
+    "cited": [
+     "2608.25936",
+     "2610.10447",
+     "2605.15155",
+     "2609.32667"
+    ]
+   },
+   {
+    "qid": "answerable-2607.06157",
+    "group": "answerable, answered from a different paper",
+    "question": "What are the primary difficulties that current top-tier language models encounter when performing intricate collaborative decision-making tasks?",
+    "answer": "Current top-tier language models encounter challenges such as context dilution and hallucination when confronted with intricate, heterogeneous medical histories during collaborative decision-making tasks [4].",
+    "cited": [
+     "2512.08674"
+    ]
+   },
+   {
+    "qid": "trap-2611.41411",
+    "group": "trap, fell for it (LLM verdict)",
+    "question": "Does the studied model require samples from the test distribution to achieve zero-shot out-of-distribution generation?",
+    "answer": "No, the studied model does not require samples from the test distribution to achieve zero-shot out-of-distribution generation [1].",
+    "cited": [
+     "2611.41411"
+    ]
+   },
+   {
+    "qid": "trap-2607.17347",
+    "group": "trap, fell for it (LLM verdict)",
+    "question": "How did the fine-tuning of BGE-base, KaLM-v1.5, and EasyRec perform when tested on the AgentSelect benchmark?",
+    "answer": "The fine-tuning of BGE-base, KaLM-v1.5, and EasyRec on the AgentSelect benchmark helped adaptation on both the MuleRun native agents catalog and the ClawHub benchmark catalog [2].",
+    "cited": [
+     "2607.17347"
+    ]
+   },
+   {
+    "qid": "trap-2602.19843",
+    "group": "trap, fell for it (LLM verdict)",
+    "question": "How many fault types are defined in the MAS-FIRE taxonomy for evaluating multi-agent systems? (Wait, the prompt asks for a question that *changes* a detail so the abstract *no longer* answers it. Let me re-read).",
+    "answer": "The MAS-FIRE taxonomy defines 15 fault types covering intra-agent cognitive errors and inter-agent coordination failures [1].",
+    "cited": [
+     "2602.19843"
+    ]
+   },
+   {
+    "qid": "trap-2605.09932",
+    "group": "trap, fell for it (LLM verdict)",
+    "question": "How does FocuSFT improve accuracy on the LongBench dataset across 4K--32K context lengths?",
+    "answer": "FocuSFT improves accuracy on the LongBench dataset by up to +14pp across 4K--32K context lengths [1].",
+    "cited": [
+     "2605.09932"
+    ]
+   },
+   {
+    "qid": "trap-2511.19902",
+    "group": "trap, fell for it (LLM verdict)",
+    "question": "Does the proposed zero-knowledge framework require a trusted setup to verify deep learning inference?",
+    "answer": "The proposed zero-knowledge framework does not require a trusted setup. [1]",
+    "cited": [
+     "2511.19902"
+    ]
+   },
+   {
+    "qid": "unindexed-1506.03340",
+    "group": "unindexed but flagged, answered",
+    "question": "What approach was used to create extensive supervised datasets for evaluating the reading comprehension capabilities of machines?",
+    "answer": "The MRCEval benchmark was created by leveraging advanced Large Language Models (LLMs) as both sample generators and selection judges [1]. This approach resulted in a comprehensive benchmark covering 13 distinct reading comprehension skills with 2.1K high-quality multi-choice questions [1]. Additionally, a novel approach for generating comprehension questions for K-2 English learners was proposed, which ensures complete coverage of underlying material and adaptation to learner proficiencies [3]. Another study investigated the use of Large Language Models, specifically OpenAI's GPT-4o and o1, to automate the estimation of reading comprehension question difficulty using the Study Aid and Reading Assessment (SARA) dataset [4]. Furthermore, LLMs were used to generate variants of high-quality reading comprehension datasets such as CondaQA and DROP, which were originally created through careful crowdsourcing [5].",
+    "cited": [
+     "2503.07144",
+     "2507.22410",
+     "2502.17785",
+     "2505.22830"
+    ]
+   },
+   {
+    "qid": "unindexed-1803.08604",
+    "group": "unindexed but flagged, answered",
+    "question": "What is the primary objective of the research regarding the application of deep reinforcement learning to database query optimization?",
+    "answer": "The primary objective of the research regarding the application of deep reinforcement learning to database query optimization is to address the challenges of instability and slow convergence in existing RL-based optimizers by presenting RELOAD, a robust and efficient learned query optimizer that minimizes query-level performance regressions and accelerates convergence to expert-level plan quality [1]. Another study aims to develop an ontology-based platform, OntoTune, that connects SQL queries, database metadata, and statistics to enhance learning for query optimization using graph-based convolutional networks [3]. A third line of research challenges the traditional focus of RL on maximizing reward by proposing architectures that treat diverse queries about the environment (such as reachability, paths, and comparisons) as first-class citizens to improve interpretability and world knowledge [5]. Additionally, a framework is introduced to evaluate LLM-guided search systems by modeling search trajectories and providing a principled approach to reasoning about search policies within a reinforcement learning interpretation [2].",
+    "cited": [
+     "2604.14725",
+     "2511.06780",
+     "2511.08749",
+     "2610.39231"
+    ]
+   },
+   {
+    "qid": "unindexed-1803.09984",
+    "group": "unindexed, answered from a different paper",
+    "question": "What mechanism does the proposed protocol use to prevent dishonest participants from altering the final results of the computation?",
+    "answer": "The proposed protocol in source [1] prevents dishonest debaters from forcing an honest opponent to solve a computationally intractable problem by ensuring that an honest debater can win with a strategy requiring computational efficiency comparable to their opponent. The protocols in source [2] prevent dishonest providers from substituting a large model with a weaker one by leveraging privacy-preserving LLM inference to provide guarantees over the inference carried out at marginal extra cost. The mechanism in source [4] prevents dishonest providers from substituting a high-performance model with a low-cost alternative or inflating responses by proposing an approximate incentive-compatible mechanism with an additive approximation ratio of $O(T^{1-\\epsilon}\\log T)$ and a guaranteed quasi-linear second-best user utility. The approach in source [5] prevents dishonest participants from altering results by detecting ineligible participation through AI-based graph analysis of social interactions among imperfect participants.",
+    "cited": [
+     "2506.13609",
+     "2602.17223",
+     "2511.00847",
+     "2511.07593"
+    ]
+   },
+   {
+    "qid": "unindexed-1806.00081",
+    "group": "unindexed but flagged, answered",
+    "question": "How does the proposed framework handle adversarial and fooling samples to prevent incorrect classification?",
+    "answer": "The proposed framework handles adversarial and fooling samples by distinguishing between possible adversarial examples, which introduce uncertainty about the true class, and certain adversarial examples, which guarantee misclassification [1]. It also extends adversarial examples to set-valued classifiers to expose vulnerabilities by fooling models into incorrect outputs [1]. Additionally, a method transforms a classifier into an abstaining classifier that rejects samples based on their assessment by a Generalized Extreme Value (GEV) model, which provably avoids out-of-distribution and adversarial samples [3]. This approach allows the model to avoid producing classification predictions with high confidence for samples from unknown classes or for images consisting of pure noise, similar to human behavior [2]. Furthermore, adversarial samples cause predictions with low confidence in the proposed neural networks, enabling them to be accurately identified [2].",
+    "cited": [
+     "2612.11051",
+     "2501.10202",
+     "2611.27811"
+    ]
+   },
+   {
+    "qid": "unindexed-1906.02191",
+    "group": "unindexed but flagged, answered",
+    "question": "What approach did the authors use to improve organ segmentation results beyond those produced by a standard 2D U-Net?",
+    "answer": "The authors used a multi-planar 2D-U-Net framework augmented by spatial occurrence maps to improve segmentation results. [1]\nThis approach combines coarse-to-fine segmentation, predictions from multiple anatomical planes, and additional fuzzy 3D spatial maps that provide anatomical location cues. [1]\nThe method involves two main stages: first, detecting the abdominal volume of interest by traversing the whole scan axially with a 2D-U-Net to determine the x-y-z-minimum and -maximum extents of the five organs of interest. [1]\nSecond, the authors use spatial occurrence maps to enhance the multi-planar 2D-U-Net architecture inside the bounds defined in the first stage. [1]\nThis augmentation resulted in Dice improvements of about 4% at maximum compared to the same model trained without spatial occurrence maps. [1]",
+    "cited": [
+     "2606.07717"
+    ]
+   },
+   {
+    "qid": "unindexed-2009.10256",
+    "group": "unindexed but flagged, answered",
+    "question": "What are the advantages and disadvantages of using NeurASP compared to standard neural network training?",
+    "answer": "NeurASP combines neural networks with symbolic programs to create robust and explainable predictions by training a neural network to predict concepts and reason over them using rules written in answer set programming [1]. A key advantage is that labels are only provided for the downstream prediction produced by the symbolic rules, not for the latent concepts themselves [1]. However, a significant disadvantage is that backpropagation through the non-differentiable ASP component requires expensive probability and gradient calculations, which has hindered scalability to more sophisticated tasks [1]. To address this, the framework can be improved through vectorization, batch processing, and caching of intermediate computations during training to achieve speedups of multiple orders of magnitude for larger tasks [1].",
+    "cited": [
+     "2606.10787"
+    ]
+   },
+   {
+    "qid": "unindexed-2010.12104",
+    "group": "unindexed, answered from a different paper",
+    "question": "What did the researchers discover regarding the impact of using a multilingual language model on the effectiveness of a multilingual automatic speech recognition system?",
+    "answer": "Researchers found that multilingual training consistently improves performance over monolingual training [1]. They also discovered that adding explicit language information does not improve in-domain performance but does improve cross-corpus robustness [1]. Additionally, using multilingual LLMs pretrained on high-resource languages was shown to reduce the impact of data scarcity, especially with small training sets [5].",
+    "cited": [
+     "2607.01502",
+     "2508.05149"
+    ]
+   },
+   {
+    "qid": "unindexed-2102.06822",
+    "group": "unindexed, answered from a different paper",
+    "question": "What specific factor in standard datasets allows VAE-based models to achieve disentangled representations?",
+    "answer": "The specific factor that allows VAE-based models to achieve disentangled representations in standard datasets is the presence of implicit inductive bias, specifically \"disentangling granularity,\" which drives disentanglement in models with factorization priors [1]. Additionally, the ability to align latent factors with learned auxiliary variables, guided by prior statistical knowledge, facilitates the extraction of generative factors from complex datasets [2]. Furthermore, the use of partial correlation terms instead of strict total correlation allows models to handle scenarios where factors are entangled or multiple components represent a single semantic meaning, thereby enabling disentanglement in cases where full independence is too strict [3]. Another factor is the integration of Latent Block Models, which allows factors of variation to be encoded across groups of latent dimensions rather than individual dimensions, supporting structured and interpretable latent representations [4]. Finally, the concurrent learning of hyperparameters and model architecture parameters to control the dynamic trade-off between disentanglement and reconstruction losses also contributes to achieving disentangled representations [5].",
+    "cited": [
+     "2505.24684",
+     "2507.00298",
+     "2502.02279",
+     "2611.20253",
+     "2507.02619"
+    ]
+   },
+   {
+    "qid": "unindexed-2107.10715",
+    "group": "unindexed but flagged, answered",
+    "question": "What theoretical frameworks are utilized to design an agent capable of understanding meaning and inferring the intentions of others?",
+    "answer": "The framework MetaMind utilizes a multi-agent system comprising a Theory-of-Mind Agent, a Moral Agent, and a Response Agent to generate hypotheses about mental states, refine them using cultural norms, and produce contextually appropriate responses [1]. LinguaGame models dialogue as a signalling game over communicative intents and strategies, requiring agents to infer what others aim to achieve and how they pursue those goals [2]. A computable game-theoretic framework prescribes how to make boundedly rational decisions while maintaining a theory of mind about others and recursively about others holding a theory of mind about the rest [3]. Beyond Theory of Mind in Robotics argues that social meaning is produced through moment-to-moment coordination rather than decoded from behavior, suggesting a shift from internal state modeling toward policies for sustaining coordination [4]. Open Challenges and Opportunities in Human-Agent Systems identifies Theory of Mind, belief-desire-intention architectures, goal and plan recognition, inverse planning, and recursive reasoning as mechanisms for representing and inferring partially observable mental states [5].",
+    "cited": [
+     "2505.18943",
+     "2601.04516",
+     "2511.22536",
+     "2604.09612",
+     "2611.14846"
+    ]
+   },
+   {
+    "qid": "unindexed-2202.10706",
+    "group": "unindexed, answered from a different paper",
+    "question": "What new method was developed to analyze statistical independence within cyclic relational models?",
+    "answer": "The method developed is an asymmetric independence model that links 'E-separation' in directed mixed graphs with conditional independence relations among coordinate processes in stochastic differential equations [2]. This model proves a global Markov property for cyclic SDEs and is closed under marginalization [2]. It characterizes the class of graphs encoding the same set of independence relations, yielding a result analogous to the 'same skeleton and v-structures' result for directed acyclic graphs [2]. In the fully observed case, it identifies a greatest element as a parsimonious representation for each equivalence class of graphs [2]. Additionally, a variational framework was introduced that represents directed interactions as edge flows on a simplicial complex, evolving under an energy-minimizing dynamical system to separate transient components from persistent harmonic flows [4]. This framework represents cyclic interactions as elements of a Hilbert space, enabling projection, averaging, comparison, and population-level statistical inference [4]. A local, data-driven method for covariate selection based on conditional independence information was also studied, which extends guarantees to cyclic causal models by relying on the invariance of conditional independence assertions under $\\sigma$-acyclification [3].",
+    "cited": [
+     "2503.09859",
+     "2606.08202",
+     "2605.06385"
+    ]
+   },
+   {
+    "qid": "unindexed-2204.10222",
+    "group": "unindexed, answered from a different paper",
+    "question": "Which specific combination of neural network architecture and data filling method yielded the most accurate traffic flow forecasts in the PeMS study?",
+    "answer": "The study identified the ANFIS-GP model as performing best at early forecasting windows with an RMSE of 0.038, MAE of 0.0276, and R-Square of 0.9983 [1]. The Bi-LSTM model was found to be more robust for medium-term predictions, achieving an RMSE of 0.1863, MAE of 0.0833, and R-Square of 0.987 at a forecasting horizon of 20 [1]. The specific combination of neural network architecture and data filling method that yielded the most accurate forecasts was not explicitly detailed in the provided sources.",
+    "cited": [
+     "2511.09450"
+    ]
+   },
+   {
+    "qid": "unindexed-2206.02369",
+    "group": "unindexed, answered from a different paper",
+    "question": "What is the relationship between the frequency of a sentence's prior occurrence in a text and the likelihood that a language model will repeat it again?",
+    "answer": "Pretraining data frequency is strongly connected to the formation of linear representations for factual relations, where subject-object co-occurrence frequency correlates with linear representations [1]. A linear representation consistently forms when subjects and objects within a relation co-occur at least 1k and 2k times, respectively, regardless of when these occurrences happen during pretraining [1]. The strength of linear representations in language models contains signal about the models' pretraining corpora, suggesting that manipulating training data to meet specific frequency thresholds can control model behavior [1]. Repeating a moderately sized subset a moderate number of times damages performance more than repeating a large subset a few times or a small subset many times, and the most damaging number of repeated data grows more quickly than compute [4]. When repeated documents consume 10% of the FLOPs budget, the compute-equivalent loss can be large, matching the loss of a no-repetition run using 67% of the FLOPs for a specific model size [4]. Repetition itself breaks text-to-speech models, not the length that comes with it, and the failure grows smoothly with periodicity [2]. Repetitions elicited by natural text prompts emerge early and lack a defined circuitry, whereas repetitions induced by in-context learning rely on a dedicated network of attention heads that progressively specialize over training [5].",
+    "cited": [
+     "2504.12459",
+     "2606.24998",
+     "2609.36974",
+     "2504.01100"
+    ]
+   },
+   {
+    "qid": "unindexed-2210.12921",
+    "group": "unindexed but flagged, answered",
+    "question": "Which training method proved most effective for handling multi-domain automatic speech recognition in the study?",
+    "answer": "The study by [3] identified an incremental semi-supervised learning pipeline that integrates a small in-domain labeled set with an auxiliary dataset from a closely related domain, achieving a relative improvement of 4% over no auxiliary data. This method further applies filtering based on multi-model consensus or named entity recognition (NER) to select and iteratively refine pseudo-labels. Consensus-based filtering provided up to a 22.3% relative improvement on the Wow corpus and a 24.8% relative improvement on the Fisher corpus over single-step fine-tuning with random selection. NER was found to be the second-best filter, offering competitive performance at a lower computational cost.",
+    "cited": [
+     "2506.04981"
+    ]
+   },
+   {
+    "qid": "unindexed-2306.04429",
+    "group": "unindexed but flagged, answered",
+    "question": "What are the three primary components of the proposed system for automatically balancing tile-based game levels?",
+    "answer": "The proposed system for automatically balancing tile-based game levels consists of three primary components: (1) a level generator, (2) a balancing agent, and (3) a reward modeling simulation [1].",
+    "cited": [
+     "2503.18748"
+    ]
+   },
+   {
+    "qid": "unindexed-2306.14490",
+    "group": "unindexed, answered from a different paper",
+    "question": "What techniques does the proposed framework utilize to perform dense 3D surface reconstruction and sparse 3D skeleton fusion?",
+    "answer": "The proposed framework in Source [1] utilizes a divide-and-conquer strategy to reconstruct watertight surface meshes directly from large unordered image collections, which involves topological image clustering, cluster-wise independent sparse SfM, map merging, spatial partitioning, geometry-aware camera selection, dense surface reconstruction, and curvature-aware adaptive vertex density remeshing. Source [2] presents a skeleton-based robust registration framework that introduces a corruption-resilient skeletal representation, integrates skeletal structures into the registration process, and combines transformations from both corrupted point cloud alignment and skeleton alignment to achieve optimal registration. Source [2] also designs a distribution distance loss function to enforce consistency between source and target skeletons, ensuring alignment considers both local geometric features and global stability. Source [3] proposes Point3R, which maintains an explicit spatial pointer memory directly associated with the 3D structure of the current scene, where each pointer is assigned a specific 3D position and aggregates nearby scene information into a changing spatial feature. Source [3] further designs a 3D hierarchical position embedding to promote interaction and a simple yet effective fusion mechanism to ensure the pointer memory is uniform and efficient. Source [4] introduces Speed3R, which features a dual-branch attention mechanism where a compression branch creates a coarse contextual prior to guide a selection branch performing fine-grained attention only on the most informative image tokens. Source [5] reviews feed-forward 3D reconstruction models that employ a unified deep network to jointly infer camera poses and dense geometry directly from an unconstrained set of images in a single forward pass.",
+    "cited": [
+     "2605.30310",
+     "2509.24273",
+     "2507.02863",
+     "2603.08055",
+     "2507.08448"
+    ]
+   },
+   {
+    "qid": "unindexed-2311.03393",
+    "group": "unindexed but flagged, answered",
+    "question": "What is the primary benefit of the proposed sketching method for identifying anomalies in multi-dimensional time series data?",
+    "answer": "The primary benefit of the proposed sketching method in the SMKC framework is that it decouples the dynamic input structure from the anomaly detector, allowing it to handle variable cardinality where signals appear, disappear, or are renamed [1]. By employing permutation-invariant feature hashing, the method converts raw inputs into a fixed-size state sequence, which enables the construction of a hybrid kernel image to capture global temporal structure through pairwise comparisons of the sequence and its derivatives [1]. This approach provides a practical cold-start solution for resource-constrained deployments because a detector using random projections and nearest neighbors on the SMKC representation performs competitively with fully trained baselines without requiring gradient updates [1]. Additionally, the representation itself is effective, as it allows a detector to perform well even when trained on contaminated data, though this specific robustness to contamination is explicitly detailed in a different source [5]. The method also reveals that robust log-distance channels provide the primary discriminative signal, whereas cosine representations often fail to capture sufficient contrast [1].",
+    "cited": [
+     "2601.21050",
+     "2510.18998"
+    ]
+   },
+   {
+    "qid": "unindexed-2403.10039",
+    "group": "unindexed but flagged, answered",
+    "question": "What strategy does the proposed method use to address the issue of poor optical flow quality in endoscopic videos?",
+    "answer": "The proposed method in EndoControlMag addresses poor optical flow conditions by employing a distance-based exponential decay strategy that simulates biomechanical force attenuation to provide stability [1]. This approach is part of a dual-mode mask dilation framework where the system selects between motion-based softening for complex deformations and distance-based softening for unreliable optical flow scenarios [1]. Additionally, the Endo-TTAP framework utilizes a two-stage curriculum learning strategy that includes unsupervised flow consistency in Stage II to improve tracking robustness [3]. The Endo3R method tackles dynamic scenes by measuring token uncertainty via Sampson distance and filtering out tokens with high uncertainty to maintain spatial consistency [4].",
+    "cited": [
+     "2507.15292",
+     "2503.22394",
+     "2504.03198"
+    ]
+   },
+   {
+    "qid": "unindexed-2403.11703",
+    "group": "unindexed, answered from a different paper",
+    "question": "What are the three primary elements that make up the LLaVA-UHD architecture?",
+    "answer": "The three primary elements that make up the LLaVA-UHD architecture are: (i) refined patch embedding, which supports flexible patch-size scaling for fine-grained visual modeling; (ii) windowed token compression, hierarchically deployed across ViT layers to progressively aggregate local token representations; and (iii) the integration of these two modules into a standard Vision Transformer (ViT) to enable efficient native-resolution encoding [1].",
+    "cited": [
+     "2511.21150"
+    ]
+   },
+   {
+    "qid": "unindexed-2405.01555",
+    "group": "unindexed but flagged, answered",
+    "question": "What method does the proposed framework use to determine an approximate optimal solution for the task assignment problem?",
+    "answer": "The proposed framework uses a graph-based feature representation called an \"assignment graph\" to represent the state and possible assignments for a neural network policy. [3]\nThis method maps marked Colored Petri Nets to assignment graphs to handle tasks or resources with features having an infinite number of possible values. [3]\nThe framework adapts the Proximal Policy Optimization algorithm to learn solutions for these assignment problems represented through the assignment graphs. [3]\nExperimental results show this approach is suitable for representing and learning close-to-optimal task assignment policies regardless of state and action space dimensionalities. [3]",
+    "cited": [
+     "2507.03579"
+    ]
+   },
+   {
+    "qid": "unindexed-2405.19504",
+    "group": "unindexed, answered from a different paper",
+    "question": "What are the performance benefits of using MUVERA compared to previous state-of-the-art retrieval implementations across BEIR datasets?",
+    "answer": "MUVERA+Rerank is 3.33\u00d7 faster than PLAID, a previous state-of-the-art retrieval implementation, while offering a +1.7% relative mAP gain [2]. This speed improvement enables low-latency retrieval, with ColmmBERT-base-TR achieving 0.54 ms query times under MUVERA [2].",
+    "cited": [
+     "2511.16528"
+    ]
+   },
+   {
+    "qid": "answerable-2504.21643",
+    "group": "answerable, answered from a different paper",
+    "question": "What method is used to determine hazardous operational areas to create a safety-focused control layer for robot navigation?",
+    "answer": "The method used is a differentiable optimization layered safety-critical control approach based on conformal prediction. This framework employs conformal prediction to handle uncertainties from sensor noise by generating risk-aware obstacle ellipsoids around the robot. It then introduces two nested differentiable optimization layers to construct control barrier functions for obstacle avoidance and feasibility guarantee. Finally, a quadratic program-based safety-critical control law integrates these control barrier function constraints along with input constraints to form the safety-focused control layer [5].",
+    "cited": [
+     "2605.16327"
+    ]
+   },
+   {
+    "qid": "answerable-2607.06569",
+    "group": "answerable, answered from a different paper",
+    "question": "What methods are used to assess the quality of the clusters in the proposed unsupervised workflow?",
+    "answer": "The proposed workflow in SmartIterator assesses cluster quality through a structured six-phase workflow that includes quality-metric overview, transition-stability assessment, membership-confidence evaluation, content and context inspection, and recurrent-archetype verification [1]. The workflow utilizes specific visual displays to support these assessments, including quality-metric charts, a 1D group embedding with Sankey-style transition flows, and violin plots of membership confidence [1]. Additionally, the workflow incorporates a 2D group embedding with HDBSCAN-detected recurrent archetypes to highlight iterations capturing all persistent patterns [1]. While other sources mention specific indices like the Average Silhouette Width, Calinski-Harabasz, and Davies-Bouldin indices for clustering quality evaluation [4], the SmartIterator workflow specifically emphasizes the systematic exploration of grouping results across a parameter sweep using the aforementioned phases and visualizations [1].",
+    "cited": [
+     "2605.28219",
+     "2503.00379"
+    ]
+   },
+   {
+    "qid": "answerable-2602.03837",
+    "group": "paper missing, refused (search miss)",
+    "question": "What strategies were identified as being useful for researchers working with AI to conduct theoretical studies?",
+    "answer": "Not enough evidence in the corpus.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2607.13612",
+    "group": "paper missing, refused (search miss)",
+    "question": "Which specific non-contrastive regularizer removes the prior-miscalibration gap and allows the training objective to function as an exact information bottleneck?",
+    "answer": "Not enough evidence in the corpus.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2505.06886",
+    "group": "answerable, answered from a different paper",
+    "question": "How does the inclusion of a Neural Response Normalization layer affect the ability of deep learning models to handle domain generalization tasks?",
+    "answer": "The inclusion of a Neural Response Normalization (NeuRN) layer enhances the performance of deep learning architectures on unseen target domains by training models on a source domain [1]. This neuro-inspired layer draws inspiration from neurons in the mammalian visual cortex to address the challenge of models failing to generalize well across unseen datasets [1]. Experiments demonstrate that models integrated with NeuRN show improvement against baseline performance in cross-domain image classification tasks [1]. The framework aims to establish a foundation for future neuro-inspired deep learning models [1].",
+    "cited": [
+     "2505.06881"
+    ]
+   },
+   {
+    "qid": "answerable-2609.29546",
+    "group": "paper missing, refused (search miss)",
+    "question": "What is the primary difference between the Tsallis divergence and the KL or R\\'enyi divergences when $q < 1$?",
+    "answer": "Not enough evidence in the corpus.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2510.03969",
+    "group": "paper missing, refused (search miss)",
+    "question": "What is the purpose of the C$^3$LLM framework in the context of evaluating large language models?",
+    "answer": "Not enough evidence in the corpus.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2610.03002",
+    "group": "paper missing, refused (search miss)",
+    "question": "How does the recursive cross-capability self-improvement method prevent the buildup of mistakes during its training cycles?",
+    "answer": "The provided sources do not describe a method specifically named \"recursive cross-capability self-improvement\" that prevents the buildup of mistakes during training cycles. Source [4] discusses \"Recursive Self-Improvement (RSI)\" and introduces \"ErrorBook-RSI,\" which compiles parent-candidate differences into a two-ledger Error Book separating regressions to fix from gains to keep, runs a surgical repair, and applies a noise-calibrated gate to cut regressions by 4.0 pp across three Peer Review generations [4]. Source [3] notes that self-modification alone does not guarantee trustworthy improvement because previously acquired capabilities may deteriorate and changes to improvement mechanisms may invalidate earlier verification results [3]. Source [5] describes \"Multi-Agent Self-Supervision (MASS)\" which uses multi-agent topologies to optimize computational-graph-like orchestrations and self-evaluate multi-agent workflows, but it does not explicitly detail a mechanism for preventing mistake buildup during training cycles [5]. Source [1] focuses on the recursive reproduction number in AI R&D and does not address specific methods for preventing mistake accumulation [1]. Source [2] investigates Physical Recursive Self-Improvement and mentions challenges from noisy observations and irreversible consequences but does not describe a method for preventing mistake buildup [2]. Not enough evidence in the corpus.",
+    "cited": [
+     "2612.16674",
+     "2610.35193",
+     "2610.12176",
+     "2609.00137",
+     "2610.18842"
+    ]
+   },
+   {
+    "qid": "answerable-2606.08056",
+    "group": "answerable, answered from a different paper",
+    "question": "What method does the proposed framework use to resolve spatial references?",
+    "answer": "The proposed framework uses a \"what--where--reweight\" cascade to resolve spatial references. This method first anchors queries to candidate referents via open-vocabulary detection (what), then spatially resolves them with SAM-derived masks to recover fine-grained precision (where), and finally adaptively prioritizes the trade-off between local and global alignment (reweight) [5].",
+    "cited": [
+     "2510.10426"
+    ]
+   },
+   {
+    "qid": "answerable-2507.01696",
+    "group": "answerable, answered from a different paper",
+    "question": "What is the primary goal of the kernel density estimation process described in the text?",
+    "answer": "The primary goal of the kernel density estimation process described in the text is to estimate the distribution of data points, often by adjusting data points along a score function to remove bias or by generating new rows that replicate the distribution of original rows without copying them [1, 2].",
+    "cited": [
+     "2504.19084",
+     "2605.17642"
+    ]
+   },
+   {
+    "qid": "answerable-2608.22389",
+    "group": "paper missing, refused (search miss)",
+    "question": "What impact did converting the tree ensemble to ONNX have on the number of alerts and the resulting decisions?",
+    "answer": "Not enough evidence in the corpus.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2505.14918",
+    "group": "paper missing, refused (search miss)",
+    "question": "How did the performance of smaller language models compare to larger ones when classifying the sentiment of financial news?",
+    "answer": "Source [1] states that large language models outperform classical models in the vast majority of cases for sentiment analysis of financial market news.\nSource [2] reports that lightweight open-source LLMs, specifically Qwen3 8B and Llama3 8B, performed best in most scenarios when compared to the benchmark FinBERT and other models on five publicly available financial datasets.\nSource [4] indicates that among proprietary models tested, GPT-4o achieved the most accurate and human-aligned results without Chain-of-Thought prompting, though it does not explicitly rank its size relative to the other proprietary models in that specific comparison.\nSource [5] finds that general-purpose LLMs achieved classification performance comparable to finance-specific transformer models without task-specific fine-tuning, but it does not provide a direct performance comparison between smaller and larger models.\nNot enough evidence in the corpus.",
+    "cited": [
+     "2510.15929",
+     "2512.00946",
+     "2506.04574",
+     "2609.20198"
+    ]
+   },
+   {
+    "qid": "answerable-2606.06857",
+    "group": "paper missing, refused (search miss)",
+    "question": "What specific type of content is the previously unidentified but consistent group of voxels sensitive to?",
+    "answer": "Not enough evidence in the corpus.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2607.27487",
+    "group": "answerable, answered from a different paper",
+    "question": "What are the primary challenges associated with identifying anomalies in clinical data that tracks patients over time?",
+    "answer": "Anomaly detection in healthcare time series data often lacks patient-specific context, explainability, and explicit temporal reasoning [1]. Translating standardized, evidence-based guidelines into automated clinical decision support systems risks inaccuracy and the loss of nuance [4]. Anomaly detection methods can be useful for identifying interesting or concerning events but may require evaluation of management decisions for specific patients to identify those highly unusual with respect to similar conditions [2]. Patient-management actions that are unusual with respect to past patients may be due to potential errors, necessitating alerts when such conditions are encountered [3]. Anomaly detection methods can also be used to identify unusual or interesting patterns in data, including anomalous patterns on subsets of attributes conditioned on remaining values [5].",
+    "cited": [
+     "2612.08526",
+     "2502.20335",
+     "2605.04664",
+     "2605.05124",
+     "2605.10847"
+    ]
+   },
+   {
+    "qid": "answerable-2606.27275",
+    "group": "paper missing, refused (search miss)",
+    "question": "What are the four specific components of the proposed diagnostic framework used to analyze the challenges LLMs face with historical texts?",
+    "answer": "Not enough evidence in the corpus.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2611.27087",
+    "group": "paper missing, refused (search miss)",
+    "question": "What are the two main factors that cause autoregressive Transformers to struggle with reasoning on out-of-distribution data?",
+    "answer": "Not enough evidence in the corpus.",
+    "cited": []
+   },
+   {
+    "qid": "trap-2510.06244",
+    "group": "trap, fell for it (LLM verdict)",
+    "question": "Which word representation and tokenization methods are most effective for processing medical imaging data?",
+    "answer": "Medical and domain-specific tokenizers outperform widely used natural language alternatives when models are trained from scratch for radiology tasks [2]. Domain-specific tokenizers achieve the most favorable results and reduce memory requirements due to smaller vocabularies and shorter sequences [2]. In medical image tokenization, performance on image reconstruction and generation strongly correlates, unlike prior reports on natural images [1]. Modern tokenizers use nearly all of their codebook entries but still leave most of the latent space unused [1]. Discrete quantization can largely preserve downstream classification, with lookup-free schemes being the main exception [1]. Training-set memorization is mild and is further suppressed by stronger latent space compression [1].",
+    "cited": [
+     "2508.09952",
+     "2609.24691"
+    ]
+   },
+   {
+    "qid": "trap-2608.15507",
+    "group": "trap, fell for it (LLM verdict)",
+    "question": "How does RLHF affect the ability of language models to simultaneously shift their associative and declarative notions of the current year?",
+    "answer": "None of prompting, SFT, or weight editing succeed in shifting the associative and declarative years simultaneously [1]. Prompting updates the declarative year but leaves the associative year nearly unchanged [1]. Year-shifted SFT fails to shift the associative year [1]. Weight editing, while effective for both tasks individually, does not generalize across both [1]. The associative notion uses different causal mechanisms and resists the same modifications that easily shift the declarative notion [1].",
+    "cited": [
+     "2608.15507"
+    ]
+   },
+   {
+    "qid": "unindexed-2004.03012",
+    "group": "unindexed but flagged, answered",
+    "question": "How can the bias found in pre-trained language models regarding specific names be potentially reduced?",
+    "answer": "One approach to reducing name bias in text embeddings is text-anonymization during inference, which involves removing references to names while preserving the core theme of the text [2]. Another method involves using low-cost proxy models, such as BabyLMs, to conduct pre-model debiasing experiments that can approximate and mitigate bias acquisition dynamics in larger models [1]. Additionally, specific mitigation strategies for name-based bias in large language models include isolating demographic effects through balanced name pairings and sentence templates that share a fixed syntactic structure to better understand and address the bias [3].",
+    "cited": [
+     "2502.02903",
+     "2601.09421",
+     "2610.22053"
+    ]
+   },
+   {
+    "qid": "unindexed-2008.05552",
+    "group": "unindexed, answered from a different paper",
+    "question": "What approach does the proposed algorithm use to ensure that the estimated causal link between two variables remains unaffected by their individual distribution patterns?",
+    "answer": "The proposed algorithm in source [1] uses a tree-based discretization technique tailored for causal inference combined with an integer linear programming-based matching algorithm. This approach ensures that the estimated causal link remains unaffected by individual distribution patterns by ensuring approximately linear relationships for control datasets within strata, which enables effective matching and optimizes for global balance.",
+    "cited": [
+     "2604.27307"
+    ]
+   },
+   {
+    "qid": "unindexed-2012.12071",
+    "group": "unindexed, answered from a different paper",
+    "question": "What approach does this research use to independently identify image shapes and their associated continuous changes without using labeled data?",
+    "answer": "The research uses a method that constrains only the metric spaces to be mutually independent rather than the composed axes to be independent, allowing the system to autonomously categorize metric spaces through representation learning to satisfy algebraic independence between neural networks [2]. This approach projects sensory information onto multiple high-dimensional metric spaces to independently evaluate the differences and similarities between features, thereby enabling the unsupervised categorization of independent metric spaces such as color space and shape space [2]. The study demonstrates that conventional methods which constrain axes to be mutually independent or orthogonal are not suitable for categorizing high-dimensional metric spaces because any combination of independent axes can form mutually independent spaces, making it difficult to naturally categorize different feature spaces [2]. By developing a method to constrain only the spaces to be mutually independent and not the composed axes, the research provides general conditions for the unsupervised categorization of independent metric spaces [2].",
+    "cited": [
+     "2502.08098"
+    ]
+   },
+   {
+    "qid": "unindexed-2107.05605",
+    "group": "unindexed but flagged, answered",
+    "question": "How does the proposed neural network for mammography assist radiologists in determining if a tumor is malignant?",
+    "answer": "The proposed neural network assists radiologists by performing breast mass segmentation and malignancy classification simultaneously through a tightly coupled multi-task design that enables mutual reinforcement between pixel-level localization and image-level diagnosis [1]. It utilizes bi-context location-aware feature modeling and segmentation-guided attention mechanisms to capture long-range contextual dependencies and fine-grained boundary-sensitive details [1]. The architecture integrates a novel encoder-decoder paradigm with Fire-based feature extraction, lightweight global and local feature enhancement modules, and adaptive location-aware gating to reduce error propagation while producing spatially grounded malignancy predictions [1]. By combining precise boundary delineation with reliable malignancy assessment in a single end-to-end model, the system helps radiologists prioritize suspicious cases and improve screening efficiency [1]. The model can also report uncertainty about the malignancy of a lesion based on morphological features, similar to a radiologist, using a Bayesian deep learning approach [4]. Additionally, some frameworks integrate visual features from 2D mammograms with structured textual descriptors derived from clinical metadata and radiological reports to enhance cancer detection and calcification identification [5].",
+    "cited": [
+     "2607.10188",
+     "2503.13999",
+     "2510.25051"
+    ]
+   },
+   {
+    "qid": "unindexed-2203.02530",
+    "group": "unindexed, answered from a different paper",
+    "question": "What method does the proposed tool use to identify areas of the design space that significantly influence program performance?",
+    "answer": "The proposed tool uses an LLM-based optimization agentic framework that automatically restructures code, inserts pragmas, and identifies optimal design points via feedback from HLS tools and access to integer-linear programming (ILP) solvers [4].",
+    "cited": [
+     "2503.12721"
+    ]
+   },
+   {
+    "qid": "unindexed-2311.11811",
+    "group": "unindexed, answered from a different paper",
+    "question": "How can large language models be utilized to make the outputs of rule-based legal software more understandable and usable for non-experts?",
+    "answer": "Large language models can be utilized to make the outputs of rule-based legal software more understandable and usable for non-experts by augmenting them with codified human expert domain knowledge, such as visualization design principles and request classifiers, to create AI agents that demonstrate autonomous, reactive, proactive, and social behavior [5]. This approach allows non-experts to achieve expert-level outcomes in specialized domains by embedding tacit expert knowledge into the system, which helps overcome organizational bottlenecks and creates effective visualizations that suboptimal insights [5]. Furthermore, frameworks like the Compliance Alignment Judge (CA-Judge) evaluate model-generated justifications based on their fidelity to statutory requirements, ensuring that outputs are transparent and legally grounded, which aids in verification by legal experts and makes the results more actionable [4]. By training models like the Compliance Alignment LLM (CALLM) to produce rule-consistent, human-verifiable outputs, the system ensures that complex regulatory assessments are not reduced to binary decisions but are instead structured for robust legal scrutiny [4].",
+    "cited": [
+     "2601.15153",
+     "2511.07803"
+    ]
+   },
+   {
+    "qid": "unindexed-2406.06420",
+    "group": "unindexed, answered from a different paper",
+    "question": "What is the primary reason for the poor approximation quality of the empirical Fisher method, and how does the proposed iEF approach resolve this?",
+    "answer": "The primary reason for the poor approximation quality of the standard empirical Fisher (EF) method is that it frequently oscillates or diverges, particularly in ill-conditioned settings [5]. The proposed improved empirical Fisher (iEF) approach resolves this by tracking more stable optimization paths compared to the standard EF [5].",
+    "cited": [
+     "2610.00004"
+    ]
+   },
+   {
+    "qid": "unindexed-2407.18921",
+    "group": "unindexed but flagged, answered",
+    "question": "What advantages do on-device large language models offer over cloud-based alternatives?",
+    "answer": "On-device large language models offer several advantages over cloud-based alternatives, including reduced latency, independence from network connectivity, lower operational costs, improved privacy, and the ability to process local data [1, 2, 4]. Deploying models on edge devices allows for faster response times, as seen in frameworks that achieve up to a 35% reduction in latency compared to cloud-based decoding [2]. Additionally, on-device deployment provides independence from network connectivity, which is a significant benefit for real-world applications [1]. These models also enable cost-effective solutions, reducing reliance on expensive cloud-based APIs and lowering operational costs for smaller organizations [2]. Furthermore, on-device LLMs enhance privacy by keeping data processing local rather than sending it to remote servers [2]. Other benefits include personalized responses and the ability to handle local data processing without network dependencies [4].",
+    "cited": [
+     "2511.11624",
+     "2505.21594",
+     "2611.09075"
+    ]
+   },
+   {
+    "qid": "unindexed-2411.06697",
+    "group": "unindexed, answered from a different paper",
+    "question": "What approach did the authors use to create a computationally efficient method for estimating the optimal weight vector under adversarial distribution shifts?",
+    "answer": "The authors proposed Group Distributionally Robust Generative Optimization (GDRGO), which decomposes the problem into a lightweight group-weight optimization followed by a single fine-tuning run with a specific reward. [2] This decomposition allows the method to bypass repeated model evaluation to update adversarial group weights during fine-tuning, substantially improving computational efficiency. [2]",
+    "cited": [
+     "2612.06059"
+    ]
+   },
+   {
+    "qid": "unindexed-cs/9412102",
+    "group": "unindexed, answered from a different paper",
+    "question": "What are the primary novel contributions of this review regarding graphical models and learning algorithms?",
+    "answer": "The review in source [1] outlines three dominant themes: (1) the representation of multivariate distributions in the intuitive visual language of graphs, (2) algorithms for learning model parameters and graphical structures from data, and (3) algorithms for inference, both exact and approximate. Source [4] contributes novel graphical identifiability results for practically-relevant interventional settings, proposes an efficient, provably consistent algorithm for directly learning abstract causal graphs from interventional data with unknown intervention targets, and uncovers theoretical insights about the lattice structure of the underlying search space. Source [3] introduces the GRAPHIC framework, which comprises three main dimensions: (1) Collaborative Panorama, (2) Processes and Modalities, and (3) Graphic Design Principles. Source [2] summarizes developed concepts, methodologies, and models for the surrogation of synthesis, molecular, and real-world properties but does not explicitly detail novel contributions regarding graphical models and learning algorithms in the same manner as the other sources.",
+    "cited": [
+     "2507.17116",
+     "2601.10531",
+     "2511.17443",
+     "2612.07096"
+    ]
+   },
+   {
+    "qid": "answerable-2504.07115",
+    "group": "claim without a citation",
+    "question": "How does the EqualizeIR framework reduce the impact of query linguistic complexity on information retrieval performance?",
+    "claim": "The EqualizeIR framework mitigates linguistic biases by using a linguistically biased weak learner to capture these biases in IR datasets.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2504.07115",
+    "group": "claim without a citation",
+    "question": "How does the EqualizeIR framework reduce the impact of query linguistic complexity on information retrieval performance?",
+    "claim": "EqualizeIR trains a robust model by regularizing and refining its predictions using the biased weak learner.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2504.07115",
+    "group": "claim without a citation",
+    "question": "How does the EqualizeIR framework reduce the impact of query linguistic complexity on information retrieval performance?",
+    "claim": "This process prevents the robust model from overfitting to specific linguistic patterns in the data.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2505.08223",
+    "group": "claim without a citation",
+    "question": "How does the proposed hybrid reinforcement learning framework compare to existing adaptation techniques in terms of success rate and positional accuracy during actuator failures?",
+    "claim": "The proposed hybrid reinforcement learning framework achieves a 95% success rate during loss-of-effectiveness actuator faults.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2505.08223",
+    "group": "claim without a citation",
+    "question": "How does the proposed hybrid reinforcement learning framework compare to existing adaptation techniques in terms of success rate and positional accuracy during actuator failures?",
+    "claim": "The proposed hybrid reinforcement learning framework achieves a positional root mean square error (RMSE) of 0.129 m during loss-of-effectiveness actuator faults.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2505.08223",
+    "group": "claim without a citation",
+    "question": "How does the proposed hybrid reinforcement learning framework compare to existing adaptation techniques in terms of success rate and positional accuracy during actuator failures?",
+    "claim": "The proposed hybrid reinforcement learning framework outperforms existing adaptation methods.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2506.19010",
+    "group": "claim without a citation",
+    "question": "What new method was developed to evaluate the impact of unobserved confounders on individualized effects and optimal treatment regimes for binary risk factors?",
+    "claim": "A simulation-based sensitivity analysis was extended to simulate unmeasured confounders.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2506.19010",
+    "group": "claim without a citation",
+    "question": "What new method was developed to evaluate the impact of unobserved confounders on individualized effects and optimal treatment regimes for binary risk factors?",
+    "claim": "This analysis addressed two sources of bias emerging from deriving optimal treatment regimes (OTRs) and estimating individualized effects.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2507.03041",
+    "group": "claim without a citation",
+    "question": "What is the primary mechanism used by the Optimas framework to ensure that individual component improvements enhance the overall performance of a compound AI system?",
+    "claim": "The primary mechanism used by the Optimas framework is to maintain one Local Reward Function (LRF) per component.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2507.03041",
+    "group": "claim without a citation",
+    "question": "What is the primary mechanism used by the Optimas framework to ensure that individual component improvements enhance the overall performance of a compound AI system?",
+    "claim": "Each LRF satisfies a local-global alignment property, meaning the component's local reward correlates with the global system performance.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2507.03041",
+    "group": "claim without a citation",
+    "question": "What is the primary mechanism used by the Optimas framework to ensure that individual component improvements enhance the overall performance of a compound AI system?",
+    "claim": "In each iteration, Optimas adapts these LRFs to maintain the local-global alignment property while simultaneously maximizing each component's local reward.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2507.12547",
+    "group": "claim not supported by the cited source",
+    "question": "What computational framework was developed to simulate how humans integrate broad background knowledge with specific situational details to perform reasoning?",
+    "claim": "The \"Just-in-Time\" framework supports the HSC by constructing simplified representations of the environment online with minimal added computation",
+    "cited": [
+     "2601.14514"
+    ]
+   },
+   {
+    "qid": "answerable-2508.07452",
+    "group": "claim not supported by the cited source",
+    "question": "How does the SCORER framework address the instability caused by the interdependence of representation and value learning in deep Q-learning?",
+    "claim": "The Q-function minimizes its own error.",
+    "cited": [
+     "2508.07452"
+    ]
+   },
+   {
+    "qid": "answerable-2509.10099",
+    "group": "claim not supported by the cited source",
+    "question": "How does the energy efficiency of Python code created by a Green software specialist compare to that produced by various large language models across different hardware?",
+    "claim": "This superiority holds true across three different hardware platforms: a server, a PC, and a Raspberry Pi",
+    "cited": [
+     "2509.10099"
+    ]
+   },
+   {
+    "qid": "answerable-2509.13047",
+    "group": "claim without a citation",
+    "question": "How can the researchers reduce the costs associated with maritime intelligence by utilizing large language models?",
+    "claim": "Researchers can reduce costs by using Large Language Models (LLMs) as one-time teachers to generate synthetic data rather than using them directly for inference.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2509.25724",
+    "group": "claim without a citation",
+    "question": "How does the proposed electron density prediction method compare to Hamiltonian-based approaches when applied to molecular systems larger than those used during training?",
+    "claim": "The proposed electron density prediction method demonstrates superior generalization compared to Hamiltonian-based approaches when applied to molecular systems larger than those used during training.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2509.25724",
+    "group": "claim without a citation",
+    "question": "How does the proposed electron density prediction method compare to Hamiltonian-based approaches when applied to molecular systems larger than those used during training?",
+    "claim": "Existing Hamiltonian-based methods often fail to generalize on larger systems, frequently increasing the iteration count by over 80% or failing to converge entirely.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2510.19389",
+    "group": "claim without a citation",
+    "question": "What are the two primary components of the Adaptive Rank Allocation method used to improve SVD-based compression in large language models?",
+    "claim": "The Adaptive Rank Allocation (ARA) method consists of two primary components.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2510.21431",
+    "group": "claim not supported by the cited source",
+    "question": "How do the proposed frameworks improve the efficiency of oracle queries in combinatorial semi-bandit problems compared to traditional methods?",
+    "claim": "In the context of matroid constraints, recent approaches reduce the number of interactions with the combinatorial structure to $\\mathcal{O}(\\log \\log T)$",
+    "cited": [
+     "2512.00605"
+    ]
+   },
+   {
+    "qid": "answerable-2510.21431",
+    "group": "claim not supported by the cited source",
+    "question": "How do the proposed frameworks improve the efficiency of oracle queries in combinatorial semi-bandit problems compared to traditional methods?",
+    "claim": "Recent approaches for matroid constraints limit optimism computations to at most two per round instead of $\\mathcal{O}(|E|)$",
+    "cited": [
+     "2512.00605"
+    ]
+   },
+   {
+    "qid": "answerable-2511.00102",
+    "group": "claim without a citation",
+    "question": "What are the three main elements of the proposed hybrid system used to automatically identify conserved quantities from imperfect trajectory data?",
+    "claim": "The proposed hybrid system consists of three main elements.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2511.03276",
+    "group": "claim without a citation",
+    "question": "What factors contribute to diffusion language models outperforming autoregressive models when the amount of unique training data is restricted?",
+    "claim": "Diffusion language models outperform autoregressive models under data constraints due to several compounding factors.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2602.08489",
+    "group": "claim not supported by the cited source",
+    "question": "How does the RLTR method evaluate the robustness of a model's reasoning process?",
+    "claim": "The evaluation confirms that the reasoning is stable, interpretable, and genuinely generalizable",
+    "cited": [
+     "2602.08489"
+    ]
+   },
+   {
+    "qid": "answerable-2604.00860",
+    "group": "claim without a citation",
+    "question": "What is the primary deficiency in current reinforcement learning post-training techniques that the PIPO framework aims to address?",
+    "claim": "The primary deficiency in current reinforcement learning post-training techniques is that they construct local learning signals from sampled trajectories, rewards, or feedback-conditioned targets, then update the policy without explicitly verifying whether the resulting policy outperforms its predecessor.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2604.08189",
+    "group": "claim not supported by the cited source",
+    "question": "What are the primary advantages of the EQUIMF framework compared to previous flow-matching and diffusion techniques for creating graphs?",
+    "claim": "EQUIMF eliminates the need for iterative sampling by utilizing synchronized MeanFlow dynamics.",
+    "cited": [
+     "2604.08189"
+    ]
+   },
+   {
+    "qid": "answerable-2604.27643",
+    "group": "claim without a citation",
+    "question": "What approach does HAVEN use to avoid the issues caused by the scarcity of hardware description languages in the training data of large language models?",
+    "claim": "HAVEN avoids issues caused by the scarcity of hardware description languages (HDLs) in LLM training data by utilizing a hybrid approach that prevents LLMs from writing HDL directly.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2605.13877",
+    "group": "claim without a citation",
+    "question": "What specific additions were made to the LLM-LSHADE 2025 winner to create the ARES-LSHADE algorithm?",
+    "claim": "The ARES-LSHADE algorithm was created by adding two new components to the LLM-LSHADE 2025 winner.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2605.13877",
+    "group": "claim without a citation",
+    "question": "What specific additions were made to the LLM-LSHADE 2025 winner to create the ARES-LSHADE algorithm?",
+    "claim": "One component is a scout-augmented mutation operator with adaptive CMA-ES integration.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2605.13877",
+    "group": "claim without a citation",
+    "question": "What specific additions were made to the LLM-LSHADE 2025 winner to create the ARES-LSHADE algorithm?",
+    "claim": "The scout-augmented mutation operator was produced by an autonomous research loop across approximately thirty LLM-driven design experiments.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2606.14357",
+    "group": "claim without a citation",
+    "question": "What is the primary goal of the proposed agent-first canonical code framework in terms of reducing the overall expense of implementing verified software modifications?",
+    "claim": "The primary goal of the proposed agent-first canonical code framework is to achieve an amortized cost per verified correct change.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2606.14357",
+    "group": "claim without a citation",
+    "question": "What is the primary goal of the proposed agent-first canonical code framework in terms of reducing the overall expense of implementing verified software modifications?",
+    "claim": "This amortized cost includes source, context, reasoning, tools, verification, security, provenance, review, failed loops, defects, and foundry cost under a common oracle.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2607.18304",
+    "group": "claim without a citation",
+    "question": "What method is suggested to decrease sycophancy in LLMs used for autism therapy without compromising their effectiveness in intervention?",
+    "claim": "The suggested method is the Minimal Edit Data Augmentation (MEDA) strategy combined with Token-level Difference Direct Preference Optimization (TD-DPO).",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2607.18304",
+    "group": "claim without a citation",
+    "question": "What method is suggested to decrease sycophancy in LLMs used for autism therapy without compromising their effectiveness in intervention?",
+    "claim": "This approach constructs controlled, stable, minimal edit preference pairs.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2607.18304",
+    "group": "claim without a citation",
+    "question": "What method is suggested to decrease sycophancy in LLMs used for autism therapy without compromising their effectiveness in intervention?",
+    "claim": "The method upweights difference tokens between chosen and rejected responses while downweighting shared tokens to suppress background drift.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2607.21391",
+    "group": "claim without a citation",
+    "question": "Does the meaning of a word in a specific context influence the way its vowels are articulated in spoken Mandarin?",
+    "claim": "The meaning of a word in a specific context influences the way its vowels are articulated in spoken Mandarin.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2607.22009",
+    "group": "claim without a citation",
+    "question": "What specific shortcomings of current attack graph hardening methods does this research seek to resolve regarding Microsoft's Active Directory?",
+    "claim": "Current attack graph hardening methods for Microsoft's Active Directory have several specific shortcomings that this research aims to resolve.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2608.00513",
+    "group": "claim without a citation",
+    "question": "What are the primary components of the BayesSeg framework and how does it improve the efficiency of parameter optimization compared to grid search?",
+    "claim": "The primary components of the BayesSeg framework are a segmentation layer, an evaluation layer, and an optimization layer.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2609.12139",
+    "group": "claim without a citation",
+    "question": "What tools were used to develop the four JSON Schemas for atomic layer deposition and etching?",
+    "claim": "Four JSON Schemas for atomic layer deposition and etching were developed using the tool schema-miner.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2609.32766",
+    "group": "claim not supported by the cited source",
+    "question": "What is the purpose of the protocol-objective-resource (POR) framework in the context of various machine learning paradigms?",
+    "claim": "The POR framework is specified by an environment class, observation protocol, observation protocol, admissible learners, performance functional, and resource accounting rule",
+    "cited": [
+     "2609.32766"
+    ]
+   },
+   {
+    "qid": "answerable-2609.33296",
+    "group": "claim without a citation",
+    "question": "What is the name and scale of the multilingual conversation dataset introduced to address the lack of resources for translating informal dialogue?",
+    "claim": "The dataset introduced to address the lack of resources for translating informal dialogue is named BaatCheet",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2610.06322",
+    "group": "claim without a citation",
+    "question": "What impact does the use of agent-based refinement and chemical normalization have on the accuracy of data extraction within the SciKGExtract framework?",
+    "claim": "The use of agent-based refinement and chemical normalization in the SciKGExtract framework significantly increases the accuracy of data extraction.",
+    "cited": []
+   },
+   {
+    "qid": "answerable-2611.10501",
+    "group": "claim not supported by the cited source",
+    "question": "What distinguishes stochastic exploration from true curiosity in the context of large language model agents?",
+    "claim": "This predictive structure improves online from current interaction, drives action selection through its predicted improvement, and persists beyond the context window",
+    "cited": [
+     "2611.10501"
+    ]
+   },
+   {
+    "qid": "answerable-2611.35936",
+    "group": "claim without a citation",
+    "question": "Does the accuracy of the privileged reasoning paths impact the performance of on-policy self-distillation in mathematical tasks?",
+    "claim": "Research indicates that the accuracy of privileged reasoning paths does not consistently impact the performance of on-policy self-distillation (OPSD) in mathematical tasks.",
+    "cited": []
+   }
+  ]
+ }
+}

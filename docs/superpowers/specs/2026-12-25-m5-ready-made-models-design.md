@@ -33,6 +33,20 @@ using their title and abstract." Exact search. No other setting is tried.
    if the CI is above 0.
 4. Before it becomes a default: latency and memory next to the local generator, shown to the owner.
 
+## Step 1 result (2026-12-25): SPECTER3
+
+The LitSearch questions rewritten by GPT-4 (`results/arxiv/models_choose.json`); today's hybrid finds 0.571
+of the specific and 0.573 of the broad ones.
+
+| System | Specific, recall@5 (231) | Broad, recall@20 (120) |
+|---|---|---|
+| **specter3** | **0.636, +0.065 [+0.024, +0.108]** | 0.639, +0.067 [0.000, +0.136] |
+| today+rerank | 0.604, +0.032 [-0.013, +0.078] | 0.640, +0.067 [+0.028, +0.113] |
+| specter3+rerank | 0.621, +0.050 [+0.002, +0.100] | 0.706, +0.134 [+0.072, +0.199] |
+
+By the rule `specter3` goes on. The reranker helps most on broad questions; it was not what the rule asks
+for and is not pursued here.
+
 ## What must be said with the result
 
 - The 211 questions were looked at before: today's system was measured and 25 of its misses were read.

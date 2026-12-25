@@ -1,6 +1,7 @@
 """SPECTER3 and Qwen3-Reranker on LitSearch (rule: the ready-made models design doc, 2026-12-25).
 
     python scripts/try_models.py choose                     # the GPT-4 questions, four systems
+    python scripts/try_models.py guard --system <name>      # used arXiv questions and BEIR dev
     python scripts/try_models.py confirm --system <name>    # the authors' questions, once
 
 `choose` never touches the authors' questions. Corpus vectors and reranker scores are kept in
@@ -23,6 +24,7 @@ from ragscope.retrieve.hybrid import weighted
 TASK = "Given a query, find relevant scientific papers using their title and abstract."
 SPECTER, RERANKER = "allenai/specter3-base", "Qwen/Qwen3-Reranker-0.6B"
 RERANK_TOP, MIN_GAIN, MAX_LOSS = 50, 0.03, 0.02
+MAX_JACCARD = 0.1799  # as in the evaluation configs: copied questions are left out
 SYSTEMS = ("today", "specter3", "today+rerank", "specter3+rerank")
 
 
@@ -134,15 +136,60 @@ class Searcher:
         return out
 
 
+def guard(system: str) -> dict:
+    """The chosen system against today's on the 378 used arXiv questions and the BEIR dev splits."""
+    from check_beir import BEIR_IDS, evaluate, load_dataset
+
+    from ragscope.data import arxiv
+
+    out = {}
+    for name in BEIR_IDS:
+        data = load_dataset(name, "dev")
+        qids = list(data.queries)
+        runs = Searcher(data.docs, name).run(
+            ["today", system], [q.text for q in data.queries.values()]
+        )
+        ndcg = {
+            s: evaluate(data.qrels, dict(zip(qids, runs[s], strict=True)))["nDCG@10"] for s in runs
+        }
+        out[name] = {"n": len(qids)} | compare(
+            *([ndcg[s][q] for q in qids] for s in (system, "today"))
+        )
+        print(name, json.dumps(out[name]), flush=True)
+    items = []
+    for name in ("calib", "answer", "confirm"):
+        for i in read(arxiv.ARXIV_DIR / f"{name}_set.jsonl"):
+            used = i["type"] == "answerable" and (name != "answer" or i["split"] == "dev")
+            if used and not i["fallback"] and i["jaccard"] <= MAX_JACCARD:
+                items.append(i)
+    docs = arxiv.load_arxiv(arxiv.ARXIV_DIR).docs
+    runs = Searcher(docs, "arxiv").run(["today", system], [i["question"] for i in items])
+    hits = {
+        s: [float(i["gold"] in list(run)[:5]) for i, run in zip(items, runs[s], strict=True)]
+        for s in runs
+    }
+    out["arxiv"] = {"n": len(items)} | compare(hits[system], hits["today"])
+    out["passes"] = all(
+        g["difference"]["mean"] >= -MAX_LOSS for k, g in out.items() if k != "passes"
+    )
+    return out
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("step", choices=("choose", "confirm"))
-    parser.add_argument("--system", choices=SYSTEMS[1:], help="for confirm: the chosen one")
+    parser.add_argument("step", choices=("choose", "guard", "confirm"))
+    parser.add_argument("--system", choices=SYSTEMS[1:], help="the chosen one")
     parser.add_argument("--data", type=Path, default=Path("data/raw/litsearch"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
-    if (args.step == "confirm") != (args.system is not None):
-        parser.error("--system belongs to confirm, and confirm needs it")
+    if (args.step == "choose") == (args.system is not None):
+        parser.error("guard and confirm need --system, choose takes none")
+    if args.step == "guard":
+        result = guard(args.system)
+        print("passes:", result["passes"])
+        out = args.results_dir / "arxiv" / "models_guard.json"
+        out.write_text(json.dumps(result, indent=1), encoding="utf-8")
+        return
 
     docs = {
         str(p["corpusid"]): Doc(str(p["corpusid"]), p["title"] or "", p["abstract"] or "")

@@ -180,6 +180,62 @@ def minicheck(pairs: Pairs) -> list[float]:
     return _batches(model, tokenizer, texts, read)
 
 
+def read_docs(need: set[str]) -> dict[str, str]:
+    docs = {}
+    with open(ARXIV_DIR / "corpus.jsonl", encoding="utf-8") as f:
+        for line in f:
+            p = json.loads(line)
+            if p["id"] in need:
+                docs[p["id"]] = f"{p['title']}\n{p['abstract']}"
+    return docs
+
+
+def second_exam(claims: list[dict], used: list[dict], arxiv: Path) -> None:
+    """MiniCheck with its frozen threshold on claims the first exam did not see."""
+    first = json.loads((arxiv / "checker_exam.json").read_text(encoding="utf-8"))["checkers"]
+    seen = {i["qid"] + i["text"] for i in used}
+    fresh = [
+        c
+        for c in claims
+        if c["qid"] + c["text"] not in seen and not any(_variant(c, k) in seen for k in CHANGED)
+    ]
+    items = [
+        i
+        for i in plant([c | {"others": []} for c in fresh], random.Random(SEED + 1))
+        if i["kind"] != "other source"
+    ]
+    docs = read_docs({d for i in items for d in i["docs"]})
+    owner = [n for n, i in enumerate(items) for _ in i["docs"]]
+    pairs = [(docs[d], i["text"]) for i in items for d in i["docs"]]
+    kinds = np.array([i["kind"] for i in items])
+    result: dict = {"n": {k: int((kinds == k).sum()) for k in dict.fromkeys(kinds.tolist())}}
+    for name in ("word overlap", "MiniCheck"):
+        best = np.zeros(len(items))
+        for n, score in zip(owner, CHECKERS[name](pairs), strict=True):
+            best[n] = max(best[n], score)
+        below = best < first[name]["threshold"]
+        result[name] = {
+            "threshold": first[name]["threshold"],
+            "rejects_unchanged": float(below[kinds == "unchanged"].mean()),
+            "catches_changed": float(below[kinds != "unchanged"].mean()),
+            "catches": {k: float(below[kinds == k].mean()) for k in CHANGED if (kinds == k).any()},
+        }
+    m, floor = result["MiniCheck"], result["word overlap"]
+    result["passes"] = (
+        m["rejects_unchanged"] <= 0.12
+        and m["catches_changed"] >= 0.90
+        and m["catches_changed"] > floor["catches_changed"]
+    )
+    print(json.dumps(result, indent=1))
+    (arxiv / "checker_exam_second.json").write_text(json.dumps(result, indent=1), encoding="utf-8")
+
+
+def _variant(claim: dict, kind: str) -> str:
+    """The text the first exam would have made of this claim, with its question."""
+    text = negate(claim["text"]) if kind == "negation" else alter(claim["text"])
+    return claim["qid"] + (text or "")
+
+
 CHECKERS = {
     "word overlap": overlap,
     "NLI, whole abstract": nli,
@@ -193,6 +249,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     parser.add_argument("--config", type=Path, default=Path("configs/arxiv/answer_eval.yaml"))
+    parser.add_argument("--second", action="store_true", help="MiniCheck again, on unused claims")
     args = parser.parse_args()
     arxiv = args.results_dir / "arxiv"
     context = {
@@ -215,6 +272,9 @@ def main() -> None:
         if c["cited_doc_ids"] and c["supported"]
     ]
     items = plant(claims, random.Random(SEED))
+    if args.second:
+        second_exam(claims, items, arxiv)
+        return
 
     flash = json.loads((arxiv / "cross_check.json").read_text(encoding="utf-8"))["items"]
     by_id = {
@@ -227,12 +287,7 @@ def main() -> None:
         if i["cross_check"] is not None
     ]
     need = {d for i in items for d in i["docs"]} | {d for c in second for d in c["cited_doc_ids"]}
-    docs = {}
-    with open(ARXIV_DIR / "corpus.jsonl", encoding="utf-8") as f:
-        for line in f:
-            p = json.loads(line)
-            if p["id"] in need:
-                docs[p["id"]] = f"{p['title']}\n{p['abstract']}"
+    docs = read_docs(need)
 
     # One score per (cited paper, claim); the best cited paper counts.
     everything = [(i["docs"], i["text"]) for i in items] + [

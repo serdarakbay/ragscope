@@ -51,6 +51,28 @@ If none passes, that is the result. If word overlap passes, the exam is too easy
 Reported next to it, not part of the rule: how the scores separate the 300 claims that
 `gemini-3.8-flash` accepted or rejected (AUC with its 95% interval).
 
+## First exam (2026-12-25): none passes the rule as written
+
+`results/arxiv/checker_exam.json`, second half of the questions:
+
+| | Rejects unchanged (at most 12%) | Catches number, direction, negation (at least 90%) | Catches other source (at least 80%) | AUC on the stronger model's verdicts |
+|---|---|---|---|---|
+| Word overlap | 7.6% | 10.4% | 99.0% | 0.67 |
+| NLI, whole abstract | 14.7% | 97.3% | 99.0% | 0.83 |
+| NLI, best sentence | 12.9% | 52.5% | 35.0% | 0.77 |
+| FactCG | 16.5% | 98.9% | 99.0% | 0.86 |
+| **MiniCheck** | **5.9%** | **95.1%** | **99.0%** | 0.85 |
+
+MiniCheck meets every limit but does not *beat* word overlap on the other sources, it ties: that part of
+the exam was too easy to separate anything. By the rule as written nothing is chosen.
+
+## Second exam (rule written before its run)
+
+Only MiniCheck, its threshold frozen at 0.923, on claims that the first exam did not use. Unchanged claims:
+reject at most 12%. Number, direction and negation errors: catch at least 90%, and more than word
+overlap. The other-source part is dropped because it separates nothing. If it passes, MiniCheck becomes the
+second checker next to Gemma.
+
 ## Limits
 
 "Unchanged" claims are claims Gemma accepted, so a model that rejects a few of them may be right.

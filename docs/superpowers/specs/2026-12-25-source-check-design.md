@@ -38,3 +38,9 @@ for 9 of the 27 at 8 of the 278.
 
 Reported apart: flagged unindexed questions, traps, added seconds. The word is "a different paper", never
 "wrong answer".
+
+## Result (2026-12-25): no warning
+
+Used questions: check 2 of 27 and 0 of 278, details 14 and 200, reranker 14 and 8 (cut 4.75). Only the
+reranker passed. Reused questions, once: 10 of 23 answers from a different paper (43%, below half) and 2 of
+213 right ones. The rule is not met, so the page gets no warning (`docs/FAILURES.md`).

@@ -40,6 +40,13 @@ sentence supports are counted apart: they need more than one.
   90%, 0.6 stays and no accuracy is claimed.
 - It is agreement with the Gemma judge, not correctness, and it is said that way.
 
+### First 60 questions (2026-12-25)
+
+58 claims were accepted; for 3 the title alone was enough, which leaves 55. The marked sentence supports the
+claim for 0.782 with the dense model, 0.818 with shared words and 0.130 for a random sentence. For 7
+claims no single sentence is enough; without them it is 0.896 and 0.938. The two ways differ by 2 claims
+(4 against 2), less than 5 points, so 60 more questions are added, once, as the rule says.
+
 ## Not in this step
 
 Marking several sentences, marking in the PDF, repairing or removing weak claims.

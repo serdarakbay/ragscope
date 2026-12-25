@@ -92,4 +92,17 @@ compare every detail of the question with the sources, but it refuses 75.8% of t
 the same as the first prompt. The evidence gate removes wrong answers, but on its own test it refused
 30% of the answerable questions, so it is off by default.
 
-*Placeholder: a second check that compares the question with the cited paper. Not measured yet.*
+Then three signals competed for a warning above the answer (`scripts/source_check.py`, rule written
+first). A signal had to warn for at least half of the 27 and for at most 3% of the 278 right answers:
+
+| Signal | Warned, different paper (27) | Warned, right paper (278) |
+|---|---|---|
+| The local model says yes or no: does this abstract answer exactly this question? | 2 | 0 |
+| The local model lists the details of the question and marks what is missing | 14 | 200 |
+| Score of Qwen3-Reranker for the question and the best cited paper | 14 | 8 |
+
+So the model that takes a similar paper for the asked one does not notice it when asked again. The
+reranker score passed and was tried once on 297 reused questions with its cut frozen: it warned for 10
+of 23 answers from a different paper and for 2 of 213 right ones. That is few false alarms, but less than
+the half the rule asks for, so **the page shows no warning**. Instead it names the papers an answer is
+based on, above the answer, so that a reader can see that it is about another paper.

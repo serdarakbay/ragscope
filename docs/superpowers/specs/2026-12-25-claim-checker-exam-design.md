@@ -73,6 +73,12 @@ reject at most 12%. Number, direction and negation errors: catch at least 90%, a
 overlap. The other-source part is dropped because it separates nothing. If it passes, MiniCheck becomes the
 second checker next to Gemma.
 
+### Result: passed
+
+300 unchanged and 300 changed claims (`results/arxiv/checker_exam_second.json`): MiniCheck rejects 6.7% of the
+unchanged claims and catches 93.0% of the errors (numbers 93%, directions 90%, negations 96%). Word
+overlap catches 8%. So MiniCheck becomes the second checker next to Gemma.
+
 ## Limits
 
 "Unchanged" claims are claims Gemma accepted, so a model that rejects a few of them may be right.

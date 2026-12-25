@@ -1,0 +1,38 @@
+"""The pure parts of scripts/train_retriever.py and scripts/compare_retrievers.py."""
+
+import importlib.util
+from pathlib import Path
+
+SCRIPTS = Path(__file__).parents[1] / "scripts"
+
+
+def load(name: str):
+    spec = importlib.util.spec_from_file_location(name, SCRIPTS / f"{name}.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_negatives_skip_banned_papers_and_repeats():
+    pick = load("train_retriever").pick_negatives
+    assert pick([["gold", "a", "b", "c"], ["a", "x", "c", "d"]], {"gold", "x"}, 2) == [
+        "a",
+        "b",
+        "c",
+        "d",
+    ]
+
+
+def test_rank_and_scores():
+    compare = load("compare_retrievers")
+    ranking = {f"d{n}": 1.0 / n for n in range(1, 20)}
+    assert compare.rank_of("d6", ranking) == 6 and compare.rank_of("d11", ranking) is None
+    assert compare.scores([1, 6, None, 2]) == {"hit@5": 0.5, "mrr@10": (1 + 1 / 6 + 0.5) / 4}
+
+
+def test_weight_ties_go_to_mrr_then_to_the_nearest_to_half():
+    choose = load("compare_retrievers").choose_weight
+    row = {"hit@5": 0.9, "mrr@10": 0.8}
+    assert choose({0.1: row, 0.4: row, 0.9: row}) == 0.4
+    assert choose({0.1: row | {"mrr@10": 0.81}, 0.5: row}) == 0.1
+    assert choose({0.1: row | {"hit@5": 0.91, "mrr@10": 0.1}, 0.5: row}) == 0.1

@@ -5,6 +5,7 @@ The base is loaded first, then the config's own keys are deep-merged over it.
 Unknown keys are an error, so a typo never silently falls back to a default.
 """
 
+import os
 from pathlib import Path
 from typing import Any, Literal
 
@@ -119,7 +120,9 @@ def load_config(path: str | Path) -> PipelineConfig:
     path = Path(path)
     if not path.is_file():
         raise FileNotFoundError(f"Config file not found: {path}")
-    return PipelineConfig(**_read_yaml(path))
+    cfg = PipelineConfig(**_read_yaml(path))
+    # A hosted server gets the address of its Qdrant from the platform, not from a file.
+    return cfg.model_copy(update={"qdrant_url": os.environ.get("QDRANT_URL") or cfg.qdrant_url})
 
 
 def load_llm_config(path: str | Path) -> LLMConfig:

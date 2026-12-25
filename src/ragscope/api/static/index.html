@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ragscope</title>
 <style>
-  :root { --bg:#fbfaf7; --panel:#fff; --ink:#1d2430; --muted:#5c6675; --line:#dcdfe4; --accent:#0b5c6b; --warn:#8a4b00; --warnbg:#fff4e2; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --panel:#1c2229; --ink:#e6e9ed; --muted:#9aa5b3; --line:#323b46; --accent:#6cc5d6; --warn:#f0bd75; --warnbg:#33270f; } }
+  :root { --bg:#fbfaf7; --panel:#fff; --ink:#1d2430; --muted:#5c6675; --line:#dcdfe4; --accent:#0b5c6b; --warn:#8a4b00; --warnbg:#fff4e2; --mark:#ffe58a; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --panel:#1c2229; --ink:#e6e9ed; --muted:#9aa5b3; --line:#323b46; --accent:#6cc5d6; --warn:#f0bd75; --warnbg:#33270f; --mark:#5c4a12; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, sans-serif; }
   main { max-width:60rem; margin:0 auto; padding:2rem 1rem 4rem; }
@@ -25,6 +25,10 @@
   #answer.abstain, #error { background:var(--warnbg); color:var(--warn); }
   #error { padding:.8rem 1rem; border-radius:6px; }
   a { color:var(--accent); }
+  button.cite { padding:0 .1rem; border:0; border-radius:4px; background:none; color:var(--accent); text-decoration:underline; }
+  button.cite[aria-expanded=true] { background:var(--accent); color:var(--bg); text-decoration:none; }
+  .evidence { white-space:normal; margin:.5rem 0 .8rem; padding:.2rem 0 .2rem .8rem; border-left:3px solid var(--accent); font-size:.95rem; }
+  .evidence p { margin:.2rem 0; } mark { background:var(--mark); color:inherit; }
   ol { padding-left:1.4rem; } li { margin:.7rem 0; } li:target { background:var(--warnbg); }
   .scroll { overflow-x:auto; } table { border-collapse:collapse; font-size:.85rem; width:100%; }
   th, td { text-align:left; vertical-align:top; padding:.35rem .6rem; border-bottom:1px solid var(--line); }
@@ -151,14 +155,45 @@ function showMeasured() {
 // Only http(s) links from the corpus become links.
 const link = (text, url) => /^https?:\/\//.test(url ?? "") ? el("a", text, { href: url, target: "_blank", rel: "noopener" }) : el("span", text);
 
+// A citation: with a nearest sentence it opens that sentence under it, otherwise it links to the paper.
+function cite(body, at, n) {
+  // The server counts characters as Python does, so astral characters before the bracket count once.
+  const position = [...body.answer.slice(0, at)].length;
+  const found = body.evidence?.find(e => e.at === position && e.n === n);
+  if (!found) return el("a", String(n), { href: `#paper-${n}` });
+  const button = el("button", String(n), { type: "button", className: "cite" });
+  button.setAttribute("aria-expanded", "false");
+  button.setAttribute("aria-label", `Source ${n}: show the closest sentence`);
+  button.addEventListener("click", () => {
+    const open = button.getAttribute("aria-expanded") === "true";
+    document.querySelector("#answer .evidence")?.remove();
+    for (const b of document.querySelectorAll("#answer .cite")) b.setAttribute("aria-expanded", "false");
+    if (open) return;
+    const paper = body.results.find(p => p.rank === n);
+    const card = el("div", "", { className: "evidence" }), quote = el("p"), from = el("p", "", { className: "muted" });
+    quote.append(el("mark", [...paper.abstract].slice(found.start, found.end).join("")));
+    from.append("Closest sentence in source ", el("a", `${n}: ${paper.title}`, { href: `#paper-${n}` }));
+    card.append(quote, from);
+    let next = button.nextSibling;  // below the whole bracket and its full stop
+    while (next && !(next.nodeType === 3 && next.data.includes("]"))) next = next.nextSibling;
+    next = next?.nextSibling ?? null;
+    if (next?.nodeType === 3 && /^[.;,:]/.test(next.data)) next = next.data.length > 1 ? next.splitText(1) : next.nextSibling;
+    $("answer").insertBefore(card, next);
+    button.setAttribute("aria-expanded", "true");
+  });
+  return button;
+}
 function showAnswer(body) {
   $("answer-box").hidden = !("answer" in body);
   if (!("answer" in body)) return;
   $("answer").className = body.abstained ? "abstain" : "";
   const valid = new Set(body.citations.map(c => c.n));
+  let at = 0;
   $("answer").replaceChildren(...body.answer.split(/(\[\d+(?:\s*,\s*\d+)*\])/).flatMap(part => {
+    const here = at;
+    at += part.length;
     if (!/^\[\d/.test(part)) return [document.createTextNode(part)];
-    return part.split(/(\d+)/).map(t => valid.has(+t) && /^\d+$/.test(t) ? el("a", t, { href: `#paper-${t}` }) : document.createTextNode(t));
+    return part.split(/(\d+)/).map(t => valid.has(+t) && /^\d+$/.test(t) ? cite(body, here, +t) : document.createTextNode(t));
   }));
   const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;
   const who = { gate: "The evidence gate stopped this question before the model was asked.", model: "The model found the sources not sufficient." }[body.abstain_reason] ?? "";

@@ -13,6 +13,9 @@ The gate is off by default: as calibrated it refuses most answerable questions (
 With `agent: true`, a model that abstains gets to search again (ragscope.agent) and answers from the
 papers it found; the steps are in `agent`. This needs a local generator, for the tool calls.
 If that second attempt fails, the first answer stands and `agent.stop` is "error".
+`evidence` gives, for each citation in the answer, the nearest sentence of the cited abstract
+(generate/evidence.py): `at` is the bracket's position in the answer, `start` and `end` are those of
+the sentence in the abstract.
 With rewrite multi_query the signals come from one extra run of the original query (the
 BM25 and dense stages are not traced per rewritten text).
 A 422 `detail` is FastAPI's validation list for a malformed body, and `{"message", "options"}`
@@ -471,11 +474,19 @@ def create_app(
             }
             for d in answer.cited_doc_ids
         ]
-        extra = sum(timings.get(s, 0.0) for s in ("generation", "agent", "agent_search"))
+        evidence: list[dict] = []
+        if citations and not answer.abstained:
+            evidence, seconds = service.closest_sentences(
+                answer.text, [s["abstract"] for s in sources], retrieval.dense_model
+            )
+            timings["evidence"] = round(seconds * 1000, 3)
+        added = ("generation", "agent", "agent_search", "evidence")
+        extra = sum(timings.get(s, 0.0) for s in added)
         timings["total"] = round(timings["total"] + extra, 3)
         return {
             "answer": answer.text,
             "citations": citations,
+            "evidence": evidence,
             "invalid_citations": answer.invalid_citations,
             "abstained": answer.abstained,
             "abstain_reason": "model" if answer.abstained else None,

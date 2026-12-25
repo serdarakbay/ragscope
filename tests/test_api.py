@@ -13,7 +13,7 @@ from ragscope.generate.answer import ABSTAIN_PHRASE, SYSTEMS
 from ragscope.llm import FakeLLM, LLMUnavailable
 from ragscope.pipeline import Pipeline
 from ragscope.rerank.cross_encoder import merge_reranked
-from ragscope.service import cut_authors
+from ragscope.service import SearchService, cut_authors
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
 
@@ -319,6 +319,24 @@ def test_ask_returns_answer_with_citations(tmp_path, monkeypatch):
     assert body["abstained"] is False and body["uncited"] is False
     assert {"bm25", "generation", "total"} <= set(body["timings_ms"])
     assert body["settings"]["generator"] == "ollama:local-m" and body["settings"]["k_context"] == 3
+
+
+def test_ask_points_at_the_closest_sentence(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply)
+    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    assert body["evidence"] == [] and "evidence" in body["timings_ms"]  # no dense model here
+
+    class Letters:
+        def encode_passages(self, texts):
+            rows = np.array([[t.lower().count(chr(c)) for c in range(97, 123)] for t in texts])
+            return rows / np.linalg.norm(rows, axis=1, keepdims=True)
+
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
+    service = SearchService(Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny")), cfg)
+    service.pipeline.encoders["stub"] = Letters()
+    abstract = body["results"][0]["abstract"]
+    [found], seconds = service.closest_sentences(body["answer"], [abstract], "stub")
+    assert abstract[found["start"] : found["end"]].strip() and found["n"] == 1 and seconds > 0
 
 
 def test_ask_uses_the_checked_prompt_for_the_local_model_only(tmp_path, monkeypatch):

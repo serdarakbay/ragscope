@@ -18,6 +18,7 @@ from ragscope.config import PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.beir import dataset_name
 from ragscope.gate.gate import GateConfig, evidence_score, passes, retrieval_fields
 from ragscope.gate.signals import K_AGREE, compute_signals
+from ragscope.generate.evidence import closest_sentences
 from ragscope.pipeline import Pipeline, SearchResult
 from ragscope.rewrite import Rewrite
 
@@ -129,6 +130,20 @@ class SearchService:
     def documents(self, ranking: dict[str, float], k: int | None = None) -> list[dict]:
         top = list(ranking.items())[:k]
         return [self.document(n, doc_id, score) for n, (doc_id, score) in enumerate(top, 1)]
+
+    def closest_sentences(
+        self, answer: str, abstracts: list[str], model: str
+    ) -> tuple[list[dict], float]:
+        """For each citation in `answer` the nearest sentence of its abstract, and the seconds it
+        took. Empty on a server without a dense model."""
+        encoders = self.pipeline.encoders
+        encoder = encoders.get(model) or next(iter(encoders.values()), None)
+        if encoder is None:
+            return [], 0.0
+        started = time.perf_counter()
+        with RUN_LOCK:
+            found = closest_sentences(answer, abstracts, encoder.encode_passages)
+        return found, time.perf_counter() - started
 
     def check_gate_ready(self) -> None:
         if self.gate is None:

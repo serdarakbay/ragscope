@@ -179,3 +179,28 @@ little is left to win: agent and no-LLM control ended 1 question apart. Test 3 c
 show a difference between the two, and "no difference found" is the expected outcome. What both gain
 over the single search is reported as well, together with its price: on the tuning questions both
 answered more of the questions they should refuse.
+
+## 8. Final set (written on 2026-12-25, before its questions were read)
+
+`configs/arxiv/final_set.yaml`: 1,000 answerable, 40 unindexed and 40 trap questions from papers of no
+other set. Two choices are tested on it, each once. The two primary p-values get a Holm correction; if
+the retriever test does not take place, there is only one.
+
+1. **Tuned retriever** against the untuned one, on all answerable questions. It takes place only if the
+   model passes the gates in `docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md`. Primary:
+   hit@5 of the hybrid, paired randomization test.
+2. **Citation prompt** (`scripts/confirm_prompt.py`): `cite-check` against `m3-v1` on the local model,
+   served one request at a time, both with the same 5 sources from the untuned hybrid at weight 0.5.
+   Questions: the first 240 usable answerable ones in the order they were drawn, and all unindexed
+   and trap ones.
+   - *Primary:* faithfulness on the answerable questions that both prompts answer (Gemma judge, a claim
+     without a citation counts as unsupported), paired randomization test.
+   - *Must hold:* citation recall falls by no more than 0.03, and so does the share of unindexed
+     questions refused.
+   - *Reported next to it:* citation coverage, support of cited claims, abstention on answerable
+     questions, and the traps it falls for, as the judge counts them.
+   - `cite-check` stays the server's prompt if the 95% CI of the primary is above 0 and both conditions
+     hold. Otherwise the server goes back to `m3-v1`.
+
+Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
+questions; its limits are in the README.

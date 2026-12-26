@@ -8,4 +8,4 @@ COPY --from=corpus --chown=app:app corpus.jsonl latency_queries.jsonl ./data/pro
 COPY --from=bm25 --chown=app:app . ./cache/bm25/arxiv/
 # The platform says which port to listen on. QDRANT_URL, QDRANT_API_KEY and GEMINI_API_KEY come from
 # its secret settings, never from the image.
-CMD ["sh", "-c", "exec ragscope serve --config configs/demo/serve.yaml --limits configs/demo/limits.yaml --no-all-models --host 0.0.0.0 --port ${PORT:-8080} --generator-config configs/llm/gemini-flash-lite.yaml"]
+CMD ["sh", "-c", "exec ragscope serve --config configs/demo/serve.yaml --limits configs/demo/limits.yaml --no-all-models --host 0.0.0.0 --port ${PORT:-8080} --generator-config configs/demo/generator.yaml"]

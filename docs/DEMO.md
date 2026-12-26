@@ -13,7 +13,8 @@ zero when that instance restarts or goes idle, so they keep the demo usable but 
 The cost cap has to be at the provider. A free Gemini key may not serve users in the EEA, Switzerland
 or the UK, so a public demo needs a paid key, from a Google project of its own. Set a monthly spend cap
 on the Gemini API and one on Cloud Run. Spend is recorded up to 24 hours late, so a cap can be passed
-by about a day of use.
+by about a day of use. `configs/demo/generator.yaml` stops the server itself after about 100 TL of
+tokens, but that count also starts again with the instance.
 
 When Gemini or Qdrant fails, visitors get a general message; the reason is in the server log.
 
@@ -42,7 +43,10 @@ kill. The image is 3.4 GB.
 
 3. Deploy `ragscope-demo` with `QDRANT_URL`, `QDRANT_API_KEY` (a read-only key) and `GEMINI_API_KEY` as
    secrets, at most 1 instance, with the spend caps above in place.
-4. Store the example answers: `uv run python scripts/make_examples.py --url <demo address>`, rebuild.
+4. Check the limits from two networks with a forged `X-Forwarded-For` header: each needs a quota of its
+   own. `trusted_proxies: 1` fits the direct `run.app` address; a load balancer in front adds one.
+   Try one search with a topic filter: Qdrant Cloud refuses it if the payload indexes are missing.
+5. Store the example answers: `uv run python scripts/make_examples.py --url <demo address>`, rebuild.
 
 The demo's settings (`bge-small`, RRF) are not the ones the README measures; the page says so.
-The stored examples were made before citations opened a sentence; step 4 replaces them.
+The stored examples were made before citations opened a sentence; step 5 replaces them.

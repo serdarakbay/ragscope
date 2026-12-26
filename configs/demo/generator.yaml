@@ -1,0 +1,7 @@
+backend: gemini
+model: gemini-3.5-flash-lite
+timeout: 30 # a visitor is waiting; one attempt without a reply is not repeated
+# Second barrier next to the provider's cap of 100 TL a month (docs/DEMO.md): 100 TL = 1.97 USD at
+# 50.678 TL, priced as if every token cost the output rate (2.50 USD / 1M). Counted in the container,
+# so it starts again when the instance does.
+budget_tokens: 789000

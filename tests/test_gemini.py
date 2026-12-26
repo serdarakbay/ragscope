@@ -480,3 +480,38 @@ def test_leftover_budget_lock_is_an_unavailable_backend(monkeypatch, tmp_path):
     (tmp_path / "budget.lock").touch()
     with pytest.raises(LLMUnavailable, match=r"^.*budget\.lock is held.*delete it"):
         client.generate("hi")
+
+
+def test_a_server_does_not_repeat_a_question_that_timed_out(monkeypatch, tmp_path):
+    calls = []
+
+    def fake_post(*a, **k):
+        calls.append(1)
+        raise LLMTimeout("u", "timed out")
+
+    monkeypatch.setattr("ragscope.llm.gemini.post_json", fake_post)
+    client = _budget_client(tmp_path, sleep=lambda s: None, retry_timeouts=False)
+    with pytest.raises(LLMTimeout):
+        client.generate("abcd")
+    assert len(calls) == 1 and client.tokens_used == 101  # one attempt, still charged
+
+
+def test_an_error_whose_body_never_arrives_keeps_its_status(monkeypatch):
+    import urllib.error
+
+    from ragscope.llm import http
+
+    class Stalled:
+        def read(self, *a):
+            raise TimeoutError("timed out")
+
+        def close(self):
+            pass
+
+    def refuse(*a, **k):
+        raise urllib.error.HTTPError("http://u", 503, "busy", {}, Stalled())
+
+    monkeypatch.setattr(http.urllib.request, "urlopen", refuse)
+    with pytest.raises(LLMHTTPError) as err:
+        http.get_json("http://u", timeout=1)
+    assert err.value.status == 503 and err.value.body == ""

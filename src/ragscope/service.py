@@ -25,6 +25,7 @@ from ragscope.retrieve.filters import NoMatch, PaperFilter
 from ragscope.rewrite import Rewrite
 
 SCORER_SIGNALS = ("rerank_top", "logistic")  # gate signals that need the cross-encoder
+NO_METADATA = "this corpus has no dates and categories to filter by"
 AUTHORS_MAX = 300  # one kept arXiv paper (2507.06261) lists 60,660 characters of authors
 # One query at a time on the GPU: per-stage timings stay honest and VRAM use stays bounded.
 RUN_LOCK = threading.Lock()
@@ -100,9 +101,16 @@ class SearchService:
         only: PaperFilter | None = None,
     ) -> SearchResult:
         if only is not None and not self.has_metadata():
-            raise BadRequest("this corpus has no dates and categories to filter by")
+            raise BadRequest(NO_METADATA)
         with RUN_LOCK:
             return self._run(query, retrieval, rerank, k, trace_depth, rewrite, only)
+
+    def check_filter(self, only: PaperFilter) -> None:
+        """Raise BadRequest when no paper can match, before anything is counted or run."""
+        if not self.has_metadata():
+            raise BadRequest(NO_METADATA)
+        if not any(only.matches(m) for m in self.pipeline.meta.values()):
+            raise BadRequest("No paper matches the filter.")
 
     def has_metadata(self) -> bool:
         meta = self.pipeline.meta

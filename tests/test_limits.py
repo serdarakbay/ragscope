@@ -9,10 +9,11 @@ from fastapi.testclient import TestClient
 
 from ragscope.api.app import create_app
 from ragscope.api.limits import Limiter, LimitReached, LimitsConfig, load_limits, visitor_key
-from ragscope.config import LLMConfig, PipelineConfig, load_config
+from ragscope.config import LLMConfig, PipelineConfig, load_config, load_llm_config
 from ragscope.data.dataset import load_beir_dir
 from ragscope.llm import FakeLLM, LLMHTTPError
 from ragscope.pipeline import Pipeline
+from ragscope.service import BadRequest
 
 ROOT = Path(__file__).parents[1]
 FIXTURE = ROOT / "tests" / "fixtures" / "tiny"
@@ -122,6 +123,18 @@ def demo_client(tmp_path, monkeypatch, reply=lambda p, s: "Yes [1].", **limits):
     return TestClient(app)
 
 
+def test_a_filter_without_papers_does_not_use_up_a_question(demo, monkeypatch):
+    from ragscope.service import SearchService
+
+    def no_paper(self, only):
+        raise BadRequest("No paper matches the filter.")
+
+    monkeypatch.setattr(SearchService, "check_filter", no_paper)
+    nothing = {"query": "rank fusion", "categories": ["cs.XX"]}
+    assert demo.post("/ask", json=nothing).status_code == 422
+    assert demo.post("/ask", json={"query": "rank fusion"}).status_code == 200
+
+
 def test_limits_reach_the_visitor_as_429(demo):
     ask = {"query": "rank fusion"}
     assert demo.post("/ask", json=ask).status_code == 200
@@ -148,6 +161,8 @@ def test_config_tells_the_page_what_is_off(demo):
 
 def test_demo_configs_load():
     assert load_limits(ROOT / "configs" / "demo" / "limits.yaml").trusted_proxies == 1
+    llm = load_llm_config(ROOT / "configs" / "demo" / "generator.yaml")
+    assert llm.timeout <= 30 and llm.budget_tokens
     cfg = load_config(ROOT / "configs" / "demo" / "serve.yaml")
     assert cfg.dataset == "arxiv" and cfg.retrieval.dense_model == "BAAI/bge-small-en-v1.5"
 

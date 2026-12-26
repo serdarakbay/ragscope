@@ -112,11 +112,11 @@ class CollectionFailed(RuntimeError):
 class QdrantIndex:
     """One Qdrant collection per (dataset, embedding model). Cosine distance, default HNSW."""
 
-    def __init__(self, url: str, collection: str):
+    def __init__(self, url: str, collection: str, timeout: int = 60):
         from qdrant_client import QdrantClient
 
         # Qdrant Cloud needs a key; the local container has none.
-        self.client = QdrantClient(url=url, api_key=read_env_key("QDRANT_API_KEY"), timeout=60)
+        self.client = QdrantClient(url=url, api_key=read_env_key("QDRANT_API_KEY"), timeout=timeout)
         self.collection = collection
 
     def matches(self, fingerprint: str, n_docs: int) -> bool:
@@ -169,14 +169,21 @@ class QdrantIndex:
             batch_size=256,
             wait=True,
         )
-        if payloads:  # for PaperFilter; Qdrant Cloud refuses filters on fields without an index
-            for field, schema in (
-                ("categories", models.PayloadSchemaType.KEYWORD),
-                ("date", models.PayloadSchemaType.DATETIME),
-            ):
-                self.client.create_payload_index(self.collection, field, field_schema=schema)
+        if payloads:
+            self.index_payloads()
         self.wait_until_indexed()
         return time.perf_counter() - start
+
+    def index_payloads(self) -> None:
+        """For PaperFilter; Qdrant Cloud refuses filters on fields without an index. Asking again
+        for an index that exists changes nothing."""
+        from qdrant_client import models
+
+        for field, schema in (
+            ("categories", models.PayloadSchemaType.KEYWORD),
+            ("date", models.PayloadSchemaType.DATETIME),
+        ):
+            self.client.create_payload_index(self.collection, field, field_schema=schema)
 
     def wait_until_indexed(
         self,

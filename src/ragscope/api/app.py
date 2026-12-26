@@ -42,6 +42,7 @@ from pydantic import (
     Field,
     StringConstraints,
     field_validator,
+    model_validator,
 )
 
 from ragscope.agent import AgentConfig, AgentResult, run_agent
@@ -83,6 +84,7 @@ log = logging.getLogger(__name__)
 STATIC = Path(__file__).parent / "static"
 K_MAX = 100
 QUERY_MAX = 1000
+HEALTH_SECONDS = 10.0  # one Qdrant check serves every /health call of this time
 SERVE_RETRY_WAITS = (1.0, 2.0, 4.0)  # a person is waiting; batch runs retry for 15 minutes
 LLM_DOWN = (LLMUnavailable, LLMHTTPError, LLMBadResponse, QuotaExhausted, BudgetExceeded)
 
@@ -113,6 +115,12 @@ class SearchRequest(BaseModel):
         if value not in REWRITE_MODES:
             raise ValueError(f"rewrite must be one of {list(REWRITE_MODES)}")
         return value
+
+    @model_validator(mode="after")
+    def _dates_in_order(self):
+        if self.date_from and self.date_to and self.date_from > self.date_to:
+            raise ValueError("date_from is after date_to")
+        return self
 
     def paper_filter(self) -> PaperFilter | None:
         if not (self.categories or self.date_from or self.date_to):
@@ -164,7 +172,12 @@ def _usable(cfg: LLMConfig) -> bool:
 
 
 def _default_client_factory(defaults: PipelineConfig) -> Callable[[LLMConfig], LLMClient]:
-    return partial(make_client, cache_dir=defaults.cache_dir, retry_waits=SERVE_RETRY_WAITS)
+    return partial(
+        make_client,
+        cache_dir=defaults.cache_dir,
+        retry_waits=SERVE_RETRY_WAITS,
+        retry_timeouts=False,
+    )
 
 
 def _llm_lock(cfg: LLMConfig) -> AbstractContextManager:
@@ -387,6 +400,8 @@ def create_app(
     def check_ask(req: AskRequest) -> None:
         """Raise BadRequest for what this server cannot run."""
         settings_of(req)
+        if only := req.paper_filter():
+            service.check_filter(only)
         if (req.gate or req.agent) and req.paper_filter():
             raise BadRequest("the gate and the agent cannot search with a filter")
         if req.gate:
@@ -512,15 +527,31 @@ def create_app(
             "settings": settings | {"generator": name},
         }
 
+    qdrant_lock = threading.Lock()
+    last_check: list[tuple[float, bool]] = []  # when, and whether Qdrant answered
+
+    def qdrant_answers() -> bool:
+        """At most one check at a time and one per HEALTH_SECONDS; the others get the last result,
+        so that many /health calls cannot take every worker thread while Qdrant hangs."""
+        fresh = last_check and time.monotonic() - last_check[0][0] < HEALTH_SECONDS
+        if fresh or not qdrant_lock.acquire(blocking=not last_check):
+            return last_check[0][1]
+        try:
+            if not (last_check and time.monotonic() - last_check[0][0] < HEALTH_SECONDS):
+                try:
+                    next(iter(pipeline.indexes.values())).client.get_collections()
+                    ok = True
+                except Exception:  # any connection or HTTP error means Qdrant is not usable
+                    ok = False
+                last_check[:] = [(time.monotonic(), ok)]
+            return last_check[0][1]
+        finally:
+            qdrant_lock.release()
+
     @app.get("/health")
     def health(response: Response) -> dict:
-        qdrant = None  # no dense model loaded: Qdrant is not used
-        if pipeline.indexes:
-            try:
-                next(iter(pipeline.indexes.values())).client.get_collections()
-                qdrant = True
-            except Exception:  # any connection or HTTP error means Qdrant is not usable
-                qdrant = False
+        # None: no dense model loaded, Qdrant is not used
+        qdrant = qdrant_answers() if pipeline.indexes else None
         if qdrant is False:  # a container or load balancer reads the status code only
             response.status_code = 503
         return {
@@ -544,7 +575,7 @@ def create_app(
         }
 
     @app.get("/", include_in_schema=False)
-    def index() -> FileResponse:
+    async def index() -> FileResponse:  # async: needs no worker thread
         return FileResponse(STATIC / "index.html")
 
     @app.get("/measurements", include_in_schema=False)

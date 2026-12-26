@@ -1,5 +1,8 @@
 """The FastAPI app on the fixture with a BM25-only pipeline (CPU, no Qdrant, no downloads)."""
 
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -101,6 +104,8 @@ def test_filters_that_cannot_work_are_a_422(tmp_path, client):
         r = c.post("/search", json={"query": "ranking"} | body)
         assert r.status_code == 422 and "No paper matches" in r.json()["detail"]["message"]
     assert c.post("/search", json={"query": "x", "date_from": "soon"}).status_code == 422
+    turned = {"query": "x", "date_from": "2026-01-05", "date_to": "2026-01-02"}
+    assert "date_from is after date_to" in c.post("/search", json=turned).text
     r = c.post("/ask", json={"query": "ranking", "agent": True, "categories": ["cs.CL"]})
     assert r.status_code == 422 and "filter" in r.json()["detail"]["message"]
     # The BEIR fixture has no dates and categories.
@@ -797,6 +802,7 @@ def test_gate_from_another_corpus_is_not_calibrated(tmp_path, monkeypatch):
 
 def test_health_is_503_when_qdrant_is_down(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    monkeypatch.setattr("ragscope.api.app.HEALTH_SECONDS", 0)
 
     class Client:
         def get_collections(self):
@@ -807,6 +813,28 @@ def test_health_is_503_when_qdrant_is_down(tmp_path, monkeypatch):
     assert r.status_code == 503 and r.json()["qdrant"] is False
     monkeypatch.setattr(Client, "get_collections", lambda self: [])
     assert c.get("/health").status_code == 200
+
+
+def test_a_hanging_qdrant_is_asked_once_not_by_every_health_call(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    calls, hang = [], threading.Event()
+
+    class Client:
+        def get_collections(self):
+            calls.append(1)
+            if len(calls) > 1:
+                hang.wait(10)
+
+    monkeypatch.setattr(GateIndex, "client", Client(), raising=False)
+    assert [c.get("/health").status_code for _ in range(3)] == [200] * 3 and len(calls) == 1
+    monkeypatch.setattr("ragscope.api.app.HEALTH_SECONDS", 0)  # the result is old: ask again
+    with ThreadPoolExecutor(1) as pool:
+        slow = pool.submit(c.get, "/health")
+        while len(calls) < 2:
+            time.sleep(0.01)
+        assert c.get("/health").status_code == 200 and len(calls) == 2  # did not wait
+        hang.set()
+        assert slow.result().status_code == 200
 
 
 def test_measurements_are_served(client):

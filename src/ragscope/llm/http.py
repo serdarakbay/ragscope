@@ -44,7 +44,10 @@ def _request_json(
         with urllib.request.urlopen(req, timeout=timeout) as resp:
             reply = resp.read()
     except urllib.error.HTTPError as exc:
-        body = exc.read().decode("utf-8", errors="replace")
+        try:
+            body = exc.read().decode("utf-8", errors="replace")
+        except (http.client.HTTPException, OSError):  # the status is what matters
+            body = ""
         raise LLMHTTPError(exc.code, body, url) from exc
     except TimeoutError as exc:  # while connecting, urllib wraps it in a URLError
         raise LLMTimeout(url, str(exc)) from exc

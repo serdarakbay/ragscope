@@ -49,6 +49,7 @@ class GeminiClient:
         sleep: Callable[[float], None] = time.sleep,
         budget_file: Path | None = None,
         retry_waits: tuple[float, ...] = _RETRY_WAITS,
+        retry_timeouts: bool = True,
     ) -> None:
         self.cfg = cfg
         self.backend = "gemini"
@@ -62,6 +63,7 @@ class GeminiClient:
         self._window: deque[tuple[float, int]] = deque()
         self._lock = threading.Lock()  # one client is shared by worker threads: throttle window
         self._retry_waits = retry_waits
+        self._retry_timeouts = retry_timeouts
         self.budget_file = budget_file
         self._ledger = TokenLedger(budget_file)
         self.url = f"{_BASE_URL}/{self.model}:generateContent"
@@ -178,9 +180,10 @@ class GeminiClient:
                 self._sleep(self._retry_waits[attempt])
             except LLMUnavailable as exc:
                 # Dropped connection / timeout (e.g. RemoteDisconnected): same backoff as 5xx.
-                if attempt >= len(self._retry_waits):
+                timed_out = isinstance(exc, LLMTimeout)
+                if attempt >= len(self._retry_waits) or (timed_out and not self._retry_timeouts):
                     raise
-                if isinstance(exc, LLMTimeout):
+                if timed_out:
                     self._ledger.reserve(est_tokens, self.cfg.budget_tokens)
                 self._sleep(self._retry_waits[attempt])
         raise AssertionError("unreachable")

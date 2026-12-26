@@ -238,24 +238,33 @@ def test_read_only_accepts_grey_without_writing(caplog):
 
 
 @pytest.mark.parametrize("read_only", [True, False])
-def test_pipeline_passes_read_only_to_the_wait(monkeypatch, read_only):
+def test_a_server_waits_briefly_and_only_a_writer_adds_payload_indexes(monkeypatch, read_only):
     from types import SimpleNamespace
 
     import ragscope.pipeline as pipeline_mod
     from ragscope.config import PipelineConfig, RetrievalConfig
     from ragscope.data.dataset import Dataset
 
-    waits = []
-    index = SimpleNamespace(
-        matches=lambda fingerprint, n: True, wait_until_indexed=lambda **kw: waits.append(kw)
-    )
+    waits, timeouts, indexed = [], [], []
+
+    def made(timeout):
+        timeouts.append(timeout)
+        return SimpleNamespace(
+            matches=lambda fingerprint, n: True,
+            wait_until_indexed=lambda **kw: waits.append(kw),
+            index_payloads=lambda: indexed.append(1),
+        )
+
     monkeypatch.setattr(pipeline_mod, "DenseEncoder", lambda name: name)
-    monkeypatch.setattr(pipeline_mod, "QdrantIndex", lambda url, name: index)
+    monkeypatch.setattr(pipeline_mod, "QdrantIndex", lambda url, name, timeout: made(timeout))
     retrieval = RetrievalConfig(method="dense", dense_model="stub")
     cfg = PipelineConfig(name="x", dataset="x", retrieval=retrieval)
     data = Dataset(name="x", docs={"a": Doc("a", "t", "x")}, queries={}, qrels={})
+    data.meta = {"a": {"date": "2026-01-01", "categories": ["cs.CL"]}}
     pipeline_mod.Pipeline(cfg, data, read_only=read_only)
     assert waits == [{"confirmations": 1, "read_only": read_only}]
+    assert timeouts == [5 if read_only else 60]
+    assert indexed == ([] if read_only else [1])
 
 
 def test_env_file_with_bom_or_wrong_encoding(monkeypatch, tmp_path):

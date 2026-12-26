@@ -83,8 +83,12 @@ class Pipeline:
         already built from this exact corpus (then the cached embeddings are not even read)."""
         suffix = f"[{model_slug(model)}]" if several else ""  # one model: M1 key names
         encoder = DenseEncoder(model)
-        index = QdrantIndex(self.cfg.qdrant_url, f"{name}__{model_slug(model)}")
+        # A server searches one query at a time: a Qdrant that hangs must not hold it for a minute.
+        timeout = 5 if self.read_only else 60
+        index = QdrantIndex(self.cfg.qdrant_url, f"{name}__{model_slug(model)}", timeout)
         if index.matches(self.fingerprint, len(dataset.docs)):
+            if dataset.meta and not self.read_only:
+                index.index_payloads()  # an older version, or a run stopped halfway, made none
             index.wait_until_indexed(confirmations=1, read_only=self.read_only)
             enc_s = upload_s = None
         elif self.read_only:  # building would delete a collection made from another corpus

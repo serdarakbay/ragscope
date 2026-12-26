@@ -219,8 +219,10 @@ function cite(body, at, n) {
 }
 
 // The two marks models write most, as nodes: **bold** and a list star at the start of a line.
-const prose = text => text.split(/(\*\*[^*\n]+\*\*)/).filter(Boolean).map(t =>
-  /^\*\*[^*]+\*\*$/.test(t) ? el("strong", t.slice(2, -2)) : document.createTextNode(t.replace(/^( *)\* +/gm, "$1• ")));
+// The answer is cut at its citations, so a piece starts a line only if the caller says so.
+const prose = (text, startsLine) => text.replace(startsLine ? /^( *)\* +/gm : /(?<=\n)( *)\* +/g, "$1• ")
+  .split(/(\*\*[^*\n]+\*\*)/).filter(Boolean).map(t =>
+    /^\*\*[^*]+\*\*$/.test(t) ? el("strong", t.slice(2, -2)) : document.createTextNode(t));
 
 function showAnswer(body) {
   $("answer-box").hidden = !("answer" in body);
@@ -231,7 +233,7 @@ function showAnswer(body) {
   $("answer").replaceChildren(...body.answer.split(/(\[\d+(?:\s*,\s*\d+)*\])/).flatMap(part => {
     const here = at;
     at += part.length;
-    if (!/^\[\d/.test(part)) return prose(part);
+    if (!/^\[\d/.test(part)) return prose(part, here === 0);
     return part.split(/(\d+)/).map(t => valid.has(+t) && /^\d+$/.test(t) ? cite(body, here, +t) : document.createTextNode(t));
   }));
   const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;

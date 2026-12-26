@@ -47,6 +47,14 @@ claim for 0.782 with the dense model, 0.818 with shared words and 0.130 for a ra
 claims no single sentence is enough; without them it is 0.896 and 0.938. The two ways differ by 2 claims
 (4 against 2), less than 5 points, so 60 more questions are added, once, as the rule says.
 
+### With the 60 more questions (2026-12-26, final)
+
+117 accepted claims, 3 of them supported by the title alone, which leaves 114. The marked sentence supports
+the claim for 0.763 with the dense model, 0.798 with shared words and 0.120 for a random sentence; for 19
+claims no single sentence is enough, without them it is 0.916 and 0.958. By the rule shared words replace
+the dense model. The difference is small and was not tested. No cut of the dense score reached 90%, so no
+accuracy is claimed for the minimum score.
+
 ## Not in this step
 
 Marking several sentences, marking in the PDF, repairing or removing weak claims.

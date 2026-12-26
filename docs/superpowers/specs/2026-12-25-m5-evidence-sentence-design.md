@@ -52,8 +52,10 @@ claims no single sentence is enough; without them it is 0.896 and 0.938. The two
 117 accepted claims, 3 of them supported by the title alone, which leaves 114. The marked sentence supports
 the claim for 0.763 with the dense model, 0.798 with shared words and 0.120 for a random sentence; for 19
 claims no single sentence is enough, without them it is 0.916 and 0.958. By the rule shared words replace
-the dense model. The difference is small and was not tested. No cut of the dense score reached 90%, so no
-accuracy is claimed for the minimum score.
+the dense model. The difference is small: the two verdicts differ for 8 claims, 6 for shared words and 2 for
+the dense model (exact McNemar p = 0.29, computed afterwards), so this does not show that shared words are
+better. A dense cut of 0.891 reached 90% on the first half (26 of 28) but only 0.767 on the other half, with
+30 of 57 claims marked. It did not hold, so no accuracy is claimed for the minimum score.
 
 ## Not in this step
 

@@ -45,3 +45,4 @@ kill. The image is 3.4 GB.
 4. Store the example answers: `uv run python scripts/make_examples.py --url <demo address>`, rebuild.
 
 The demo's settings (`bge-small`, RRF) are not the ones the README measures; the page says so.
+The stored examples were made before citations opened a sentence; step 4 replaces them.

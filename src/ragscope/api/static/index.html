@@ -24,7 +24,9 @@
   #answer { background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:1rem; white-space:pre-wrap; overflow-wrap:anywhere; }
   #based { margin:0 0 .6rem; overflow-wrap:anywhere; }
   #answer.abstain, #error { background:var(--warnbg); color:var(--warn); }
-  #error { padding:.8rem 1rem; border-radius:6px; }
+  #error, #demo { padding:.8rem 1rem; border-radius:6px; }
+  #demo { background:var(--panel); border:1px solid var(--line); font-size:.9rem; }
+  form details { margin:.8rem 0; }
   a { color:var(--accent); }
   button.cite { padding:0 .1rem; border:0; border-radius:4px; background:none; color:var(--accent); text-decoration:underline; }
   button.cite[aria-expanded=true] { background:var(--accent); color:var(--bg); text-decoration:none; }
@@ -42,9 +44,22 @@
 <body>
 <main>
   <h1>ragscope</h1>
-  <p class="muted" id="status">Connecting…</p>
+  <p>Ask a question about recent AI papers from arXiv. The answer cites the papers it uses; click a citation to see the closest sentence.</p>
+  <p class="muted"><span id="status">Connecting…</span> · <a href="https://github.com/serdarakbay/ragscope" target="_blank" rel="noopener">Code and measurements on GitHub</a></p>
+  <p id="demo" hidden>This is a public demo with a smaller search model and Gemini as the generator. The numbers in the README come from the full setup, not from this one. Questions per day are limited; the examples are free.</p>
   <form id="form">
     <textarea id="q" maxlength="1000" required aria-label="Question" placeholder="Ask about the arXiv papers in the corpus"></textarea>
+    <div class="row" id="filters" hidden>
+      <label>Topic <select id="category"></select></label>
+      <label>From <input type="date" id="date_from"></label>
+      <label>To <input type="date" id="date_to"></label>
+    </div>
+    <div class="row">
+      <button type="submit" value="ask">Ask</button>
+      <button type="submit" value="search" class="plain">Search only</button>
+    </div>
+    <div id="examples" hidden><p class="muted">Or open an example (stored answers, no waiting):</p><ul></ul></div>
+    <details><summary>Search and answer settings</summary>
     <div class="row">
       <label>Retriever <select id="retriever"></select></label>
       <label>Dense model <select id="dense_model"></select></label>
@@ -55,16 +70,9 @@
       <label class="check"><input type="checkbox" id="gate"> Evidence gate</label>
       <label class="check"><input type="checkbox" id="agent"> Agent (search again if the model finds no answer)</label>
     </div>
-    <div class="row" id="filters" hidden>
-      <label>Topic <select id="category"></select></label>
-      <label>From <input type="date" id="date_from"></label>
-      <label>To <input type="date" id="date_to"></label>
-    </div>
+    <p class="muted" id="off" hidden></p>
     <p class="muted" id="measured" aria-live="polite"></p>
-    <div class="row">
-      <button type="submit" value="ask">Ask</button>
-      <button type="submit" value="search" class="plain">Search only</button>
-    </div>
+    </details>
   </form>
   <details id="measurements"><summary>All measurements</summary>
     <p class="muted">Search quality on public benchmarks (BEIR test splits), nDCG@10, higher is better. These are other corpora than the papers searched here.</p>
@@ -72,7 +80,7 @@
     <p class="muted" id="answers-note"></p>
     <div class="scroll"><table id="answers"></table></div>
   </details>
-  <div id="examples" hidden><p class="muted">Examples (stored answers, no model call):</p><ul></ul></div>
+  <p class="muted" id="busy" hidden></p>
   <p id="error" role="alert" hidden></p>
   <div id="out" aria-live="polite" hidden>
     <section id="answer-box"><h2>Answer</h2><p id="based" hidden></p><div id="answer"></div><p class="muted" id="why"></p></section>
@@ -116,6 +124,10 @@ async function start() {
   for (const id of PICKS) fill(id, config.options[id], config.defaults[id]);
   $("gate").disabled = !config.gate;
   $("agent").disabled = !config.agent;
+  $("demo").hidden = !config.demo;
+  const off = [!config.gate && "the evidence gate", !config.agent && "the agent"].filter(Boolean).join(" and ");
+  $("off").hidden = !off;
+  $("off").textContent = config.demo ? `Not in this demo: ${off}.` : `Not set up on this server: ${off}.`;
   if (config.filters) showFilters(config.filters);
   denseWeight = config.defaults.dense_weight;
   measured = await api("/measurements");
@@ -125,7 +137,13 @@ async function start() {
   $("examples").hidden = !examples.length;
   document.querySelector("#examples ul").replaceChildren(...examples.map(x => {
     const b = el("button", x.question, { type: "button", className: "link" });
-    b.addEventListener("click", () => { $("q").value = x.question; $("error").hidden = true; show(x.reply); });
+    b.addEventListener("click", () => {
+      $("q").value = x.question; $("error").hidden = true;
+      $("category").value = x.filter?.categories?.[0] ?? "";
+      for (const id of ["date_from", "date_to"]) $(id).value = x.filter?.[id] ?? "";
+      show(x.reply);
+      $("why").textContent = `Stored answer; the settings on this page were not used. ${$("why").textContent}`.trim();
+    });
     const li = el("li"); li.append(b); return li;
   }));
 }
@@ -153,7 +171,7 @@ function showMeasured() {
   const bm25 = measured.runs.find(x => x.name === "bm25");
   $("measured").textContent = run
     ? "These settings, measured on BEIR (nDCG@10): " + sets.map(([k, name]) => `${name} ${run.ndcg[k].toFixed(3)}` + (run === bm25 ? "" : ` (BM25 ${bm25.ndcg[k].toFixed(3)})`)).join(" · ")
-    : "This combination of settings was not measured.";
+    : "These settings were not measured on BEIR.";
   const s = run?.settings;
   if (s?.fusion === "weighted" && s.retriever === "hybrid" && s.dense_weight !== denseWeight) {
     $("measured").textContent += `. Measured there with dense weight ${s.dense_weight}; this server uses ${denseWeight}, chosen on questions about these papers.`;
@@ -164,7 +182,7 @@ function showMeasured() {
     return tr;
   }));
   const pct = v => `${(v * 100).toFixed(0)}%`, a = measured.answers;
-  $("answers-note").textContent = a.length ? `Cited answers on this corpus with the default settings (${a[0].n} test questions; the shares are over the answerable ones).` : "";
+  $("answers-note").textContent = a.length ? `Cited answers on these papers (${a[0].n} test questions; the shares are over the answerable ones). Measured with an earlier version: dense weight 0.7 and the first citation prompt.` : "";
   $("answers").replaceChildren(...(a.length ? [row(["Model", "Right paper among the sources", "Citations to the right paper", "Claims backed by a cited source (LLM judge)"], "th"), ...a.map(x => row([x.model, pct(x.hit_rate), pct(x.citation_precision), pct(x.faithfulness)]))] : []));
 }
 
@@ -199,6 +217,11 @@ function cite(body, at, n) {
   });
   return button;
 }
+
+// The two marks models write most, as nodes: **bold** and a list star at the start of a line.
+const prose = text => text.split(/(\*\*[^*\n]+\*\*)/).filter(Boolean).map(t =>
+  /^\*\*[^*]+\*\*$/.test(t) ? el("strong", t.slice(2, -2)) : document.createTextNode(t.replace(/^( *)\* +/gm, "$1• ")));
+
 function showAnswer(body) {
   $("answer-box").hidden = !("answer" in body);
   if (!("answer" in body)) return;
@@ -208,7 +231,7 @@ function showAnswer(body) {
   $("answer").replaceChildren(...body.answer.split(/(\[\d+(?:\s*,\s*\d+)*\])/).flatMap(part => {
     const here = at;
     at += part.length;
-    if (!/^\[\d/.test(part)) return [document.createTextNode(part)];
+    if (!/^\[\d/.test(part)) return prose(part);
     return part.split(/(\d+)/).map(t => valid.has(+t) && /^\d+$/.test(t) ? cite(body, here, +t) : document.createTextNode(t));
   }));
   const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;
@@ -226,7 +249,7 @@ function showAnswer(body) {
 }
 
 function showPapers(body) {
-  $("papers-title").textContent = "answer" in body ? "Sources" : "Papers";
+  $("papers-title").textContent = body.abstained ? "Closest papers found" : "answer" in body ? "Sources" : "Papers";
   $("papers").replaceChildren(...body.results.map(p => {
     titles[p.doc_id] = p.title;
     const li = el("li", "", { id: `paper-${p.rank}` });
@@ -269,13 +292,17 @@ $("form").addEventListener("submit", async event => {
   for (const id of ["date_from", "date_to"]) if ($(id).value) body[id] = $(id).value;
   if (ask) Object.assign(body, { gate: $("gate").checked, agent: $("agent").checked }, $("generator").value && { generator: $("generator").value });
   const buttons = document.querySelectorAll("button");
-  buttons.forEach(b => b.disabled = true); $("error").hidden = true;
+  buttons.forEach(b => b.disabled = true); $("error").hidden = true; $("out").hidden = true;
+  const began = Date.now();
+  const tick = () => { $("busy").textContent = `${ask ? "Searching the papers and writing an answer" : "Searching the papers"}… ${Math.round((Date.now() - began) / 1000)} s`; };
+  tick(); $("busy").hidden = false;
+  const timer = setInterval(tick, 1000);
   try {
     const data = await api(ask ? "/ask" : "/search", body);
     show(data);
   } catch (e) {
     $("error").textContent = e.message; $("error").hidden = false; $("out").hidden = true;
-  } finally { buttons.forEach(b => b.disabled = false); }
+  } finally { clearInterval(timer); $("busy").hidden = true; buttons.forEach(b => b.disabled = false); }
 });
 start().catch(e => { $("status").textContent = "Not connected"; $("error").textContent = e.message; $("error").hidden = false; });
 </script>

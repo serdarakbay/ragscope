@@ -211,5 +211,17 @@ Holm"; `scripts/final_decisions.py` reads both results and gives the two decisio
    - `cite-check` stays the server's prompt if the rule above and both conditions hold. Otherwise the
      server goes back to `m3-v1`.
 
+**Added on 2026-12-26, before any result of section 8 or of the SPECTER3 guard:**
+
+- *Which search becomes the default.* The tuned retriever only if it also gains on the author-written
+  LitSearch questions (95% CI of the hybrid above 0). It does not (-0.014 [-0.052, +0.024]), so test 1
+  is still run as announced and reported, for questions written by Gemma, but changes nothing in the
+  product. SPECTER3, if its guard and confirmation hold, becomes a search model the user can choose;
+  the default stays `bge-base`, because the answers were measured with it. SPECTER3 is not run on the
+  final questions: that would be a third test nobody planned.
+- *Second judges for test 2, reported next to it, never deciding:* MiniCheck on all claims with a
+  citation, and `gemini-3.8-flash` on 75 of them per prompt, drawn with seed 42
+  (`scripts/second_checker.py --final`, and `--paid-sample`).
+
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
 questions; its limits are in the README.

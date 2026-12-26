@@ -32,6 +32,8 @@ using their title and abstract." Exact search. No other setting is tried.
    bootstrap 95% CI and randomization test. "Search is better for questions by people" may be said only
    if the CI is above 0.
 4. Before it becomes a default: latency and memory next to the local generator, shown to the owner.
+   Changed on 2026-12-26, before the guard's result: it becomes an option, not the default
+   (`docs/EVAL_PROTOCOL.md`, section 8).
 
 ## Step 1 result (2026-12-25): SPECTER3
 

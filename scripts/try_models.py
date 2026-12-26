@@ -2,10 +2,11 @@
 
     python scripts/try_models.py choose                     # the GPT-4 questions, four systems
     python scripts/try_models.py guard --system <name>      # used arXiv questions and BEIR dev
+        --beir results/arxiv/models_guard_beir.json         # BEIR half already done on GitHub
     python scripts/try_models.py confirm --system <name>    # the authors' questions, once
 
-`choose` never touches the authors' questions. Corpus vectors and reranker scores are kept in
-cache/try_models, so a stopped run goes on.
+`choose` never touches the authors' questions, and `confirm` stops unless the guard passed. Corpus
+vectors and reranker scores are kept in cache/try_models, so a stopped run goes on.
 """
 
 import argparse
@@ -136,11 +137,16 @@ class Searcher:
         return out
 
 
-def guard(system: str) -> dict:
-    """The chosen system against today's on the 378 used arXiv questions and the BEIR dev splits."""
-    from check_beir import BEIR_IDS, evaluate, load_dataset
+def beir_from(path: Path, system: str) -> dict:
+    """The BEIR half of the guard as measured on GitHub, which ran SPECTER3 only."""
+    if system != "specter3":
+        raise SystemExit(f"{path} is about specter3, not {system}")
+    sets = json.loads(path.read_text(encoding="utf-8"))["sets"]
+    return {name: {"n": g["n"]} | g["hybrid"] for name, g in sets.items()}
 
-    from ragscope.data import arxiv
+
+def beir_here(system: str) -> dict:
+    from check_beir import BEIR_IDS, evaluate, load_dataset
 
     out = {}
     for name in BEIR_IDS:
@@ -156,6 +162,35 @@ def guard(system: str) -> dict:
             *([ndcg[s][q] for q in qids] for s in (system, "today"))
         )
         print(name, json.dumps(out[name]), flush=True)
+    return out
+
+
+def passes(groups: dict[str, dict]) -> bool:
+    """All three BEIR sets and arXiv must be there, and none may lose more than 0.02."""
+    from check_beir import BEIR_IDS
+
+    if missing := {*BEIR_IDS, "arxiv"} - groups.keys():
+        raise SystemExit(f"the guard has no result for {sorted(missing)}")
+    return all(g["difference"]["mean"] >= -MAX_LOSS for g in groups.values())
+
+
+def check_guard(folder: Path, system: str) -> None:
+    """The authors' questions are used once, and only for a system that passed the guard."""
+    path = folder / "models_guard.json"
+    if not path.is_file():
+        raise SystemExit(f"run the guard first: no {path}")
+    result = json.loads(path.read_text(encoding="utf-8"))
+    if result["system"] != system or not result["passes"]:
+        raise SystemExit(f"{system} did not pass the guard in {path}")
+    if (done := folder / "models_confirm.json").is_file():
+        raise SystemExit(f"the confirmation was already run once: {done}")
+
+
+def guard(system: str, beir: Path | None) -> dict:
+    """The chosen system against today's on the 378 used arXiv questions and the BEIR dev splits."""
+    from ragscope.data import arxiv
+
+    out = beir_from(beir, system) if beir else beir_here(system)
     items = []
     for name in ("calib", "answer", "confirm"):
         for i in read(arxiv.ARXIV_DIR / f"{name}_set.jsonl"):
@@ -169,27 +204,27 @@ def guard(system: str) -> dict:
         for s in runs
     }
     out["arxiv"] = {"n": len(items)} | compare(hits[system], hits["today"])
-    out["passes"] = all(
-        g["difference"]["mean"] >= -MAX_LOSS for k, g in out.items() if k != "passes"
-    )
-    return out
+    return {"system": system, "passes": passes(out)} | out
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("choose", "guard", "confirm"))
     parser.add_argument("--system", choices=SYSTEMS[1:], help="the chosen one")
+    parser.add_argument("--beir", type=Path, help="guard: the BEIR half from GitHub")
     parser.add_argument("--data", type=Path, default=Path("data/raw/litsearch"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
     if (args.step == "choose") == (args.system is not None):
         parser.error("guard and confirm need --system, choose takes none")
     if args.step == "guard":
-        result = guard(args.system)
+        result = guard(args.system, args.beir)
         print("passes:", result["passes"])
         out = args.results_dir / "arxiv" / "models_guard.json"
         out.write_text(json.dumps(result, indent=1), encoding="utf-8")
         return
+    if args.step == "confirm":
+        check_guard(args.results_dir / "arxiv", args.system)
 
     docs = {
         str(p["corpusid"]): Doc(str(p["corpusid"]), p["title"] or "", p["abstract"] or "")

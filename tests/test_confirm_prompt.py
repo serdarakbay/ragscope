@@ -182,3 +182,24 @@ def test_judged_rows_are_saved_before_the_summary(run, script, monkeypatch):
         run("judge", FakeLLM(judge))
     saved = json.loads(run.out.read_text(encoding="utf-8"))["rows"][0]
     assert saved["cite-check"]["supported"] == [True, True]
+
+
+def test_the_judged_claims_are_kept_for_the_second_checkers(script):
+    import second_checker as second
+
+    rows = judged(script, [question(n, "answerable") for n in range(3)])
+    claims = second.final_claims(rows)
+    for r in rows:
+        for p in second.PROMPTS:
+            mine = [c for c in claims[p] if c["qid"] == r["qid"]]
+            assert [c["supported"] for c in mine] == r[p]["supported"]
+            assert sum(bool(c["cited_doc_ids"]) for c in mine) == len(r[p]["cited_supported"])
+
+
+def test_the_paid_sample_is_the_same_every_time(script):
+    import second_checker as second
+
+    claims = [{"qid": str(n), "cited_doc_ids": ["a"] if n % 3 else []} for n in range(300)]
+    drawn = second.sample(claims)
+    assert drawn == second.sample(claims) and len(drawn) == 75
+    assert all(c["cited_doc_ids"] for c in drawn)

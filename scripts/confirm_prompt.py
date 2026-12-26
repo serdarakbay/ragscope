@@ -138,7 +138,7 @@ def judge(rows: list[dict], llm, workers: int) -> None:
 
     todo = [(r, p) for r in rows for p in (OLD, NEW)]
     for r, p in todo:
-        r[p] |= {"supported": [], "cited_supported": [], "trap": None}
+        r[p] |= {"supported": [], "cited_supported": [], "claims": [], "trap": None}
         r[p]["coverage"] = citation_coverage(r[p]["text"], len(r["sources"])) or 0.0
     answered = [
         (r, p)
@@ -162,6 +162,9 @@ def judge(rows: list[dict], llm, workers: int) -> None:
     items = [{"claim": c["text"], "source_text": text} for _, c, text in claims]
     for (a, c, _), label in zip(claims, judge_claims(llm, items, SEED, workers), strict=True):
         a["supported"].append(label)
+        a["claims"].append(  # for the second checkers (scripts/second_checker.py --final)
+            {"text": c["text"], "cited_doc_ids": c["cited_doc_ids"], "supported": label}
+        )
         if c["cited_doc_ids"]:
             a["cited_supported"].append(label)
 

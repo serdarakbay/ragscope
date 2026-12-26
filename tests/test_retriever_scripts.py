@@ -185,9 +185,12 @@ def test_a_loss_on_litsearch_stops_the_tuned_model(tmp_path):
     (tmp_path / "retriever_final.json").write_text(json.dumps(done))
     with pytest.raises(SystemExit, match="LitSearch"):
         read(tmp_path, only="retriever")
-    for passes in (True, False):
-        (tmp_path / "retriever_litsearch.json").write_text(json.dumps({"passes": passes}))
-        assert read(tmp_path, only="retriever") == {"retriever": (passes, 0.02)}
+    # Questions by other writers: no loss is not enough for a new default, it takes a gain.
+    for passes, low, ok in ((True, 0.01, True), (True, -0.05, False), (False, 0.01, False)):
+        hybrid = {"hybrid": {"difference": {"ci_low": low}}}
+        other = {"passes": passes, "primary": "author", "groups": {"author": hybrid}}
+        (tmp_path / "retriever_litsearch.json").write_text(json.dumps(other))
+        assert read(tmp_path, only="retriever") == {"retriever": (ok, 0.02)}
 
 
 def test_reranked_papers_come_first_and_a_system_must_gain(monkeypatch):
@@ -205,3 +208,39 @@ def test_reranked_papers_come_first_and_a_system_must_gain(monkeypatch):
     few = {"specter3": groups(0.02, 0.1), "today+rerank": groups(0.09, -0.03)}
     assert models.choose(few) is None
     assert models.choose(few | {"specter3+rerank": groups(0.03, -0.02)}) == "specter3+rerank"
+
+
+def test_confirmation_needs_a_passed_guard_and_runs_once(monkeypatch, tmp_path):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    models = load("try_models")
+
+    def result(mean):
+        return {"n": 5, "difference": {"mean": mean}}
+
+    sets = {
+        s: {"n": 5, "dense": result(-0.5), "hybrid": result(0.0)}
+        for s in ("scifact", "nfcorpus", "fiqa")
+    }
+    beir = tmp_path / "beir.json"
+    beir.write_text(json.dumps({"sets": sets}))
+    groups = models.beir_from(beir, "specter3")  # the hybrid counts, not dense search
+    assert models.passes(groups | {"arxiv": result(-0.02)})
+    assert not models.passes(groups | {"arxiv": result(-0.03)})
+    with pytest.raises(SystemExit, match="arxiv"):
+        models.passes(groups)
+    with pytest.raises(SystemExit, match="about specter3"):
+        models.beir_from(beir, "today+rerank")
+
+    with pytest.raises(SystemExit, match="guard first"):
+        models.check_guard(tmp_path, "specter3")
+    guard = tmp_path / "models_guard.json"
+    guard.write_text(json.dumps({"system": "specter3", "passes": False}))
+    with pytest.raises(SystemExit, match="did not pass"):
+        models.check_guard(tmp_path, "specter3")
+    guard.write_text(json.dumps({"system": "specter3", "passes": True}))
+    models.check_guard(tmp_path, "specter3")
+    with pytest.raises(SystemExit, match="did not pass"):
+        models.check_guard(tmp_path, "today+rerank")
+    (tmp_path / "models_confirm.json").write_text("{}")
+    with pytest.raises(SystemExit, match="already run"):
+        models.check_guard(tmp_path, "specter3")

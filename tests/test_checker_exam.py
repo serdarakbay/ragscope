@@ -71,5 +71,7 @@ def test_second_checker_compares_answers_not_claims(monkeypatch):
     gemma = second.compare(old, new, "supported")
     assert (gemma["old"], gemma["new"], gemma["difference"]["n"]) == (0.75, 1.0, 2)
     assert second.compare(old, new, "minicheck")["old"] == 0.25
+    unread = [*old, claim("q1", None, False)]  # no Gemma label: left out for MiniCheck as well
+    assert second.compare(unread, new, "minicheck")["old"] == 0.25
     both = second.agreement([*old, *new])
     assert both["claims"] == 4 and both["same_verdict"] == 0.75

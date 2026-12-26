@@ -1,6 +1,7 @@
 """Dense retrieval: sentence-transformers encoder, embeddings cached on disk, search in Qdrant."""
 
 import json
+import logging
 import time
 from pathlib import Path
 
@@ -9,6 +10,9 @@ import numpy as np
 from ragscope.data.dataset import Doc, corpus_fingerprint
 from ragscope.env import read_env_key
 from ragscope.hf import load_local_first
+from ragscope.retrieve.filters import PaperFilter
+
+logger = logging.getLogger(__name__)
 
 _BGE_QUERY = "Represent this sentence for searching relevant passages: "
 
@@ -101,14 +105,18 @@ def encode_corpus_cached(
     return ids, emb, seconds
 
 
+class CollectionFailed(RuntimeError):
+    """Qdrant reports the collection as red."""
+
+
 class QdrantIndex:
     """One Qdrant collection per (dataset, embedding model). Cosine distance, default HNSW."""
 
-    def __init__(self, url: str, collection: str):
+    def __init__(self, url: str, collection: str, timeout: int = 60):
         from qdrant_client import QdrantClient
 
         # Qdrant Cloud needs a key; the local container has none.
-        self.client = QdrantClient(url=url, api_key=read_env_key("QDRANT_API_KEY"), timeout=60)
+        self.client = QdrantClient(url=url, api_key=read_env_key("QDRANT_API_KEY"), timeout=timeout)
         self.collection = collection
 
     def matches(self, fingerprint: str, n_docs: int) -> bool:
@@ -161,11 +169,28 @@ class QdrantIndex:
             batch_size=256,
             wait=True,
         )
+        if payloads:
+            self.index_payloads()
         self.wait_until_indexed()
         return time.perf_counter() - start
 
+    def index_payloads(self) -> None:
+        """For PaperFilter; Qdrant Cloud refuses filters on fields without an index. Asking again
+        for an index that exists changes nothing."""
+        from qdrant_client import models
+
+        for field, schema in (
+            ("categories", models.PayloadSchemaType.KEYWORD),
+            ("date", models.PayloadSchemaType.DATETIME),
+        ):
+            self.client.create_payload_index(self.collection, field, field_schema=schema)
+
     def wait_until_indexed(
-        self, confirmations: int = 3, timeout: float = 1800.0, poll: float = 1.0
+        self,
+        confirmations: int = 3,
+        timeout: float = 1800.0,
+        poll: float = 1.0,
+        read_only: bool = False,
     ) -> None:
         """Block until Qdrant has finished optimizing (HNSW built), so latency is never
         measured while searches still fall back to brute force.
@@ -173,6 +198,7 @@ class QdrantIndex:
         Done = status green on `confirmations` polls in a row. Right after an upload the
         optimizer may not have started yet, so one green is not enough there (default 3);
         for a collection that was built earlier one green is (`confirmations=1`).
+        Grey (optimizations pending) needs a write to go on; with `read_only` it is accepted.
         """
         from qdrant_client import models
 
@@ -180,8 +206,14 @@ class QdrantIndex:
         while greens < confirmations:
             status = self.client.get_collection(self.collection).status
             if status == models.CollectionStatus.RED:
-                raise RuntimeError(f"Qdrant collection {self.collection!r} is red (failed)")
+                raise CollectionFailed(f"Qdrant collection {self.collection!r} is red (failed)")
             if status == models.CollectionStatus.GREY:  # optimizations pending, not started
+                if read_only:
+                    logger.warning(
+                        "Qdrant collection %r is not optimised; searches may be slower",
+                        self.collection,
+                    )
+                    return
                 self.client.update_collection(
                     self.collection, optimizers_config=models.OptimizersConfigDiff()
                 )
@@ -191,9 +223,19 @@ class QdrantIndex:
                     raise TimeoutError(f"{self.collection!r} not indexed after {timeout:.0f} s")
                 time.sleep(poll)
 
-    def search(self, vector: np.ndarray, k: int) -> dict[str, float]:
+    def search(
+        self, vector: np.ndarray, k: int, only: PaperFilter | None = None
+    ) -> dict[str, float]:
+        from qdrant_client import models
+
         # Only doc_id: metadata for display comes from memory, so it is not sent per query.
         points = self.client.query_points(
-            self.collection, query=vector.tolist(), limit=k, with_payload=["doc_id"]
+            self.collection,
+            query=vector.tolist(),
+            limit=k,
+            with_payload=["doc_id"],
+            query_filter=only.for_qdrant() if only else None,
+            # HNSW misses papers under a filter: 25% of the true top 10 among 52K cs.CL papers.
+            search_params=models.SearchParams(exact=True) if only else None,
         ).points
         return {p.payload["doc_id"]: float(p.score) for p in points}

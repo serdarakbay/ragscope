@@ -179,3 +179,53 @@ little is left to win: agent and no-LLM control ended 1 question apart. Test 3 c
 show a difference between the two, and "no difference found" is the expected outcome. What both gain
 over the single search is reported as well, together with its price: on the tuning questions both
 answered more of the questions they should refuse.
+
+## 8. Final set (written on 2026-12-25, before its questions were read)
+
+`configs/arxiv/final_set.yaml`: 1,000 answerable, 40 unindexed and 40 trap questions from papers of no
+other set. Two choices are tested on it, each once. The two primary p-values get a Holm correction; if
+the retriever test does not take place, there is only one. Both tests use fusion weight
+0.5, which `configs/arxiv/final_frozen.yaml` fixes for the search of test 2.
+
+**Rule for a new default (added on 2026-12-25, before any final question was read):** the 95% CI of the
+primary must be above 0 *and* its Holm-adjusted p below 0.05, next to the conditions named below. If only
+one of the tests runs, its raw p counts. The first version asked for the interval only, which is not
+corrected for two tests, so this makes the rule stricter. Each script reports its own part as "before
+Holm"; `scripts/final_decisions.py` reads both results and gives the two decisions.
+
+1. **Tuned retriever** against the untuned one, on all answerable questions. It takes place only if the
+   model passes the gates in `docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md`. Primary:
+   hit@5 of the hybrid, paired randomization test.
+   Added on 2026-12-25, before any result: it must also not lose more than 0.02 recall@5 on the
+   author-written LitSearch questions (`scripts/check_litsearch.py`, rule in the design doc).
+2. **Citation prompt** (`scripts/confirm_prompt.py`): `cite-check` against `m3-v1` on the local model,
+   served one request at a time, both with the same 5 sources from the untuned hybrid at weight 0.5.
+   Questions: the first 240 usable answerable ones in the order they were drawn, and all unindexed
+   and trap ones.
+   - *Primary:* faithfulness on the answerable questions that both prompts answer (Gemma judge, a claim
+     without a citation counts as unsupported), paired randomization test.
+   - *Must hold:* citation recall falls by no more than 0.03, and so does the share of unindexed
+     questions refused.
+   - *Reported next to it:* citation coverage, support of cited claims, abstention on answerable
+     questions, and the traps it falls for, as the judge counts them.
+   - `cite-check` stays the server's prompt if the rule above and both conditions hold. Otherwise the
+     server goes back to `m3-v1`.
+
+**Added on 2026-12-26, before any result of section 8 or of the SPECTER3 guard:**
+
+- *Which search becomes the default.* The tuned retriever only if it also gains on the author-written
+  LitSearch questions (95% CI of the hybrid above 0). It does not (-0.014 [-0.052, +0.024]), so test 1
+  is still run as announced and reported, for questions written by Gemma, but changes nothing in the
+  product. SPECTER3, if its guard and confirmation hold, becomes a search model the user can choose;
+  the default stays `bge-base`, because the answers were measured with it. SPECTER3 is not run on the
+  final questions: that would be a third test nobody planned.
+- *Second judges for test 2, reported next to it, never deciding:* MiniCheck on all claims with a
+  citation, and `gemini-3.8-flash` on 75 of them per prompt, drawn with seed 42
+  (`scripts/second_checker.py --final`, and `--paid-sample`).
+- *After a review of the test scripts, no rule changed:* a finished result cannot be overwritten by a
+  second run, and the summary counts claim lists and labels of the judge that could not be read. On
+  used questions about 2% of the answers had such a claim list; those are split into sentences, which
+  is a little harder on `m3-v1`.
+
+Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
+questions; its limits are in the README.

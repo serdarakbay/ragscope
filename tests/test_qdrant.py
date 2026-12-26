@@ -9,6 +9,7 @@ import pytest
 
 from ragscope.config import PipelineConfig
 from ragscope.retrieve.dense import QdrantIndex
+from ragscope.retrieve.filters import PaperFilter
 
 pytestmark = pytest.mark.qdrant
 URL = PipelineConfig(name="t", dataset="t").qdrant_url
@@ -45,6 +46,24 @@ def test_search_returns_doc_ids(index):
     index.ensure(IDS, VECTORS, "fp1", payloads=[{"title": t} for t in "xyz"])
     ranking = index.search(VECTORS[1], k=3)
     assert next(iter(ranking)) == "b" and set(ranking) == set(IDS)
+
+
+def test_filter_by_category_and_date(index):
+    payloads = [
+        {"date": "2025-03-01", "categories": ["cs.CL", "cs.AI"]},
+        {"date": "2026-01-15", "categories": ["cs.IR"]},
+        {"date": "2026-06-30", "categories": ["cs.CL"]},
+    ]
+    index.ensure(IDS, VECTORS, "f1", payloads)
+    query = np.array([1, 0.9, 0.8], dtype=np.float32)
+
+    def found(**fields) -> list[str]:
+        return list(index.search(query, 3, PaperFilter(**fields)))
+
+    assert found(categories=("cs.CL",)) == ["a", "c"]
+    assert found(categories=("cs.CL", "cs.IR")) == ["a", "b", "c"]
+    assert found(date_from="2026-01-15", date_to="2026-06-30") == ["b", "c"]
+    assert found(categories=("cs.CL",), date_from="2026-01-01") == ["c"]
 
 
 def test_reused_only_for_same_corpus(index):

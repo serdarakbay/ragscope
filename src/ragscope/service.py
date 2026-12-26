@@ -8,6 +8,7 @@ itself, so callers must not hold it.
 
 import threading
 import time
+from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
 
@@ -19,9 +20,11 @@ from ragscope.data.beir import dataset_name
 from ragscope.gate.gate import GateConfig, evidence_score, passes, retrieval_fields
 from ragscope.gate.signals import K_AGREE, compute_signals
 from ragscope.pipeline import Pipeline, SearchResult
+from ragscope.retrieve.filters import NoMatch, PaperFilter
 from ragscope.rewrite import Rewrite
 
 SCORER_SIGNALS = ("rerank_top", "logistic")  # gate signals that need the cross-encoder
+NO_METADATA = "this corpus has no dates and categories to filter by"
 AUTHORS_MAX = 300  # one kept arXiv paper (2507.06261) lists 60,660 characters of authors
 # One query at a time on the GPU: per-stage timings stay honest and VRAM use stays bounded.
 RUN_LOCK = threading.Lock()
@@ -94,15 +97,45 @@ class SearchService:
         k: int,
         trace_depth: int = 0,
         rewrite: Rewrite | None = None,
+        only: PaperFilter | None = None,
     ) -> SearchResult:
+        if only is not None and not self.has_metadata():
+            raise BadRequest(NO_METADATA)
         with RUN_LOCK:
-            return self._run(query, retrieval, rerank, k, trace_depth, rewrite)
+            return self._run(query, retrieval, rerank, k, trace_depth, rewrite, only)
 
-    def _run(self, query, retrieval, rerank, k, trace_depth, rewrite=None) -> SearchResult:
+    def check_filter(self, only: PaperFilter) -> None:
+        """Raise BadRequest when no paper can match, before anything is counted or run."""
+        if not self.has_metadata():
+            raise BadRequest(NO_METADATA)
+        if not any(only.matches(m) for m in self.pipeline.meta.values()):
+            raise BadRequest("No paper matches the filter.")
+
+    def has_metadata(self) -> bool:
+        meta = self.pipeline.meta
+        return bool(meta) and {"date", "categories"} <= next(iter(meta.values())).keys()
+
+    def filter_options(self) -> dict | None:
+        """The categories, most frequent first, and the first and last date."""
+        if not self.has_metadata():
+            return None
+        meta = self.pipeline.meta.values()
+        dates = [m["date"] for m in meta]
+        return {
+            "categories": Counter(c for m in meta for c in m["categories"]).most_common(),
+            "date_min": min(dates),
+            "date_max": max(dates),
+        }
+
+    def _run(
+        self, query, retrieval, rerank, k, trace_depth, rewrite=None, only=None
+    ) -> SearchResult:
         try:
             return self.pipeline.run(
-                query, retrieval, rerank, k, trace_depth=trace_depth, rewrite=rewrite
+                query, retrieval, rerank, k, trace_depth=trace_depth, rewrite=rewrite, only=only
             )
+        except NoMatch as exc:
+            raise BadRequest(str(exc)) from exc
         except (ResponseHandlingException, UnexpectedResponse) as exc:
             raise Unavailable(f"Qdrant does not answer: {exc}") from exc
 

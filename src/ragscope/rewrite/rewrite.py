@@ -33,8 +33,12 @@ _LABEL_RE = re.compile(
     r"^(?:rewritten(?:\s+query)?|search\s+query|query)\s*:\s*", flags=re.IGNORECASE
 )
 _PREAMBLE_RE = re.compile(
-    r"^(?:sure|certainly|okay|ok|of course|here(?:'s|\s+is|\s+are))\b", flags=re.IGNORECASE
+    # After a filler word punctuation, "here" or the line end: "OK-VQA benchmark" is a query.
+    r"^(?:(?:sure|certainly|okay|ok|of course)(?:\s*(?:[,.!:]|$)|\s+(?:[-\u2013\u2014]|here\b))"
+    r"|here(?:'s|\s+is|\s+are)\b)",
+    flags=re.IGNORECASE,
 )
+_FENCE_RE = re.compile(r"^\s*```\w*\s*$")  # a line that is only a code fence
 # 'search "query text"': the verb is not part of the query (only before a quote).
 _SEARCH_VERB_RE = re.compile(r"^search\s+(?=[\"'`])", flags=re.IGNORECASE)
 _LIST_ITEM_RE = re.compile(r"^\s*(?:\d+[.)]|[-*\u2022])\s+(.+?)\s*$")
@@ -54,7 +58,7 @@ def _clean_line(text: str) -> str:
     line = text.strip()
     line = _LABEL_RE.sub("", line).strip()
     line = _SEARCH_VERB_RE.sub("", line)
-    if len(line) >= 2 and line[0] == line[-1] and line[0] in ('"', "'", "`"):
+    while len(line) >= 2 and line[0] == line[-1] and line[0] in ('"', "'", "`"):
         line = line[1:-1].strip()
     return _LABEL_RE.sub("", line).strip()
 
@@ -65,6 +69,8 @@ def _is_preamble(line: str) -> bool:
 
 def _parse_rewrite(text: str) -> str:
     for raw in text.splitlines():
+        if _FENCE_RE.match(raw):
+            continue
         cleaned = _clean_line(raw)
         if cleaned and not _is_preamble(cleaned):
             return cleaned
@@ -92,9 +98,9 @@ def _parse_multi_query(text: str, original: str, n_variants: int) -> list[str]:
 
 
 def _parse_hyde(text: str) -> str:
-    cleaned = text.strip()
-    if cleaned.startswith("```") and cleaned.endswith("```"):
-        cleaned = cleaned.strip("`").strip()
+    cleaned = "\n".join(line for line in text.splitlines() if not _FENCE_RE.match(line)).strip()
+    # A fence can also share a line with the text.
+    cleaned = cleaned.removeprefix("```").removesuffix("```").strip()
     # A leading "Here is a passage:" line would otherwise be embedded with the passage.
     lines = cleaned.splitlines()
     while len(lines) > 1 and (not lines[0].strip() or _is_preamble(lines[0].strip())):

@@ -51,10 +51,15 @@ class OpenAICompatClient:
         data = post_json(self.url, payload, {}, self.cfg.timeout)
         elapsed = time.perf_counter() - start
         message = self._message(data)
-        calls = [
-            ToolCall(c.get("id") or f"call_{i}", c["function"]["name"], c["function"]["arguments"])
-            for i, c in enumerate(message.get("tool_calls") or [])
-        ]
+        try:
+            calls = [
+                ToolCall(
+                    c.get("id") or f"call_{i}", c["function"]["name"], c["function"]["arguments"]
+                )
+                for i, c in enumerate(message.get("tool_calls") or [])
+            ]
+        except (KeyError, TypeError) as exc:
+            raise LLMBadResponse(f"{self.model} returned a malformed tool call") from exc
         usage = data.get("usage") or {}
         return ChatResult(
             text=message.get("content") or "",

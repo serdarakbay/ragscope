@@ -1,0 +1,18 @@
+# Training questions for the LoRA (M5 LoRA design, step 2). From papers of no other set; the final
+# test set must in turn leave these out. The questions whose right paper is withheld are made from
+# the answerable ones when the sources are put together, so there is no unindexed type here.
+pipeline_config: configs/arxiv/serve.yaml
+question_llm: configs/llm/gemma-judge.yaml
+judge_llm: configs/llm/gemma-judge.yaml
+generators:
+  local: configs/llm/vllm.yaml
+cross_check_llm: configs/llm/gemini-cross-check.yaml
+separate_set: train
+disjoint_from: [answer, calib, confirm]
+n_answerable: 2300
+n_unindexed: 0
+n_traps: 700
+n_dev: 0
+seed: 777
+llm_workers: 12
+max_jaccard: 0.1799

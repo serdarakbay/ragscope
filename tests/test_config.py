@@ -59,7 +59,18 @@ def test_arxiv_configs_load():
         p
         for p in (ROOT / "configs" / "arxiv").glob("*.yaml")
         if p.stem
-        not in ("base", "answer_eval", "agent", "calib_set", "confirm_set", "eval_frozen", "gate")
+        not in (
+            "base",
+            "answer_eval",
+            "agent",
+            "calib_set",
+            "confirm_set",
+            "train_set",
+            "final_set",
+            "final_frozen",
+            "eval_frozen",
+            "gate",
+        )
     )
     cfgs = {p.stem: load_config(p) for p in paths}
 
@@ -80,6 +91,19 @@ def test_answer_eval_config_loads_and_points_at_existing_files():
     assert set(cfg.generators) == {"local", "gemini"}
     for path in [cfg.pipeline_config, cfg.question_llm, cfg.judge_llm, cfg.cross_check_llm]:
         assert (ROOT / path).is_file()
+
+
+def test_final_set_has_its_own_frozen_retrieval():
+    """serve.yaml differs between checkouts; a file of its own is missing in an older one."""
+    from ragscope.config import load_answer_eval_config
+
+    cfg = load_answer_eval_config(ROOT / "configs" / "arxiv" / "final_set.yaml")
+    assert cfg.pipeline_config == Path("configs/arxiv/final_frozen.yaml")
+    frozen = load_config(ROOT / cfg.pipeline_config)
+    r = frozen.retrieval
+    assert (r.method, r.dense_model) == ("hybrid", "BAAI/bge-base-en-v1.5")
+    assert (r.fusion, r.dense_weight, frozen.k) == ("weighted", 0.5, 10)
+    assert frozen.rerank.model is None and frozen.dataset == "arxiv"
 
 
 def test_docker_configs_change_only_the_addresses():

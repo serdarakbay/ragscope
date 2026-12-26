@@ -22,7 +22,7 @@ ServeLLMConfigOption = typer.Option(
 GeneratorConfigOption = typer.Option(
     DEFAULT_GENERATOR_CONFIGS, help="LLM YAML config for /ask; repeat for several."
 )
-LLMConfigOption = typer.Option(None, help="LLM YAML config; needed with --rewrite.")
+LLMConfigOption = typer.Option(None, help="LLM YAML config; replaces the config's llm block.")
 LimitsOption = typer.Option(None, help="Limits YAML; makes this a public demo server.")
 AgentConfigOption = typer.Option(
     Path("configs/arxiv/agent.yaml"), help="Limits of the /ask agent; defaults without the file."
@@ -113,17 +113,23 @@ def eval_retrieval(
     from ragscope.rewrite import REWRITE_MODES
 
     cfg = load_config(config)
-    if rewrite is not None and rewrite != "none":
+    if llm_config is not None:
+        cfg.llm = load_llm_config(llm_config)
+    if rewrite == "none" and cfg.rewrite.mode != "none":  # switches off the config's own rewrite
+        cfg.rewrite.mode = "none"
+        cfg.name = f"{cfg.name}__none"
+    elif rewrite is not None and rewrite != "none":
         if rewrite not in REWRITE_MODES:
             typer.echo(f"Unknown --rewrite mode {rewrite!r}; choose one of {list(REWRITE_MODES)}")
             raise typer.Exit(code=1)
-        if llm_config is not None:
-            cfg.llm = load_llm_config(llm_config)
         if cfg.llm is None:
             typer.echo(f"--rewrite {rewrite} needs an LLM: pass --llm-config PATH")
             raise typer.Exit(code=1)
-        cfg.rewrite = RewriteConfig(mode=rewrite)
+        cfg.rewrite = cfg.rewrite.model_copy(update={"mode": rewrite})
         cfg.name = f"{cfg.name}__{rewrite}"
+        n = cfg.rewrite.n_variants
+        if rewrite == "multi_query" and n != RewriteConfig().n_variants:
+            cfg.name += f"_n{n}"  # keep the file of a default run
     path = run_config(cfg)
     result = json.loads(path.read_text(encoding="utf-8"))
     if "metrics" in result:
@@ -150,13 +156,12 @@ def build_answer_set_command(
     from ragscope.llm import make_client
     from ragscope.pipeline import Pipeline
 
-    if not source.is_file():
+    cfg = load_answer_eval_config(config)
+    if cfg.n_unindexed and not source.is_file():
         typer.echo(f"arXiv zip not found: {source}")
         raise typer.Exit(code=1)
-    cfg = load_answer_eval_config(config)
     pipe_cfg = load_config(cfg.pipeline_config)
     dataset = load_dataset(pipe_cfg.dataset, pipe_cfg.split)
-    pipeline = Pipeline(pipe_cfg, dataset)
     exclude_ids: frozenset[str] = frozenset()
     indexed_ids = set(dataset.docs)
     if cfg.separate_set:  # leave out the other sets' indexed papers and their unindexed ones
@@ -168,12 +173,15 @@ def build_answer_set_command(
         ]
         exclude_ids = frozenset(i["source_id"] for i in others)
         indexed_ids |= {i["source_id"] for i in others if i["type"] == "unindexed"}
-    unindexed = arxiv.sample_unindexed(
-        source, indexed_ids, cfg.n_unindexed, cfg.seed, cache_dir=pipe_cfg.cache_dir
-    )
     question_llm = make_client(load_llm_config(cfg.question_llm), pipe_cfg.cache_dir)
     judge_llm = make_client(load_llm_config(cfg.judge_llm), pipe_cfg.cache_dir)
-    screen = answer_set.make_screen(pipeline, pipe_cfg, dataset, judge_llm, cfg.screen_top)
+    unindexed, screen = [], lambda question: False
+    if cfg.n_unindexed:  # only these need the zip and a search
+        unindexed = arxiv.sample_unindexed(
+            source, indexed_ids, cfg.n_unindexed, cfg.seed, cache_dir=pipe_cfg.cache_dir
+        )
+        pipeline = Pipeline(pipe_cfg, dataset)
+        screen = answer_set.make_screen(pipeline, pipe_cfg, dataset, judge_llm, cfg.screen_top)
     items = answer_set.build_answer_set(cfg, dataset, unindexed, question_llm, screen, exclude_ids)
 
     prefix = f"{cfg.separate_set or 'answer'}_set"
@@ -486,6 +494,7 @@ def serve(
     from functools import cache
 
     import uvicorn
+    from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
     from ragscope.agent import load_agent_config
     from ragscope.api.app import create_app
@@ -495,6 +504,7 @@ def serve(
     from ragscope.gate.gate import GateConfig, load_gate_config
     from ragscope.pipeline import Pipeline
     from ragscope.rerank.cross_encoder import CrossEncoderReranker
+    from ragscope.retrieve.dense import CollectionFailed
 
     cfg = load_config(config)
     dataset = load_dataset(cfg.dataset, cfg.split)
@@ -502,6 +512,14 @@ def serve(
         pipeline = Pipeline(cfg, dataset, preload_all=all_models, read_only=True)
     except ValueError as exc:
         typer.echo(f"serve failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    except (
+        ResponseHandlingException,
+        UnexpectedResponse,
+        CollectionFailed,
+        TimeoutError,
+    ) as exc:
+        typer.echo(f"serve failed: Qdrant at {cfg.qdrant_url}: {exc}")
         raise typer.Exit(code=1) from exc
     pipeline.warm_up()  # the first real request should not pay for cold CUDA kernels
     rewrite_config = _load_llm_config_or_none(llm_config, load_llm_config)

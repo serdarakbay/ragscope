@@ -113,13 +113,13 @@ class _LoadStubs:
                 self.name = name
 
         class Index:
-            def __init__(self, url, collection):
+            def __init__(self, url, collection, timeout=60):
                 self.collection = collection
 
             def matches(self, fingerprint, n_docs):
                 return collection_ready
 
-            def wait_until_indexed(self, confirmations=3):
+            def wait_until_indexed(self, confirmations=3, read_only=False):
                 pass
 
             def ensure(self, ids, emb, fingerprint, payloads=None):

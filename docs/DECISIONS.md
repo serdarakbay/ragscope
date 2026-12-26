@@ -150,8 +150,10 @@ A short log of non-obvious choices and why. Newest last.
   (Ollama 0.40.22, `num_ctx` 8192, sizes from `/api/ps`). The VRAM rule is LLM + the server's
   preloaded retrieval models + Windows desktop within 8188 MiB; the latter two take 2067 MiB
   (M2). `qwen3.5:9b` takes 6091 MiB (751 MiB of it spilled to the CPU), 8158 MiB in all, and
-  fails. `qwen3.5:4b` takes 3209 MiB, 5276 MiB in all, and fits. The bake-off table is still
-  run for both and added here.
+  fails. `qwen3.5:4b` takes 3209 MiB, 5276 MiB in all, and fits. The bake-off (finished
+  2026-12-24, `docs/RESULTS.md`) shows what that costs: both follow every rewrite format, and on 28
+  answered dev questions the 9B model's claims are judged supported at 0.93 against 0.75 for the 4B.
+  As on the test split, a claim without a citation counts as unsupported there.
 - **Thinking is turned off on every backend.** Gemma 4 and Qwen3.5 think by default and the
   reasoning used the whole `max_tokens` budget. Gemma gets `thinkingLevel: minimal`, Ollama
   gets `reasoning_effort: "none"`, vLLM gets `chat_template_kwargs: {"enable_thinking": false}`.
@@ -421,3 +423,38 @@ A short log of non-obvious choices and why. Newest last.
   against 0.75), and the agent adds a median of 6.2 s of model time where it runs.
 - **Kept as an option** (`"agent": true` in `/ask`), off by default. Faithfulness of the agent's answers
   was not judged.
+- **The server asks the local model to cite in every sentence (`cite-check`, 2026-12-25).** On 200
+  questions used before, by a rule written before the check (`scripts/judge_prompts.py`, LLM judge):
+  faithfulness 0.952 against 0.756 with `m3-v1`, +0.195 [+0.158, +0.234]. The gain is citations, not
+  better facts: claims that cite a source are supported equally often (0.994 and 0.990), but only 34
+  of 818 claims have no citation, against 233 of 870. The test on new questions comes with the LoRA
+  comparison. The evals already reported keep `m3-v1`, and so does Gemini, which was not tried with
+  the new prompt. One side effect: the model answers some trap questions with a correction instead
+  of the fixed refusal, so the abstention rate understates it there.
+- **A second claim checker that is not Gemma confirms the comparisons (2026-12-26).** Gemma writes the
+  questions and judges the claims, so MiniCheck (MIT, 0.8B, chosen by an exam with planted errors,
+  `docs/superpowers/specs/2026-12-25-claim-checker-exam-design.md`) judged the same stored claims again
+  (`scripts/second_checker.py`). The differences between systems do not depend on the judge: Gemini
+  against the local model +0.224 with Gemma and +0.225 with MiniCheck; the citation prompt against the
+  first one +0.195 and +0.197 (used questions). The levels do: MiniCheck is stricter and puts Gemini at 0.879 instead of
+  0.954 and the citation prompt at 0.893 instead of 0.952. In the exam it rejected 7% of claims that
+  Gemma had accepted, so part of that gap may be its own false alarms; the truth is probably in between.
+  Kappa stays low (0.06 to 0.19) because both accept about nine claims in ten or more.
+- **Filtered searches scan exactly (2026-12-26).** Topic and date filters were compared with a full scan by
+  hand on the 200K papers. Through the HNSW index the dense search missed 25% of the true top 10 among the
+  52K cs.CL papers and 40% within one week. With payload indexes and an exact scan it finds all of them
+  (0.995 for the week), at about 0.13 s per hybrid search. No paper outside a filter was ever returned. Search quality with a
+  filter was not measured on questions.
+- **Failure drill on the running server (2026-12-26).** With Qdrant stopped, dense and hybrid search and
+  `/ask` give a 503 that says so, `/health` is 503 and BM25 search keeps working; after a restart of
+  Qdrant the server was healthy in 2 s without being restarted. A model server that answers with an
+  error, drops the connection or sends HTML gives a 503, and the next question works. Load, hybrid search
+  on the laptop GPU: 17.5 searches/s for one user (p95 0.08 s), 30 for 8 users (0.30 s) and 29 for 32
+  users (1.15 s). One search runs at a time, so more users only wait longer; no request failed.
+- **The sentence behind a citation is chosen by shared words (2026-12-26).** On 114 claims of used questions
+  the marked sentence supports the claim, by the Gemma judge, for 0.763 with the dense model and 0.798
+  with shared words. The rule written before the run replaces the dense model unless it is at least as good.
+  The two verdicts differ for only 8 claims (6 against 2, p = 0.29), so shared words are not shown to be
+  better; they are simpler, need no model and do not hold up other searches. The minimum of 0.3 was chosen on
+  the same claims and no accuracy is claimed for it. Details:
+  `docs/superpowers/specs/2026-12-25-m5-evidence-sentence-design.md`.

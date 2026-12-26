@@ -1,6 +1,6 @@
 # M5 — LoRA fine-tune for cited answers: design (draft)
 
-Status: **draft, waiting for the owner's decisions** (last section). No training before that.
+Status: approved by the owner (2026-12-24).
 
 ## Intent
 
@@ -46,12 +46,38 @@ local model and 0.95 for Gemini, so there is room to improve and a level to aim 
    sentence; one worked example), tuned on the dev and calibration questions. The best one is a
    system of its own in the final test. If it already closes the gap, that is the result, and the
    LoRA is judged by what it adds.
+   **First result (2026-12-24, 445 questions used before, `scripts/tune_prompt.py`).** One added rule
+   does nearly all of the work:
+
+   | Prompt | Citation coverage | Right paper cited | Citation P | Refuses unindexed | NLI support of cited sentences |
+   |---|---|---|---|---|---|
+   | `m3-v1` (today) | 0.70 | 0.920 | 0.889 | 0.76 | 0.58 |
+   | `cite-rule` | 0.96 | 0.927 | 0.864 | 0.70 | 0.49 |
+   | `cite-example` | 0.97 | 0.920 | 0.863 | 0.68 | 0.42 |
+   | `cite-check` | 0.96 | 0.927 | 0.883 | 0.76 | 0.50 |
+
+   Gemini has 0.95 coverage on the M3 test answers. Fixed refusals of trap questions fall from 0.73 to
+   0.45, but that is the measure, not the model: `cite-rule` more often says what is wrong with the
+   question instead of refusing. Counted by an LLM judge (`scripts/judge_traps.py`), it falls for 8 of
+   55 traps, the same as `m3-v1`. Open: the NLI support of cited sentences drops, so the claim judge has
+   to check the added citations before any prompt becomes the default.
+   Rule, written before that check (`scripts/judge_prompts.py`, 200 of the same questions, both
+   prompts): `cite-check` replaces `m3-v1` if faithfulness rises (95% CI above 0) and the support of
+   cited claims does not fall by more than 0.03 (lower end of the 95% CI above -0.03). These questions
+   were used before, so the number itself is not reported as a test result.
+   **Outcome (2026-12-25): the rule is met.** Faithfulness 0.952 against 0.756, +0.195 [+0.158,
+   +0.234]; support of cited claims 0.994 against 0.990, +0.004 [-0.004, +0.013]; claims without a
+   citation 34 of 818 against 233 of 870. It falls for 7 of 55 traps (`m3-v1`: 8). The server now
+   uses `cite-check` for the local model.
 2. **Training data from the model itself.** Questions from papers no set uses (written by Gemma, as
    before, about 3,000: 70% answerable, 15% with the right paper left out, 15% trap). The local model
    answers each several times; an answer is kept only if every sentence has a valid citation, the
    right paper is cited, and the NLI model accepts each sentence for its source. Unanswerable
    questions keep only the abstain phrase. This teaches the model its own best behaviour and needs no
    other model's text, so no provider's terms on training with their output apply.
+   Open since 2026-12-25: 4-bit training is advised against for Qwen3.5
+   (https://unsloth.ai/docs/models/qwen3.5/fine-tune); in 16 bits the 2B needs about 5 GB and the
+   4B about 10 GB. 1,000 of the 3,000 questions are written (767 answerable, 233 trap).
 3. **Train** QLoRA on Qwen3.5-4B on a Colab T4. First 100 steps to measure speed and memory, then one
    full run, at most two more for the learning rate. Vision layers stay out.
 4. **Final test, once,** on a new set of 240 answerable, 40 unindexed and 20 trap questions, served by
@@ -82,9 +108,8 @@ Colab units. That speed is a guess until the 100-step run measures it.
 - **T4 has no bf16;** the hybrid layers of Qwen3.5 may train slowly or unstably in fp16.
 - **Colab stops:** checkpoints go to Drive every few minutes.
 
-## Decisions for the owner
+## Decisions (owner, 2026-12-24)
 
-1. **Prompt first, then LoRA** (recommended), or LoRA only.
-2. **Training data from the model itself** (recommended), or from a larger model with an open licence,
-   which means another download and more GPU time.
-3. **Upper limit in Colab units** (recommended: 60 of the 200).
+1. Prompt first, then LoRA.
+2. Training data from the model itself.
+3. At most **80** of the 200 Colab units.

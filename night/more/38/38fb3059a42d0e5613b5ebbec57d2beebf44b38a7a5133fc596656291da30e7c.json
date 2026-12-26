@@ -1,0 +1,9 @@
+{
+  "text": "What was the highest precision rate achieved by the proposed method for converting Algerian Arabizi to Arabic?",
+  "input_tokens": 233,
+  "output_tokens": 19,
+  "seconds": 25.319720949,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

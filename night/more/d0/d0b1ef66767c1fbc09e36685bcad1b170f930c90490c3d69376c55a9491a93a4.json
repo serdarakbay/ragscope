@@ -1,0 +1,9 @@
+{
+  "text": "How does the use of Reinforcement Learning from Human Feedback affect a model's ability to adopt specific personas and the variety of perspectives it produces?",
+  "input_tokens": 318,
+  "output_tokens": 29,
+  "seconds": 14.014137324999979,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

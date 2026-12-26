@@ -1,0 +1,9 @@
+{
+  "text": "How does the integration of a visual foresight model affect the success rates of a Goal-Conditioned Transporter Network when handling unfamiliar rearrangement tasks?",
+  "input_tokens": 294,
+  "output_tokens": 28,
+  "seconds": 35.963542118999996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

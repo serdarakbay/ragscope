@@ -1,0 +1,9 @@
+{
+  "text": "What are the differences between linear and textual prompts regarding their sensitivity to timestamps and the factual accuracy of dates in generated text?",
+  "input_tokens": 289,
+  "output_tokens": 24,
+  "seconds": 44.73571778599998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

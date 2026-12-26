@@ -1,0 +1,9 @@
+{
+  "text": "What technique does the proposed dimensionality reduction method use to identify genes that vary spatially?",
+  "input_tokens": 261,
+  "output_tokens": 16,
+  "seconds": 47.033446164000026,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

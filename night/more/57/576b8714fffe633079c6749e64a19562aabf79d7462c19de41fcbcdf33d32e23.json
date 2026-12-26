@@ -1,0 +1,9 @@
+{
+  "text": "What is the primary objective of the framework introduced in this research regarding the combination of Knowledge Graphs and Large Language Models?",
+  "input_tokens": 221,
+  "output_tokens": 23,
+  "seconds": 55.757633887,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

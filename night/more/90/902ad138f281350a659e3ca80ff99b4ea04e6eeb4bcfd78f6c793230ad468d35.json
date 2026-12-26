@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the two-stage statistical learning method described in the text?",
+  "input_tokens": 310,
+  "output_tokens": 17,
+  "seconds": 30.159813612000022,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

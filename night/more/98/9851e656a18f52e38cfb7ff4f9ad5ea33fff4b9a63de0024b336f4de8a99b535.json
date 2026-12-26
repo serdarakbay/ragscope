@@ -1,0 +1,9 @@
+{
+  "text": "What are the benefits of using a curriculum-based approach for distributing collocation points when training a PINN to reconstruct 2D magnetohydrodynamic solutions?",
+  "input_tokens": 225,
+  "output_tokens": 30,
+  "seconds": 23.548079433999987,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What is the purpose of the Fabula Entropy Indexing method?",
+  "input_tokens": 239,
+  "output_tokens": 13,
+  "seconds": 31.378485681,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "What methods does the cross-view language modeling framework employ to align different data perspectives into a single semantic space?",
+  "input_tokens": 340,
+  "output_tokens": 22,
+  "seconds": 21.19274211199999,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

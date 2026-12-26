@@ -1,0 +1,9 @@
+{
+  "text": "What specific hardware-related issues does the SIVF algorithm minimize to improve its processing speed?",
+  "input_tokens": 262,
+  "output_tokens": 19,
+  "seconds": 60.398051906999996,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

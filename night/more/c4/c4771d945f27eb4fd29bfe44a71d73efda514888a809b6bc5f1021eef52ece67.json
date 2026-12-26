@@ -1,0 +1,9 @@
+{
+  "text": "How does the authors' pre-training approach using graph neural network embeddings improve the performance of reinforcement learning agents when dealing with compositions of deterministic finite automata?",
+  "input_tokens": 293,
+  "output_tokens": 30,
+  "seconds": 41.88635807000003,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

@@ -1,0 +1,9 @@
+{
+  "text": "How does visual query tuning improve memory efficiency during training compared to other parameter-efficient fine-tuning methods?",
+  "input_tokens": 327,
+  "output_tokens": 21,
+  "seconds": 52.424554133000015,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

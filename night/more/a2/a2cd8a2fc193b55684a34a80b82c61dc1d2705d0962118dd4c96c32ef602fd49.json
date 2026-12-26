@@ -1,0 +1,9 @@
+{
+  "text": "What impact did the application of debiasing methods have on the translation quality of multimodal NMT systems for English-French and English-German pairs?",
+  "input_tokens": 258,
+  "output_tokens": 30,
+  "seconds": 84.43695520999998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

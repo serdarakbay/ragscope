@@ -1,0 +1,9 @@
+{
+  "text": "What method did the authors implement to increase the semantic similarity between original Chinese social media posts and their summaries?",
+  "input_tokens": 194,
+  "output_tokens": 21,
+  "seconds": 51.11809175399998,
+  "backend": "gemini",
+  "model": "gemma-4-31b-it",
+  "cached": false
+}

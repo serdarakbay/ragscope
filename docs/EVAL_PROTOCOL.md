@@ -229,3 +229,17 @@ Holm"; `scripts/final_decisions.py` reads both results and gives the two decisio
 
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
 questions; its limits are in the README.
+
+## 9. The search of the public demo (written on 2026-12-26, before any result)
+
+The demo searches with `bge-small` and RRF, because its vectors fit a free Qdrant tier. RRF was the best
+setting for that model on the 139 choice questions and was never checked on others. Two checks against
+the server's default (`bge-base`, weighted fusion at 0.5), exact search, only questions used before:
+
+- 351 LitSearch questions written by GPT-4 (`scripts/check_demo_search.py litsearch`): recall@5 on the 231
+  that ask for a specific paper; the 120 broad ones (recall@20) are only reported;
+- the 439 answerable arXiv questions outside those 139 (hit@5).
+
+**Rule:** the demo keeps `bge-small` if it loses at most 0.03 on both. Otherwise it is tested whether
+`bge-base` fits the demo's memory and the free vector store. Whatever comes out is shown on the page and
+in the README next to the demo; it is no new test of any system.

@@ -228,6 +228,21 @@ Holm"; `scripts/final_decisions.py` reads both results and gives the two decisio
   is a little harder on `m3-v1`. A claim whose Gemma label could not be read is left out for the second
   judges too, so that both are compared on the same claims (added the same day, before the judge's result).
 
+**Where the judge of test 2 runs (written on 2026-12-26, 21:50, before any verdict was seen).** The free API
+was overloaded: after 5.5 hours it had split 401 of 466 answers into claims and judged none of about 1,640 cited
+claims. So the judge is moved to a rented GPU: the same published weights (`google/gemma-4-31B-it`, revision
+842da37, the original BF16, no quantization) on vLLM, with the same prompts character by character, temperature 0
+and thinking off (`scripts/colab/judge_final.py`).
+
+- It first judges the 1,688 stored claims of the 200 used questions again. It is accepted if it gives the
+  same verdict as the API for at least 95% of the claims with a citation, and if the difference between the two
+  prompts is within 0.02 of the API's (+0.195). Because 98.7% of those claims are supported, a judge that always
+  says yes would pass; so it must also reject at least 90 of the 100 planted errors of `judge_probe.json`, of
+  which the API rejected 95.
+- If it is accepted, all claim lists and all verdicts of test 2 come from it, for both prompts, and the replies of the
+  API are not used. If not, or if no GPU with 80 GB is free, the API goes on and its verdicts count.
+- Whichever judge counts is decided by these three conditions only, not by its result on test 2.
+
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
 questions; its limits are in the README.
 

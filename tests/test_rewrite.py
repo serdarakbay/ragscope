@@ -154,3 +154,53 @@ def test_rewrite_drops_search_verb_before_quoted_query():
 def test_rewrite_keeps_query_that_starts_with_search():
     reply = "search engine ranking with BM25"
     assert rewrite_query(FakeLLM(lambda p, s: reply), "q", "rewrite").queries == [reply]
+
+
+@pytest.mark.parametrize(
+    "reply",
+    [
+        "```\nfoo bar\n```",
+        "```text\nfoo bar\n```",
+        "Here is the query:\n```\nfoo bar\n```",
+        "```foo bar```",
+    ],
+)
+@pytest.mark.parametrize("mode", ["rewrite", "hyde"])
+def test_code_fences_are_not_part_of_the_text(mode, reply):
+    rw = rewrite_query(FakeLLM(lambda p, s: reply), "orig", mode)
+    assert rw.queries == ["foo bar"] and rw.fallback is False
+
+
+def test_hyde_fence_closed_on_the_last_text_line():
+    rw = rewrite_query(FakeLLM(lambda p, s: "```text\nWe show.\nIt works.```"), "orig", "hyde")
+    assert rw.queries == ["We show.\nIt works."]
+
+
+def test_multi_query_in_a_code_fence():
+    rw = rewrite_query(FakeLLM(lambda p, s: "```text\n1. a\n2. b\n```"), "orig", "multi_query")
+    assert rw.queries == ["orig", "a", "b"]
+
+
+@pytest.mark.parametrize("mode", ["rewrite", "hyde"])
+def test_reply_of_only_a_fence_falls_back(mode):
+    rw = rewrite_query(FakeLLM(lambda p, s: "```\n```"), "orig", mode)
+    assert rw.queries == ["orig"] and rw.fallback is True
+
+
+@pytest.mark.parametrize("text", ["OK-VQA benchmark", "Sure independence screening"])
+def test_text_that_only_looks_like_a_preamble_is_kept(text):
+    def queries(mode, reply):
+        return rewrite_query(FakeLLM(lambda p, s: reply), "orig", mode).queries
+
+    assert queries("rewrite", text) == [text]
+    assert queries("multi_query", f"1. {text}\n2. a") == ["orig", text, "a"]
+    assert queries("hyde", f"{text}\nis studied.") == [f"{text}\nis studied."]
+
+
+@pytest.mark.parametrize("first", ["Sure here is the query", "Sure", "Okay - the query", "OK."])
+def test_filler_line_without_a_colon_is_dropped(first):
+    for mode in ("rewrite", "hyde"):
+        rw = rewrite_query(FakeLLM(lambda p, s: f"{first}\nfoo bar"), "orig", mode)
+        assert rw.queries == ["foo bar"]
+    rw = rewrite_query(FakeLLM(lambda p, s: f"1. {first}\n2. a"), "orig", "multi_query")
+    assert rw.queries == ["orig", "a"]

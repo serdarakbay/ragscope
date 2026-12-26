@@ -5,6 +5,7 @@ prompt as a single search, so a difference in the answers comes from the papers 
 """
 
 import json
+import time
 from collections.abc import Callable
 from contextlib import AbstractContextManager, nullcontext
 from dataclasses import dataclass
@@ -59,6 +60,7 @@ class AgentResult:
     input_tokens: int
     output_tokens: int
     seconds: float  # model time only
+    tool_seconds: float  # searches and cross-encoder scoring, with any wait for the GPU
 
 
 class _State(TypedDict):
@@ -77,10 +79,17 @@ def run_agent(
     first_ids: list[str],
     cfg: AgentConfig,
     llm_lock: Callable[[], AbstractContextManager] = nullcontext,
+    on_step: Callable[[dict], None] | None = None,
 ) -> AgentResult:
-    """Look for better papers than `first_ids` (the first search, best first)."""
+    """Look for better papers than `first_ids` (the first search, best first).
+
+    A backend that fails raises here: an evaluation must stop, not count it as "found nothing".
+    `on_step` gets every finished step, so a server can keep those and its first answer."""
     box = Toolbox(service, score, question, cfg.max_searches, cfg.k, cfg.bands)
+    on_step = on_step or (lambda step: None)
+    started = time.perf_counter()
     box.add(first_ids)
+    tool_seconds = time.perf_counter() - started
     docs = service.pipeline.docs
     titles = "\n".join(f"- {docs[d].title}" for d in first_ids[: cfg.k_context])
 
@@ -94,6 +103,7 @@ def run_agent(
         }
         if not reply.tool_calls:
             step = {"tool": None, "args": {}, "reply": reply.text, "new": 0, **usage}
+            on_step(step)
             return {"steps": [*state["steps"], step], "stop": "no_tool_call"}
         call = reply.tool_calls[0]  # one step at a time, whatever the model proposes
         message = {
@@ -109,6 +119,8 @@ def run_agent(
         }
         step = {"tool": call.name, "args": call.arguments, "reply": "", "new": 0, **usage}
         stop = "finish" if call.name == "finish" else ""
+        if stop:
+            on_step(step)
         return {
             "messages": [*state["messages"], message],
             "steps": [*state["steps"], step],
@@ -116,15 +128,19 @@ def run_agent(
         }
 
     def tools(state: _State) -> dict:
+        nonlocal tool_seconds
         step, bad = dict(state["steps"][-1]), state["bad_calls"]
         before = len(box.pool)
+        started = time.perf_counter()
         try:
             step["args"] = _parse(step["args"])
             step["reply"] = box.call(step["tool"], step["args"])
         except BadToolCall as exc:
             bad += 1
             step["reply"], step["error"] = str(exc), True
+        tool_seconds += time.perf_counter() - started
         step["new"] = len(box.pool) - before
+        on_step(step)
         call_id = state["messages"][-1]["tool_calls"][0]["id"]
         message = {"role": "tool", "tool_call_id": call_id, "content": step["reply"]}
         calls = state["calls"] + 1
@@ -180,6 +196,7 @@ def run_agent(
         input_tokens=sum(s["input_tokens"] for s in steps),
         output_tokens=sum(s["output_tokens"] for s in steps),
         seconds=sum(s["seconds"] for s in steps),
+        tool_seconds=tool_seconds,
     )
 
 

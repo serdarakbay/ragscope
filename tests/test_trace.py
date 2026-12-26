@@ -113,13 +113,13 @@ class _LoadStubs:
                 self.name = name
 
         class Index:
-            def __init__(self, url, collection):
+            def __init__(self, url, collection, timeout=60):
                 self.collection = collection
 
             def matches(self, fingerprint, n_docs):
                 return collection_ready
 
-            def wait_until_indexed(self, confirmations=3):
+            def wait_until_indexed(self, confirmations=3, read_only=False):
                 pass
 
             def ensure(self, ids, emb, fingerprint, payloads=None):
@@ -165,6 +165,18 @@ def test_preload_all_loads_every_model(tmp_path, monkeypatch):
     assert fingerprint == p.fingerprint
     assert payloads[0] == ds.meta[next(iter(ds.docs))]  # metadata payloads, in corpus order
     assert stubs.encoded[0][1] == tmp_path / "embeddings" / "tiny"
+
+
+def test_an_optional_model_is_loaded_only_by_name(tmp_path, monkeypatch):
+    from ragscope.retrieve.dense import DENSE_MODELS, SPECTER3
+
+    _LoadStubs(monkeypatch, collection_ready=True)
+    retrieval = {"method": "hybrid", "dense_model": DENSE_MODELS[1]}
+    cfg = PipelineConfig(name="p", dataset=str(FIXTURE), cache_dir=tmp_path, retrieval=retrieval)
+    ds = load_beir_dir(FIXTURE, name="tiny")
+    assert SPECTER3 not in Pipeline(cfg, ds, preload_all=True, read_only=True).encoders
+    p = Pipeline(cfg, ds, read_only=True, also=[SPECTER3])
+    assert list(p.encoders) == [DENSE_MODELS[1], SPECTER3]
 
 
 def test_preload_all_keeps_config_models(tmp_path, monkeypatch):

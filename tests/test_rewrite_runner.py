@@ -109,3 +109,47 @@ def test_second_run_makes_no_new_llm_calls(tmp_path, monkeypatch):
 def test_rewrite_mode_needs_llm_in_config():
     with pytest.raises(ValueError, match="llm"):
         PipelineConfig(name="x", dataset="d", rewrite={"mode": "hyde"})
+
+
+YAML_REWRITE = """rewrite: {mode: multi_query, n_variants: 5}
+llm: {backend: ollama, model: yaml-model}
+"""
+
+
+@pytest.mark.parametrize(
+    ("extra", "args", "expected"),
+    [  # expected: result name, mode, n_variants, LLM model
+        (YAML_REWRITE, [], ("fixture", "multi_query", 5, "yaml-model")),
+        (
+            YAML_REWRITE,
+            ["--rewrite", "multi_query"],
+            ("fixture__multi_query_n5", "multi_query", 5, "yaml-model"),
+        ),
+        (YAML_REWRITE, ["--rewrite", "hyde"], ("fixture__hyde", "hyde", 5, "yaml-model")),
+        (YAML_REWRITE, ["--rewrite", "none"], ("fixture__none", "none", 5, "yaml-model")),
+        (YAML_REWRITE, ["--llm-config"], ("fixture", "multi_query", 5, "fake-model")),
+        ("", ["--rewrite", "none"], ("fixture", "none", 3, None)),
+        (
+            "",
+            ["--rewrite", "multi_query", "--llm-config"],
+            ("fixture__multi_query", "multi_query", 3, "fake-model"),
+        ),
+    ],
+)
+def test_rewrite_options_change_only_what_they_name(tmp_path, monkeypatch, extra, args, expected):
+    seen = []
+
+    def stub(cfg):
+        seen.append(cfg)
+        path = tmp_path / "out.json"
+        path.write_text('{"metrics": {}}')
+        return path
+
+    monkeypatch.setattr(runner, "run_config", stub)
+    if args[-1:] == ["--llm-config"]:
+        args = [*args, str(_llm_config(tmp_path))]
+    result = cli.invoke(app, ["eval-retrieval", "-c", str(_config(tmp_path, extra)), *args])
+    assert result.exit_code == 0, result.output
+    cfg = seen[0]
+    model = cfg.llm.model if cfg.llm else None
+    assert (cfg.name, cfg.rewrite.mode, cfg.rewrite.n_variants, model) == expected

@@ -169,7 +169,8 @@ def run_candidate(path: Path, queries, items, dataset, judge, cache_dir, workers
         "answers": answer_metrics(rows, dataset, judge, SEED, workers),
         "tokens_per_s": tokens_per_second(llm.results),
         "n_cached": sum(r.cached for r in llm.results),
-        "peak_vram_mib": vram.peak_mib,
+        # A run answered from the cache never loads the model, so it says nothing about VRAM.
+        "peak_vram_mib": vram.peak_mib if any(not r.cached for r in llm.results) else None,
     }
 
 

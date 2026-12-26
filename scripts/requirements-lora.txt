@@ -1,0 +1,7 @@
+# For scripts/train_lora.py only, on Kaggle or Colab (docs/LORA_TRAINING.md). Not project
+# dependencies. torch is left out on purpose: both come with a build that fits their GPU, and
+# these versions need torch 2.6 or newer.
+accelerate==1.16.0
+bitsandbytes==0.51.0
+peft==0.22.0
+transformers==5.27.1

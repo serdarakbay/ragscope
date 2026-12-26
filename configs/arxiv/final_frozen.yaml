@@ -1,0 +1,11 @@
+# Retrieval of the final tests (docs/EVAL_PROTOCOL.md, section 8): the server default of 2026-12-25.
+# A file of its own, so that a later change of serve.yaml, or an older checkout of it, cannot change
+# what the final tests measure.
+base: base.yaml
+name: final_frozen
+k: 10
+retrieval:
+  method: hybrid
+  dense_model: BAAI/bge-base-en-v1.5
+  fusion: weighted
+  dense_weight: 0.5

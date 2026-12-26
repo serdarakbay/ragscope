@@ -1,6 +1,7 @@
 """The search agent on the fixture corpus with a scripted model (no server, no GPU)."""
 
 import json
+import time
 from pathlib import Path
 
 import pytest
@@ -9,8 +10,9 @@ from ragscope.agent import AgentConfig, run_agent
 from ragscope.agent.tools import TOOLS
 from ragscope.config import LLMConfig, PipelineConfig
 from ragscope.data.dataset import load_beir_dir
-from ragscope.llm.base import ChatResult, ToolCall
+from ragscope.llm.base import ChatResult, LLMBadResponse, ToolCall
 from ragscope.llm.cache import CachedClient
+from ragscope.llm.http import LLMUnavailable
 from ragscope.llm.openai_compat import OpenAICompatClient
 from ragscope.pipeline import Pipeline
 from ragscope.service import SearchService
@@ -152,3 +154,50 @@ def test_chat_cache_depends_on_the_conversation(tmp_path):
     assert len(llm.seen) == 1 and again.cached and again.tool_calls == first.tool_calls
     client.chat([{"role": "user", "content": "b"}], TOOLS)
     assert len(llm.seen) == 2
+
+
+def test_steps_are_handed_out_as_they_finish(service):
+    steps = []
+    llm = ScriptedLLM(FUSION, ("google", {}), ("finish", {}))
+    r = run_agent(
+        service, score, llm, QUESTION, ["d01"], AgentConfig(), on_step=lambda s: steps.append(s)
+    )
+    assert steps == r.steps and "new papers" in steps[0]["reply"] and steps[1]["error"]
+    steps.clear()
+    r = run_agent(
+        service, score, ScriptedLLM(None), QUESTION, ["d01"], AgentConfig(), on_step=steps.append
+    )
+    assert steps == r.steps and steps[0]["tool"] is None
+
+
+def test_failed_chat_call_raises_after_the_finished_steps(service):
+    class Dies(ScriptedLLM):
+        def chat(self, messages, tools):
+            if self.seen:
+                raise LLMUnavailable("u", "gone")
+            return super().chat(messages, tools)
+
+    steps = []
+    with pytest.raises(LLMUnavailable):
+        run_agent(
+            service, score, Dies(FUSION), QUESTION, ["d01"], AgentConfig(), on_step=steps.append
+        )
+    assert [s["tool"] for s in steps] == ["search"]
+
+
+def test_tool_seconds_cover_scoring_and_searches_but_not_the_model(service):
+    def slow(text, doc_ids):
+        time.sleep(0.05)
+        return score(text, doc_ids)
+
+    llm = ScriptedLLM(FUSION, ("finish", {}))
+    r = run_agent(service, slow, llm, QUESTION, ["d01"], AgentConfig())
+    assert r.tool_seconds >= 0.09  # the first scoring and the one after the search
+    assert r.seconds == pytest.approx(0.2)
+
+
+def test_malformed_tool_call_is_a_bad_response(monkeypatch):
+    reply = {"choices": [{"message": {"tool_calls": [{"id": "x"}]}}]}
+    monkeypatch.setattr("ragscope.llm.openai_compat.post_json", lambda *a: reply)
+    with pytest.raises(LLMBadResponse, match="tool call"):
+        OpenAICompatClient(LLMConfig(backend="vllm", model="m")).chat([], TOOLS)

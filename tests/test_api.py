@@ -1,5 +1,8 @@
 """The FastAPI app on the fixture with a BM25-only pipeline (CPU, no Qdrant, no downloads)."""
 
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 import numpy as np
@@ -9,11 +12,11 @@ from fastapi.testclient import TestClient
 from ragscope.api.app import create_app
 from ragscope.config import LLMConfig, PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.dataset import load_beir_dir
-from ragscope.generate.answer import ABSTAIN_PHRASE
+from ragscope.generate.answer import ABSTAIN_PHRASE, SYSTEMS
 from ragscope.llm import FakeLLM, LLMUnavailable
 from ragscope.pipeline import Pipeline
 from ragscope.rerank.cross_encoder import merge_reranked
-from ragscope.service import cut_authors
+from ragscope.service import SearchService, cut_authors
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
 
@@ -63,6 +66,54 @@ def test_metadata_from_pipeline_meta(tmp_path):
     assert first["categories"] == ["cs.IR"] and first["url"] == "u/d07"
 
 
+def dated_client(tmp_path) -> TestClient:
+    """Papers d01, d02, ... of January 2026; every second one is cs.CL, the others cs.IR."""
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path, k=10)
+    ds = load_beir_dir(FIXTURE, name="tiny")
+    ds.meta = {
+        d: {"date": f"2026-01-{n:02}", "categories": ["cs.CL" if n % 2 else "cs.IR", "cs.AI"]}
+        for n, d in enumerate(ds.docs, start=1)
+    }
+    return TestClient(create_app(Pipeline(cfg, ds), cfg))
+
+
+def test_filters_limit_the_search(tmp_path):
+    c = dated_client(tmp_path)
+    ask = {"query": "retrieval ranking search documents"}
+
+    def found(**filters) -> list[dict]:
+        r = c.post("/search", json=ask | filters)
+        assert r.status_code == 200, r.text
+        return r.json()["results"]
+
+    everything = found()
+    assert {"cs.CL", "cs.IR"} <= {p["categories"][0] for p in everything}
+    only = found(categories=["cs.CL"])
+    assert only and {p["categories"][0] for p in only} == {"cs.CL"}
+    in_both = [p["doc_id"] for p in everything if p["categories"][0] == "cs.CL"]
+    assert [p["doc_id"] for p in only][: len(in_both)] == in_both  # the same order, then more
+    days = {p["date"] for p in found(date_from="2026-01-03", date_to="2026-01-05")}
+    assert days and days <= {"2026-01-03", "2026-01-04", "2026-01-05"}
+    filters = c.get("/config").json()["filters"]
+    assert filters["categories"][0][0] == "cs.AI" and filters["date_min"] == "2026-01-01"
+
+
+def test_filters_that_cannot_work_are_a_422(tmp_path, client):
+    c = dated_client(tmp_path)
+    for body in ({"categories": ["cs.XX"]}, {"date_from": "2027-01-01"}):
+        r = c.post("/search", json={"query": "ranking"} | body)
+        assert r.status_code == 422 and "No paper matches" in r.json()["detail"]["message"]
+    assert c.post("/search", json={"query": "x", "date_from": "soon"}).status_code == 422
+    turned = {"query": "x", "date_from": "2026-01-05", "date_to": "2026-01-02"}
+    assert "date_from is after date_to" in c.post("/search", json=turned).text
+    r = c.post("/ask", json={"query": "ranking", "agent": True, "categories": ["cs.CL"]})
+    assert r.status_code == 422 and "filter" in r.json()["detail"]["message"]
+    # The BEIR fixture has no dates and categories.
+    assert client.get("/config").json()["filters"] is None
+    r = client.post("/search", json={"query": "ranking", "categories": ["cs.CL"]})
+    assert r.status_code == 422 and "no dates" in r.json()["detail"]["message"]
+
+
 def test_web_page_is_served_and_config_says_if_the_gate_is_on(client):
     page = client.get("/")
     assert page.status_code == 200 and page.headers["content-type"].startswith("text/html")
@@ -80,6 +131,59 @@ def test_blank_query(client):
 
 def test_query_too_long(client):
     assert client.post("/search", json={"query": "a" * 1001}).status_code == 422
+
+
+JSON = {"content-type": "application/json"}
+
+
+@pytest.mark.parametrize("path", ["/search", "/ask"])
+def test_oversized_body_is_refused_before_it_is_parsed(client, path):
+    body = b'{"query": [' + b"[]," * 10_000 + b"[]]}"
+    chunks = (body[i : i + 1000] for i in range(0, len(body), 1000))  # no Content-Length
+    for content in (body, chunks):
+        r = client.post(path, content=content, headers=JSON)
+        assert r.status_code == 413 and "too large" in r.json()["detail"]["message"]
+
+
+def test_declared_length_is_refused_without_reading_the_body():
+    import asyncio
+
+    from ragscope.api.body import BodyLimit
+
+    sent = []
+
+    async def never(*args):
+        raise AssertionError("must not be called")
+
+    async def send(message):
+        sent.append(message)
+
+    scope = {"type": "http", "headers": [(b"content-length", b"99999999")]}
+    asyncio.run(BodyLimit(never)(scope, never, send))
+    assert sent[0]["status"] == 413
+
+
+def test_longest_allowed_query_fits_the_body_limit(client):
+    emoji = b"\\ud83d\\ude00"  # one character, 12 bytes when escaped
+    body = b'{"query": "' + emoji * 1000 + b'"}'
+    assert client.post("/search", content=body, headers=JSON).status_code == 200
+
+
+@pytest.mark.parametrize(
+    ("body", "field"),
+    [
+        (b'{"query": "\\ud800"}', "query"),
+        (b'{"query": "x", "dense_weight": NaN}', "dense_weight"),
+        (b'{"query": "x", "\\ud800": 1}', None),
+        (b'{"query": "x", "rrf_k": 10001}', "rrf_k"),
+    ],
+)
+def test_invalid_values_are_a_422_without_the_input(client, body, field):
+    r = client.post("/search", content=body, headers=JSON)
+    assert r.status_code == 422
+    (error,) = r.json()["detail"]
+    assert set(error) == {"type", "loc", "msg"} and error["loc"] == ["body"] + [field] * bool(field)
+    assert error["msg"]  # the page shows this
 
 
 def test_unknown_field(client):
@@ -266,6 +370,28 @@ def test_ask_returns_answer_with_citations(tmp_path, monkeypatch):
     assert body["abstained"] is False and body["uncited"] is False
     assert {"bm25", "generation", "total"} <= set(body["timings_ms"])
     assert body["settings"]["generator"] == "ollama:local-m" and body["settings"]["k_context"] == 3
+
+
+def test_ask_points_at_the_sentence_with_the_most_shared_words(tmp_path, monkeypatch):
+    c, _ = llm_app(tmp_path, monkeypatch, answer_reply)  # a server without a dense model
+    body = c.post("/ask", json={"query": "reciprocal rank fusion"}).json()
+    [found] = body["evidence"]
+    abstract = body["results"][0]["abstract"]
+    assert "ranked lists" in abstract[found["start"] : found["end"]] and found["n"] == 1
+    assert "evidence" in body["timings_ms"]
+
+
+def test_ask_uses_the_checked_prompt_for_the_local_model_only(tmp_path, monkeypatch):
+    systems = []
+
+    def reply(prompt, system):
+        systems.append(system)
+        return answer_reply(prompt, system)
+
+    c, _ = llm_app(tmp_path, monkeypatch, reply, gemini_key=True)
+    for generator in ("ollama:local-m", "gemini:flash-lite"):
+        c.post("/ask", json={"query": "reciprocal rank fusion", "generator": generator})
+    assert systems == [SYSTEMS["cite-check"], SYSTEMS["m3-v1"]]
 
 
 def test_ask_unknown_generator_422_lists_options(tmp_path, monkeypatch):
@@ -667,6 +793,7 @@ def test_gate_from_another_corpus_is_not_calibrated(tmp_path, monkeypatch):
 
 def test_health_is_503_when_qdrant_is_down(tmp_path, monkeypatch):
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    monkeypatch.setattr("ragscope.api.app.HEALTH_SECONDS", 0)
 
     class Client:
         def get_collections(self):
@@ -677,6 +804,28 @@ def test_health_is_503_when_qdrant_is_down(tmp_path, monkeypatch):
     assert r.status_code == 503 and r.json()["qdrant"] is False
     monkeypatch.setattr(Client, "get_collections", lambda self: [])
     assert c.get("/health").status_code == 200
+
+
+def test_a_hanging_qdrant_is_asked_once_not_by_every_health_call(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    calls, hang = [], threading.Event()
+
+    class Client:
+        def get_collections(self):
+            calls.append(1)
+            if len(calls) > 1:
+                hang.wait(10)
+
+    monkeypatch.setattr(GateIndex, "client", Client(), raising=False)
+    assert [c.get("/health").status_code for _ in range(3)] == [200] * 3 and len(calls) == 1
+    monkeypatch.setattr("ragscope.api.app.HEALTH_SECONDS", 0)  # the result is old: ask again
+    with ThreadPoolExecutor(1) as pool:
+        slow = pool.submit(c.get, "/health")
+        while len(calls) < 2:
+            time.sleep(0.01)
+        assert c.get("/health").status_code == 200 and len(calls) == 2  # did not wait
+        hang.set()
+        assert slow.result().status_code == 200
 
 
 def test_measurements_are_served(client):
@@ -728,9 +877,52 @@ def test_ask_agent_searches_again_after_an_abstention(tmp_path, monkeypatch):
     assert body["agent"]["stop"] == "finish" and body["agent"]["searches"] == 1
     assert [s["tool"] for s in body["agent"]["steps"]] == ["search", "finish"]
     t = body["timings_ms"]
-    assert t["agent"] == 1000.0
+    assert t["agent"] == 1000.0 and t["agent_search"] > 0
     stages = sum(v for s, v in t.items() if s != "total")
     assert t["total"] == pytest.approx(stages, abs=0.01)
+
+
+@pytest.mark.parametrize("fails", ["first call", "second call", "second answer", "search"])
+def test_ask_keeps_the_first_answer_when_the_agent_fails(tmp_path, monkeypatch, fails):
+    from ragscope.service import Unavailable
+
+    c = _agent_app(tmp_path, monkeypatch)
+    ask = {"query": "cooking pasta quickly", "k_context": 2}
+    first = c.post("/ask", json=ask).json()
+    chat, generate, search = AgentLLM.chat, AgentLLM.generate, SearchService.search
+    down = LLMUnavailable("http://llm")
+
+    def failing_chat(self, messages, tools):
+        if fails == "first call" or (fails == "second call" and len(messages) > 2):
+            raise down
+        return chat(self, messages, tools)
+
+    def failing_generate(self, prompt, *, system=None):
+        if fails == "second answer" and "[1] Reciprocal" in prompt:
+            raise down
+        return generate(self, prompt, system=system)
+
+    def failing_search(self, query, *args, **kwargs):
+        if fails == "search" and query == "reciprocal rank fusion":
+            raise Unavailable("Qdrant does not answer")
+        return search(self, query, *args, **kwargs)
+
+    monkeypatch.setattr(AgentLLM, "chat", failing_chat)
+    monkeypatch.setattr(AgentLLM, "generate", failing_generate)
+    monkeypatch.setattr(SearchService, "search", failing_search)
+    r = c.post("/ask", json=ask | {"agent": True})
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body["answer"] == first["answer"] and body["results"] == first["results"]
+    assert body["abstained"] is True and body["citations"] == []
+    done = {"second call": ["search"], "second answer": ["search", "finish"]}.get(fails, [])
+    agent = body["agent"]
+    assert agent["used"] is True and agent["stop"] == "error" and agent["bad_calls"] == 0
+    assert [s["tool"] for s in agent["steps"]] == done
+    assert agent["searches"] == done.count("search")
+    t = body["timings_ms"]
+    assert t["agent"] > 0
+    assert t["total"] == pytest.approx(sum(v for s, v in t.items() if s != "total"), abs=0.01)
 
 
 def test_ask_agent_is_not_used_when_the_model_answers(tmp_path, monkeypatch):

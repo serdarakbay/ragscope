@@ -13,11 +13,12 @@ from pathlib import Path
 from ragscope.llm.http import post_json
 
 OUT = Path(__file__).resolve().parents[1] / "src" / "ragscope" / "api" / "static" / "examples.json"
-QUESTIONS = [
-    "How does retrieval augmented generation reduce hallucination?",
-    "Why do language models judge their own answers too favourably?",
-    "What makes speculative decoding faster without changing the output?",
-    "Which football team won the 1998 World Cup?",  # not in the corpus: shows a refusal
+QUESTIONS = [  # and the filter the page sets with it
+    ("How does retrieval augmented generation reduce hallucination?", {}),
+    ("Which methods make inference with large language models faster?", {}),
+    ("What makes speculative decoding faster without changing the output?", {}),
+    ("How do robots learn from human demonstrations?", {"categories": ["cs.RO"]}),
+    ("Which football team won the 1998 World Cup?", {}),  # not in the corpus: shows a refusal
 ]
 
 
@@ -26,9 +27,9 @@ def main() -> None:
     parser.add_argument("--url", default="http://127.0.0.1:8000")
     args = parser.parse_args()
     examples = []
-    for q in QUESTIONS:
-        reply = post_json(f"{args.url}/ask", {"query": q, "trace_depth": 5}, {}, 180)
-        examples.append({"question": q, "reply": reply})
+    for q, only in QUESTIONS:
+        reply = post_json(f"{args.url}/ask", {"query": q, "trace_depth": 5} | only, {}, 180)
+        examples.append({"question": q, "filter": only, "reply": reply})
         print(reply["abstained"], reply["answer"][:100])
     OUT.write_text(json.dumps(examples, indent=1, ensure_ascii=False), encoding="utf-8")
 

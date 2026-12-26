@@ -1,0 +1,7 @@
+{
+ "date": "2026-12-26",
+ "note": "nvidia-smi, whole GPU (8188 MiB), highest value during 2 searches and 3 /ask calls answered by vLLM (qwen3.5-4b-awq, --gpu-memory-utilization 0.65)",
+ "vllm_only_idle_mib": 4643,
+ "all_models_and_specter3": {"idle_mib": 7864, "peak_mib": 7948},
+ "bge_base_and_specter3": {"idle_mib": 6736, "peak_mib": 6744}
+}

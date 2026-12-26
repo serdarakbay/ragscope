@@ -19,9 +19,11 @@ def make_client(
     repeat: int | None = None,
     workers: int = 1,
     retry_waits: tuple[float, ...] | None = None,
+    retry_timeouts: bool = True,
 ) -> LLMClient:
     """Build an LLM client from config, wrapped in `CachedClient` when `cache_dir` is set.
-    `retry_waits` replaces Gemini's long batch-run backoff (a server cannot wait 15 minutes)."""
+    `retry_waits` replaces Gemini's long batch-run backoff (a server cannot wait 15 minutes);
+    `retry_timeouts=False` gives up after one attempt without a reply, which may be billed."""
     if cfg.backend in ("ollama", "vllm"):
         client: LLMClient = OpenAICompatClient(cfg)
     elif cfg.backend == "gemini":
@@ -40,7 +42,9 @@ def make_client(
             )
             budget_file = cache_dir / "llm" / "budget" / f"{name}.json"
         waits = {} if retry_waits is None else {"retry_waits": retry_waits}
-        client = GeminiClient(cfg, key, budget_file=budget_file, **waits)
+        client = GeminiClient(
+            cfg, key, budget_file=budget_file, retry_timeouts=retry_timeouts, **waits
+        )
     else:
         raise ValueError(f"Unknown LLM backend: {cfg.backend!r}")
     return CachedClient(client, cache_dir, repeat, workers) if cache_dir is not None else client

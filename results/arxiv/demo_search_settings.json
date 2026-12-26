@@ -1,0 +1,20 @@
+{
+ "note": "Looked at after the check failed, on the same 439 used questions (hit@5, exact search). Not a test of any setting.",
+ "bm25": 0.8838,
+ "bge-small": {
+  "dense": 0.7221,
+  "rrf": 0.8542,
+  "weighted_0.3": 0.8998,
+  "weighted_0.4": 0.8975,
+  "weighted_0.5": 0.8907,
+  "weighted_0.6": 0.8519
+ },
+ "bge-base": {
+  "dense": 0.7927,
+  "rrf": 0.8815,
+  "weighted_0.3": 0.9089,
+  "weighted_0.4": 0.9157,
+  "weighted_0.5": 0.9066,
+  "weighted_0.6": 0.8929
+ }
+}

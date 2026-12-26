@@ -454,6 +454,7 @@ def test_answers_section_full_tables(tmp_path):
     assert "| local | ollama:qwen3.5:4b | 0.8500 | 0.8200 | 0.7600 |" in text
     assert "| 0.0500 / 0.8000 / 0.5500 / 0.3000 |" in text
     assert "| gemini | gemini:gemini-3.5-flash-lite | 0.8500 | 0.9000 | 0.8300 |" in text
+    assert "limit of 15 requests per minute" in text
     # Faithfulness + paired bootstrap CI (local vs gemini)
     delta, lo, hi = report.paired_bootstrap_ci(
         [1.0, 0.5, 0.5, 1.0, 0.0, 0.5],

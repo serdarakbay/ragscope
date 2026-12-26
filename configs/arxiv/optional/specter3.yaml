@@ -1,0 +1,7 @@
+# SPECTER3 as an extra choice of the server: `ragscope index -c configs/arxiv/optional/specter3.yaml`.
+# In a folder of its own, because encoding 200K papers takes about 80 minutes on an RTX 4060 Laptop.
+base: ../base.yaml
+name: dense_specter3
+retrieval:
+  method: dense
+  dense_model: allenai/specter3-base

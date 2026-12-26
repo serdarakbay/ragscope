@@ -243,3 +243,20 @@ the server's default (`bge-base`, weighted fusion at 0.5), exact search, only qu
 **Rule:** the demo keeps `bge-small` if it loses at most 0.03 on both. Otherwise it is tested whether
 `bge-base` fits the demo's memory and the free vector store. Whatever comes out is shown on the page and
 in the README next to the demo; it is no new test of any system.
+
+## 10. How the server searches the vectors (written on 2026-12-26, before the measurement)
+
+The comparisons of the retrievers used exact search; the server searches through Qdrant's HNSW index. On
+139 used questions dense search alone found 0.777 through the index and 0.813 exactly.
+`scripts/search_modes.py` measures what the server loses, with `bge-base` and weighted fusion at 0.5.
+
+- **Settings, in this order:** the index as it is (Qdrant's default), `hnsw_ef` 256, `hnsw_ef` 512, exact.
+- **Questions:** the 378 used arXiv questions of the SPECTER3 guard for quality, the 200 latency queries for
+  time. No final question.
+- **Rule:** the server takes the first setting for which (1) hit@5 of the hybrid is at most 0.005 below
+  exact search, (2) on average at least 98% of the exact hybrid's first 5 papers are among its own first
+  5, and (3) the 95th percentile of the whole search is at most 150 ms with one user. If only exact search
+  meets 1 and 2 but is too slow, the setting with the highest overlap that is fast enough is taken.
+- **SPECTER3** is then measured with the chosen setting. It is offered as an option if hit@5 of its hybrid is
+  at most 0.01 below its own exact search, the 95th percentile is at most 150 ms, and the whole GPU stays
+  under 7.7 GB with vLLM running. The default stays `bge-base` (section 8).

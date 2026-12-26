@@ -229,3 +229,17 @@ def test_warm_up_calls_every_encoder_and_reranker_once(pipeline):
     pipeline.rerankers = {"r": CountingReranker()}
     pipeline.warm_up()
     assert sorted(calls) == ["encoder", "encoder", "reranker"]
+
+
+def test_the_time_of_a_filter_is_reported(tmp_path):
+    from ragscope.retrieve.filters import PaperFilter
+
+    ds = load_beir_dir(FIXTURE, name="tiny")
+    ds.meta = {i: {"categories": ["cs.CL"], "date": "2026-01-01"} for i in ds.docs}
+    cfg = PipelineConfig(name="p", dataset=str(FIXTURE), cache_dir=tmp_path)
+    p = Pipeline(cfg, ds)
+    plain = p.run("fusion", cfg.retrieval, cfg.rerank, 5).timings
+    only = PaperFilter(categories=("cs.CL",))
+    timed = p.run("fusion", cfg.retrieval, cfg.rerank, 5, only=only).timings
+    assert set(timed) - set(plain) == {"filter"} and "filter" not in plain
+    assert timed["total"] == pytest.approx(timed["filter"] + timed["bm25"])

@@ -4,6 +4,7 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -809,7 +810,11 @@ def test_health_is_503_when_qdrant_is_down(tmp_path, monkeypatch):
     monkeypatch.setattr(GateIndex, "client", Client(), raising=False)
     r = c.get("/health")
     assert r.status_code == 503 and r.json()["qdrant"] is False
-    monkeypatch.setattr(Client, "get_collections", lambda self: [])
+    found = SimpleNamespace(collections=[SimpleNamespace(name="another")])
+    monkeypatch.setattr(Client, "get_collections", lambda self: found)
+    monkeypatch.setattr(GateIndex, "collection", "tiny__stub", raising=False)
+    assert c.get("/health").status_code == 503  # Qdrant answers, but the collection is gone
+    found.collections.append(SimpleNamespace(name="tiny__stub"))
     assert c.get("/health").status_code == 200
 
 
@@ -822,8 +827,10 @@ def test_a_hanging_qdrant_is_asked_once_not_by_every_health_call(tmp_path, monke
             calls.append(1)
             if len(calls) > 1:
                 hang.wait(10)
+            return SimpleNamespace(collections=[SimpleNamespace(name="tiny__stub")])
 
     monkeypatch.setattr(GateIndex, "client", Client(), raising=False)
+    monkeypatch.setattr(GateIndex, "collection", "tiny__stub", raising=False)
     assert [c.get("/health").status_code for _ in range(3)] == [200] * 3 and len(calls) == 1
     monkeypatch.setattr("ragscope.api.app.HEALTH_SECONDS", 0)  # the result is old: ask again
     with ThreadPoolExecutor(1) as pool:
@@ -938,14 +945,10 @@ def test_ask_agent_is_not_used_when_the_model_answers(tmp_path, monkeypatch):
     assert body["abstained"] is False and body["agent"] == {"used": False}
 
 
-@pytest.mark.parametrize(
-    ("kwargs", "message"),
-    [({"generator": GEMINI_ONLY}, "local generator"), ({"scorer": False}, "cross-encoder")],
-)
-def test_ask_agent_that_cannot_run_is_a_422(tmp_path, monkeypatch, kwargs, message):
-    c = _agent_app(tmp_path, monkeypatch, **kwargs)
+def test_ask_agent_that_cannot_run_is_a_422(tmp_path, monkeypatch):
+    c = _agent_app(tmp_path, monkeypatch, scorer=False)
     r = c.post("/ask", json={"query": "cooking pasta quickly", "agent": True})
-    assert r.status_code == 422 and message in r.json()["detail"]["message"]
+    assert r.status_code == 422 and "cross-encoder" in r.json()["detail"]["message"]
 
 
 def test_stored_examples_have_the_shape_the_page_needs(client):

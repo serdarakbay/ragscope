@@ -238,7 +238,9 @@ class Pipeline:
         first_stage_trace = trace if len(texts) == 1 else lambda *args, **kwargs: None
         mask = None
         if only:
+            start = time.perf_counter()
             mask = only.mask(list(self.docs), self.meta)
+            timings["filter"] = time.perf_counter() - start
             if not mask.any():
                 raise NoMatch("No paper matches the filter.")
         rankings = [

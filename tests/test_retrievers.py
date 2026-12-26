@@ -286,3 +286,33 @@ def test_each_model_reads_a_paper_as_its_card_says():
     paper = Doc("1", "A title", "Some text.")
     assert document_text("BAAI/bge-base-en-v1.5", paper) == "A title Some text."
     assert document_text(SPECTER3, paper) == "Title: A title\n\nAbstract: Some text."
+
+
+def test_only_a_filtered_search_is_exact():
+    from types import SimpleNamespace
+
+    from ragscope.retrieve.dense import QdrantIndex
+    from ragscope.retrieve.filters import PaperFilter
+
+    asked = []
+    index = QdrantIndex.__new__(QdrantIndex)
+    index.collection = "c"
+    index.client = SimpleNamespace(
+        query_points=lambda *a, **kw: asked.append(kw) or SimpleNamespace(points=[])
+    )
+    index.search(np.ones(2), 5)
+    index.search(np.ones(2), 5, only=PaperFilter(categories=("cs.CL",)))
+    assert [bool(kw["search_params"].exact) for kw in asked] == [False, True]
+
+
+def test_an_empty_vector_file_is_built_again(tmp_path):
+    from types import SimpleNamespace
+
+    from ragscope.retrieve.dense import encode_corpus_cached
+
+    encoder = SimpleNamespace(name="a/b", encode_passages=lambda texts: np.ones((len(texts), 2)))
+    docs = {"x": Doc("x", "t", "text")}
+    encode_corpus_cached(encoder, docs, tmp_path)
+    (tmp_path / "a__b.npy").write_bytes(b"")
+    _, vectors, seconds = encode_corpus_cached(encoder, docs, tmp_path)
+    assert seconds is not None and vectors.shape == (1, 2)

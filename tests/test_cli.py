@@ -91,6 +91,7 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
         def __init__(self, cfg, ds, *, preload_all=False, read_only=False, also=()):
             assert read_only  # serving must never rebuild a collection
             calls["pipeline"] = (self, cfg, ds, preload_all)
+            calls["also"] = list(also)
 
         def warm_up(self):
             calls["order"] = ["warm_up"]
@@ -117,8 +118,10 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
         ["serve", "-c", str(cfg_path), "--host", "0.0.0.0", "--port", "9001"]
         + ["--llm-config", str(gen), "--generator-config", str(gen)]
         + ["--generator-config", str(tmp_path / "missing.yaml")]  # a missing file is skipped
-        + ["--gate-config", str(tmp_path / "no_gate.yaml")],  # the repo's own gate needs a model
+        + ["--gate-config", str(tmp_path / "no_gate.yaml")]  # the repo's own gate needs a model
+        + ["--also", "a/b"],
     )
+    assert calls["also"] == ["a/b"]
     assert result.exit_code == 0, result.output
     assert calls["llm"]["rewrite_config"].model == "m1"
     assert list(calls["llm"]["llm_configs"]) == ["ollama:m1"]

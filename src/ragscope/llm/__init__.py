@@ -32,6 +32,8 @@ def make_client(
             raise ValueError(
                 f"Gemini API key not found; set {cfg.api_key_env} in the environment or .env"
             )
+        if not (key.isascii() and key.isprintable()):  # http.client would print it in its error
+            raise ValueError(f"{cfg.api_key_env} contains a character that no API key has")
         budget_file = None
         if cache_dir:
             # The default key keeps its old file; any other key has its own budget.

@@ -188,7 +188,7 @@ def run_agent(
     return AgentResult(
         context=first_ids[: cfg.k_context] if gave_up else box.best(cfg.k_context),
         pool=list(box.pool),
-        best_score=max(box.pool.values()),
+        best_score=max(box.pool.values(), default=float("-inf")),
         steps=steps,
         stop=final["stop"],
         searches=box.searches,

@@ -126,3 +126,10 @@ def test_qdrant_address_can_come_from_the_environment(monkeypatch):
     assert load_config(path).qdrant_url == "http://127.0.0.1:6333"
     monkeypatch.setenv("QDRANT_URL", "https://cloud:6333")
     assert load_config(path).qdrant_url == "https://cloud:6333"
+
+
+def test_the_demo_searches_like_the_server():
+    demo, arxiv = (load_config(ROOT / "configs" / d / "serve.yaml") for d in ("demo", "arxiv"))
+    assert demo.vector_store == "memory" and arxiv.retrieval.dense_weight == 0.5
+    same = {"name": arxiv.name, "vector_store": arxiv.vector_store}
+    assert demo.model_copy(update=same) == arxiv

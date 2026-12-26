@@ -1,14 +1,16 @@
 """The HTTP API: one preloaded `Pipeline` behind POST /search, GET /health and GET /config.
 
-Each /search request may override the server's default settings (any field left out, or null,
-takes the default; only an explicit `"rerank_model": null` means "no reranking"). The response
+Each /search request may override the server's default settings (any field left out takes
+the default, and so does null where it is allowed; only an explicit `"rerank_model": null` means
+"no reranking"). The response
 carries the ranking with display metadata, a trace of each stage's top docs, per-stage
 milliseconds and the settings that were actually used.
 POST /ask adds a cited answer from the top `k_context` results; /search and /ask can rewrite the
 query first with the server's rewrite LLM. GET / is the web page. The searching itself lives in
 `ragscope.service`; this module holds the requests, the LLM calls and the status codes.
 With `gate: true`, /ask first scores the retrieval evidence and abstains without calling the LLM
-when it is below the gate's threshold.
+when it is below the gate's threshold. Without a single paper found, it abstains the same way
+(`abstain_reason` "no_papers").
 The gate is off by default: as calibrated it refuses most answerable questions (DECISIONS, M4).
 With `agent: true`, a model that abstains gets to search again (ragscope.agent) and answers from the
 papers it found; the steps are in `agent`. This needs a local generator, for the tool calls.
@@ -87,6 +89,7 @@ K_MAX = 100
 QUERY_MAX = 1000
 HEALTH_SECONDS = 10.0  # one Qdrant check serves every /health call of this time
 SERVE_RETRY_WAITS = (1.0, 2.0, 4.0)  # a person is waiting; batch runs retry for 15 minutes
+NO_PAPERS = Answer(ABSTAIN_PHRASE, [], [], True, False, 0.0, False, "", "")  # no LLM call
 LLM_DOWN = (LLMUnavailable, LLMHTTPError, LLMBadResponse, QuotaExhausted, BudgetExceeded)
 
 
@@ -391,11 +394,14 @@ def create_app(
             return run_ask(req)
         # A question that cannot run does not count; one that fails upstream does.
         check_demo_options(req)
+        visitor = visitor_of(request)
+        if req.paper_filter():  # checking it reads every paper
+            limiter.count_search(visitor)
         check_ask(req)
         if req.generator is None:
             default_generator()
         with limiter.ask_slot():
-            limiter.count_ask(visitor_of(request))
+            limiter.count_ask(visitor)
             return run_ask(req)
 
     def check_ask(req: AskRequest) -> None:
@@ -445,6 +451,7 @@ def create_app(
             return {
                 "answer": ABSTAIN_PHRASE,
                 "citations": [],
+                "evidence": [],
                 "invalid_citations": [],
                 "abstained": True,
                 "abstain_reason": "gate",
@@ -455,18 +462,16 @@ def create_app(
                 "settings": settings | {"generator": None},
             }
         name = req.generator or default_generator()  # a gate abstention never needs one
-        answer = generate(name, req.query, sources)
+        answer = generate(name, req.query, sources) if sources else NO_PAPERS
         timings["generation"] = round(answer.seconds * 1000, 3)
         if req.agent:
             base["agent"] = {"used": answer.abstained}
         if req.agent and answer.abstained:
-            if llm_configs[name].backend == "gemini":
-                raise BadRequest(
-                    "the agent needs a local generator (vLLM or Ollama) for tool calls"
-                )
             steps: list[dict] = []
             started = time.perf_counter()
             try:
+                if llm_configs[name].backend == "gemini":
+                    raise BadRequest("the agent needs a local generator for tool calls")
                 found = search_again(
                     name, req.query, list(res.ranking), req.k_context, steps.append
                 )
@@ -478,8 +483,8 @@ def create_app(
                     answer = generate(name, req.query, new_sources)
                     base["results"] = sources = new_sources
                     timings["generation"] += round(answer.seconds * 1000, 3)
-            except (*LLM_DOWN, Unavailable, BadRequest) as exc:  # the first answer stands
-                log.warning("agent with %r failed: %s", name, exc)
+            except Exception as exc:  # whatever it was, the first answer stands
+                log.warning("agent with %r failed: %s", name, exc, exc_info=True)
                 base["agent"] |= {
                     "stop": "error",
                     "searches": sum(s["tool"] == "search" and not s.get("error") for s in steps),
@@ -521,7 +526,7 @@ def create_app(
             "evidence": evidence,
             "invalid_citations": answer.invalid_citations,
             "abstained": answer.abstained,
-            "abstain_reason": "model" if answer.abstained else None,
+            "abstain_reason": ("model" if sources else "no_papers") if answer.abstained else None,
             "uncited": answer.uncited,
             "truncated": answer.truncated,
             **base,
@@ -534,15 +539,17 @@ def create_app(
 
     def qdrant_answers() -> bool:
         """At most one check at a time and one per HEALTH_SECONDS; the others get the last result,
-        so that many /health calls cannot take every worker thread while Qdrant hangs."""
+        so that many /health calls cannot take every worker thread while Qdrant hangs. A
+        collection of this server that is gone counts as no answer."""
         fresh = last_check and time.monotonic() - last_check[0][0] < HEALTH_SECONDS
         if fresh or not qdrant_lock.acquire(blocking=not last_check):
             return last_check[0][1]
         try:
             if not (last_check and time.monotonic() - last_check[0][0] < HEALTH_SECONDS):
                 try:
-                    next(iter(pipeline.indexes.values())).client.get_collections()
-                    ok = True
+                    indexes = list(pipeline.indexes.values())
+                    there = {c.name for c in indexes[0].client.get_collections().collections}
+                    ok = all(index.collection in there for index in indexes)
                 except Exception:  # any connection or HTTP error means Qdrant is not usable
                     ok = False
                 last_check[:] = [(time.monotonic(), ok)]
@@ -558,7 +565,9 @@ def create_app(
         if qdrant is False:  # a container or load balancer reads the status code only
             response.status_code = 503
         return {
-            "status": "ok" if qdrant is not False else "qdrant does not answer",
+            "status": "ok"
+            if qdrant is not False
+            else "qdrant does not answer, or a collection is gone",
             "n_docs": len(pipeline.docs),
             "bm25": bm25,
             "dense_models": list(pipeline.encoders),

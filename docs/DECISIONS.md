@@ -479,3 +479,10 @@ A short log of non-obvious choices and why. Newest last.
   them with numpy (`vector_store: memory`): the default search of the project, 120 ms at the 95th percentile on one
   CPU, 2.79 GB of memory at most (`docs/DEMO.md`). Qdrant stays the store of the normal server: it scales and does not
   need the vectors in the memory of the API.
+- **The tuned retriever is not used (2026-12-26).** On 997 new questions written by Gemma it finds the right paper
+  for 0.942 instead of 0.929 (+0.013 [+0.004, +0.023], p = 0.0105), but it shows no gain on questions written by
+  researchers, which the rule asked for. Numbers: `docs/EVAL_PROTOCOL.md`, section 8.
+- **What a review of the whole code changed (2026-12-26).** An API key with a line break was printed in an error; a
+  broken reply of Gemini was asked for again without being counted; an error of the agent lost the first answer;
+  `/ask` called the LLM without a single paper; the time of a filter was missing from the timings. All fixed, each
+  with a test. No measured number changed.

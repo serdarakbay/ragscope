@@ -40,7 +40,10 @@ def model_slug(model_name: str) -> str:
 
 
 def document_text(model_name: str, doc: Doc) -> str:
-    """The text of a paper as its model card wants it."""
+    """The text of a paper as its model card wants it.
+
+    The cache and the collection know the corpus, not this format: after a change here, of a prefix
+    or of max_seq_length, delete both."""
     return (
         f"Title: {doc.title}\n\nAbstract: {doc.text}" if model_name == SPECTER3 else doc.full_text
     )
@@ -113,7 +116,7 @@ def encode_corpus_cached(
     if _cache_is_current(emb_path, ids, fingerprint):
         try:
             return ids, np.load(emb_path), None
-        except (OSError, ValueError):  # damaged file: encode again and overwrite it
+        except (OSError, ValueError, EOFError):  # damaged file: encode again and overwrite it
             pass
 
     if cached_only:

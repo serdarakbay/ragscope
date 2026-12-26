@@ -112,9 +112,11 @@ async function api(path, body) {
 const TOPICS = { "cs.AI": "artificial intelligence", "cs.LG": "machine learning", "cs.CL": "language", "cs.CV": "computer vision", "stat.ML": "statistics, machine learning", "cs.IR": "information retrieval", "cs.CR": "security", "cs.RO": "robotics", "cs.CY": "computers and society", "cs.HC": "human-computer interaction", "cs.SE": "software engineering", "cs.MA": "multi-agent systems", "cs.SD": "sound" };
 
 function showFilters({ categories, date_min, date_max }) {
+  const wanted = $("category").value;  // an example may have set it already
   $("category").replaceChildren(el("option", "any", { value: "" }), ...categories.slice(0, 30).map(([c, n]) =>
     el("option", `${c}${TOPICS[c] ? ` ${TOPICS[c]}` : ""} (${n.toLocaleString("en")})`, { value: c })));
   for (const id of ["date_from", "date_to"]) Object.assign($(id), { min: date_min, max: date_max });
+  $("category").value = wanted;
   $("filters").hidden = false;
 }
 
@@ -147,8 +149,11 @@ async function showExamples() {
   document.querySelector("#examples ul").replaceChildren(...examples.map(x => {
     const b = el("button", x.question, { type: "button", className: "link" });
     b.addEventListener("click", () => {
+      if (!$("busy").hidden) return;  // the running question would replace it
       $("q").value = x.question; $("error").hidden = true;
-      $("category").value = x.filter?.categories?.[0] ?? "";
+      const topic = x.filter?.categories?.[0] ?? "";
+      if (![...$("category").options].some(o => o.value === topic)) $("category").append(el("option", topic || "any", { value: topic }));
+      $("category").value = topic;
       for (const id of ["date_from", "date_to"]) $(id).value = x.filter?.[id] ?? "";
       show(x.reply);
       $("why").textContent = `Stored answer; the settings on this page were not used. ${$("why").textContent}`.trim();
@@ -259,11 +264,12 @@ function showAnswer(body) {
     return part.split(/(\d+)/).map(t => valid.has(+t) && /^\d+$/.test(t) ? cite(body, here, +t) : document.createTextNode(t));
   }));
   const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;
-  const who = { gate: "The evidence gate stopped this question before the model was asked.", model: "The model found the sources not sufficient." }[body.abstain_reason] ?? "";
+  const who = { gate: "The evidence gate stopped this question before the model was asked.", model: "The model found the sources not sufficient.", no_papers: "No paper shares a word with the question." }[body.abstain_reason] ?? "";
   const bad = body.uncited ? " This answer cites no source." : body.invalid_citations.length ? ` It cites sources that do not exist: ${body.invalid_citations.join(", ")}.` : "";
   const cut = body.truncated ? " The answer reached the length limit, so its end may be missing." : "";
   const again = !body.agent?.used ? "" : body.agent.stop === "error"
-    ? " The agent searched again but stopped on an error, so this is the first answer (steps in the trace)."
+    ? " The agent could not finish, so this is the first answer (its steps are in the trace)."
+    : !body.agent.searches ? " The agent did not search again (its steps are in the trace)."
     : ` The first search was not enough, so the agent searched again (${body.agent.searches} searches, steps in the trace).`;
   $("why").textContent = (who + score + bad + cut + again).trim();
   // The titles first: a reader sees at once when the answer is about another paper than the one meant.
@@ -310,9 +316,10 @@ function showTrace(body) {
 $("form").addEventListener("submit", async event => {
   event.preventDefault();
   const ask = event.submitter?.value !== "search";
-  const body = { query: $("q").value, trace_depth: 10, retriever: $("retriever").value, fusion: $("fusion").value,
-    dense_model: $("dense_model").value || null,
-    rerank_model: $("rerank_model").value || null, rewrite: $("rewrite").value };
+  const body = { query: $("q").value, trace_depth: 10 };
+  // Before /config has loaded the lists are empty: the server then uses its defaults.
+  if ($("retriever").value) Object.assign(body, { retriever: $("retriever").value, fusion: $("fusion").value,
+    dense_model: $("dense_model").value || null, rerank_model: $("rerank_model").value || null, rewrite: $("rewrite").value });
   if ($("category").value) body.categories = [$("category").value];
   for (const id of ["date_from", "date_to"]) if ($(id).value) body[id] = $(id).value;
   if (ask) Object.assign(body, { gate: $("gate").checked, agent: $("agent").checked }, $("generator").value && { generator: $("generator").value });

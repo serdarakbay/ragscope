@@ -1,7 +1,9 @@
 """Disk cache for LLM generations, keyed on backend, model, prompt, system and params."""
 
+import contextlib
 import hashlib
 import json
+import logging
 import os
 import threading
 from dataclasses import asdict
@@ -86,10 +88,12 @@ class CachedClient:
 
     @staticmethod
     def _write(path: Path, result: LLMResult | ChatResult) -> None:
-        path.parent.mkdir(parents=True, exist_ok=True)
         tmp = path.with_suffix(f".tmp.{os.getpid()}.{threading.get_ident()}")
-        tmp.write_text(json.dumps(asdict(result), indent=2), encoding="utf-8")
         try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            tmp.write_text(json.dumps(asdict(result), indent=2), encoding="utf-8")
             os.replace(tmp, path)
-        except PermissionError:  # Windows: another writer holds this entry and is saving it
-            tmp.unlink(missing_ok=True)
+        except OSError as exc:  # a full disk; on Windows also another writer saving this entry
+            logging.getLogger(__name__).warning("LLM reply not cached: %s", exc)
+            with contextlib.suppress(OSError):
+                tmp.unlink(missing_ok=True)

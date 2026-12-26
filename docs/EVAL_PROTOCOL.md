@@ -228,6 +228,14 @@ Holm"; `scripts/final_decisions.py` reads both results and gives the two decisio
   is a little harder on `m3-v1`. A claim whose Gemma label could not be read is left out for the second
   judges too, so that both are compared on the same claims (added the same day, before the judge's result).
 
+**Result of test 1 (2026-12-26).** On 997 new questions written by Gemma, the hybrid with the tuned model finds
+the right paper in the first 5 for 0.942, with the untuned model for 0.929: +0.013 [+0.004, +0.023],
+p = 0.0105. Only the tuned one finds it for 18 questions, only the untuned one for 5. Whatever test 2 gives,
+the Holm-adjusted p is at most 0.021. On the BEIR test splits nothing loses more than the allowed 0.02; the
+largest losses are on FiQA, -0.013 [-0.021, -0.006] for the hybrid and -0.017 [-0.026, -0.007] for dense
+search alone. The default stays the untuned `bge-base`, because the hybrid shows no gain on the LitSearch
+questions written by researchers (-0.014 [-0.052, +0.024]).
+
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
 questions; its limits are in the README.
 
@@ -247,7 +255,9 @@ in the README next to the demo; it is no new test of any system.
 
 **arXiv half (2026-12-26): not good enough.** The demo's search finds the right paper in the first 5 for 0.854
 of the 439 questions, the server's default for 0.907: -0.052 [-0.075, -0.032]. BM25 alone finds 0.884.
-Looked at afterwards on the same questions: the fusion costs more than the small model. `bge-small` with
+Looked at afterwards on the same questions: both changes cost something, and how much depends on the order.
+Changing the fusion first costs 0.025 and then the model 0.027; the model first costs 0.016 and then the
+fusion 0.037. `bge-small` with
 the server's weighted fusion at 0.5 finds 0.891. RRF had been the best for this model on the 139 choice
 questions (0.928), which did not hold.
 

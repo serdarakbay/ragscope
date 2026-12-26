@@ -219,6 +219,8 @@ class QdrantIndex:
     def search(
         self, vector: np.ndarray, k: int, only: PaperFilter | None = None
     ) -> dict[str, float]:
+        from qdrant_client import models
+
         # Only doc_id: metadata for display comes from memory, so it is not sent per query.
         points = self.client.query_points(
             self.collection,
@@ -226,5 +228,7 @@ class QdrantIndex:
             limit=k,
             with_payload=["doc_id"],
             query_filter=only.for_qdrant() if only else None,
+            # HNSW misses papers under a filter: 25% of the true top 10 among 52K cs.CL papers.
+            search_params=models.SearchParams(exact=True) if only else None,
         ).points
         return {p.payload["doc_id"]: float(p.score) for p in points}

@@ -57,3 +57,19 @@ def test_threshold_and_grades(exam):
 def test_auc(exam):
     assert exam.auc(np.array([0.1, 0.2]), np.array([0.8, 0.9])) == 1.0
     assert exam.auc(np.array([0.5]), np.array([0.5])) == 0.5
+
+
+def test_second_checker_compares_answers_not_claims(monkeypatch):
+    monkeypatch.syspath_prepend(str(SCRIPTS))
+    import second_checker as second
+
+    def claim(qid, gemma, mini, cited=("a",)):
+        return {"qid": qid, "supported": gemma, "minicheck": mini, "cited_doc_ids": list(cited)}
+
+    old = [claim("q1", True, True), claim("q1", False, False, cited=()), claim("q2", True, False)]
+    new = [claim("q1", True, True), claim("q2", True, True), claim("q3", None, True)]
+    gemma = second.compare(old, new, "supported")
+    assert (gemma["old"], gemma["new"], gemma["difference"]["n"]) == (0.75, 1.0, 2)
+    assert second.compare(old, new, "minicheck")["old"] == 0.25
+    both = second.agreement([*old, *new])
+    assert both["claims"] == 4 and both["same_verdict"] == 0.75

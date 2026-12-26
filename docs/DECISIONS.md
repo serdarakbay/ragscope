@@ -431,3 +431,23 @@ A short log of non-obvious choices and why. Newest last.
   comparison. The evals already reported keep `m3-v1`, and so does Gemini, which was not tried with
   the new prompt. One side effect: the model answers some trap questions with a correction instead
   of the fixed refusal, so the abstention rate understates it there.
+- **A second claim checker that is not Gemma confirms the comparisons (2026-12-26).** Gemma writes the
+  questions and judges the claims, so MiniCheck (MIT, 0.8B, chosen by an exam with planted errors,
+  `docs/superpowers/specs/2026-12-25-claim-checker-exam-design.md`) judged the same stored claims again
+  (`scripts/second_checker.py`). The differences between systems do not depend on the judge: Gemini
+  against the local model +0.224 with Gemma and +0.225 with MiniCheck; the citation prompt against the
+  first one +0.195 and +0.197 (used questions). The levels do: MiniCheck is stricter and puts Gemini at 0.879 instead of
+  0.954 and the citation prompt at 0.893 instead of 0.952. In the exam it rejected 7% of claims that
+  Gemma had accepted, so part of that gap may be its own false alarms; the truth is probably in between.
+  Kappa stays low (0.06 to 0.19) because both accept about nine claims in ten or more.
+- **Filtered searches scan exactly (2026-12-26).** Topic and date filters were compared with a full scan by
+  hand on the 200K papers. Through the HNSW index the dense search missed 25% of the true top 10 among the
+  52K cs.CL papers and 40% within one week. With payload indexes and an exact scan it finds all of them
+  (0.995 for the week), at about 0.13 s per hybrid search. No paper outside a filter was ever returned. Search quality with a
+  filter was not measured on questions.
+- **Failure drill on the running server (2026-12-26).** With Qdrant stopped, dense and hybrid search and
+  `/ask` give a 503 that says so, `/health` is 503 and BM25 search keeps working; after a restart of
+  Qdrant the server was healthy in 2 s without being restarted. A model server that answers with an
+  error, drops the connection or sends HTML gives a 503, and the next question works. Load, hybrid search
+  on the laptop GPU: 17.5 searches/s for one user (p95 0.08 s), 30 for 8 users (0.30 s) and 29 for 32
+  users (1.15 s). One search runs at a time, so more users only wait longer; no request failed.

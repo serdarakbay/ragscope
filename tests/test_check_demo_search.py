@@ -46,3 +46,15 @@ def test_litsearch_part(tmp_path, monkeypatch):
 def test_the_rule():
     assert demo.good_enough({"difference": {"mean": -0.03}})
     assert not demo.good_enough({"difference": {"mean": -0.031}})
+
+
+def test_only_questions_that_did_not_choose_the_setting():
+    good = {"type": "answerable", "fallback": False, "jaccard": 0.1, "split": "test"}
+    answer = [good | {"id": 1}, good | {"split": "dev"}, good | {"type": "trap"}]
+    confirm = [
+        good | {"id": 2, "split": "confirm"},
+        good | {"jaccard": 0.2},
+        good | {"fallback": True},
+    ]
+    found = demo.unseen({"confirm": confirm, "answer": answer})
+    assert [i["id"] for i in found] == [2, 1]

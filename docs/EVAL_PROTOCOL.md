@@ -225,7 +225,8 @@ Holm"; `scripts/final_decisions.py` reads both results and gives the two decisio
 - *After a review of the test scripts, no rule changed:* a finished result cannot be overwritten by a
   second run, and the summary counts claim lists and labels of the judge that could not be read. On
   used questions about 2% of the answers had such a claim list; those are split into sentences, which
-  is a little harder on `m3-v1`.
+  is a little harder on `m3-v1`. A claim whose Gemma label could not be read is left out for the second
+  judges too, so that both are compared on the same claims (added the same day, before the judge's result).
 
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
 questions; its limits are in the README.

@@ -35,6 +35,8 @@ def per_answer(claims: list[dict], key: str) -> dict[str, float]:
 
 def compare(old: list[dict], new: list[dict], key: str) -> dict:
     """Mean per answer of both systems, and their difference on the questions both answered."""
+    # A claim whose Gemma label could not be read counts for neither judge.
+    old, new = ([c for c in g if c["supported"] is not None] for g in (old, new))
     a, b = per_answer(old, key), per_answer(new, key)
     shared = sorted(a.keys() & b.keys())
     mean, low, high = paired_bootstrap_ci([b[q] for q in shared], [a[q] for q in shared])

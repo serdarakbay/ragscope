@@ -95,6 +95,15 @@ def summarize(rows: list[dict]) -> dict:
             }  # noqa: E501
             for p in (OLD, NEW)
         },  # fmt: skip
+        # Reported only. A claim list that could not be read is split into sentences instead, which
+        # makes claims without a citation; a label that is neither yes nor no is left out.
+        "unreadable": {
+            p: {
+                "claim_lists": sum(r[p].get("fallback", False) for r in answerable),
+                "labels": sum(r[p]["supported"].count(None) for r in answerable),
+            }
+            for p in (OLD, NEW)
+        },
         "keep_new_prompt_before_holm": None not in (primary, recall, refused)
         and primary["difference"]["ci_low"] > 0
         and recall["difference"]["mean"] >= -MARGIN
@@ -146,9 +155,10 @@ def judge(rows: list[dict], llm, workers: int) -> None:
         if r["type"] == "answerable" and not r[p]["abstained"] and r[p]["text"].strip()
     ]
     with ThreadPoolExecutor(workers) as pool:
-        found = list(pool.map(lambda t: split_claims(llm, t[0][t[1]]["text"])[0], answered))
+        split = list(pool.map(lambda t: split_claims(llm, t[0][t[1]]["text"]), answered))
     claims = []
-    for (r, p), split in zip(answered, found, strict=True):
+    for (r, p), (found, fallback) in zip(answered, split, strict=True):
+        r[p]["fallback"] = fallback
         row = {
             "qid": r["qid"],
             "answer": r[p]["text"],
@@ -157,7 +167,7 @@ def judge(rows: list[dict], llm, workers: int) -> None:
         texts = {s["doc_id"]: f"{s['title']}\n{s['text']}" for s in r["sources"]}
         claims += [
             (r[p], c, "\n\n".join(texts[d] for d in c["cited_doc_ids"]))
-            for c in _answer_claims(row, split)
+            for c in _answer_claims(row, found)
         ]
     items = [{"claim": c["text"], "source_text": text} for _, c, text in claims]
     for (a, c, _), label in zip(claims, judge_claims(llm, items, SEED, workers), strict=True):
@@ -189,6 +199,17 @@ def judge(rows: list[dict], llm, workers: int) -> None:
             r[p]["trap"] = verdict
 
 
+def check_not_done(out: Path, step: str) -> None:
+    """The test is run once: a finished result is never replaced, nor answers by a new search."""
+    if not out.is_file():
+        return
+    result = json.loads(out.read_text(encoding="utf-8"))
+    if "summary" in result:
+        raise SystemExit(f"the test is finished: {out}")
+    if step == "sources" and any(NEW in r for r in result["rows"]):
+        raise SystemExit(f"there are answers for these sources already: {out}")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("step", choices=("sources", "answers", "judge"))
@@ -198,6 +219,7 @@ def main() -> None:
     args = parser.parse_args()
     cfg = load_answer_eval_config(args.config)
     out = args.results_dir / "arxiv" / "prompt_final.json"
+    check_not_done(out, args.step)
 
     def save(result: dict) -> None:
         out.write_text(json.dumps(result, indent=1), encoding="utf-8")
@@ -213,8 +235,6 @@ def main() -> None:
         }
     else:
         result = json.loads(out.read_text(encoding="utf-8"))
-        for stale in ("judge_model", "summary"):
-            result.pop(stale, None)
         name = cfg.generators["local"] if args.step == "answers" else cfg.judge_llm
         llm = make_client(load_llm_config(name), Path("cache"))
         if args.step == "answers":

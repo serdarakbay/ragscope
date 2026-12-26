@@ -219,21 +219,34 @@ function cite(body, at, n) {
 }
 
 // The two marks models write most, as nodes: **bold** and a list star at the start of a line.
-// The answer is cut at its citations, so a piece starts a line only if the caller says so.
-const prose = (text, startsLine) => text.replace(startsLine ? /^( *)\* +/gm : /(?<=\n)( *)\* +/g, "$1• ")
-  .split(/(\*\*[^*\n]+\*\*)/).filter(Boolean).map(t =>
-    /^\*\*[^*]+\*\*$/.test(t) ? el("strong", t.slice(2, -2)) : document.createTextNode(t));
+// `answer` is cut at its citations, and one bold text may hold several pieces, so a pair of ** is
+// looked up in the whole answer. `at` is where the piece starts.
+function boldRanges(answer) {
+  return [...answer.matchAll(/\*\*(?=[^*\n])[^*\n]+\*\*/g)].map(m => [m.index, m.index + m[0].length]);
+}
+function prose(answer, at, end, ranges) {
+  const cuts = [at, ...ranges.flatMap(([a, b]) => [a, a + 2, b - 2, b]).filter(x => x > at && x < end), end];
+  return cuts.slice(1).flatMap((stop, i) => {
+    const start = cuts[i], range = ranges.find(([a, b]) => start >= a && stop <= b);
+    if (range && (stop <= range[0] + 2 || start >= range[1] - 2)) return [];  // the stars themselves
+    let text = answer.slice(start, stop);
+    if (range) return el("strong", text);
+    text = text.replace(start === 0 || answer[start - 1] === "\n" ? /^( *)\* +/gm : /(?<=\n)( *)\* +/g, "$1• ");
+    return document.createTextNode(text);
+  });
+}
 
 function showAnswer(body) {
   $("answer-box").hidden = !("answer" in body);
   if (!("answer" in body)) return;
   $("answer").className = body.abstained ? "abstain" : "";
   const valid = new Set(body.citations.map(c => c.n));
+  const bold = boldRanges(body.answer);
   let at = 0;
   $("answer").replaceChildren(...body.answer.split(/(\[\d+(?:\s*,\s*\d+)*\])/).flatMap(part => {
     const here = at;
     at += part.length;
-    if (!/^\[\d/.test(part)) return prose(part, here === 0);
+    if (!/^\[\d/.test(part)) return prose(body.answer, here, at, bold);
     return part.split(/(\d+)/).map(t => valid.has(+t) && /^\d+$/.test(t) ? cite(body, here, +t) : document.createTextNode(t));
   }));
   const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;

@@ -111,6 +111,12 @@ def test_primary_result_is_on_disk_before_the_beir_part(monkeypatch, tmp_path):
     saved = json.loads(out.read_text(encoding="utf-8"))
     assert len(saved["ranks"]) == 8 and "p" in saved["hybrid_hit@5"]
     assert "new_default_before_holm" not in saved
+    with pytest.raises(OSError, match="no BEIR"):  # half a result may be run again
+        script.main()
+    out.write_text(json.dumps(saved | {"new_default_before_holm": False}))
+    with pytest.raises(SystemExit, match="finished"):
+        script.main()
+    out.unlink()
 
     monkeypatch.setattr(script, "load_dataset", lambda *_: data)
     script.main()

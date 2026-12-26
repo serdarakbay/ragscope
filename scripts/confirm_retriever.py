@@ -49,6 +49,9 @@ def main() -> None:
     parser.add_argument("--config", type=Path, default=Path("configs/arxiv/final_set.yaml"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
+    out = args.results_dir / "arxiv" / "retriever_final.json"
+    if out.is_file() and "new_default_before_holm" in out.read_text(encoding="utf-8"):
+        raise SystemExit(f"the test is finished: {out}")
     from sentence_transformers import SentenceTransformer
 
     cfg = load_answer_eval_config(args.config)
@@ -92,13 +95,13 @@ def main() -> None:
     systems = {k: scores(v) for k, v in ranks.items()}
     print(json.dumps({"n": len(items), "systems": systems, "hybrid_hit@5": primary}, indent=1))
     result = {
+        "model": args.model.as_posix(),
         "n": len(items),
         "weight": WEIGHT,
         "systems": systems,
         "hybrid_hit@5": primary,
         "ranks": {i["qid"]: {k: v[n] for k, v in ranks.items()} for n, i in enumerate(items)},
     }
-    out = args.results_dir / "arxiv" / "retriever_final.json"
     out.write_text(json.dumps(result, indent=1), encoding="utf-8")
 
     beir = {}

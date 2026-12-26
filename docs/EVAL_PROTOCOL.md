@@ -222,6 +222,10 @@ Holm"; `scripts/final_decisions.py` reads both results and gives the two decisio
 - *Second judges for test 2, reported next to it, never deciding:* MiniCheck on all claims with a
   citation, and `gemini-3.8-flash` on 75 of them per prompt, drawn with seed 42
   (`scripts/second_checker.py --final`, and `--paid-sample`).
+- *After a review of the test scripts, no rule changed:* a finished result cannot be overwritten by a
+  second run, and the summary counts claim lists and labels of the judge that could not be read. On
+  used questions about 2% of the answers had such a claim list; those are split into sentences, which
+  is a little harder on `m3-v1`.
 
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
 questions; its limits are in the README.

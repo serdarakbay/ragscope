@@ -157,17 +157,30 @@ def run(script, monkeypatch, tmp_path):
     return step
 
 
-def test_a_second_run_replaces_the_summary(run):
+def test_a_finished_test_is_not_run_again(run):
     rows = [question(n, k) for k in ("answerable", "unindexed", "trap") for n in range(2)]
     run.out.write_text(json.dumps({"rows": rows}), encoding="utf-8")
     run("answers", FakeLLM(generator))
-    assert run("judge", FakeLLM(judge))["summary"]["faithfulness"]["new"] == 1.0
+    with pytest.raises(SystemExit, match="answers for these sources"):
+        run("sources", FakeLLM(generator))
+    done = run("judge", FakeLLM(judge))
+    assert done["summary"]["faithfulness"]["new"] == 1.0
+    for step in ("sources", "answers", "judge"):
+        with pytest.raises(SystemExit, match="finished"):
+            run(step, FakeLLM(judge))
+    assert json.loads(run.out.read_text(encoding="utf-8")) == done
 
-    def strict(prompt: str, system: str) -> str:
-        return judge(prompt, system) if prompt.startswith(("Split", "Abstract")) else "no"
 
-    assert run("judge", FakeLLM(strict))["summary"]["faithfulness"]["new"] == 0.0
-    assert not {"summary", "judge_model"} & run("answers", FakeLLM(generator)).keys()
+def test_claim_lists_and_labels_that_cannot_be_read_are_counted(script):
+    def broken(prompt: str, system: str) -> str:
+        return "no list" if prompt.startswith("Split") else "perhaps"
+
+    rows = [question(n, "answerable") for n in range(2)]
+    script.answers(rows, FakeLLM(generator))
+    script.judge(rows, FakeLLM(broken), workers=2)
+    counts = script.summarize(rows)["unreadable"]
+    assert counts["cite-check"]["claim_lists"] == 2 and counts["cite-check"]["labels"] > 0
+    assert script.summarize(judged(script, rows))["unreadable"]["cite-check"]["claim_lists"] == 0
 
 
 def test_judged_rows_are_saved_before_the_summary(run, script, monkeypatch):

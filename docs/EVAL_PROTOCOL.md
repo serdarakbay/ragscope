@@ -261,6 +261,10 @@ fusion 0.037. `bge-small` with
 the server's weighted fusion at 0.5 finds 0.891. RRF had been the best for this model on the 139 choice
 questions (0.928), which did not hold.
 
+**LitSearch half (2026-12-26, finished after the decision below):** also over the limit, by a hair. On the 231 questions
+for a specific paper recall@5 is 0.541 against 0.571: -0.030 [-0.069, +0.009], 7 questions, where 0.03 was allowed.
+On the 120 broad ones recall@20 is 0.579 against 0.573.
+
 **Another way for the demo (written on 2026-12-26, before the container test).** The rule's next step was to test
 `bge-base` in the demo's memory and the free vector store. That store turned out to be unfit for any
 model: Qdrant suspends a free cluster after one week without use. So the demo keeps the corpus vectors

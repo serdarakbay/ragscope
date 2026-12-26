@@ -244,6 +244,27 @@ the server's default (`bge-base`, weighted fusion at 0.5), exact search, only qu
 `bge-base` fits the demo's memory and the free vector store. Whatever comes out is shown on the page and
 in the README next to the demo; it is no new test of any system.
 
+**arXiv half (2026-12-26): not good enough.** The demo's search finds the right paper in the first 5 for 0.854
+of the 439 questions, the server's default for 0.907: -0.052 [-0.075, -0.032]. BM25 alone finds 0.884.
+Looked at afterwards on the same questions: the fusion costs more than the small model. `bge-small` with
+the server's weighted fusion at 0.5 finds 0.891. RRF had been the best for this model on the 139 choice
+questions (0.928), which did not hold.
+
+**Another way for the demo (written on 2026-12-26, before the container test).** The rule's next step was to test
+`bge-base` in the demo's memory and the free vector store. That store turned out to be unfit for any
+model: Qdrant suspends a free cluster after one week without use. So the demo keeps the corpus vectors
+inside its own container and searches them exactly, with the server's default settings (`bge-base`,
+weighted fusion at 0.5). It is accepted if, in a container with 1 CPU and 4 GB:
+
+- memory never goes above 3.2 GB and nothing is killed;
+- it answers within 60 s of its start;
+- the 95th percentile of a search is at most 1 s, with and without a filter, one user at a time;
+- the hybrid finds the right paper for 0.907 of the 439 questions, as measured above.
+
+If it does not fit, the same is done with `bge-small` and weighted fusion at 0.5, which then first has to
+lose at most 0.03 against `bge-base` on the LitSearch questions and on the final arXiv questions, whose
+retriever test is over. No other weight is tried.
+
 ## 10. How the server searches the vectors (written on 2026-12-26, before the measurement)
 
 The comparisons of the retrievers used exact search; the server searches through Qdrant's HNSW index. On

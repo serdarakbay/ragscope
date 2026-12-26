@@ -96,12 +96,16 @@ def _cache_is_current(emb_path: Path, ids: list[str], fingerprint: str) -> bool:
 
 
 def encode_corpus_cached(
-    encoder, docs: dict[str, Doc], cache_dir: Path, fingerprint: str | None = None
+    encoder,
+    docs: dict[str, Doc],
+    cache_dir: Path,
+    fingerprint: str | None = None,
+    cached_only: bool = False,
 ) -> tuple[list[str], np.ndarray, float | None]:
     """Return (doc ids, embeddings, seconds spent encoding or None on a cache hit).
 
     Cache files: <cache_dir>/<model slug>.npy and .fingerprint (see `corpus_fingerprint`).
-    A cache built from any other corpus is ignored and overwritten.
+    A cache built from any other corpus is ignored and overwritten, or an error if `cached_only`.
     """
     ids = list(docs)
     fingerprint = fingerprint or corpus_fingerprint(docs)
@@ -112,6 +116,8 @@ def encode_corpus_cached(
         except (OSError, ValueError):  # damaged file: encode again and overwrite it
             pass
 
+    if cached_only:
+        raise ValueError(f"no vectors of this corpus in {emb_path}; run `ragscope index` first")
     start = time.perf_counter()
     emb = encoder.encode_passages([document_text(encoder.name, d) for d in docs.values()])
     seconds = time.perf_counter() - start
@@ -122,6 +128,30 @@ def encode_corpus_cached(
     np.save(emb_path, emb)
     fp_path.write_text(fingerprint, encoding="utf-8")
     return ids, emb, seconds
+
+
+class MemoryIndex:
+    """Exact search over the vectors in memory. For the public demo, which then needs no Qdrant."""
+
+    def __init__(self, ids: list[str], vectors: np.ndarray):
+        # float16 on disk is fine, but numpy multiplies it about nine times slower
+        self.ids, self.vectors = ids, np.array(vectors, dtype=np.float32)
+        # Encoded in fp16, so the lengths are up to 0.0006 off; Qdrant corrects that as well.
+        self.vectors /= np.linalg.norm(self.vectors, axis=1, keepdims=True)
+
+    def search(
+        self, vector: np.ndarray, k: int, mask: np.ndarray | None = None
+    ) -> dict[str, float]:
+        """`mask`: 1 for the papers that may be found, in the order of the ids."""
+        scores = self.vectors @ vector
+        n = len(self.ids)
+        if mask is not None:
+            scores[mask == 0] = -np.inf
+            n = int(np.count_nonzero(mask))
+        k = min(k, n)
+        best = np.argpartition(-scores, k - 1)[:k]
+        best = best[np.argsort(-scores[best], kind="stable")]
+        return {self.ids[i]: float(scores[i]) for i in best}
 
 
 class CollectionFailed(RuntimeError):

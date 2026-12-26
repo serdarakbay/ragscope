@@ -22,6 +22,7 @@ from ragscope.retrieve.bm25 import BM25Retriever, load_or_build_bm25
 from ragscope.retrieve.dense import (
     DENSE_MODELS,
     DenseEncoder,
+    MemoryIndex,
     QdrantIndex,
     encode_corpus_cached,
     model_slug,
@@ -57,7 +58,7 @@ class Pipeline:
         self.index_seconds: dict[str, float | None] = {}  # None = loaded from cache
         self.bm25: BM25Retriever | None = None
         self.encoders: dict[str, DenseEncoder] = {}
-        self.indexes: dict[str, QdrantIndex] = {}
+        self.indexes: dict[str, QdrantIndex | MemoryIndex] = {}
         self.rerankers: dict[str, CrossEncoderReranker] = {}
         r, name = cfg.retrieval, dataset_name(cfg.dataset)
         # Caches and Qdrant collections are keyed on the exact corpus (hashed once here).
@@ -86,6 +87,18 @@ class Pipeline:
         already built from this exact corpus (then the cached embeddings are not even read)."""
         suffix = f"[{model_slug(model)}]" if several else ""  # one model: M1 key names
         encoder = DenseEncoder(model)
+        if self.cfg.vector_store == "memory":
+            ids, emb, enc_s = encode_corpus_cached(
+                encoder,
+                dataset.docs,
+                self.cfg.cache_dir / "embeddings" / name,
+                self.fingerprint,
+                cached_only=self.read_only,
+            )
+            self.index_seconds["corpus_encode" + suffix] = enc_s
+            self.encoders[model] = encoder
+            self.indexes[model] = MemoryIndex(ids, emb)
+            return
         # A server searches one query at a time: a Qdrant that hangs must not hold it for a minute.
         timeout = 5 if self.read_only else 60
         index = QdrantIndex(self.cfg.qdrant_url, f"{name}__{model_slug(model)}", timeout)
@@ -168,8 +181,11 @@ class Pipeline:
             vec = encode([text])[0]
             add("dense_encode", start)
             start = time.perf_counter()
-            only_args = {"only": only} if only else {}
-            dense_ranking = self.indexes[r.dense_model].search(vec, r.candidates, **only_args)
+            index, only_args = self.indexes[r.dense_model], {}
+            if only:
+                in_memory = self.cfg.vector_store == "memory"
+                only_args = {"mask": mask} if in_memory else {"only": only}
+            dense_ranking = index.search(vec, r.candidates, **only_args)
             add("dense_search", start)
             trace("dense", dense_ranking)
 

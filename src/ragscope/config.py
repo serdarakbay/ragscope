@@ -84,6 +84,7 @@ class PipelineConfig(BaseModel):
     seed: int = 42
     k: int = 100  # depth of the final ranking that gets evaluated
     qdrant_url: str = "http://127.0.0.1:6333"
+    vector_store: Literal["qdrant", "memory"] = "qdrant"  # memory: exact search, no Qdrant
     results_dir: Path = Path("results")
     cache_dir: Path = Path("cache")
     retrieval: RetrievalConfig = RetrievalConfig()

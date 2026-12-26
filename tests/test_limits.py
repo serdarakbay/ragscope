@@ -164,7 +164,7 @@ def test_demo_configs_load():
     llm = load_llm_config(ROOT / "configs" / "demo" / "generator.yaml")
     assert llm.timeout <= 30 and llm.budget_tokens
     cfg = load_config(ROOT / "configs" / "demo" / "serve.yaml")
-    assert cfg.dataset == "arxiv" and cfg.retrieval.dense_model == "BAAI/bge-small-en-v1.5"
+    assert cfg.dataset == "arxiv" and cfg.retrieval.dense_model == "BAAI/bge-base-en-v1.5"
 
 
 def test_a_second_forwarded_line_is_read(tmp_path, monkeypatch):

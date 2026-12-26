@@ -550,8 +550,9 @@ def create_app(
 
     @app.get("/health")
     def health(response: Response) -> dict:
-        # None: no dense model loaded, Qdrant is not used
-        qdrant = qdrant_answers() if pipeline.indexes else None
+        # None: Qdrant is not used
+        uses_qdrant = pipeline.indexes and pipeline.cfg.vector_store == "qdrant"
+        qdrant = qdrant_answers() if uses_qdrant else None
         if qdrant is False:  # a container or load balancer reads the status code only
             response.status_code = 503
         return {

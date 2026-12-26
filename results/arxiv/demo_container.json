@@ -1,0 +1,31 @@
+{
+ "date": "2026-12-26",
+ "container": "1 CPU, 4 GB, no swap, laptop",
+ "ready_s": 12.3,
+ "search_ms": {
+  "no filter": {
+   "p50": 101,
+   "p95": 120
+  },
+  "cs.CL": {
+   "p50": 177,
+   "p95": 189
+  },
+  "one week": {
+   "p50": 154,
+   "p95": 174
+  },
+  "8 users": {
+   "p50": 707,
+   "p95": 758
+  }
+ },
+ "peak_memory_gb": 2.79,
+ "hit@5 on the 439 questions": 0.9066,
+ "before one thread per library": {
+  "no filter": {
+   "p50": 703,
+   "p95": 804
+  }
+ }
+}

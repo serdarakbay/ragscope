@@ -472,3 +472,10 @@ A short log of non-obvious choices and why. Newest last.
   (`scripts/search_modes.py`, `docs/EVAL_PROTOCOL.md` section 10).
 - **The page works while Qdrant is down (2026-12-26).** Its first request was `/health`, and the 503 stopped
   everything else, the stored examples too. Each part now loads on its own and the page says what is down.
+- **The public demo needs no Qdrant (2026-12-26).** Its first plan was `bge-small` with RRF and a free Qdrant Cloud
+  cluster. That search found the right paper for 0.854 of 439 used questions, against 0.907 with the server's
+  default and 0.884 with BM25 alone, so it failed the limit set before. And a free cluster is suspended after one week
+  without use, which a portfolio demo will see. Now the container holds the vectors of `bge-base` and multiplies
+  them with numpy (`vector_store: memory`): the default search of the project, 120 ms at the 95th percentile on one
+  CPU, 2.79 GB of memory at most (`docs/DEMO.md`). Qdrant stays the store of the normal server: it scales and does not
+  need the vectors in the memory of the API.

@@ -118,9 +118,15 @@ function showFilters({ categories, date_min, date_max }) {
   $("filters").hidden = false;
 }
 
-async function start() {
-  const [health, config] = await Promise.all([api("/health"), api("/config")]);
+// /health answers 503 when Qdrant is down, with the same body: the rest of the page works on.
+async function showHealth() {
+  const health = await (await fetch("/health")).json();
   $("status").textContent = `${health.n_docs.toLocaleString("en")} papers indexed`;
+  if (health.qdrant === false) $("status").textContent += ". The vector search is down right now. The stored examples below work, and so does a search with the bm25 retriever (in the settings)";
+}
+
+async function showSettings() {
+  const config = await api("/config");
   for (const id of PICKS) fill(id, config.options[id], config.defaults[id]);
   $("gate").disabled = !config.gate;
   $("agent").disabled = !config.agent;
@@ -133,6 +139,9 @@ async function start() {
   measured = await api("/measurements");
   for (const id of PICKS) $(id).addEventListener("change", showMeasured);
   showMeasured();
+}
+
+async function showExamples() {
   const examples = await api("/examples");
   $("examples").hidden = !examples.length;
   document.querySelector("#examples ul").replaceChildren(...examples.map(x => {
@@ -319,7 +328,11 @@ $("form").addEventListener("submit", async event => {
     $("error").textContent = e.message; $("error").hidden = false; $("out").hidden = true;
   } finally { clearInterval(timer); $("busy").hidden = true; buttons.forEach(b => b.disabled = false); }
 });
-start().catch(e => { $("status").textContent = "Not connected"; $("error").textContent = e.message; $("error").hidden = false; });
+// Each part loads on its own, so one that fails does not take the others with it.
+const failed = e => { $("error").textContent = e.message; $("error").hidden = false; };
+showHealth().catch(() => { $("status").textContent = "Not connected"; });
+showSettings().catch(failed);
+showExamples().catch(failed);
 </script>
 </body>
 </html>

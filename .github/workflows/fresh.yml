@@ -1,0 +1,47 @@
+# Temporary, never merge. A new machine follows the README: install, tests, one measurement, the server.
+name: Fresh install
+on:
+  push:
+    branches: [cloud-fresh]
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync
+      - run: docker compose up -d qdrant
+      - name: README's test command
+        run: uv run pytest -q -rs
+      - name: One BEIR measurement as in the README
+        if: always()
+        run: |
+          uv run ragscope ingest --dataset scifact
+          uv run ragscope eval-retrieval -c configs/ablations/scifact/test/bm25.yaml
+          git diff --stat
+      - name: Server on the small test corpus
+        if: always()
+        run: |
+          uv run ragscope serve -c configs/fixture.yaml > serve.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://127.0.0.1:8000/health && break; sleep 3; done
+          curl -sf http://127.0.0.1:8000/ | grep -c "ragscope"
+          curl -sf -X POST http://127.0.0.1:8000/search -H 'content-type: application/json' -d '{"query":"rank fusion","k":3}' | head -c 600 || { tail -30 serve.log; exit 1; }
+      - name: Docker image of the API
+        if: always()
+        run: docker compose build api && docker images
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
+      - run: uv sync
+      - name: Tests (no Docker for Linux images on this machine)
+        run: uv run pytest -q -rs -m "not qdrant"
+      - name: The README's PowerShell lines
+        if: always()
+        run: |
+          uv run ragscope ingest --dataset scifact
+          uv run ragscope eval-retrieval -c configs\ablations\scifact\test\bm25.yaml
+          git diff --stat

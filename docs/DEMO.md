@@ -21,11 +21,13 @@ When Gemini fails, visitors get a general message; the reason is in the server l
 
 ## Measured on 2026-12-26 (local container, 1 CPU, 4 GB)
 
-Ready after 12 s with the files already in the disk cache; a first start on another machine takes longer.
-Memory at most 2.79 GB, so 2 GB is not enough. One search at a time: 101 ms at the median and 120 ms at the
-95th percentile, 189 ms with the topic filter cs.CL; 8 visitors at once wait 0.7 s. The image takes 4.5 GB
-on disk. It uses one thread: with the libraries' own choice a search took 700 ms. `/ask` was not part of
-this test. The rule for it is in `docs/EVAL_PROTOCOL.md`, section 9.
+Ready after 10 s with the files in the disk cache and after 13 to 15 s without; once, right after the image was
+built and the disk still busy, 88 s. A first start on another machine also has to fetch the image. The process
+needs at most 2.5 GiB; during a cold start the file cache fills the rest of the 4 GB and is given back, and
+nothing was killed. 2 GB is not enough. One search at a time: 103 ms at the median and 129 ms at the 95th
+percentile, 195 ms with the topic filter cs.CL; 8 visitors at once wait 0.8 s. The image takes 4.5 GB on
+disk. It uses one thread: with the libraries' own choice a search took 700 ms. `/ask` was not part of this
+test. The rule for it is in `docs/EVAL_PROTOCOL.md`, section 9.
 
 ## Steps
 

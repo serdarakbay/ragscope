@@ -276,11 +276,13 @@ If it does not fit, the same is done with `bge-small` and weighted fusion at 0.5
 lose at most 0.03 against `bge-base` on the LitSearch questions and on the final arXiv questions, whose
 retriever test is over. No other weight is tried.
 
-**Result (2026-12-26): accepted.** Container on the laptop, 1 CPU, 4 GB: at most 2.79 GB, ready after 12 s (files
-already in the disk cache; a first start on another machine takes longer), 95th percentile of a search 120 ms without a
-filter and 189 ms with one, 0.907 on the 439 questions. On 30 questions with a topic filter it returns the same 100
-papers as Qdrant's exact search. The first run took 804 ms, because the libraries started more threads
-than the container has CPUs; the image now sets one.
+**Result (2026-12-26): accepted.** Container on the laptop, 1 CPU, 4 GB. The process needs at most 2.5 GiB. The rule did
+not say whether the file cache counts: with it, a cold start fills the 4 GB, but that part is given back and
+nothing was killed. Ready after 10 s with the files in the disk cache and 13 to 15 s without; one start took 88 s,
+right after the image was built and the disk still busy, over the 60 s. 95th percentile of a search 129 ms without a
+filter and 195 ms with one, 0.907 on the 439 questions. On 30 questions with a topic filter it returns the same
+100 papers as Qdrant's exact search. The first run took 804 ms per search, because the libraries started more
+threads than the container has CPUs; the image now sets one.
 
 ## 10. How the server searches the vectors (written on 2026-12-26, before the measurement)
 

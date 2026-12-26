@@ -243,3 +243,9 @@ the server's default (`bge-base`, weighted fusion at 0.5), exact search, only qu
 **Rule:** the demo keeps `bge-small` if it loses at most 0.03 on both. Otherwise it is tested whether
 `bge-base` fits the demo's memory and the free vector store. Whatever comes out is shown on the page and
 in the README next to the demo; it is no new test of any system.
+
+**arXiv half (2026-12-26): not good enough.** The demo's search finds the right paper in the first 5 for 0.854
+of the 439 questions, the server's default for 0.907: -0.052 [-0.075, -0.032]. BM25 alone finds 0.884.
+Looked at afterwards on the same questions: the fusion costs more than the small model. `bge-small` with
+the server's weighted fusion at 0.5 finds 0.891. RRF had been the best for this model on the 139 choice
+questions (0.928), which did not hold.

@@ -13,9 +13,9 @@ The gate is off by default: as calibrated it refuses most answerable questions (
 With `agent: true`, a model that abstains gets to search again (ragscope.agent) and answers from the
 papers it found; the steps are in `agent`. This needs a local generator, for the tool calls.
 If that second attempt fails, the first answer stands and `agent.stop` is "error".
-`evidence` gives, for each citation in the answer, the nearest sentence of the cited abstract
-(generate/evidence.py): `at` is the bracket's position in the answer, `start` and `end` are those of
-the sentence in the abstract.
+`evidence` gives, for each citation in the answer, the sentence of the cited abstract with
+the most shared words (generate/evidence.py): `at` is the bracket's position in the answer, `start`
+and `end` are those of the sentence in the abstract, `score` is the share of words found.
 With rewrite multi_query the signals come from one extra run of the original query (the
 BM25 and dense stages are not traced per rewritten text).
 `categories`, `date_from` and `date_to` limit the search to matching papers (retrieve/filters.py).
@@ -63,6 +63,7 @@ from ragscope.generate.answer import (
     Answer,
     answer_question,
 )
+from ragscope.generate.evidence import closest_sentences
 from ragscope.llm import (
     BudgetExceeded,
     LLMBadResponse,
@@ -507,10 +508,9 @@ def create_app(
         ]
         evidence: list[dict] = []
         if citations and not answer.abstained:
-            evidence, seconds = service.closest_sentences(
-                answer.text, [s["abstract"] for s in sources], retrieval.dense_model
-            )
-            timings["evidence"] = round(seconds * 1000, 3)
+            started = time.perf_counter()
+            evidence = closest_sentences(answer.text, [s["abstract"] for s in sources])
+            timings["evidence"] = round((time.perf_counter() - started) * 1000, 3)
         added = ("generation", "agent", "agent_search", "evidence")
         extra = sum(timings.get(s, 0.0) for s in added)
         timings["total"] = round(timings["total"] + extra, 3)

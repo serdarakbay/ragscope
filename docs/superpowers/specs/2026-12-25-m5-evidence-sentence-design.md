@@ -57,6 +57,15 @@ the dense model (exact McNemar p = 0.29, computed afterwards), so this does not 
 better. A dense cut of 0.891 reached 90% on the first half (26 of 28) but only 0.767 on the other half, with
 30 of 57 claims marked. It did not hold, so no accuracy is claimed for the minimum score.
 
+### What the page does now (2026-12-26)
+
+The page shows the sentence with the most shared words and says so; "How" above describes the first version.
+Differences from it: no dense model, so BM25-only servers return `evidence` too, and `score` is the share of
+the claim's words that the sentence has. Below 0.3 the citation stays a plain link to the paper. With 0.3, 112
+of the 114 claims get a mark and 0.813 of those are right, but 0.3 was chosen on these same claims, so that
+is not a measured accuracy. Known limits: words of three letters or fewer (RAG, QA) and word endings are
+ignored, and an answer in another language than the abstract mostly gets no mark.
+
 ## Not in this step
 
 Marking several sentences, marking in the PDF, repairing or removing weak claims.

@@ -44,7 +44,7 @@
 <body>
 <main>
   <h1>ragscope</h1>
-  <p>Ask a question about recent AI papers from arXiv. The answer cites the papers it uses; click a citation to see the closest sentence.</p>
+  <p>Ask a question about recent AI papers from arXiv. The answer cites the papers it uses; click a citation to see the sentence of the paper that shares the most words with it.</p>
   <p class="muted"><span id="status">Connecting…</span> · <a href="https://github.com/serdarakbay/ragscope" target="_blank" rel="noopener">Code and measurements on GitHub</a></p>
   <p id="demo" hidden>This is a public demo with a smaller search model and Gemini as the generator. The numbers in the README come from the full setup, not from this one. Questions per day are limited; the examples are free.</p>
   <form id="form">
@@ -189,7 +189,7 @@ function showMeasured() {
 // Only http(s) links from the corpus become links.
 const link = (text, url) => /^https?:\/\//.test(url ?? "") ? el("a", text, { href: url, target: "_blank", rel: "noopener" }) : el("span", text);
 
-// A citation: with a nearest sentence it opens that sentence under it, otherwise it links to the paper.
+// A citation: with a matching sentence it opens that sentence under it, otherwise it links to the paper.
 function cite(body, at, n) {
   // The server counts characters as Python does, so astral characters before the bracket count once.
   const position = [...body.answer.slice(0, at)].length;
@@ -197,7 +197,7 @@ function cite(body, at, n) {
   if (!found) return el("a", String(n), { href: `#paper-${n}` });
   const button = el("button", String(n), { type: "button", className: "cite" });
   button.setAttribute("aria-expanded", "false");
-  button.setAttribute("aria-label", `Source ${n}: show the closest sentence`);
+  button.setAttribute("aria-label", `Source ${n}: show the sentence with the most words in common`);
   button.addEventListener("click", () => {
     const open = button.getAttribute("aria-expanded") === "true";
     document.querySelector("#answer .evidence")?.remove();
@@ -206,7 +206,7 @@ function cite(body, at, n) {
     const paper = body.results.find(p => p.rank === n);
     const card = el("div", "", { className: "evidence" }), quote = el("p"), from = el("p", "", { className: "muted" });
     quote.append(el("mark", [...paper.abstract].slice(found.start, found.end).join("")));
-    from.append("Closest sentence in source ", el("a", `${n}: ${paper.title}`, { href: `#paper-${n}` }));
+    from.append("Most words in common, from source ", el("a", `${n}: ${paper.title}`, { href: `#paper-${n}` }));
     card.append(quote, from);
     let next = button.nextSibling;  // below the whole bracket and its full stop
     while (next && !(next.nodeType === 3 && next.data.includes("]"))) next = next.nextSibling;

@@ -3,8 +3,6 @@
 import importlib.util
 from pathlib import Path
 
-import pytest
-
 SCRIPT = Path(__file__).parents[1] / "scripts" / "evidence_quality.py"
 spec = importlib.util.spec_from_file_location("evidence_quality", SCRIPT)
 quality = importlib.util.module_from_spec(spec)
@@ -33,9 +31,3 @@ def test_minimum_score():
     assert quality.minimum(ITEMS[:2]) == 0.9
     assert quality.minimum(ITEMS[1:2]) is None
     assert quality.at_cut(ITEMS[:2], 0.9) == {"shown": 1, "of": 2, "right": 1.0}
-
-
-def test_shared_words():
-    assert quality.shared("graph neural networks", "Neural networks on graphs") == pytest.approx(
-        2 / 3
-    )

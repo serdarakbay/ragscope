@@ -9,26 +9,18 @@ Replies are cached, so a stopped run goes on.
 import argparse
 import json
 import random
-import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 from ragscope.config import load_llm_config
 from ragscope.data.arxiv import ARXIV_DIR
 from ragscope.eval.faithfulness import judge_claim
-from ragscope.generate.evidence import MIN_SCORE, claims, spans
+from ragscope.generate.evidence import claims, shared, spans
 from ragscope.llm import make_client
 from ragscope.retrieve.dense import DenseEncoder
 
 MODEL, SEED, TARGET = "BAAI/bge-base-en-v1.5", 42, 0.9
-
-
-def words(text: str) -> set[str]:
-    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 3 or w.isdigit()}
-
-
-def shared(claim: str, sentence: str) -> float:
-    return len(words(claim) & words(sentence)) / max(len(words(claim)), 1)
+DENSE_MIN = 0.6  # the page's minimum while it used the dense model
 
 
 def summarize(items: list[dict]) -> dict:
@@ -134,7 +126,7 @@ def main() -> None:
     usable = [i for i in items if not i["title"]]
     cut = minimum(usable[::2])
     result["minimum"] = {
-        "now": at_cut(usable[1::2], MIN_SCORE) | {"cut": MIN_SCORE},
+        "now": at_cut(usable[1::2], DENSE_MIN) | {"cut": DENSE_MIN},
         "chosen": None if cut is None else at_cut(usable[1::2], cut) | {"cut": cut},
     }
     print(json.dumps(result, indent=1))

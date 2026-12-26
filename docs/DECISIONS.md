@@ -451,3 +451,10 @@ A short log of non-obvious choices and why. Newest last.
   error, drops the connection or sends HTML gives a 503, and the next question works. Load, hybrid search
   on the laptop GPU: 17.5 searches/s for one user (p95 0.08 s), 30 for 8 users (0.30 s) and 29 for 32
   users (1.15 s). One search runs at a time, so more users only wait longer; no request failed.
+- **The sentence behind a citation is chosen by shared words (2026-12-26).** On 114 claims of used questions
+  the marked sentence supports the claim, by the Gemma judge, for 0.763 with the dense model and 0.798
+  with shared words. The rule written before the run replaces the dense model unless it is at least as good.
+  The two verdicts differ for only 8 claims (6 against 2, p = 0.29), so shared words are not shown to be
+  better; they are simpler, need no model and do not hold up other searches. The minimum of 0.3 was chosen on
+  the same claims and no accuracy is claimed for it. Details:
+  `docs/superpowers/specs/2026-12-25-m5-evidence-sentence-design.md`.

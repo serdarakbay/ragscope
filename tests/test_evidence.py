@@ -1,17 +1,8 @@
-"""The sentence behind a citation: which claim a bracket belongs to, and the nearest sentence."""
+"""The sentence behind a citation: which claim a bracket belongs to, and which sentence is shown."""
 
-import numpy as np
-
-from ragscope.generate.evidence import claims, closest_sentences, spans
+from ragscope.generate.evidence import claims, closest_sentences, shared, spans
 
 ABSTRACT = "Search is hard. We merge two rankings by rank. It helps, e.g. on small sets."
-
-
-def words(texts: list[str]) -> np.ndarray:
-    """Normalized bags of words: a stand-in for the dense model."""
-    vocabulary = sorted({w for t in texts for w in t.lower().replace(".", "").split()})
-    rows = np.array([[w in t.lower().replace(".", "").split() for w in vocabulary] for t in texts])
-    return rows / np.linalg.norm(rows, axis=1, keepdims=True)
 
 
 def test_spans_point_into_the_text():
@@ -48,14 +39,27 @@ def test_brackets_without_a_source_or_a_sentence_are_left_out():
     assert claims("[1]", 1) == [] and claims("", 1) == []
 
 
-def test_nearest_sentence_with_its_position():
-    answer = "They merge two rankings by rank [1]."
-    [found] = closest_sentences(answer, [ABSTRACT], words, min_score=0.3)
+def test_the_sentence_with_the_most_shared_words_and_its_position():
+    answer = "They merge the rankings by rank [1]."
+    [found] = closest_sentences(answer, [ABSTRACT])
     assert ABSTRACT[found["start"] : found["end"]] == "We merge two rankings by rank."
     assert found["at"] == answer.index("[1]") and found["n"] == 1
-    assert 0.3 <= found["score"] <= 1
+    assert found["score"] == 0.75  # merge, rankings and rank, not they
+
+
+def test_the_first_of_equally_good_sentences():
+    [found] = closest_sentences("Rankings help [1].", ["Rankings are lists. Rankings are old."])
+    assert found["start"] == 0 and found["score"] == 0.5
 
 
 def test_no_sentence_below_the_minimum_and_none_in_an_empty_abstract():
-    assert closest_sentences("Cats sleep [1].", [ABSTRACT], words, min_score=0.3) == []
-    assert closest_sentences("Cats sleep [1].", [""], words, min_score=0.0) == []
+    one_of_four = "Rankings make sleepy cats [1]."
+    assert closest_sentences(one_of_four, [ABSTRACT]) == []
+    assert closest_sentences("Cats sleep [1].", [ABSTRACT, ""]) == []
+    assert closest_sentences("Cats sleep [1].", [""]) == []
+
+
+def test_shared_words_skip_short_words_but_keep_numbers():
+    assert shared("graph neural networks", "Neural networks on graphs") == 2 / 3
+    assert shared("a gain of 12", "It gains 12 points") == 0.5
+    assert shared("so be it", "so be it") == 0

@@ -1,19 +1,16 @@
 """Which sentence of a cited abstract is closest to the claim it is cited for?
 
-For every citation in an answer: the answer sentence it belongs to, and the nearest sentence of that
-source by the vectors of the dense model that is loaded anyway. Near is not proof, so the page calls
-it the closest sentence.
+For every citation in an answer: the answer sentence it belongs to, and the sentence of that source
+that shares the most words with it. No model is needed. Shared words are not proof, so the page only
+says that the sentence has the most words in common.
 """
 
 import re
-from collections.abc import Callable
 from dataclasses import asdict, dataclass
-
-import numpy as np
 
 from ragscope.eval.coverage import _CITATION, _END, _WORD
 
-MIN_SCORE = 0.6  # below it no sentence is shown
+MIN_SCORE = 0.3  # share of the claim's words; below it no sentence is shown
 
 
 @dataclass(frozen=True)
@@ -55,31 +52,23 @@ def claims(answer: str, n_sources: int) -> list[tuple[int, int, str]]:
     return out
 
 
-def closest_sentences(
-    answer: str,
-    abstracts: list[str],
-    encode: Callable[[list[str]], np.ndarray],
-    min_score: float = MIN_SCORE,
-) -> list[dict]:
-    """`encode` gives normalized vectors; it is called once, with every sentence that is needed."""
-    found = claims(answer, len(abstracts))
-    pieces = {n: spans(abstracts[n - 1]) for n in {n for _, n, _ in found}}
-    texts = list(
-        dict.fromkeys(
-            [text for _, _, text in found]
-            + [abstracts[n - 1][s:e] for n, parts in pieces.items() for s, e in parts]
-        )
-    )
-    if not texts:
-        return []
-    vectors = dict(zip(texts, encode(texts), strict=True))
+def words(text: str) -> set[str]:
+    return {w for w in re.findall(r"[a-z0-9]+", text.lower()) if len(w) > 3 or w.isdigit()}
+
+
+def shared(claim: str, sentence: str) -> float:
+    """The share of the claim's words that the sentence has too."""
+    return len(words(claim) & words(sentence)) / max(len(words(claim)), 1)
+
+
+def closest_sentences(answer: str, abstracts: list[str]) -> list[dict]:
+    """The first of equally good sentences is taken."""
     out = []
-    for at, n, text in found:
-        scored = [
-            (float(vectors[text] @ vectors[abstracts[n - 1][s:e]]), s, e) for s, e in pieces[n]
-        ]
+    for at, n, text in claims(answer, len(abstracts)):
+        abstract = abstracts[n - 1]
+        scored = [(shared(text, abstract[s:e]), s, e) for s, e in spans(abstract)]
         if scored:
             score, start, end = max(scored, key=lambda x: (x[0], -x[1]))
-            if score >= min_score:
+            if score >= MIN_SCORE:
                 out.append(asdict(Evidence(at, n, start, end, round(score, 4))))
     return out

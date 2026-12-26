@@ -260,3 +260,10 @@ The comparisons of the retrievers used exact search; the server searches through
 - **SPECTER3** is then measured with the chosen setting. It is offered as an option if hit@5 of its hybrid is
   at most 0.01 below its own exact search, the 95th percentile is at most 150 ms, and the whole GPU stays
   under 7.7 GB with vLLM running. The default stays `bge-base` (section 8).
+
+**Result (2026-12-26):** the server keeps Qdrant's default setting. The hybrid finds the right paper in the
+first 5 for 0.910 with every setting, and 98.1% of its first 5 papers are those of exact search; dense
+search alone loses 2 points (0.775 against 0.796). SPECTER3 meets its conditions: 0.929 against 0.931 with
+its own exact search, 65 ms at the 95th percentile. The rule did not say which models the server has loaded
+for the memory check. With all of them next to vLLM the GPU reached 7948 MiB, over the limit; with `bge-base` and
+SPECTER3 alone 6744 MiB. So SPECTER3 is never loaded by default, only by name (`--also`).

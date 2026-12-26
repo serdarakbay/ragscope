@@ -1,0 +1,47 @@
+{
+ "model": "allenai/specter3-base",
+ "n": 378,
+ "settings": {
+  "default": {
+   "p50_ms": 54.2,
+   "p95_ms": 65.1,
+   "dense_hit@5": 0.8412698412698413,
+   "dense_overlap@5": 0.9904761904761904,
+   "dense_overlap@10": 0.9907407407407407,
+   "hybrid_hit@5": 0.9285714285714286,
+   "hybrid_overlap@5": 0.9947089947089947,
+   "hybrid_overlap@10": 0.9917989417989418
+  },
+  "ef256": {
+   "p50_ms": 56.7,
+   "p95_ms": 67.0,
+   "dense_hit@5": 0.8571428571428571,
+   "dense_overlap@5": 0.9984126984126983,
+   "dense_overlap@10": 0.9978835978835978,
+   "hybrid_hit@5": 0.9312169312169312,
+   "hybrid_overlap@5": 0.9994708994708995,
+   "hybrid_overlap@10": 0.9984126984126983
+  },
+  "ef512": {
+   "p50_ms": 60.1,
+   "p95_ms": 71.5,
+   "dense_hit@5": 0.8571428571428571,
+   "dense_overlap@5": 0.9994708994708995,
+   "dense_overlap@10": 0.9992063492063493,
+   "hybrid_hit@5": 0.9312169312169312,
+   "hybrid_overlap@5": 1.0,
+   "hybrid_overlap@10": 0.9994708994708995
+  },
+  "exact": {
+   "p50_ms": 84.6,
+   "p95_ms": 93.3,
+   "dense_hit@5": 0.8571428571428571,
+   "dense_overlap@5": 1.0,
+   "dense_overlap@10": 1.0,
+   "hybrid_hit@5": 0.9312169312169312,
+   "hybrid_overlap@5": 1.0,
+   "hybrid_overlap@10": 1.0
+  }
+ },
+ "chosen": "default"
+}

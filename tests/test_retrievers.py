@@ -278,3 +278,11 @@ def test_env_file_with_bom_or_wrong_encoding(monkeypatch, tmp_path):
     with pytest.raises(ValueError, match="not UTF-8") as exc:
         read_env_key("TEST_ENV_KEY", env_file)
     assert str(env_file) in str(exc.value)
+
+
+def test_each_model_reads_a_paper_as_its_card_says():
+    from ragscope.retrieve.dense import SPECTER3, document_text
+
+    paper = Doc("1", "A title", "Some text.")
+    assert document_text("BAAI/bge-base-en-v1.5", paper) == "A title Some text."
+    assert document_text(SPECTER3, paper) == "Title: A title\n\nAbstract: Some text."

@@ -476,6 +476,11 @@ def mcp_command(
     build_server(url).run("stdio")
 
 
+AlsoOption = typer.Option(
+    [], help="A dense model to load as well, e.g. allenai/specter3-base (index it first)."
+)
+
+
 @app.command()
 def serve(
     config: Path = ConfigOption,
@@ -489,6 +494,7 @@ def serve(
     all_models: bool = typer.Option(
         True, help="Preload every known dense model and reranker, or only the config's own."
     ),
+    also: list[str] = AlsoOption,
 ) -> None:
     """Serve POST /search, POST /ask, GET /health and GET /config. Reads Qdrant, never writes it."""
     from functools import cache
@@ -509,7 +515,7 @@ def serve(
     cfg = load_config(config)
     dataset = load_dataset(cfg.dataset, cfg.split)
     try:
-        pipeline = Pipeline(cfg, dataset, preload_all=all_models, read_only=True)
+        pipeline = Pipeline(cfg, dataset, preload_all=all_models, read_only=True, also=also)
     except ValueError as exc:
         typer.echo(f"serve failed: {exc}")
         raise typer.Exit(code=1) from exc

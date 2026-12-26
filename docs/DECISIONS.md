@@ -458,3 +458,17 @@ A short log of non-obvious choices and why. Newest last.
   better; they are simpler, need no model and do not hold up other searches. The minimum of 0.3 was chosen on
   the same claims and no accuracy is claimed for it. Details:
   `docs/superpowers/specs/2026-12-25-m5-evidence-sentence-design.md`.
+- **SPECTER3 can be chosen, `bge-base` stays the default (2026-12-26).** On the 211 LitSearch questions that
+  researchers wrote, asked once after a choice on other questions, the hybrid with SPECTER3 has recall@5 0.815
+  against 0.725 with `bge-base`: +0.090 [+0.043, +0.137], p = 0.0008. On 378 used arXiv questions it is 0.931
+  against 0.910 (not significant), and no BEIR dev set loses. Two limits: these 211 questions had been used before for
+  other models, though never for SPECTER3; and SPECTER3 may have seen some of these papers in training. The
+  default stays because the answers were measured with `bge-base`, a rule written before the result. To use it:
+  `ragscope index -c configs/arxiv/optional/specter3.yaml` (about 80 minutes to encode), then
+  `ragscope serve -c configs/arxiv/serve.yaml --no-all-models --also allenai/specter3-base`.
+- **The server keeps Qdrant's default HNSW search without a filter (2026-12-26).** Exact search finds no more right
+  papers for the hybrid (0.910 both ways on 378 used questions) and takes twice as long (87 ms against 44 ms at the
+  95th percentile). Dense search alone does lose 2 points; BM25 makes up for it
+  (`scripts/search_modes.py`, `docs/EVAL_PROTOCOL.md` section 10).
+- **The page works while Qdrant is down (2026-12-26).** Its first request was `/health`, and the 503 stopped
+  everything else, the stored examples too. Each part now loads on its own and the page says what is down.

@@ -16,17 +16,34 @@ logger = logging.getLogger(__name__)
 
 _BGE_QUERY = "Represent this sentence for searching relevant passages: "
 
+SPECTER3 = "allenai/specter3-base"
+
 # model -> (query prefix, passage prefix), from each model card.
 PREFIXES = {
     "BAAI/bge-small-en-v1.5": (_BGE_QUERY, ""),
     "BAAI/bge-base-en-v1.5": (_BGE_QUERY, ""),
     "intfloat/e5-base-v2": ("query: ", "passage: "),
+    SPECTER3: (
+        "Instruct: Given a query, find relevant scientific papers using their title and abstract."
+        "\nQuery: ",
+        "",
+    ),
 }
-DENSE_MODELS = list(PREFIXES)
+# Loaded only by name (`ragscope serve --also`): with every model and vLLM on one 8 GB GPU, SPECTER3
+# leaves almost no memory, and encoding the arXiv corpus with it takes about 80 minutes.
+OPTIONAL_MODELS = [SPECTER3]
+DENSE_MODELS = [m for m in PREFIXES if m not in OPTIONAL_MODELS]
 
 
 def model_slug(model_name: str) -> str:
     return model_name.replace("/", "__")
+
+
+def document_text(model_name: str, doc: Doc) -> str:
+    """The text of a paper as its model card wants it."""
+    return (
+        f"Title: {doc.title}\n\nAbstract: {doc.text}" if model_name == SPECTER3 else doc.full_text
+    )
 
 
 class DenseEncoder:
@@ -40,6 +57,8 @@ class DenseEncoder:
         self.query_prefix, self.passage_prefix = PREFIXES[model_name]
         self.batch_size = batch_size
         self.model = load_local_first(SentenceTransformer, model_name)
+        if model_name == SPECTER3:
+            self.model.max_seq_length = 1024  # as measured; a longer abstract is cut
         if torch.cuda.is_available():
             self.model.half()  # fp16: half the VRAM, faster on the RTX 4060
 
@@ -94,7 +113,7 @@ def encode_corpus_cached(
             pass
 
     start = time.perf_counter()
-    emb = encoder.encode_passages([d.full_text for d in docs.values()])
+    emb = encoder.encode_passages([document_text(encoder.name, d) for d in docs.values()])
     seconds = time.perf_counter() - start
     cache_dir.mkdir(parents=True, exist_ok=True)
     fp_path = emb_path.with_suffix(".fingerprint")
@@ -111,6 +130,9 @@ class CollectionFailed(RuntimeError):
 
 class QdrantIndex:
     """One Qdrant collection per (dataset, embedding model). Cosine distance, default HNSW."""
+
+    # How an unfiltered search reads the index, e.g. {"hnsw_ef": 256} or {"exact": True}.
+    params: dict = {}
 
     def __init__(self, url: str, collection: str, timeout: int = 60):
         from qdrant_client import QdrantClient
@@ -236,6 +258,6 @@ class QdrantIndex:
             with_payload=["doc_id"],
             query_filter=only.for_qdrant() if only else None,
             # HNSW misses papers under a filter: 25% of the true top 10 among 52K cs.CL papers.
-            search_params=models.SearchParams(exact=True) if only else None,
+            search_params=models.SearchParams(**({"exact": True} if only else self.params)),
         ).points
         return {p.payload["doc_id"]: float(p.score) for p in points}

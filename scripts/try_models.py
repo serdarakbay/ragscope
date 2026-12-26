@@ -186,17 +186,25 @@ def check_guard(folder: Path, system: str) -> None:
         raise SystemExit(f"the confirmation was already run once: {done}")
 
 
-def guard(system: str, beir: Path | None) -> dict:
-    """The chosen system against today's on the 378 used arXiv questions and the BEIR dev splits."""
+def used_questions() -> list[dict]:
+    """The 378 arXiv questions that earlier choices and tests have used."""
     from ragscope.data import arxiv
 
-    out = beir_from(beir, system) if beir else beir_here(system)
     items = []
     for name in ("calib", "answer", "confirm"):
         for i in read(arxiv.ARXIV_DIR / f"{name}_set.jsonl"):
             used = i["type"] == "answerable" and (name != "answer" or i["split"] == "dev")
             if used and not i["fallback"] and i["jaccard"] <= MAX_JACCARD:
                 items.append(i)
+    return items
+
+
+def guard(system: str, beir: Path | None) -> dict:
+    """The chosen system against today's on the 378 used arXiv questions and the BEIR dev splits."""
+    from ragscope.data import arxiv
+
+    out = beir_from(beir, system) if beir else beir_here(system)
+    items = used_questions()
     docs = arxiv.load_arxiv(arxiv.ARXIV_DIR).docs
     runs = Searcher(docs, "arxiv").run(["today", system], [i["question"] for i in items])
     hits = {

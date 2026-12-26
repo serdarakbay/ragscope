@@ -9,6 +9,7 @@ to Qdrant. One query at a time, so every stage gets an honest latency.
 """
 
 import time
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -47,6 +48,7 @@ class Pipeline:
         *,
         preload_all: bool = False,
         read_only: bool = False,
+        also: Sequence[str] = (),  # dense models to load next to the others
     ):
         self.cfg = cfg
         self.read_only = read_only
@@ -73,6 +75,7 @@ class Pipeline:
         if preload_all:
             dense_models = list(dict.fromkeys(DENSE_MODELS + dense_models))
             rerank_models = list(dict.fromkeys(RERANK_MODELS + rerank_models))
+        dense_models = list(dict.fromkeys([*dense_models, *also]))
         for model in dense_models:
             self._load_dense(model, dataset, name, several=len(dense_models) > 1)
         for model in rerank_models:

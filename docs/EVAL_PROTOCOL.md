@@ -228,7 +228,7 @@ Holm"; `scripts/final_decisions.py` reads both results and gives the two decisio
   is a little harder on `m3-v1`. A claim whose Gemma label could not be read is left out for the second
   judges too, so that both are compared on the same claims (added the same day, before the judge's result).
 
-**Where the judge of test 2 runs (written on 2026-12-26, 21:50, before any verdict was seen).** The free API
+**Where the judge of test 2 runs (written on 2026-12-26, 21:40, before any verdict was seen).** The free API
 was overloaded: after 5.5 hours it had split 401 of 466 answers into claims and judged none of about 1,640 cited
 claims. So the judge is moved to a rented GPU: the same published weights (`google/gemma-4-31B-it`, revision
 842da37, the original BF16, no quantization) on vLLM, with the same prompts character by character, temperature 0

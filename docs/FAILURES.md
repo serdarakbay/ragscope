@@ -29,7 +29,7 @@ Fixed rules on the stored answers made this table. Two rows use the verdicts of 
   "At most" is the upper end of the 95% interval.
 - **When the paper is missing, the model refuses only half the time.** Search missed the paper for 22 of 300 questions.
   The model refused 11 of them, which is right, and answered 11 from other papers. For 7 of the 22 the
-  paper was at rank 6 to 10; for 15 it was not in the first 10.
+  paper was at rank 6 to 10; for 15 it was not in the first 10. On the final test it refused 6 of 18.
 - **"A different paper" does not mean "wrong".** Another paper can answer the same question. The rules
   cannot see that. This is also why the 24 screened questions have their own row.
 - **The traps get no conclusion here.** There are only 7, and some of the verdicts are doubtful: one

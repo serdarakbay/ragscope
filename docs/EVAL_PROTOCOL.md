@@ -260,12 +260,13 @@ both prompts answer is 0.955 against 0.758 with `m3-v1`: +0.197 [+0.161, +0.235]
 0.0002. Both conditions hold: citation recall is 0.925 with both prompts, and so is the share of unindexed questions
 refused, 0.774. The second condition rests on only 31 questions, so its interval is wide (-0.129 to +0.129).
 
-- *The gain is citations, not better facts.* 37 of 1,064 claims have no citation, against 257 of 1,102. Claims that do
+- *The gain is citations, not better facts.* 37 of 1,045 claims have no citation, against 257 of 1,102. Claims that do
   cite a source are supported equally often: 0.988 against 0.991, -0.003 [-0.013, +0.006].
 - *Abstention on answerable questions:* 6 of 240 against 8.
-- *Traps (39):* `cite-check` refuses 15, corrects the false premise in 18 and falls for 6; `m3-v1` refuses 28,
-  corrects 6 and falls for 5. So it answers more traps with a correction instead of a refusal. The set is too
-  small to say whether it falls for more of them.
+- *Traps (39):* the judge counts 15 refused, 18 noticed and 6 fallen for with `cite-check`, and 28, 6 and 5 with
+  `m3-v1`. The refusals differ too (counted afterwards): 26 of the 28 of `m3-v1` also say what does not match, 10 of the 15
+  of `cite-check` are only the fixed sentence. "Noticed" also includes answers that give the correct detail
+  without saying that the question had it wrong. The set is too small to say whether `cite-check` falls for more.
 - *Second judge, MiniCheck, on the same claims:* 0.893 against 0.685, +0.207 [+0.165, +0.249]. It is stricter than
   Gemma (it accepts 89.5% and 88.4% of the claims with a citation, Gemma 98.3% and 99.1%), but the difference between the
   prompts is about the same.
@@ -323,7 +324,7 @@ not say whether the file cache counts: with it, a cold start fills the 4 GB, but
 nothing was killed. Ready after 10 s with the files in the disk cache and 13 to 15 s without; one start took 88 s,
 right after the image was built and the disk still busy, over the 60 s. 95th percentile of a search 129 ms without a
 filter and 195 ms with one, 0.907 on the 439 questions. On 30 questions with a topic filter it returns the same
-100 papers as Qdrant's exact search. The first run took 804 ms per search, because the libraries started more
+100 papers as Qdrant's exact search. The first run took 804 ms per search at the 95th percentile, because the libraries started more
 threads than the container has CPUs; the image now sets one.
 
 ## 10. How the server searches the vectors (written on 2026-12-26, before the measurement)

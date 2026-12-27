@@ -15,8 +15,8 @@ Bars: green = 95% CI excludes 0, grey = includes 0. Colors are not Holm-correcte
    everywhere after Holm correction; bge-small is not on SciFact or NFCorpus.
 2. **Weighted hybrid fusion is the best configuration on all three datasets** (dense weight 0.7,
    picked on dev). RRF gives equal weight to both lists, so on FiQA, where BM25 is far weaker than
-   dense, RRF (0.378) ends up below dense alone (0.40). We did not run a significance test of hybrid
-   against the best dense model; the comparisons below are against BM25.
+   dense, RRF (0.378) ends up below dense alone (0.40). Against the best dense model alone the gain is
+   small (+0.008 to +0.021) but holds on all three, in a test done afterwards (table below).
 3. **Negative result: cross-encoder reranking hurt.** Reranking the top 50 of hybrid RRF lowered
    nDCG@10 on every dataset with both models. Significant after Holm: MiniLM-L6 on SciFact
    (−0.045), bge-reranker-base on NFCorpus (−0.042) and FiQA (−0.030); the other three drops are
@@ -164,6 +164,16 @@ Per-stage latency p50 (ms):
 | hybrid_weighted | 0.9 | 18.0 | 18.1 | 0.2 | – | 36.8 |
 | hybrid_rrf_rerank_minilm-l6 | 0.8 | 11.7 | 23.9 | 0.2 | 56.6 | 93.9 |
 | hybrid_rrf_rerank_bge-reranker-base | 1.1 | 17.9 | 24.0 | 0.2 | 226.7 | 267.8 |
+
+## Weighted hybrid against the best dense model
+
+A post hoc test: done on 2026-12-27 from the stored scores, not planned before the runs. p is Holm-corrected over the three datasets.
+
+| Dataset | Best dense model | Δ nDCG@10 | 95% CI | p (raw) | p (Holm) |
+|---|---|---|---|---|---|
+| SciFact | dense_bge-base | +0.021 | [+0.007, +0.035] | 0.005 | 0.014 |
+| NFCorpus | dense_bge-base | +0.008 | [+0.001, +0.015] | 0.023 | 0.047 |
+| FiQA-2018 | dense_bge-base | +0.019 | [+0.002, +0.035] | 0.027 | 0.047 |
 
 ## Tuning on dev splits (used to pick the hybrid dense model and fusion weight)
 
@@ -670,3 +680,38 @@ Three choices made on earlier questions, each tested once on 297 new ones. p is 
 | agent | 0.908 | 0.904 | 0.869 | 0.04 / 0.69 / 0.68 |
 
 The agent ran on 54 questions: 2.6 searches and 5.8 steps on average, 1 bad tool call, median 6.2 s of model time.
+
+# Final tests on new questions
+
+Each run once, by rules written before (`docs/EVAL_PROTOCOL.md`, section 8). An LLM wrote the questions and the same LLM judged the claims. p is Holm-corrected over the two.
+
+| Test | Questions | New vs old | Difference | p (raw) | p (Holm) |
+|---|---|---|---|---|---|
+| Citation prompt: faithfulness of `cite-check` vs `m3-v1` | 232 | 0.955 vs 0.758 | +0.197 [+0.161, +0.235] | <0.001 | <0.001 |
+| Tuned search model: right paper in the top 5 | 997 | 0.942 vs 0.929 | +0.013 [+0.004, +0.023] | 0.010 | 0.010 |
+
+The prompt is used. The tuned model is not: it shows no gain on questions written by researchers (below).
+
+Trap questions (a detail of the paper was changed), as the judge counts them:
+
+| Prompt | Refused | Noticed | Fell for it |
+|---|---|---|---|
+| `m3-v1` | 28 | 6 | 5 |
+| `cite-check` | 15 | 18 | 6 |
+
+## Search models on questions written by researchers
+
+LitSearch, 211 questions for a specific paper, recall@5 of the hybrid, each against the default `bge-base`. Another corpus than arXiv, and these questions had been used for other models before.
+
+| Search model | Recall@5 | Against `bge-base` | p |
+|---|---|---|---|
+| `bge-base` (default) | 0.725 | | |
+| `bge-base`, tuned | 0.711 | -0.014 [-0.052, +0.024] | 0.645 |
+| SPECTER3 | 0.815 | +0.090 [+0.043, +0.137] | <0.001 |
+
+## Other searches on used arXiv questions
+
+| Search | Questions | Right paper in the top 5 | Default search | Difference | p |
+|---|---|---|---|---|---|
+| SPECTER3 hybrid | 378 | 0.931 | 0.910 | +0.021 [-0.003, +0.045] | 0.110 |
+| Demo search first planned (`bge-small`, RRF; not used) | 439 | 0.854 | 0.907 | -0.052 [-0.075, -0.032] | <0.001 |

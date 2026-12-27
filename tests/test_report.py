@@ -669,3 +669,20 @@ def test_help_writes_nothing(tmp_path, monkeypatch):
     with pytest.raises(SystemExit):
         report.main()
     assert not list(tmp_path.iterdir())
+
+
+def test_final_tests_section(tmp_path):
+    assert report.final_section(tmp_path) == []  # nothing before both have run
+    text = "\n".join(report.final_section())
+    row = "| Citation prompt: faithfulness of `cite-check` vs `m3-v1` | 232 | 0.955 vs 0.758 |"
+    assert row in text and "+0.197 [+0.161, +0.235]" in text
+    assert "| 997 | 0.942 vs 0.929 | +0.013 [+0.004, +0.023] | 0.010 | 0.010 |" in text
+    assert "| `m3-v1` | 28 | 6 | 5 |" in text and "| `cite-check` | 15 | 18 | 6 |" in text
+    assert "| SPECTER3 | 0.815 | +0.090 [+0.043, +0.137] | <0.001 |" in text
+    assert "| Demo search first planned" in text
+
+
+def test_hybrid_against_dense_is_marked_as_post_hoc():
+    text = "\n".join(report.hybrid_vs_dense_section())
+    assert "post hoc" in text
+    assert text.count("| +0.0") == 3

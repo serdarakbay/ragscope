@@ -1,7 +1,8 @@
 # LoRA training
 
-Steps 2 and 3 of `docs/superpowers/specs/2026-12-24-m5-lora-design.md`. No adapter has been trained
-yet, and the training script has not run on a T4 yet.
+Steps 2 and 3 of `docs/superpowers/specs/2026-12-24-m5-lora-design.md`. This generator
+LoRA was never trained: a change to the prompt did most of its work (`docs/DECISIONS.md`, M5). The LoRA that was trained
+and tested is the one of the search model (`docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md`).
 
 ## 1. Make the data (own machine)
 

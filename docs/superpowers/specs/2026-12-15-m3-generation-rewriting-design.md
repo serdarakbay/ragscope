@@ -6,8 +6,8 @@ Status: draft for approval (2026-12-15). Brief: `RAGSCOPE_PROMPT.md` §2, §3, �
 
 ragscope is a RAG system that measures itself. M1 measured retrieval on BEIR; M2 served retrieval
 on a 200k-paper arXiv corpus with a trace. M3 adds the two LLM-dependent parts — query rewriting
-and cited answer generation — and measures both with the same rigour as M1, so that the owner can
-answer in an interview, with confidence intervals: "does query rewriting help, where, and why?" and
+and cited answer generation — and measures both with the same rigour as M1, to answer, with
+confidence intervals: "does query rewriting help, where, and why?" and
 "what does a small local model lose against an API model when answering with citations?"
 
 ## Goals
@@ -177,7 +177,7 @@ project, so the choice must be evidence-based, and the local-vs-API gap is measu
   `results/arxiv/answers/...` for answer eval; `results/llm/` for the bake-off and the
   Ollama-vs-vLLM benchmark. `make_report.py` gains M3 sections; README headline unchanged unless
   the owner decides otherwise.
-- DECISIONS.md, README, OGRENME_NOTLARI.md (Turkish, with interview Q&A) updated at the end.
+- DECISIONS.md, README updated at the end.
 
 ## Calls made after the builder check (author's calls, owner may override)
 

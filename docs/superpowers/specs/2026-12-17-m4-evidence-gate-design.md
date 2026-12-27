@@ -149,7 +149,7 @@ Run on the M3 test split (after `max_jaccard`), with the gate's fixed config:
 3. Calibrate; freeze the gate config.
 4. Abstention eval on test; risk–coverage figures.
 5. Variance runs (owner approves the Gemini cost first).
-6. Report section, DECISIONS, README, OGRENME_NOTLARI (Turkish, with interview Q&A).
+6. Report section, DECISIONS, README.
 
 ## Left to the builder
 

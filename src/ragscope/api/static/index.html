@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ragscope</title>
 <style>
-  :root { --bg:#fbfaf7; --panel:#fff; --ink:#1d2430; --muted:#5c6675; --line:#dcdfe4; --accent:#0b5c6b; --warn:#8a4b00; --warnbg:#fff4e2; --mark:#ffe58a; }
+  :root { color-scheme:light dark; --bg:#fbfaf7; --panel:#fff; --ink:#1d2430; --muted:#5c6675; --line:#dcdfe4; --accent:#0b5c6b; --warn:#8a4b00; --warnbg:#fff4e2; --mark:#ffe58a; }
   @media (prefers-color-scheme: dark) { :root { --bg:#14181d; --panel:#1c2229; --ink:#e6e9ed; --muted:#9aa5b3; --line:#323b46; --accent:#6cc5d6; --warn:#f0bd75; --warnbg:#33270f; --mark:#5c4a12; } }
   * { box-sizing:border-box; }
   body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui, sans-serif; }
@@ -58,6 +58,7 @@
       <button type="submit" value="ask">Ask</button>
       <button type="submit" value="search" class="plain">Search only</button>
     </div>
+    <p class="muted" id="nogen" hidden>No model is ready to write answers here. Search and the stored examples work. For new answers, put a GEMINI_API_KEY into .env or start Ollama, then restart the server.</p>
     <div id="examples" hidden><p class="muted">Or open an example (stored answers, no waiting):</p><ul></ul></div>
     <details><summary>Search and answer settings</summary>
     <div class="row">
@@ -131,6 +132,7 @@ async function showHealth() {
 async function showSettings() {
   const config = await api("/config");
   for (const id of PICKS) fill(id, config.options[id], config.defaults[id]);
+  $("nogen").hidden = config.options.generator.length > 0;
   $("gate").disabled = !config.gate;
   $("agent").disabled = !config.agent;
   $("demo").hidden = !config.demo;

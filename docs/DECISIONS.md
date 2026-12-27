@@ -507,3 +507,8 @@ A short log of non-obvious choices and why. Newest last.
 - **Retrieval was compared with no retrieval at last (2026-12-27).** Until then every number said whether an answer matched its
   sources, none whether it was right. On 240 used questions the local model is right for 0.808 with the papers and 0.067
   without. The judge had to pass a check with planted errors first. Numbers and limits: `docs/EVAL_PROTOCOL.md`, section 11.
+- **BM25 reads LaTeX names as they are typed (2026-12-27).** "C3LLM" did not find C$^3$LLM, and "Rényi" found nothing. For titles that start
+  with such a name the paper is now in the first 5 for 0.917 instead of 0.482, with no change on the other questions. An old BM25
+  index is built again on the next start. Rule and numbers: `docs/EVAL_PROTOCOL.md`, section 13.
+- **The agent rarely gets its third search (2026-12-27).** A round is a search, a rerank and a check, and its limit is 6 steps: 34 of 54
+  runs stopped there. In only 1 of the affected answerable questions was the paper still missing, so the result stands.

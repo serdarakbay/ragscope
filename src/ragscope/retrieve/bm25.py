@@ -11,7 +11,6 @@ import Stemmer
 
 from ragscope.data.dataset import Doc, corpus_fingerprint
 
-
 TEXT_VERSION = "plain-1"  # part of the cache's fingerprint: a change of `plain` rebuilds the index
 _MATHS = re.compile(r"(?<!\\)\$([^$]*[\\^_{][^$]*)\$")
 _ACCENT = re.compile(r"\\[\"'`^~=.]\s?\{?\\?([A-Za-z])\}?|\\[uvHckr]\{\\?([A-Za-z])\}")

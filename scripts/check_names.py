@@ -68,13 +68,17 @@ def main() -> None:
     }
     search, rows = litsearch(args.data)
     rows = [r for r in rows if group(r) == "author_specific"]
-    blocks = sorted(search.cache.glob("litsearch__bge__*.npy"), key=lambda p: int(p.stem[16:]))
+    blocks = sorted(
+        search.cache.glob("litsearch__bge__*.npy"), key=lambda p: int(p.stem.split("__")[-1])
+    )
     emb = np.vstack([np.load(p) for p in blocks]).astype(np.float32)
     lit = hybrid(search.docs, emb, [r["query"] for r in rows])
-    result["litsearch_recall@5"] = paired(
-        *([recall([str(g) for g in r["corpusids"]], x, 5) for r, x in zip(rows, lit[k], strict=True)]
-          for k in ("new", "old"))
-    )  # fmt: skip
+
+    def recalls(runs: list[dict]) -> list[float]:
+        golds = [[str(g) for g in r["corpusids"]] for r in rows]
+        return [recall(g, x, 5) for g, x in zip(golds, runs, strict=True)]
+
+    result["litsearch_recall@5"] = paired(recalls(lit["new"]), recalls(lit["old"]))
     for name in ("scifact", "nfcorpus", "fiqa"):
         data = load_dataset(name, "test")
         ids = list(data.queries)

@@ -186,7 +186,7 @@ def test_a_question_that_cannot_run_does_not_count(demo, extra):
 
 def test_no_generator_costs_no_question(demo, monkeypatch):
     monkeypatch.setattr("ragscope.api.app._usable", lambda cfg: False)
-    assert demo.post("/ask", json={"query": "rank fusion"}).status_code == 422
+    assert demo.post("/ask", json={"query": "rank fusion"}).status_code == 503
     monkeypatch.setattr("ragscope.api.app._usable", lambda cfg: True)
     assert demo.post("/ask", json={"query": "rank fusion"}).status_code == 200
 

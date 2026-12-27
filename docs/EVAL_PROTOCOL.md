@@ -355,3 +355,18 @@ SPECTER3 alone 6744 MiB. So SPECTER3 is never loaded by default, only by name (`
 
 Does the model answer better with the papers than without them? Arms, prompts, the check of the judge and the rule are in
 `docs/superpowers/specs/2026-12-27-no-retrieval-baseline-design.md`. Exploratory: the 240 questions were used before.
+
+## 12. Two gaps in the search numbers (written on 2026-12-27, before the measurement)
+
+Exploratory: all questions were used before. Neither result changes a default. `scripts/explore_search.py`.
+
+- **Rerankers on arXiv.** The page offers two rerankers whose quality was only measured on BEIR. Default hybrid (weight 0.5)
+  against the same with each reranker over its first 50 papers, on the 378 used arXiv questions. Primary: hit@5, paired, 95% CI
+  and randomization test, Holm over the two. Also MRR@10 and the time per question. A reranker "helps on these questions" only
+  if its CI is above 0, "hurts" only if it is below; otherwise no difference is shown. 378 questions can only show a
+  difference of about 3 points or more.
+- **Dense weight 0.5 against 0.7 on questions by researchers.** That 0.5 is better was shown on questions an LLM wrote from the
+  abstracts, which may favour BM25. The same comparison with `bge-base` on LitSearch, exact search. Primary: recall@5 on the 211
+  questions researchers wrote for a specific paper. CI above 0: the finding also holds there. CI around 0: the README says
+  that it was shown on LLM-written questions only. CI below 0: the README says that researchers' questions prefer 0.7.
+  The other question groups are reported next to it.

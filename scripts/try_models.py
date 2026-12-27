@@ -74,7 +74,9 @@ class Searcher:
             blocks.append(np.load(path))
         return np.vstack(blocks).astype(np.float32)
 
-    def first_stage(self, system: str, questions: list[str]) -> list[dict[str, float]]:
+    def first_stage(
+        self, system: str, questions: list[str], weight: float = WEIGHT
+    ) -> list[dict[str, float]]:
         import torch
         from sentence_transformers import SentenceTransformer
 
@@ -95,7 +97,7 @@ class Searcher:
         q = model.encode([prompt + t for t in questions], normalize_embeddings=True)
         dense = [top(row, self.ids) for row in q.astype(np.float32) @ emb.T]
         sparse = [self.bm25.search(t, DEPTH) for t in questions]
-        return [weighted([s, d], [1 - WEIGHT, WEIGHT]) for s, d in zip(sparse, dense, strict=True)]
+        return [weighted([s, d], [1 - weight, weight]) for s, d in zip(sparse, dense, strict=True)]
 
     def rerank(self, questions: list[str], runs: list[dict[str, float]]) -> list[dict[str, float]]:
         """Scores are kept per (question, paper): the two reranked systems share many pairs."""

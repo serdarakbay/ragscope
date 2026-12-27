@@ -13,7 +13,7 @@ services:
       timeout: 3s
       retries: 12
 
-  # The API and web page on http://localhost:8000. Needs the arXiv corpus and index (README, M2).
+  # The API and web page on http://localhost:8000. Needs the arXiv corpus and index (docs/REPRODUCE.md).
   api:
     build: .
     depends_on:

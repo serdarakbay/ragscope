@@ -501,7 +501,7 @@ A short log of non-obvious choices and why. Newest last.
 - **Reranker stays optional, although it helped on used arXiv questions (2026-12-27).** `bge-reranker-base` puts the right paper in
   the top 5 for 0.937 instead of 0.910 (+0.026 [+0.005, +0.048], Holm-adjusted p = 0.061), against its result on BEIR. The
   questions were used before, the rule said that no default changes, and the answers were measured without it. On the 211
-  LitSearch questions by researchers it changes nothing (0.725 both ways, [-0.057, +0.057]). The same
+  LitSearch questions by researchers no difference is shown (0.725 both ways, [-0.057, +0.057]). The same
   day's check on LitSearch shows no difference between the dense weights 0.5 and 0.7 on questions by researchers
   (+0.019 [-0.014, +0.052]). Numbers: `docs/EVAL_PROTOCOL.md`, section 12.
 - **Retrieval was compared with no retrieval at last (2026-12-27).** Until then every number said whether an answer matched its

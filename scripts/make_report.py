@@ -940,7 +940,7 @@ def hybrid_vs_dense_section() -> list[str]:
 
 def final_section(root: Path = RESULTS) -> list[str]:
     """The two tests on the final set (docs/EVAL_PROTOCOL.md, section 8) and the searches measured
-    next to them; [] until both tests have run."""
+    next to them; [] until all of these results exist."""
     arxiv = root / "arxiv"
     names = (
         "prompt_final",
@@ -982,8 +982,8 @@ def final_section(root: Path = RESULTS) -> list[str]:
         f"| Tuned search model: right paper in the top 5 | {tuned['n']} | {new:.3f} vs {old:.3f} | "
         f"{diff(hits['difference'])} | {fmt_p(hits['p'])} | {fmt_p(p_tuned)} |",
         "",
-        "The prompt is used. The tuned model is not: it shows no gain on questions written by "
-        "researchers (below).",
+        "Decisions of 2026-12-27 (`docs/DECISIONS.md`): the prompt is used; the tuned model is "
+        "not, because no gain was shown on questions written by researchers (below).",
         "",
         "Trap questions (a detail of the paper was changed), as the judge counts them:",
         "",
@@ -1025,6 +1025,7 @@ def final_section(root: Path = RESULTS) -> list[str]:
     base = litsearch["groups"]["author_specific"]
     other = specter["systems"]["specter3"]["author_specific"]
     w, rr = (x["groups"]["author_specific"] for x in (weight, rerank2))
+    shown_none = w["difference"]["ci_low"] <= 0 <= w["difference"]["ci_high"]
     lines += [
         f"LitSearch, {base['n']} questions for a specific paper, recall@5 of the hybrid, each "
         "against the default `bge-base`. Another corpus than arXiv, and these questions had been "
@@ -1040,9 +1041,12 @@ def final_section(root: Path = RESULTS) -> list[str]:
         f"{fmt_p(rr['p'])} |",
         "",
         f"Dense weight on the same questions: {w['new']:.3f} with weight 0.5 and {w['old']:.3f} "
-        f"with 0.7: {diff(w['difference'])}, p = {fmt_p(w['p'])}. No difference is shown.",
+        f"with 0.7: {diff(w['difference'])}, p = {fmt_p(w['p'])}. "
+        + ("No difference is shown." if shown_none else "The interval excludes 0."),
         "",
         "## Other searches on used arXiv questions",
+        "",
+        "Exploratory; p is raw unless marked.",
         "",
         "| Search | Questions | Right paper in the top 5 | Default search | Difference | p |",
         "|---|---|---|---|---|---|",

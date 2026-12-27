@@ -690,7 +690,7 @@ Each run once, by rules written before (`docs/EVAL_PROTOCOL.md`, section 8). An 
 | Citation prompt: faithfulness of `cite-check` vs `m3-v1` | 232 | 0.955 vs 0.758 | +0.197 [+0.161, +0.235] | <0.001 | <0.001 |
 | Tuned search model: right paper in the top 5 | 997 | 0.942 vs 0.929 | +0.013 [+0.004, +0.023] | 0.010 | 0.010 |
 
-The prompt is used. The tuned model is not: it shows no gain on questions written by researchers (below).
+Decisions of 2026-12-27 (`docs/DECISIONS.md`): the prompt is used; the tuned model is not, because no gain was shown on questions written by researchers (below).
 
 Trap questions (a detail of the paper was changed), as the judge counts them:
 
@@ -725,6 +725,8 @@ LitSearch, 211 questions for a specific paper, recall@5 of the hybrid, each agai
 Dense weight on the same questions: 0.725 with weight 0.5 and 0.706 with 0.7: +0.019 [-0.014, +0.052], p = 0.387. No difference is shown.
 
 ## Other searches on used arXiv questions
+
+Exploratory; p is raw unless marked.
 
 | Search | Questions | Right paper in the top 5 | Default search | Difference | p |
 |---|---|---|---|---|---|

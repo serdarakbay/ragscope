@@ -1,6 +1,6 @@
 # M3 answer evaluation protocol
 
-How the arXiv answer set is built, and how answers are scored. Every number written as **TBD** is filled from `results/` once the runs finish.
+How the arXiv answer set is built, and how answers are scored.
 Prompts carry a version string (`m3-v1`); changing a prompt means a new version.
 
 ## 1. Answer set (`ragscope build-answer-set`)
@@ -276,7 +276,7 @@ refused, 0.774. The second condition rests on only 31 questions, so its interval
   (`results/arxiv/second_checker_paid.json`).
 
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
-questions; its limits are in the README.
+questions; its limits are in `docs/FINDINGS.md`.
 
 ## 9. The search of the public demo (written on 2026-12-26, before any result)
 
@@ -369,10 +369,13 @@ another question) and accepted 50 of 50 right ones.
 | Gemini Flash Lite, without | 9 | 68 | 163 |
 
 - *A larger model does not replace the search.* Flash Lite knows more often that it does not know, but is not right more often.
-- *Without the right paper there is no right answer.* For the 18 questions whose paper search had missed, 12 answers with other
-  papers were wrong and 6 were refused.
+- *When search missed the paper, no answer with papers was right:* of 18, 12 were wrong and 6 were refused.
 - *The 40 wrong answers are partly the strictness of the judge.* In the dev trial it had already rejected 5 of 36 stored
-  answers. Such answers add details from other papers, which an answer without papers cannot do, so this lowers the first row only.
+  answers, and 28 of the 40 had the right paper among the sources. It can also be too lenient: a review by another LLM found
+  4 of the 16 right answers without papers doubtful, and 6 of 9 sampled wrong ones with papers too strict. That was not
+  used to change any number.
+- *What the check covered.* Fixed refusals were counted without asking the judge. The 50 right answers of the check belong to
+  questions that also got a planted error, so it covers 100 questions, not 150.
 - *Limits.* The questions were used before and were written from the abstracts by the LLM that also judges. The papers are from
   2025 and 2026, so the models may never have seen them. This holds for questions about specific papers in the index, not in general.
   Only 8 questions matched the pattern for vague ones; leaving them out changes nothing.

@@ -79,7 +79,7 @@ answers from the top `k_context` papers with `[n]` citations, or replies "Not en
 the corpus.":
 
 ```powershell
-uv run ragscope serve -c configs\arxiv\serve.yaml
+uv run ragscope serve -c configs\arxiv\serve.yaml  # keep this running; use a second terminal for the rest
 $body = '{"query": "How does HyDE change dense retrieval?", "rewrite": "none", "k_context": 5}'
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType 'application/json' -Body $body
 ```
@@ -105,7 +105,7 @@ runs of the local model over 247 questions are identical. At concurrency 8 the t
 of the questions, the cited papers on 4.9% and the abstain decision on 0.8%. Three same-day Gemini
 runs at concurrency 1 are identical too.
 
-That is why the gate is off by default in `/ask`. `serve` loads `configs/arxiv/gate.yaml` when the
+Because it refuses so many answerable questions, the gate is off by default in `/ask`. `serve` loads `configs/arxiv/gate.yaml` when the
 file exists; send `"gate": true` to use it:
 
 ```powershell

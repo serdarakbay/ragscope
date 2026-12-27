@@ -6,9 +6,9 @@ on:
   pull_request:
   workflow_dispatch:
 
-concurrency:  # a newer push to the same branch replaces the run of the older one
+concurrency:  # a newer push to the same branch replaces the run of the older one, except on main
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 jobs:
   lint-and-test:

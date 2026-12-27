@@ -17,7 +17,7 @@ docker compose up --build sample
 ```
 
 Then open http://localhost:8000. Search and the stored examples work at once. New answers need a
-`GEMINI_API_KEY` in `.env`, or [Ollama](https://ollama.com) with `qwen3.5:4b`. The first start builds
+`GEMINI_API_KEY` in `.env`, or [Ollama](https://ollama.com) with `qwen3.5:4b`. Port 8000 must be free. The first start builds
 the image and downloads the search model (6 to 7 minutes on our laptop); later starts take about half a minute.
 The scores below were measured on all 200,000 papers and do not hold for the sample.
 
@@ -25,14 +25,14 @@ The scores below were measured on all 200,000 papers and do not hold for the sam
 
 | Idea | Measured effect | Decision |
 |---|---|---|
-| Give the model the papers at all | Right answers: 81% with them, 7% without (same model, 240 questions about specific papers) | The point of the project |
+| Give the model the papers at all | Right answers: 81% with them, 7% without (same model, 240 used questions about specific papers, graded by an LLM) | The point of the project |
 | Combine keyword and vector search | Better than BM25 on 3 of 3 public benchmarks, and slightly better than the best vector search alone | Used |
 | Take the benchmark's best setting | Right paper in the top 5 for 82% of 239 new arXiv questions, against 89% with an equal weight | Changed to equal weight |
-| Rerank the first 50 papers | Lower scores on the public benchmarks. On 378 arXiv questions used before, the larger reranker finds 93.7% instead of 91.0%, for 0.2 s more (p = 0.06 after correction). On 211 questions by researchers it changes nothing | Optional, off |
+| Rerank the first 50 papers | Lower scores on the public benchmarks. On 378 arXiv questions used before, the larger reranker finds 93.7% instead of 91.0%, for 0.2 s more (p = 0.06 after correction). On 211 questions by researchers no difference is shown | Optional, off |
 | Rewrite the question first | Never beats the best system without it, hurts on one benchmark | Not used |
 | Ask the local model to cite in every sentence | Claims with a supporting citation: 76% to 96% (232 new questions) | Used |
 | Fine-tune the search model (LoRA) | 92.9% to 94.2% on 997 new questions, no gain shown on questions by researchers | Not used |
-| Let an agent search again | 90% of the right papers cited, the same as a retry without an LLM | Optional, off |
+| Let an agent search again | 90% of the right papers cited, no difference shown from a retry without an LLM (p = 0.62) | Optional, off |
 
 Three results worth a closer look:
 
@@ -50,9 +50,9 @@ same LLM had written the training and the test questions, and on 211 questions w
 disappeared (-0.014 [-0.052, +0.024]). On those questions a ready-made model, SPECTER3, does find more: 81.5% against 72.5%.
 It can be chosen, but is not the default.
 
-**How good is it today?** With the local model, the right paper is cited for 92.5% of 240 new questions, 81% of the answers
-are right by a strict LLM judge, and 77% of 31 questions about papers that are not in the index are refused. Without the
-papers the same model is right for 7% and wrong for 64%; the larger Gemini Flash Lite is right for 4% and mostly says that
+**How good is it today?** With the local model, the right paper is cited for 92.5% of 240 new questions, and 77%
+of 31 questions about papers that are not in the index are refused. In a later, exploratory test on the same 240 questions
+an LLM judge called 81% of the answers right. Without the papers the same model is right for 7% and wrong for 64%; the larger Gemini Flash Lite is right for 4% and mostly says that
 it does not know. The questions ask about specific papers, so this does not say how much search helps in general.
 
 All questions and answers: [docs/FINDINGS.md](docs/FINDINGS.md). All tables: [docs/RESULTS.md](docs/RESULTS.md). What still
@@ -117,8 +117,8 @@ docker compose up -d qdrant
 uv run pytest
 ```
 
-Building the 200,000-paper index and repeating each measurement: [docs/REPRODUCE.md](docs/REPRODUCE.md). Why things are
-the way they are: [docs/DECISIONS.md](docs/DECISIONS.md).
+Building the 200,000-paper index and repeating the main measurements: [docs/REPRODUCE.md](docs/REPRODUCE.md). The later
+tests are scripts named in [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md). Why things are the way they are: [docs/DECISIONS.md](docs/DECISIONS.md).
 
 ## How this was built
 

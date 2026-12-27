@@ -137,3 +137,11 @@ def test_a_refusal_opens_the_closest_paper():
     )
     assert out["answered"] == [False] and out["refused"] == [True]
     assert "Compare the details of your question with the papers below" in out["why"]
+
+
+def test_text_that_only_looks_like_an_accent_stays_readable():
+    raw = [r"\underline{U}nified", r"radiologists\' workload", r"Dr\. Kernel", r"Don\'t"]
+    raw += [r"costs \$5 for $\mathrm{GF}(2)$", r"\v{S}koda, \c c, Fran\c{c}ois, Jos\'e", r"$\beta$"]
+    out = run_page(f"console.log(JSON.stringify({json.dumps(raw)}.map(tidy)));")
+    assert out[:4] == ["Unified", "radiologists' workload", "Dr. Kernel", "Don't"]
+    assert out[4:] == [r"costs $5 for $\mathrm{GF}(2)$", "Škoda, ç, François, José", r"$\beta$"]

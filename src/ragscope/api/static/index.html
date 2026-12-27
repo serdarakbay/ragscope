@@ -213,12 +213,17 @@ function showMeasured() {
 const ACCENTS = { '"': "\u0308", "'": "\u0301", "`": "\u0300", "^": "\u0302", "~": "\u0303", "=": "\u0304", ".": "\u0307",
   u: "\u0306", v: "\u030c", H: "\u030b", c: "\u0327", k: "\u0328", r: "\u030a", d: "\u0323", b: "\u0331" };
 const LETTERS = { ss: "ß", o: "ø", O: "Ø", l: "ł", L: "Ł", ae: "æ", AE: "Æ", aa: "å", AA: "Å", oe: "œ", OE: "Œ", i: "ı", j: "ȷ" };
-const tidy = text => (text ?? "").split(/(\$[^$]*\$)/).map((part, i) => i % 2 ? part : part
-  .replace(/\\(["'`^~=.]|[uvHckrdb](?=[\s{\\]))\s*(?:\{\s*\\?([A-Za-z])\s*\}|\\?([A-Za-z]))/g, (_, a, x, y) => ((x ?? y) + ACCENTS[a]).normalize("NFC"))
+const accent = (mark, letter) => {
+  const one = (letter + ACCENTS[mark]).normalize("NFC");
+  return one.length === 1 || /[a-z]/i.test(mark) ? one : mark + letter;  // Don\'t is no accent
+};
+const tidy = text => (text ?? "").split(/((?<!\\)\$(?:\\.|[^$\\])*\$)/).map((part, i) => i % 2 ? part : part
+  .replace(/\\(["'`^~=.])(?:\{\s*\\?([A-Za-z])\s*\}|\\?([A-Za-z]))/g, (_, a, x, y) => accent(a, x ?? y))
+  .replace(/\\([uvHckrdb])(?:\s*\{\s*\\?([A-Za-z])\s*\}|(?:\s+|(?=\\))\\?([A-Za-z]))/g, (_, a, x, y) => accent(a, x ?? y))
   .replace(/\{?\\(ss|ae|AE|aa|AA|oe|OE|[oOlLij])(?![A-Za-z])(?:\{\}|\s*\})?/g, (_, l) => LETTERS[l])
-  .replace(/\\(?:emph|textit|textbf|texttt|textsc|text)\{([^{}]*)\}/g, "$1")
-  .replace(/\\([%&_#])/g, "$1")
-  .replace(/\{(\p{L}{1,3})\}/gu, "$1")).join("");
+  .replace(/\\(?:emph|underline|text(?:it|bf|tt|sc|sf|rm|sl)?)\{([^{}]*)\}/g, "$1")
+  .replace(/\\([%&_#$.'])/g, "$1")
+  .replace(/(?<!\\[A-Za-z]+)\{(\p{L}{1,3})\}/gu, "$1")).join("");
 
 // Only http(s) links from the corpus become links.
 const link = (text, url) => /^https?:\/\//.test(url ?? "") ? el("a", text, { href: url, target: "_blank", rel: "noopener" }) : el("span", text);

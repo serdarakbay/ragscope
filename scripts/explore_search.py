@@ -102,7 +102,10 @@ def by_group(rows: list[dict], new: list[dict], old: list[dict]) -> dict:
     a, b, groups = values(new), values(old), {}
     for name in ("author_specific", "author_broad", "llm_specific", "llm_broad"):
         at = [n for n, r in enumerate(rows) if group(r) == name]
-        groups[name] = paired([a[n] for n in at], [b[n] for n in at])
+        new_values, old_values = [a[n] for n in at], [b[n] for n in at]
+        groups[name] = paired(new_values, old_values) | {
+            "values": {"new": new_values, "old": old_values}
+        }
     return groups
 
 
@@ -135,7 +138,8 @@ def main() -> None:
         result = rerank(args.config)
     else:
         result = {"weight": weight, "rerank-litsearch": rerank_litsearch}[args.step](args.data)
-    print(json.dumps({k: v for k, v in result.items() if k != "ranks"}, indent=1))
+    for name, g in result.get("groups", result.get("systems")).items():
+        print(name, json.dumps({k: v for k, v in g.items() if k != "values"}))
     out = args.results_dir / "arxiv" / f"explore_{args.step.replace('-', '_')}.json"
     out.write_text(json.dumps(result, indent=1), encoding="utf-8", newline="\n")
 

@@ -43,7 +43,7 @@ services:
   sample:
     build: .
     profiles: [sample] # starts only when named
-    command: ["ragscope", "serve", "--config", "configs/demo/serve.yaml", "--no-all-models", "--host", "0.0.0.0", "--generator-config", "configs/llm/gemini-flash-lite.yaml", "--generator-config", "configs/docker/ollama.yaml"]
+    command: ["ragscope", "serve", "--config", "configs/demo/serve.yaml", "--no-all-models", "--host", "0.0.0.0", "--llm-config", "configs/docker/ollama.yaml", "--generator-config", "configs/llm/gemini-flash-lite.yaml", "--generator-config", "configs/docker/ollama.yaml"]
     ports:
       - "127.0.0.1:8000:8000"
     environment:

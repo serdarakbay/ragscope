@@ -104,7 +104,7 @@ flowchart LR
 
 - Only titles and abstracts are searched, not the full papers.
 - Most arXiv questions were written by an LLM, the same one that judges the claims. Each has one right paper.
-- The judge is lenient: a stricter one accepts 88 to 90% of the cited claims, not 98 to 99%.
+- The judge is lenient: a stricter one accepts 88 to 89% of the cited claims, not 98 to 99%.
 - When the right paper is not found, the local model often answers from similar papers: it refused only 6 of 18 times.
 
 More: [docs/FINDINGS.md](docs/FINDINGS.md).

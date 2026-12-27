@@ -17,7 +17,8 @@ docker compose up --build sample
 ```
 
 Then open http://localhost:8000. Search and the stored examples work at once. New answers need a
-`GEMINI_API_KEY` in `.env`, or [Ollama](https://ollama.com) with `qwen3.5:4b`. The first start downloads the search model.
+`GEMINI_API_KEY` in `.env`, or [Ollama](https://ollama.com) with `qwen3.5:4b`. The first start builds
+the image and downloads the search model (6 to 7 minutes on our laptop); later starts take about half a minute.
 The scores below were measured on all 200,000 papers and do not hold for the sample.
 
 ## What was found

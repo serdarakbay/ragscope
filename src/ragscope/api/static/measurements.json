@@ -1,4 +1,5 @@
 {
+ "n_docs": 200000,
  "datasets": {
   "scifact": "SciFact",
   "nfcorpus": "NFCorpus",

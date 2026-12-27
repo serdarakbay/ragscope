@@ -1054,7 +1054,13 @@ def web_measurements(root: Path = RESULTS) -> dict:
         )
     order = {n: i for i, n in enumerate(CONFIG_ORDER)}
     ordered = sorted(runs.values(), key=lambda r: (order.get(r["name"], len(order)), r["name"]))
-    return {"datasets": DATASETS, "runs": ordered, "answers": answers}
+    ingest = json.loads((root / "arxiv" / "ingest.json").read_text(encoding="utf-8"))
+    return {
+        "n_docs": ingest["n_kept"],  # of the corpus the answers were measured on
+        "datasets": DATASETS,
+        "runs": ordered,
+        "answers": answers,
+    }
 
 
 def main() -> None:

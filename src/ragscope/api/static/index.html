@@ -96,7 +96,7 @@ const $ = id => document.getElementById(id);
 const el = (tag, text, props = {}) => Object.assign(document.createElement(tag), { textContent: text ?? "" }, props);
 const PICKS = ["retriever", "dense_model", "fusion", "rerank_model", "rewrite", "generator"];
 const titles = {};
-let measured = null, denseWeight = null;
+let measured = null, denseWeight = null, papersHere = null;
 
 function fill(id, values, chosen) {
   $(id).replaceChildren(...values.map(v => el("option", v ?? "none", { value: v ?? "", selected: v === chosen })));
@@ -124,6 +124,7 @@ function showFilters({ categories, date_min, date_max }) {
 async function showHealth() {
   const health = await (await fetch("/health")).json();
   $("status").textContent = `${health.n_docs.toLocaleString("en")} papers indexed`;
+  papersHere = health.n_docs; warnOtherPapers();
   if (health.qdrant === false) $("status").textContent += ". The vector search is down right now. The stored examples below work, and so does a search with the bm25 retriever (in the settings)";
 }
 
@@ -178,6 +179,12 @@ function row(cells, tag = "td") {
   const tr = el("tr"); tr.append(...cells.map((c, i) => el(tag, c, { className: i ? "n" : "" }))); return tr;
 }
 
+// /health and /measurements arrive in any order; both call this.
+function warnOtherPapers() {
+  if (!papersHere || !measured || papersHere === measured.n_docs) return;
+  $("answers-note").textContent = `This server searches ${papersHere.toLocaleString("en")} papers. The scores below were measured on ${measured.n_docs.toLocaleString("en")} and do not hold here.`;
+}
+
 function showMeasured() {
   const r = $("retriever").value;
   $("fusion").disabled = r !== "hybrid"; $("dense_model").disabled = r === "bm25";
@@ -197,6 +204,7 @@ function showMeasured() {
   }));
   const pct = v => `${(v * 100).toFixed(0)}%`, a = measured.answers;
   $("answers-note").textContent = a.length ? `Cited answers on these papers (${a[0].n} test questions; the shares are over the answerable ones). Measured with an earlier version: dense weight 0.7 and the first citation prompt.` : "";
+  warnOtherPapers();
   $("answers").replaceChildren(...(a.length ? [row(["Model", "Right paper among the sources", "Citations to the right paper", "Claims backed by a cited source (LLM judge)"], "th"), ...a.map(x => row([x.model, pct(x.hit_rate), pct(x.citation_precision), pct(x.faithfulness)]))] : []));
 }
 

@@ -115,3 +115,13 @@ def test_the_result_scrolls_into_view_and_an_empty_answer_says_so():
     )
     assert out["scrolled"] == ["out"]
     assert out["answer"].startswith("The model returned no answer") and out["why"] == ""
+
+
+def test_a_server_with_other_papers_says_that_the_scores_do_not_hold():
+    out = run_page(
+        """const note = () => elements["answers-note"]?.textContent ?? "";
+        measured = { n_docs: 200000 }; papersHere = 200000; warnOtherPapers(); const same = note();
+        papersHere = 5000; warnOtherPapers();
+        console.log(JSON.stringify({ same, other: note() }));"""
+    )
+    assert out["same"] == "" and out["other"].startswith("This server searches 5,000 papers.")

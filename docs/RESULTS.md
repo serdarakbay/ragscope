@@ -709,9 +709,13 @@ LitSearch, 211 questions for a specific paper, recall@5 of the hybrid, each agai
 | `bge-base`, tuned | 0.711 | -0.014 [-0.052, +0.024] | 0.645 |
 | SPECTER3 | 0.815 | +0.090 [+0.043, +0.137] | <0.001 |
 
+Dense weight on the same questions: 0.725 with weight 0.5 and 0.706 with 0.7: +0.019 [-0.014, +0.052], p = 0.387. No difference is shown.
+
 ## Other searches on used arXiv questions
 
 | Search | Questions | Right paper in the top 5 | Default search | Difference | p |
 |---|---|---|---|---|---|
 | SPECTER3 hybrid | 378 | 0.931 | 0.910 | +0.021 [-0.003, +0.045] | 0.110 |
 | Demo search first planned (`bge-small`, RRF; not used) | 439 | 0.854 | 0.907 | -0.052 [-0.075, -0.032] | <0.001 |
+| Default + bge-reranker-base | 378 | 0.937 | 0.910 | +0.026 [+0.005, +0.048] | 0.030 (Holm 0.061) |
+| Default + ms-marco-MiniLM-L6-v2 | 378 | 0.918 | 0.910 | +0.008 [-0.016, +0.034] | 0.677 (Holm 0.677) |

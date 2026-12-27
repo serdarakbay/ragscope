@@ -949,11 +949,13 @@ def final_section(root: Path = RESULTS) -> list[str]:
         "models_confirm",
         "models_guard",
         "demo_search_arxiv",
+        "explore_rerank",
+        "explore_weight",
     )
     paths = [arxiv / f"{n}.json" for n in names]
     if not all(p.is_file() for p in paths):
         return []
-    prompt, tuned, litsearch, specter, guard, demo = (
+    prompt, tuned, litsearch, specter, guard, demo, rerank, weight = (
         json.loads(p.read_text(encoding="utf-8")) for p in paths
     )
 
@@ -995,6 +997,7 @@ def final_section(root: Path = RESULTS) -> list[str]:
     ]
     base = litsearch["groups"]["author_specific"]
     other = specter["systems"]["specter3"]["author_specific"]
+    w = weight["groups"]["author_specific"]
     lines += [
         f"LitSearch, {base['n']} questions for a specific paper, recall@5 of the hybrid, each "
         "against the default `bge-base`. Another corpus than arXiv, and these questions had been "
@@ -1007,6 +1010,9 @@ def final_section(root: Path = RESULTS) -> list[str]:
         f"{diff(base['hybrid']['difference'])} | {fmt_p(base['hybrid']['p'])} |",
         f"| SPECTER3 | {other['tuned']:.3f} | {diff(other['difference'])} | {fmt_p(other['p'])} |",
         "",
+        f"Dense weight on the same questions: {w['new']:.3f} with weight 0.5 and {w['old']:.3f} "
+        f"with 0.7: {diff(w['difference'])}, p = {fmt_p(w['p'])}. No difference is shown.",
+        "",
         "## Other searches on used arXiv questions",
         "",
         "| Search | Questions | Right paper in the top 5 | Default search | Difference | p |",
@@ -1018,8 +1024,14 @@ def final_section(root: Path = RESULTS) -> list[str]:
         f"{diff(a['difference'])} | {fmt_p(a['p'])} |",
         f"| Demo search first planned (`bge-small`, RRF; not used) | {d['n']} | {d['demo']:.3f} | "
         f"{d['today']:.3f} | {diff(d['difference'])} | {fmt_p(d['p'])} |",
-        "",
     ]
+    for name, r in rerank["systems"].items():
+        h = r["hit@5"]
+        lines.append(
+            f"| Default + {name.split('/')[-1]} | {h['n']} | {h['new']:.3f} | {h['old']:.3f} | "
+            f"{diff(h['difference'])} | {fmt_p(h['p'])} (Holm {fmt_p(h['p_holm'])}) |"
+        )
+    lines.append("")
     return lines
 
 

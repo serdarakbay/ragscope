@@ -370,3 +370,14 @@ Exploratory: all questions were used before. Neither result changes a default. `
   questions researchers wrote for a specific paper. CI above 0: the finding also holds there. CI around 0: the README says
   that it was shown on LLM-written questions only. CI below 0: the README says that researchers' questions prefer 0.7.
   The other question groups are reported next to it.
+
+**Result (2026-12-27).**
+
+- *Rerankers.* `bge-reranker-base` helps on these questions by the rule: hit@5 0.937 against 0.910, +0.026 [+0.005, +0.048]. The
+  evidence is thin: p = 0.030, Holm-adjusted 0.061. MRR@10 rises more clearly, 0.895 against 0.837, +0.058 [+0.032, +0.085],
+  p = 0.0001. It adds 217 ms per question (median). MiniLM shows no difference: 0.918, +0.008 [-0.016, +0.034]. On BEIR both had
+  lowered the scores, so that result did not carry over for the larger one either.
+- *Dense weight on LitSearch.* No difference is shown: recall@5 0.725 with 0.5 and 0.706 with 0.7, +0.019 [-0.014, +0.052],
+  p = 0.39. The other groups are between 0.000 and +0.011. So the README says that the advantage of 0.5 was shown on
+  LLM-written questions only.
+- No default changes, as written above. A test of `bge-reranker-base` as default would need new questions and new answers.

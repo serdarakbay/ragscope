@@ -27,6 +27,7 @@ The scores below were measured on all 200,000 papers and do not hold for the sam
 |---|---|---|
 | Combine keyword and vector search | Better than BM25 on 3 of 3 public benchmarks, and slightly better than the best vector search alone | Used |
 | Take the benchmark's best setting | Right paper in the top 5 for 82% of 239 new arXiv questions, against 89% with an equal weight | Changed to equal weight |
+| Rerank the first 50 papers | Lower scores on the public benchmarks. On 378 arXiv questions used before, the larger reranker finds 93.7% instead of 91.0%, for 0.2 s more | Optional, off |
 | Rewrite the question first | Never beats the best system without it, hurts on one benchmark | Not used |
 | Ask the model to cite in every sentence | Claims with a supporting citation: 76% to 96% (232 new questions) | Used |
 | Fine-tune the search model (LoRA) | 92.9% to 94.2% on 997 new questions, no gain shown on questions by researchers | Not used |
@@ -35,7 +36,8 @@ The scores below were measured on all 200,000 papers and do not hold for the sam
 Three results worth a closer look:
 
 **Settings from benchmarks did not transfer.** On the public BEIR sets the vector search deserved a weight of
-0.7. On new questions about arXiv papers 0.5 found the right paper more often: +0.075 [+0.038, +0.113].
+0.7. On new questions about arXiv papers 0.5 found the right paper more often: +0.075 [+0.038, +0.113]. An LLM wrote
+those questions; on 211 questions by researchers the difference is not shown (+0.019 [-0.014, +0.052]).
 
 **A better score was not a better answer.** The citation prompt raised the share of supported claims by 0.197
 [+0.161, +0.235]. Nearly all of it is citations that were missing before: 257 of 1,102 claims had none, now 37 of

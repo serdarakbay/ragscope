@@ -680,6 +680,8 @@ def test_final_tests_section(tmp_path):
     assert "| `m3-v1` | 28 | 6 | 5 |" in text and "| `cite-check` | 15 | 18 | 6 |" in text
     assert "| SPECTER3 | 0.815 | +0.090 [+0.043, +0.137] | <0.001 |" in text
     assert "| Demo search first planned" in text
+    assert "| Default + bge-reranker-base | 378 | 0.937 | 0.910 | +0.026 [+0.005, +0.048]" in text
+    assert "0.725 with weight 0.5 and 0.706 with 0.7: +0.019 [-0.014, +0.052]" in text
 
 
 def test_hybrid_against_dense_is_marked_as_post_hoc():

@@ -6,7 +6,8 @@ Every question that was measured, with its answer. The README shows the main one
 | Question | Result |
 |---|---|
 | Does hybrid search beat BM25? | Yes, on all 3 BEIR sets (table below) |
-| Do BEIR settings carry over to arXiv? | No. The dense weight tuned on BEIR (0.7) finds the right paper in the top 5 for 82% of 239 new questions, a weight of 0.5 for 89%. An LLM wrote these questions from the abstracts, which favours BM25; with exact search the gap is smaller (85% to 89%) |
+| Do BEIR settings carry over to arXiv? | No. The dense weight tuned on BEIR (0.7) finds the right paper in the top 5 for 82% of 239 new questions, a weight of 0.5 for 89%. An LLM wrote these questions from the abstracts, which favours BM25; with exact search the gap is smaller (85% to 89%). On 211 questions written by researchers (LitSearch) no difference is shown: 72.5% with 0.5 and 70.6% with 0.7, +0.019 [-0.014, +0.052] |
+| Do rerankers help? | It depends on the data. On BEIR both lowered nDCG@10 on every set. On 378 used arXiv questions `bge-reranker-base` finds the right paper in the top 5 for 93.7% instead of 91.0% (+0.026 [+0.005, +0.048], Holm p = 0.061) and puts it higher (MRR@10 0.895 instead of 0.837), for about 0.2 s per question; MiniLM shows no difference (91.8%). Exploratory, and the answers were not measured with it, so it stays off |
 | Is there a better search model? | Yes, as an option. On 211 questions written by researchers (LitSearch), the right paper is in the top 5 for 72.5% with the default `bge-base` hybrid and for 81.5% with SPECTER3 (+0.090 [+0.043, +0.137]). `bge-base` stays the default: the answers were measured with it, and on our arXiv questions the gain is not significant |
 | Does query rewriting help? (pre-registered) | No. It never beats the best system without it, and it hurts on FiQA |
 | How good are the cited answers? (247 questions) | The right paper is among the 5 sources for 82% of the answerable questions; citation precision over the answers given is 0.91 with the local 4B model and 0.94 with Gemini Flash Lite (0.85 for the local model when its 12 refusals that also cite are counted) |
@@ -31,7 +32,7 @@ Every question that was measured, with its answer. The README shows the main one
 - **Titles and abstracts only.** The full text of the papers is not searched.
 - **One right paper per question.** Questions that need two papers were planned and not done.
 - **Rerankers are untuned:** top 50 of hybrid RRF, max length 512, off-the-shelf models. On BEIR they lowered
-  nDCG@10 in all six runs; on arXiv only their speed was measured.
+  nDCG@10 in all six runs; on used arXiv questions the larger one helped (table above).
 - **Latency is a laptop measurement,** one query at a time on an RTX 4060 Laptop GPU, including
   Python overhead. It compares stages with each other; it is not a serving benchmark.
 - **The answers were measured with the old fusion weight and the old prompt.** The dense weight was

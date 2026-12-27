@@ -686,3 +686,10 @@ def test_hybrid_against_dense_is_marked_as_post_hoc():
     text = "\n".join(report.hybrid_vs_dense_section())
     assert "post hoc" in text
     assert text.count("| +0.0") == 3
+
+
+def test_the_order_of_files_on_disk_does_not_matter(monkeypatch):
+    before = report.dev_section("scifact")
+    glob = Path.glob
+    monkeypatch.setattr(Path, "glob", lambda self, pattern: reversed(sorted(glob(self, pattern))))
+    assert report.dev_section("scifact") == before

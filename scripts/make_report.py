@@ -37,7 +37,7 @@ def load(dataset: str, split: str) -> dict[str, dict]:
     # `<cfg>__<mode>.json` are rewrite runs; they get their own section, not a baseline row.
     runs = {
         p.stem: json.loads(p.read_text(encoding="utf-8"))
-        for p in folder.glob("*.json")
+        for p in sorted(folder.glob("*.json"))
         if "__" not in p.stem
     }
     return {name: runs[name] for name in CONFIG_ORDER if name in runs} | {
@@ -143,7 +143,9 @@ def seconds(index_seconds: dict, prefix: str) -> str:
 
 def runs_in_order(folder: Path) -> dict[str, dict]:
     """Result files in a folder, in CONFIG_ORDER."""
-    runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+    runs = {
+        p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))
+    }
     return {name: runs[name] for name in CONFIG_ORDER if name in runs}
 
 
@@ -318,7 +320,7 @@ def _ordered_generators(folder: Path, suffix: str) -> dict[str, dict]:
         return {}
     found = {
         p.stem[: -len(suffix)]: json.loads(p.read_text(encoding="utf-8"))
-        for p in folder.glob(f"*{suffix}.json")
+        for p in sorted(folder.glob(f"*{suffix}.json"))
         if "__" not in p.stem[: -len(suffix)]
     }
     ordered = {k: found[k] for k in GENERATOR_ORDER if k in found}
@@ -605,7 +607,7 @@ def _gate_tests(root: Path) -> dict[str, dict]:
         return {}
     found = {
         p.stem.removeprefix("test__"): json.loads(p.read_text(encoding="utf-8"))
-        for p in folder.glob("test__*.json")
+        for p in sorted(folder.glob("test__*.json"))
     }
     ordered = {k: found[k] for k in GENERATOR_ORDER if k in found}
     return ordered | {k: found[k] for k in sorted(found) if k not in ordered}

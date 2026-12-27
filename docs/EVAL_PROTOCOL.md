@@ -415,3 +415,12 @@ by more than the 0.02 allowed for a new default. The final questions are not use
 **Result (2026-12-27).** No gain on questions by researchers: recall@5 is 0.725 with and without it, +0.000 [-0.057, +0.057].
 The other groups go both ways and none is significant (+0.086 on 35 broad questions by researchers, -0.032 and -0.040 on
 the questions by an LLM). As with the tuned model, a gain on our LLM-written questions did not appear on questions by people.
+
+## 13. Names in LaTeX (written on 2026-12-27, before the run of the final code, after an exploratory look)
+
+BM25 could not match names such as C$^3$LLM or R\'enyi: the text is LaTeX and was split at every sign. `plain` in
+`retrieve/bm25.py` now gives texts and questions the letters a reader types. This is a bug fix, so no gain on average is asked for,
+only no loss (`scripts/check_names.py`, `bge-base`, weight 0.5, exact search, used questions). It is kept if hit@5 of the hybrid on the
+378 used arXiv questions falls by no more than 0.005, recall@5 on the 211 LitSearch questions by no more than 0.02, and nDCG@10 of BM25 on
+each BEIR test set by no more than 0.005. Reported next to it: "What is <name>?" for titles that start with a LaTeX name.
+That test favours the fix, because the names are typed as `plain` writes them.

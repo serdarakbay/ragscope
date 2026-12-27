@@ -268,7 +268,11 @@ refused, 0.774. The second condition rests on only 31 questions, so its interval
   small to say whether it falls for more of them.
 - *Second judge, MiniCheck, on the same claims:* 0.893 against 0.685, +0.207 [+0.165, +0.249]. It is stricter than
   Gemma (it accepts 89.5% and 88.4% of the claims with a citation, Gemma 98.3% and 99.1%), but the difference between the
-  prompts is about the same. The sample for the paid `gemini-3.8-flash` has not been run.
+  prompts is about the same.
+- *Third judge, `gemini-3.8-flash`, on 75 claims with a citation per prompt:* it accepts 69 of the `cite-check` claims and
+  63 of the `m3-v1` claims, Gemma 74 of each. So Gemma is lenient here too, and the true support of cited claims is
+  probably lower than 0.99. The sample is too small to compare the two prompts
+  (`results/arxiv/second_checker_paid.json`).
 
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
 questions; its limits are in the README.

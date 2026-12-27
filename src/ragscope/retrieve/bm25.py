@@ -4,6 +4,7 @@ import time
 from pathlib import Path
 
 import bm25s
+import numpy as np
 import Stemmer
 
 from ragscope.data.dataset import Doc, corpus_fingerprint
@@ -22,12 +23,14 @@ class BM25Retriever:
         self.model = bm25s.BM25()
         self.model.index(tokens, show_progress=False)
 
-    def search(self, query: str, k: int) -> dict[str, float]:
-        """Top-k {doc_id: score}. Docs with score 0 (no shared term) are dropped."""
+    def search(self, query: str, k: int, mask: np.ndarray | None = None) -> dict[str, float]:
+        """Top-k {doc_id: score}. Docs with score 0 (no shared term, or masked out) are dropped."""
         tokens = bm25s.tokenize(
             [query], stopwords="en", stemmer=self.stemmer, return_ids=False, show_progress=False
         )
-        idx, scores = self.model.retrieve(tokens, k=min(k, len(self.ids)), show_progress=False)
+        idx, scores = self.model.retrieve(
+            tokens, k=min(k, len(self.ids)), show_progress=False, weight_mask=mask
+        )
         return {self.ids[i]: float(s) for i, s in zip(idx[0], scores[0], strict=True) if s > 0}
 
     @classmethod

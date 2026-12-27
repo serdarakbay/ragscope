@@ -1,0 +1,79 @@
+{
+ "threshold": 0.9230391979217529,
+ "agreement": {
+  "local, test": {
+   "claims": 557,
+   "gemma_accepts": 0.9658886894075404,
+   "minicheck_accepts": 0.8940754039497307,
+   "same_verdict": 0.8922800718132855,
+   "kappa": 0.1889136976992529
+  },
+  "gemini, test": {
+   "claims": 536,
+   "gemma_accepts": 0.9869402985074627,
+   "minicheck_accepts": 0.917910447761194,
+   "same_verdict": 0.9123134328358209,
+   "kappa": 0.05718562874251608
+  },
+  "m3-v1, used": {
+   "claims": 637,
+   "gemma_accepts": 0.9843014128728415,
+   "minicheck_accepts": 0.8979591836734694,
+   "same_verdict": 0.8979591836734694,
+   "kappa": 0.10909090909090978
+  },
+  "cite-check, used": {
+   "claims": 784,
+   "gemma_accepts": 0.9885204081632653,
+   "minicheck_accepts": 0.9196428571428571,
+   "same_verdict": 0.9260204081632653,
+   "kappa": 0.1779296380663127
+  }
+ },
+ "faithfulness": {
+  "Gemini against the local model": {
+   "gemma": {
+    "old": 0.7197286599220301,
+    "new": 0.9542455808080806,
+    "difference": {
+     "mean": 0.22414917765794956,
+     "ci_low": 0.18093831485278855,
+     "ci_high": 0.26897629173944965,
+     "n": 171
+    }
+   },
+   "minicheck": {
+    "old": 0.6561634498098586,
+    "new": 0.8791982323232322,
+    "difference": {
+     "mean": 0.2247255343746572,
+     "ci_low": 0.17563120764875154,
+     "ci_high": 0.2736053412149903,
+     "n": 171
+    }
+   }
+  },
+  "cite-check against m3-v1": {
+   "gemma": {
+    "old": 0.7563444402819403,
+    "new": 0.9516488095238094,
+    "difference": {
+     "mean": 0.19530436924186925,
+     "ci_low": 0.15811539918414916,
+     "ci_high": 0.23353887987012986,
+     "n": 200
+    }
+   },
+   "minicheck": {
+    "old": 0.6966957209457209,
+    "new": 0.893486111111111,
+    "difference": {
+     "mean": 0.19679039016539016,
+     "ci_low": 0.1571957115800866,
+     "ci_high": 0.23841691017316016,
+     "n": 200
+    }
+   }
+  }
+ }
+}

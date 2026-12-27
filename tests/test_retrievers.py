@@ -226,3 +226,93 @@ def test_qdrant_api_key_comes_from_the_environment(monkeypatch):
     monkeypatch.setenv("QDRANT_API_KEY", "cloud-key")
     QdrantIndex("https://cloud", "c")
     assert seen["api_key"] == "cloud-key" and seen["url"] == "https://cloud"
+
+
+def test_read_only_accepts_grey_without_writing(caplog):
+    from qdrant_client.models import CollectionStatus as S
+
+    index = _index_with([S.YELLOW, S.GREY])
+    index.wait_until_indexed(confirmations=1, poll=0, read_only=True)
+    assert index.client.optimizer_kicks == 0
+    assert "not optimised" in caplog.text
+
+
+@pytest.mark.parametrize("read_only", [True, False])
+def test_a_server_waits_briefly_and_only_a_writer_adds_payload_indexes(monkeypatch, read_only):
+    from types import SimpleNamespace
+
+    import ragscope.pipeline as pipeline_mod
+    from ragscope.config import PipelineConfig, RetrievalConfig
+    from ragscope.data.dataset import Dataset
+
+    waits, timeouts, indexed = [], [], []
+
+    def made(timeout):
+        timeouts.append(timeout)
+        return SimpleNamespace(
+            matches=lambda fingerprint, n: True,
+            wait_until_indexed=lambda **kw: waits.append(kw),
+            index_payloads=lambda: indexed.append(1),
+        )
+
+    monkeypatch.setattr(pipeline_mod, "DenseEncoder", lambda name: name)
+    monkeypatch.setattr(pipeline_mod, "QdrantIndex", lambda url, name, timeout: made(timeout))
+    retrieval = RetrievalConfig(method="dense", dense_model="stub")
+    cfg = PipelineConfig(name="x", dataset="x", retrieval=retrieval)
+    data = Dataset(name="x", docs={"a": Doc("a", "t", "x")}, queries={}, qrels={})
+    data.meta = {"a": {"date": "2026-01-01", "categories": ["cs.CL"]}}
+    pipeline_mod.Pipeline(cfg, data, read_only=read_only)
+    assert waits == [{"confirmations": 1, "read_only": read_only}]
+    assert timeouts == [5 if read_only else 60]
+    assert indexed == ([] if read_only else [1])
+
+
+def test_env_file_with_bom_or_wrong_encoding(monkeypatch, tmp_path):
+    from ragscope.env import read_env_key
+
+    monkeypatch.delenv("TEST_ENV_KEY", raising=False)
+    env_file = tmp_path / ".env"
+    env_file.write_text("TEST_ENV_KEY=abc\n", encoding="utf-8-sig")
+    assert read_env_key("TEST_ENV_KEY", env_file) == "abc"
+    env_file.write_text("TEST_ENV_KEY=abc\n", encoding="utf-16")
+    with pytest.raises(ValueError, match="not UTF-8") as exc:
+        read_env_key("TEST_ENV_KEY", env_file)
+    assert str(env_file) in str(exc.value)
+
+
+def test_each_model_reads_a_paper_as_its_card_says():
+    from ragscope.retrieve.dense import SPECTER3, document_text
+
+    paper = Doc("1", "A title", "Some text.")
+    assert document_text("BAAI/bge-base-en-v1.5", paper) == "A title Some text."
+    assert document_text(SPECTER3, paper) == "Title: A title\n\nAbstract: Some text."
+
+
+def test_only_a_filtered_search_is_exact():
+    from types import SimpleNamespace
+
+    from ragscope.retrieve.dense import QdrantIndex
+    from ragscope.retrieve.filters import PaperFilter
+
+    asked = []
+    index = QdrantIndex.__new__(QdrantIndex)
+    index.collection = "c"
+    index.client = SimpleNamespace(
+        query_points=lambda *a, **kw: asked.append(kw) or SimpleNamespace(points=[])
+    )
+    index.search(np.ones(2), 5)
+    index.search(np.ones(2), 5, only=PaperFilter(categories=("cs.CL",)))
+    assert [bool(kw["search_params"].exact) for kw in asked] == [False, True]
+
+
+def test_an_empty_vector_file_is_built_again(tmp_path):
+    from types import SimpleNamespace
+
+    from ragscope.retrieve.dense import encode_corpus_cached
+
+    encoder = SimpleNamespace(name="a/b", encode_passages=lambda texts: np.ones((len(texts), 2)))
+    docs = {"x": Doc("x", "t", "text")}
+    encode_corpus_cached(encoder, docs, tmp_path)
+    (tmp_path / "a__b.npy").write_bytes(b"")
+    _, vectors, seconds = encode_corpus_cached(encoder, docs, tmp_path)
+    assert seconds is not None and vectors.shape == (1, 2)

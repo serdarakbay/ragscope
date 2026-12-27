@@ -1,0 +1,97 @@
+{
+ "n": {
+  "unchanged": 300,
+  "other source": 200,
+  "direction": 100,
+  "number": 100,
+  "negation": 100
+ },
+ "n_flash": {
+  "rejected": 55,
+  "accepted": 245
+ },
+ "checkers": {
+  "word overlap": {
+   "threshold": 0.5833333333333334,
+   "rejects_unchanged": 0.07647058823529412,
+   "catches_changed": 0.10382513661202186,
+   "catches": {
+    "number": 0.13559322033898305,
+    "direction": 0.04918032786885246,
+    "negation": 0.12698412698412698,
+    "other source": 0.9902912621359223
+   },
+   "auc_flash": 0.6715398886827458,
+   "auc_flash_ci": [
+    0.595726345083488,
+    0.7482040816326531
+   ]
+  },
+  "NLI, whole abstract": {
+   "threshold": 0.9976832866668701,
+   "rejects_unchanged": 0.14705882352941177,
+   "catches_changed": 0.9726775956284153,
+   "catches": {
+    "number": 1.0,
+    "direction": 0.9672131147540983,
+    "negation": 0.9523809523809523,
+    "other source": 0.9902912621359223
+   },
+   "auc_flash": 0.833469387755102,
+   "auc_flash_ci": [
+    0.7781762523191095,
+    0.8816363636363637
+   ]
+  },
+  "NLI, best sentence": {
+   "threshold": 0.008627505041658878,
+   "rejects_unchanged": 0.12941176470588237,
+   "catches_changed": 0.5245901639344263,
+   "catches": {
+    "number": 0.6440677966101694,
+    "direction": 0.5737704918032787,
+    "negation": 0.36507936507936506,
+    "other source": 0.34951456310679613
+   },
+   "auc_flash": 0.7665306122448979,
+   "auc_flash_ci": [
+    0.7034471243042671,
+    0.8233821892393322
+   ]
+  },
+  "FactCG": {
+   "threshold": 0.885600745677948,
+   "rejects_unchanged": 0.16470588235294117,
+   "catches_changed": 0.9890710382513661,
+   "catches": {
+    "number": 1.0,
+    "direction": 0.9836065573770492,
+    "negation": 0.9841269841269841,
+    "other source": 0.9902912621359223
+   },
+   "auc_flash": 0.8636734693877551,
+   "auc_flash_ci": [
+    0.8098701298701299,
+    0.9083562152133581
+   ]
+  },
+  "MiniCheck": {
+   "threshold": 0.9230391979217529,
+   "rejects_unchanged": 0.058823529411764705,
+   "catches_changed": 0.9508196721311475,
+   "catches": {
+    "number": 0.9152542372881356,
+    "direction": 0.9672131147540983,
+    "negation": 0.9682539682539683,
+    "other source": 0.9902912621359223
+   },
+   "auc_flash": 0.8549536178107607,
+   "auc_flash_ci": [
+    0.7969573283858998,
+    0.9044582560296845
+   ]
+  }
+ },
+ "passes": [],
+ "chosen": null
+}

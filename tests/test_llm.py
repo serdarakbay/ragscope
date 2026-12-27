@@ -11,7 +11,7 @@ from ragscope.config import LLMConfig, load_llm_config
 from ragscope.llm import make_client
 from ragscope.llm.cache import CachedClient
 from ragscope.llm.fake import FakeLLM
-from ragscope.llm.http import LLMHTTPError, LLMUnavailable, post_json
+from ragscope.llm.http import LLMHTTPError, LLMTimeout, LLMUnavailable, post_json
 from ragscope.llm.openai_compat import OpenAICompatClient
 
 
@@ -346,3 +346,42 @@ def test_truncated_body_is_unavailable(monkeypatch):
     monkeypatch.setattr(llm_http.urllib.request, "urlopen", lambda *a, **k: Cut())
     with pytest.raises(LLMUnavailable):
         llm_http.get_json("http://x", 1.0)
+
+
+class _Reply:
+    """What urlopen returns: `read` gives the bytes or raises."""
+
+    def __init__(self, body):
+        self.body = body
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *a):
+        return False
+
+    def read(self):
+        if isinstance(self.body, Exception):
+            raise self.body
+        return self.body
+
+
+@pytest.mark.parametrize("body", [b"<html>starting</html>", b"", b"\xff\xfe"])
+def test_reply_that_is_not_json_is_unavailable(monkeypatch, body):
+    monkeypatch.setattr("ragscope.llm.http.urllib.request.urlopen", lambda *a, **k: _Reply(body))
+    with pytest.raises(LLMUnavailable, match="http://x.test/v1: the reply is not JSON"):
+        post_json("http://x.test/v1", {}, {}, 1.0)
+
+
+def test_only_a_timeout_after_sending_is_an_llm_timeout(monkeypatch):
+    def connect_timeout(*a, **k):
+        raise urllib.error.URLError(TimeoutError("timed out"))
+
+    late = _Reply(TimeoutError("timed out"))
+    monkeypatch.setattr("ragscope.llm.http.urllib.request.urlopen", lambda *a, **k: late)
+    with pytest.raises(LLMTimeout):
+        post_json("http://x.test/v1", {}, {}, 1.0)
+    monkeypatch.setattr("ragscope.llm.http.urllib.request.urlopen", connect_timeout)
+    with pytest.raises(LLMUnavailable) as info:
+        post_json("http://x.test/v1", {}, {}, 1.0)
+    assert not isinstance(info.value, LLMTimeout)

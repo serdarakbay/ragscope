@@ -1,0 +1,42 @@
+{
+ "date": "2026-12-26",
+ "container": "1 CPU, 4 GB, no swap, laptop",
+ "ready_s": {
+  "files in the disk cache": 10.2,
+  "cold disk cache": [
+   15.4,
+   13.4
+  ],
+  "right after building the image": 87.9
+ },
+ "search_ms": {
+  "no filter": {
+   "p50": 103,
+   "p95": 129
+  },
+  "cs.CL": {
+   "p50": 169,
+   "p95": 195
+  },
+  "one week": {
+   "p50": 149,
+   "p95": 176
+  },
+  "8 users": {
+   "p50": 749,
+   "p95": 785
+  }
+ },
+ "memory_mib": {
+  "process, cold start": 2577,
+  "with file cache, cold start": 4095,
+  "killed": 0
+ },
+ "hit@5 on the 439 questions": 0.9066,
+ "before one thread per library": {
+  "no filter": {
+   "p50": 703,
+   "p95": 804
+  }
+ }
+}

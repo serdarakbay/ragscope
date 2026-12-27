@@ -119,7 +119,10 @@ class Toolbox:
         for key, value in args.items():
             if not isinstance(value, str) or not value.strip():
                 raise BadToolCall(f"{name} needs {key!r}, a non-empty string.")
-        reply = handlers[name](**args)
+        if name != "search" and not self.pool:
+            reply = "No papers found yet. Search first."
+        else:
+            reply = handlers[name](**args)
         self.used = set() if name == "search" else self.used | {name}
         return reply
 

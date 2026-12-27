@@ -7,6 +7,7 @@ the hybrid RRF run it reranks) get a paired bootstrap 95% CI on the mean per-que
 a paired randomization-test p-value, and Holm correction across that dataset's comparisons.
 """
 
+import argparse
 import json
 import sys
 from pathlib import Path
@@ -519,8 +520,9 @@ def answers_section(root: Path = RESULTS) -> list[str]:
             "",
             "Generation latency is the time stored when each answer was generated; a cache hit "
             "returns it unchanged. The local model's includes about 2 s of connection delay per "
-            "call (docs/DECISIONS.md, serving benchmark corrected). Unindexed questions "
-            "that screening flagged (an indexed paper may answer them) are kept apart: "
+            "call (docs/DECISIONS.md, serving benchmark corrected). Gemini's includes the client's "
+            "waiting for the free tier's limit of 15 requests per minute. Unindexed questions that "
+            "screening flagged (an indexed paper may answer them) are kept apart: "
             "abstaining is not clearly right there.",
             "",
         ]
@@ -932,7 +934,7 @@ def web_measurements(root: Path = RESULTS) -> dict:
                 "model": r["generator"]["model"],
                 "n": len(r["per_question"]),
                 **{k: round(m[k], 4) for k in ("hit_rate", "citation_precision")},
-                "faithfulness": round(faith[name]["faithfulness"]["all"]["mean"], 4),
+                "faithfulness": round(faith[name]["faithfulness"]["answerable"]["mean"], 4),
             }
         )
     order = {n: i for i, n in enumerate(CONFIG_ORDER)}
@@ -941,6 +943,9 @@ def web_measurements(root: Path = RESULTS) -> dict:
 
 
 def main() -> None:
+    argparse.ArgumentParser(
+        description=__doc__.splitlines()[0]
+    ).parse_args()  # --help writes nothing
     sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1254
     sections, all_comps, headline = (
         [],

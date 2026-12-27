@@ -88,9 +88,10 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
     calls = {}
 
     class StubPipeline:
-        def __init__(self, cfg, ds, *, preload_all=False, read_only=False):
+        def __init__(self, cfg, ds, *, preload_all=False, read_only=False, also=()):
             assert read_only  # serving must never rebuild a collection
             calls["pipeline"] = (self, cfg, ds, preload_all)
+            calls["also"] = list(also)
 
         def warm_up(self):
             calls["order"] = ["warm_up"]
@@ -117,8 +118,10 @@ def test_serve_wires_pipeline_app_and_uvicorn(tmp_path, monkeypatch):
         ["serve", "-c", str(cfg_path), "--host", "0.0.0.0", "--port", "9001"]
         + ["--llm-config", str(gen), "--generator-config", str(gen)]
         + ["--generator-config", str(tmp_path / "missing.yaml")]  # a missing file is skipped
-        + ["--gate-config", str(tmp_path / "no_gate.yaml")],  # the repo's own gate needs a model
+        + ["--gate-config", str(tmp_path / "no_gate.yaml")]  # the repo's own gate needs a model
+        + ["--also", "a/b"],
     )
+    assert calls["also"] == ["a/b"]
     assert result.exit_code == 0, result.output
     assert calls["llm"]["rewrite_config"].model == "m1"
     assert list(calls["llm"]["llm_configs"]) == ["ollama:m1"]
@@ -143,7 +146,7 @@ def test_serve_margin_gate_loads_no_cross_encoder(tmp_path, monkeypatch):
     class StubPipeline:
         rerankers = {}
 
-        def __init__(self, cfg, ds, *, preload_all=False, read_only=False):
+        def __init__(self, cfg, ds, *, preload_all=False, read_only=False, also=()):
             assert read_only  # serving must never rebuild a collection
             pass
 
@@ -198,3 +201,29 @@ def test_latency_stage_missing_in_some_queries():
     out = _latency_ms(per_query)
     assert out["rewrite_fusion"]["p50"] == pytest.approx(3.0) and out["rewrite_fusion"]["n"] == 2
     assert out["bm25"]["p50"] == pytest.approx(2.0) and "n" not in out["bm25"]
+
+
+def _qdrant_errors():
+    from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
+
+    from ragscope.retrieve.dense import CollectionFailed
+
+    return [
+        ResponseHandlingException(OSError("connection refused")),
+        UnexpectedResponse(403, "Forbidden", b"no access", None),
+        CollectionFailed("collection is red"),
+        TimeoutError("not indexed after 1800 s"),
+    ]
+
+
+@pytest.mark.parametrize("error", _qdrant_errors(), ids=lambda e: type(e).__name__)
+def test_serve_reports_a_qdrant_error_without_a_traceback(tmp_path, monkeypatch, error):
+    import ragscope.pipeline
+
+    def broken(*args, **kwargs):
+        raise error
+
+    monkeypatch.setattr(ragscope.pipeline, "Pipeline", broken)
+    result = runner.invoke(app, ["serve", "-c", str(_fixture_config(tmp_path))])
+    assert result.exit_code == 1 and isinstance(result.exception, SystemExit)
+    assert "serve failed: Qdrant at " in result.output

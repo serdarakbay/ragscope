@@ -4,6 +4,8 @@ import importlib.util
 import json
 from pathlib import Path
 
+import pytest
+
 spec = importlib.util.spec_from_file_location(
     "make_report", Path(__file__).resolve().parents[1] / "scripts" / "make_report.py"
 )
@@ -454,6 +456,7 @@ def test_answers_section_full_tables(tmp_path):
     assert "| local | ollama:qwen3.5:4b | 0.8500 | 0.8200 | 0.7600 |" in text
     assert "| 0.0500 / 0.8000 / 0.5500 / 0.3000 |" in text
     assert "| gemini | gemini:gemini-3.5-flash-lite | 0.8500 | 0.9000 | 0.8300 |" in text
+    assert "limit of 15 requests per minute" in text
     # Faithfulness + paired bootstrap CI (local vs gemini)
     delta, lo, hi = report.paired_bootstrap_ci(
         [1.0, 0.5, 0.5, 1.0, 0.0, 0.5],
@@ -657,3 +660,12 @@ def test_confirmation_tests_are_corrected_together(tmp_path):
     assert "| Dense weight 0.5 vs 0.7 | right paper in the top 5: 0.891 vs 0.816" in text
     assert "12 of the 43 answers it removes are wrong, 4.8 expected" in text
     assert text.count("| <0.001 | <0.001 |") == 2 and "| 0.621 | 0.621 |" in text
+
+
+def test_help_writes_nothing(tmp_path, monkeypatch):
+    for name in ("WEB_JSON", "DOCS", "RESULTS"):
+        monkeypatch.setattr(report, name, tmp_path / name)
+    monkeypatch.setattr("sys.argv", ["make_report.py", "--help"])
+    with pytest.raises(SystemExit):
+        report.main()
+    assert not list(tmp_path.iterdir())

@@ -525,7 +525,7 @@
    "n": 247,
    "hit_rate": 0.82,
    "citation_precision": 0.8498,
-   "faithfulness": 0.7197
+   "faithfulness": 0.7244
   },
   {
    "generator": "gemini",
@@ -533,7 +533,7 @@
    "n": 247,
    "hit_rate": 0.82,
    "citation_precision": 0.9398,
-   "faithfulness": 0.9542
+   "faithfulness": 0.9529
   }
  ]
 }

@@ -79,3 +79,11 @@ def test_bad_llm_response_is_a_non_answer():
     assert ans.text == "" and ans.cited_doc_ids == [] and ans.invalid_citations == []
     assert ans.abstained is False and ans.uncited is True
     assert ans.cached is False and ans.backend == "fake" and ans.seconds >= 0.0
+
+
+def test_answer_that_used_every_token_is_marked_as_cut():
+    def reply(prompt, system):
+        return "It merges two rankings [1]."  # FakeLLM counts five words as five tokens
+
+    assert answer_question(FakeLLM(reply, max_tokens=5), "q", SOURCES).truncated is True
+    assert answer_question(FakeLLM(reply, max_tokens=6), "q", SOURCES).truncated is False

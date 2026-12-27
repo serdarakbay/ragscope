@@ -1,0 +1,3936 @@
+{
+ "rows": [
+  {
+   "qid": "answerable-2505.17004",
+   "type": "answerable",
+   "gold": "2505.17004",
+   "flagged": false,
+   "question": "How does the FunDPS method compare to existing fixed-resolution diffusion models in terms of accuracy and sampling efficiency when dealing with very limited observation data?",
+   "abstained": false,
+   "cited": [
+    "2505.17004"
+   ],
+   "seconds": {},
+   "reranker": 9.0703125
+  },
+  {
+   "qid": "answerable-2603.07514",
+   "type": "answerable",
+   "gold": "2603.07514",
+   "flagged": false,
+   "question": "How does the use of Gaussian kernels in drifting models relate to the score-matching objective found in diffusion models?",
+   "abstained": false,
+   "cited": [
+    "2603.07514",
+    "2603.09936",
+    "2605.10727"
+   ],
+   "seconds": {},
+   "reranker": 8.890625
+  },
+  {
+   "qid": "answerable-2612.14391",
+   "type": "answerable",
+   "gold": "2612.14391",
+   "flagged": false,
+   "question": "What is the primary reason for the high computational cost associated with global attention in geometric foundation models?",
+   "abstained": false,
+   "cited": [
+    "2612.14391",
+    "2610.09274"
+   ],
+   "seconds": {},
+   "reranker": 6.6015625
+  },
+  {
+   "qid": "answerable-2605.29512",
+   "type": "answerable",
+   "gold": "2605.29512",
+   "flagged": false,
+   "question": "What specific types of cognitive abilities related to theory of mind does the Mindgames platform aim to measure in large language model agents?",
+   "abstained": false,
+   "cited": [
+    "2605.29512"
+   ],
+   "seconds": {},
+   "reranker": 5.6328125
+  },
+  {
+   "qid": "answerable-2608.28790",
+   "type": "answerable",
+   "gold": "2608.28790",
+   "flagged": false,
+   "question": "What are the specific roles of the three specialized agents used by ASTRA to collect information for resolving tickets?",
+   "abstained": false,
+   "cited": [
+    "2608.28790"
+   ],
+   "seconds": {},
+   "reranker": 7.5625
+  },
+  {
+   "qid": "answerable-2606.14141",
+   "type": "answerable",
+   "gold": "2606.14141",
+   "flagged": false,
+   "question": "What is the purpose of the ST-AudioQA dataset and benchmark?",
+   "abstained": false,
+   "cited": [
+    "2606.14141"
+   ],
+   "seconds": {},
+   "reranker": 6.28125
+  },
+  {
+   "qid": "answerable-2511.01555",
+   "type": "answerable",
+   "gold": "2511.01555",
+   "flagged": false,
+   "question": "What is the purpose of the gtars-tokenizers library in the context of applying machine learning to genomic interval data?",
+   "abstained": false,
+   "cited": [
+    "2511.01555"
+   ],
+   "seconds": {},
+   "reranker": 8.3203125
+  },
+  {
+   "qid": "answerable-2502.10486",
+   "type": "answerable",
+   "gold": "2502.10486",
+   "flagged": false,
+   "question": "What is the primary cause of the decreased safety observed in vision language models compared to their text-only counterparts?",
+   "abstained": false,
+   "cited": [
+    "2502.13095",
+    "2505.24208",
+    "2608.30750"
+   ],
+   "seconds": {},
+   "reranker": 7.125
+  },
+  {
+   "qid": "answerable-2512.13070",
+   "type": "answerable",
+   "gold": "2512.13070",
+   "flagged": false,
+   "question": "What two techniques were developed to prevent performance degradation and the loss of policy diversity during the self-supervised reinforcement learning of large language models?",
+   "abstained": false,
+   "cited": [
+    "2512.13070"
+   ],
+   "seconds": {},
+   "reranker": 8.90625
+  },
+  {
+   "qid": "answerable-2610.24536",
+   "type": "answerable",
+   "gold": "2610.24536",
+   "flagged": false,
+   "question": "What technique does the MiFedADMM algorithm employ to speed up convergence during the federated learning process?",
+   "abstained": false,
+   "cited": [
+    "2610.24536"
+   ],
+   "seconds": {},
+   "reranker": 9.3671875
+  },
+  {
+   "qid": "answerable-2611.39684",
+   "type": "answerable",
+   "gold": "2611.39684",
+   "flagged": false,
+   "question": "What is the purpose of the PRCA-Net framework in the context of breast ultrasound imaging?",
+   "abstained": false,
+   "cited": [
+    "2611.39684"
+   ],
+   "seconds": {},
+   "reranker": 8.8515625
+  },
+  {
+   "qid": "answerable-2606.15631",
+   "type": "answerable",
+   "gold": "2606.15631",
+   "flagged": false,
+   "question": "How does the proposed retrieval-augmented policy reduce the need for task-specific fine-tuning when introducing new tasks?",
+   "abstained": false,
+   "cited": [
+    "2606.15631"
+   ],
+   "seconds": {},
+   "reranker": 8.3828125
+  },
+  {
+   "qid": "answerable-2507.10895",
+   "type": "answerable",
+   "gold": "2507.10895",
+   "flagged": false,
+   "question": "Which two regularization techniques were developed to handle label inconsistency across different timescales in EEG-based emotion recognition?",
+   "abstained": false,
+   "cited": [
+    "2507.10895"
+   ],
+   "seconds": {},
+   "reranker": 9.0703125
+  },
+  {
+   "qid": "answerable-2501.06129",
+   "type": "answerable",
+   "gold": "2501.06129",
+   "flagged": false,
+   "question": "How did the proposed ASR correction method impact the recall and F1 scores when tested in the cooking and home improvement sectors?",
+   "abstained": false,
+   "cited": [
+    "2501.06129"
+   ],
+   "seconds": {},
+   "reranker": 7.453125
+  },
+  {
+   "qid": "answerable-2607.23545",
+   "type": "answerable",
+   "gold": "2607.23545",
+   "flagged": false,
+   "question": "What are the two primary trends observed across models when evaluating instruction hierarchy compliance in multiple languages?",
+   "abstained": false,
+   "cited": [
+    "2607.23545"
+   ],
+   "seconds": {},
+   "reranker": 9.25
+  },
+  {
+   "qid": "answerable-2501.01818",
+   "type": "answerable",
+   "gold": "2501.01818",
+   "flagged": false,
+   "question": "What is the effect of adding \"confounder gadgets\" to a query when processed by an LLM router?",
+   "abstained": false,
+   "cited": [
+    "2501.01818"
+   ],
+   "seconds": {},
+   "reranker": 6.3046875
+  },
+  {
+   "qid": "answerable-2508.18911",
+   "type": "answerable",
+   "gold": "2508.18911",
+   "flagged": false,
+   "question": "How does the FedQSN method protect the confidentiality of a global model during the communication process?",
+   "abstained": false,
+   "cited": [
+    "2508.18911"
+   ],
+   "seconds": {},
+   "reranker": 7.2265625
+  },
+  {
+   "qid": "answerable-2504.10839",
+   "type": "answerable",
+   "gold": "2504.10839",
+   "flagged": false,
+   "question": "What suggests that current methods for assessing social intelligence in large language models using human-centric Theory-of-Mind tests are insufficient?",
+   "abstained": false,
+   "cited": [
+    "2603.04161",
+    "2603.11915",
+    "2510.05458"
+   ],
+   "seconds": {},
+   "reranker": 6.0703125
+  },
+  {
+   "qid": "answerable-2509.21250",
+   "type": "answerable",
+   "gold": "2509.21250",
+   "flagged": false,
+   "question": "What are the different versions of the Federated Flow Matching framework and how do they differ in their approach to coupling?",
+   "abstained": false,
+   "cited": [
+    "2509.21250"
+   ],
+   "seconds": {},
+   "reranker": 7.4140625
+  },
+  {
+   "qid": "answerable-2611.20378",
+   "type": "answerable",
+   "gold": "2611.20378",
+   "flagged": false,
+   "question": "How does the likelihood of visiting a specific product page change for shoppers who receive a recommendation from an AI assistant?",
+   "abstained": false,
+   "cited": [
+    "2611.20378",
+    "2606.10907"
+   ],
+   "seconds": {},
+   "reranker": 7.125
+  },
+  {
+   "qid": "answerable-2610.41090",
+   "type": "answerable",
+   "gold": "2610.41090",
+   "flagged": false,
+   "question": "How did obligation-guided checking compare to generic ordering in terms of detecting discrepancies within the tested budget?",
+   "abstained": false,
+   "cited": [
+    "2610.41090"
+   ],
+   "seconds": {},
+   "reranker": 5.4453125
+  },
+  {
+   "qid": "answerable-2512.05722",
+   "type": "answerable",
+   "gold": "2512.05722",
+   "flagged": false,
+   "question": "What are the three specific advantages provided by the new computational framework that are typically unattainable for existing synthesis planning systems?",
+   "abstained": false,
+   "cited": [
+    "2512.16424",
+    "2605.07521",
+    "2610.15603",
+    "2507.23773"
+   ],
+   "seconds": {},
+   "reranker": 5.03125
+  },
+  {
+   "qid": "answerable-2512.03413",
+   "type": "answerable",
+   "gold": "2512.03413",
+   "flagged": false,
+   "question": "What is the primary purpose of the BookRAG framework and its associated indexing system?",
+   "abstained": false,
+   "cited": [
+    "2512.03413"
+   ],
+   "seconds": {},
+   "reranker": 6.78125
+  },
+  {
+   "qid": "answerable-2606.04290",
+   "type": "answerable",
+   "gold": "2606.04290",
+   "flagged": false,
+   "question": "What theoretical assurance is provided regarding the training error as additional sub-models are integrated into the PE-MHL framework?",
+   "abstained": false,
+   "cited": [
+    "2606.04290"
+   ],
+   "seconds": {},
+   "reranker": 8.46875
+  },
+  {
+   "qid": "answerable-2508.17610",
+   "type": "answerable",
+   "gold": "2508.17610",
+   "flagged": false,
+   "question": "How does the HGLA pruning technique compare to current state-of-the-art methods in terms of maintaining fairness in opinion summarization?",
+   "abstained": false,
+   "cited": [
+    "2508.17610"
+   ],
+   "seconds": {},
+   "reranker": 10.625
+  },
+  {
+   "qid": "answerable-2609.32771",
+   "type": "answerable",
+   "gold": "2609.32771",
+   "flagged": false,
+   "question": "How does the CPLUS method utilize self-probing to mitigate the loss of previous knowledge during the adaptation of language models?",
+   "abstained": false,
+   "cited": [
+    "2609.32771"
+   ],
+   "seconds": {},
+   "reranker": 7.8125
+  },
+  {
+   "qid": "answerable-2608.26846",
+   "type": "answerable",
+   "gold": "2608.26846",
+   "flagged": false,
+   "question": "What is the impact of post-hoc isotonic calibration on the accuracy of committed answers across the tested model and dataset combinations?",
+   "abstained": true,
+   "cited": [
+    "2510.17915",
+    "2509.23665",
+    "2601.19944",
+    "2607.11542",
+    "2512.09054"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2607.11959",
+   "type": "answerable",
+   "gold": "2607.11959",
+   "flagged": false,
+   "question": "What is the purpose of the calibration-first reward audit framework introduced in GreenLight-Gym?",
+   "abstained": false,
+   "cited": [
+    "2607.11959"
+   ],
+   "seconds": {},
+   "reranker": 7.40625
+  },
+  {
+   "qid": "answerable-2509.22169",
+   "type": "answerable",
+   "gold": "2509.22169",
+   "flagged": false,
+   "question": "How does the inclusion of PCA in DragGAN's latent layers affect the time required for optimization and the resulting image quality?",
+   "abstained": false,
+   "cited": [
+    "2509.22169"
+   ],
+   "seconds": {},
+   "reranker": 6.90625
+  },
+  {
+   "qid": "answerable-2611.37635",
+   "type": "answerable",
+   "gold": "2611.37635",
+   "flagged": false,
+   "question": "How does the EA-CBM approach improve the reliability of concept predictions compared to other bottleneck model baselines?",
+   "abstained": false,
+   "cited": [
+    "2611.37635"
+   ],
+   "seconds": {},
+   "reranker": 8.90625
+  },
+  {
+   "qid": "answerable-2506.04909",
+   "type": "answerable",
+   "gold": "2506.04909",
+   "flagged": false,
+   "question": "What method was used to identify deception vectors in models capable of chain-of-thought reasoning, and how effective was it?",
+   "abstained": false,
+   "cited": [
+    "2506.04909"
+   ],
+   "seconds": {},
+   "reranker": 8.5546875
+  },
+  {
+   "qid": "answerable-2604.16334",
+   "type": "answerable",
+   "gold": "2604.16334",
+   "flagged": false,
+   "question": "What method is being investigated to enhance the ability of Deep Neural Networks to perform well on new data?",
+   "abstained": false,
+   "cited": [
+    "2506.03931",
+    "2501.03654"
+   ],
+   "seconds": {},
+   "reranker": 2.65625
+  },
+  {
+   "qid": "answerable-2512.22181",
+   "type": "answerable",
+   "gold": "2512.22181",
+   "flagged": false,
+   "question": "Which machine learning model demonstrated the best recall across the three categories of collaboration?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2505.23637",
+   "type": "answerable",
+   "gold": "2505.23637",
+   "flagged": false,
+   "question": "Which method of creating topological feature vectors from medical images leads to superior classification results: combining barcodes before featurization or joining the resulting feature vectors?",
+   "abstained": false,
+   "cited": [
+    "2505.23637"
+   ],
+   "seconds": {},
+   "reranker": 7.46875
+  },
+  {
+   "qid": "answerable-2610.07002",
+   "type": "answerable",
+   "gold": "2610.07002",
+   "flagged": false,
+   "question": "What modifications were made to the encoder's architecture in DDT-RFE to improve the learning of abstract representations and overall performance?",
+   "abstained": false,
+   "cited": [
+    "2610.07002"
+   ],
+   "seconds": {},
+   "reranker": 8.3046875
+  },
+  {
+   "qid": "answerable-2506.01524",
+   "type": "answerable",
+   "gold": "2506.01524",
+   "flagged": false,
+   "question": "What are the primary shortcomings of current persona-based chatbot methods that the V-VAE framework aims to resolve?",
+   "abstained": false,
+   "cited": [
+    "2506.01524"
+   ],
+   "seconds": {},
+   "reranker": 7.6328125
+  },
+  {
+   "qid": "answerable-2605.06576",
+   "type": "answerable",
+   "gold": "2605.06576",
+   "flagged": false,
+   "question": "What are the five specific safety dimensions assessed by the GRL-Safety benchmark?",
+   "abstained": false,
+   "cited": [
+    "2605.06576"
+   ],
+   "seconds": {},
+   "reranker": 6.0859375
+  },
+  {
+   "qid": "answerable-2609.19865",
+   "type": "answerable",
+   "gold": "2609.19865",
+   "flagged": false,
+   "question": "What specific mechanisms were incorporated into the new pre-training framework to better account for the organization of medical codes and the relationships between treatments and diagnoses?",
+   "abstained": false,
+   "cited": [
+    "2609.19865"
+   ],
+   "seconds": {},
+   "reranker": 5.671875
+  },
+  {
+   "qid": "answerable-2606.17967",
+   "type": "answerable",
+   "gold": "2606.17967",
+   "flagged": false,
+   "question": "What method do the authors use to decouple speaker and content information from the general representations of speech foundation models?",
+   "abstained": false,
+   "cited": [
+    "2606.17967"
+   ],
+   "seconds": {},
+   "reranker": 7.4921875
+  },
+  {
+   "qid": "answerable-2609.02304",
+   "type": "answerable",
+   "gold": "2609.02304",
+   "flagged": false,
+   "question": "What methods do the authors suggest for estimating the best possible AUC and BER when using soft labels?",
+   "abstained": false,
+   "cited": [
+    "2609.02304",
+    "2505.20761",
+    "2611.06027"
+   ],
+   "seconds": {},
+   "reranker": 8.015625
+  },
+  {
+   "qid": "answerable-2502.14499",
+   "type": "answerable",
+   "gold": "2502.14499",
+   "flagged": false,
+   "question": "What are the primary limitations of current top-tier large language models when tasked with AI research according to the MLGym-Bench evaluation?",
+   "abstained": false,
+   "cited": [
+    "2502.14499"
+   ],
+   "seconds": {},
+   "reranker": 7.5078125
+  },
+  {
+   "qid": "answerable-2506.05379",
+   "type": "answerable",
+   "gold": "2506.05379",
+   "flagged": false,
+   "question": "What approach does the Q-MIA system use to determine the ranking of data providers and ensure payment feasibility?",
+   "abstained": false,
+   "cited": [
+    "2506.05379"
+   ],
+   "seconds": {},
+   "reranker": 5.9453125
+  },
+  {
+   "qid": "answerable-2512.17473",
+   "type": "answerable",
+   "gold": "2512.17473",
+   "flagged": false,
+   "question": "Which mathematical technique is utilized in the proposed algorithm to address nonlinear matrix decomposition problems?",
+   "abstained": false,
+   "cited": [
+    "2504.13633",
+    "2503.23832",
+    "2512.17473",
+    "2503.16846"
+   ],
+   "seconds": {},
+   "reranker": 7.59375
+  },
+  {
+   "qid": "answerable-2607.00065",
+   "type": "answerable",
+   "gold": "2607.00065",
+   "flagged": false,
+   "question": "What are the two primary methods used to increase processing speed while maintaining the best possible path in both unchanging and changing surroundings?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2502.20423",
+   "type": "answerable",
+   "gold": "2502.20423",
+   "flagged": false,
+   "question": "How does calculating the complete range of optimal policies for Entropic Risk Measures help in approximating other risk metrics?",
+   "abstained": false,
+   "cited": [
+    "2502.20423"
+   ],
+   "seconds": {},
+   "reranker": 9.0078125
+  },
+  {
+   "qid": "answerable-2510.05649",
+   "type": "answerable",
+   "gold": "2510.05649",
+   "flagged": false,
+   "question": "What are the two deep learning systems developed to improve the automated detection of abnormal head posture and the handling of incomplete patient records?",
+   "abstained": false,
+   "cited": [
+    "2510.05649"
+   ],
+   "seconds": {},
+   "reranker": 8.84375
+  },
+  {
+   "qid": "answerable-2507.04219",
+   "type": "answerable",
+   "gold": "2507.04219",
+   "flagged": false,
+   "question": "How does the Partial Model Collapse technique differ from traditional LLM unlearning strategies regarding the use of sensitive data during the process?",
+   "abstained": false,
+   "cited": [
+    "2507.04219"
+   ],
+   "seconds": {},
+   "reranker": 8.9453125
+  },
+  {
+   "qid": "answerable-2610.20459",
+   "type": "answerable",
+   "gold": "2610.20459",
+   "flagged": false,
+   "question": "What is the purpose of the MolLean language in the context of chemical reasoning?",
+   "abstained": false,
+   "cited": [
+    "2610.20459"
+   ],
+   "seconds": {},
+   "reranker": 7.453125
+  },
+  {
+   "qid": "answerable-2608.23363",
+   "type": "answerable",
+   "gold": "2608.23363",
+   "flagged": false,
+   "question": "What strategy does the DF-MoE framework employ to reduce overfitting and improve the detection of manipulated audio-visual content?",
+   "abstained": false,
+   "cited": [
+    "2608.23363"
+   ],
+   "seconds": {},
+   "reranker": 8.6015625
+  },
+  {
+   "qid": "answerable-2512.21801",
+   "type": "answerable",
+   "gold": "2512.21801",
+   "flagged": false,
+   "question": "What specific metrics provide the most effective indicators for predicting coolant leaks in GPU-based data centers?",
+   "abstained": false,
+   "cited": [
+    "2512.21801"
+   ],
+   "seconds": {},
+   "reranker": 7.0078125
+  },
+  {
+   "qid": "answerable-2602.24281",
+   "type": "answerable",
+   "gold": "2602.24281",
+   "flagged": false,
+   "question": "What method is proposed to improve the memory capacity of recurrent neural networks to better compete with Transformers in tasks requiring high recall?",
+   "abstained": false,
+   "cited": [
+    "2602.24281",
+    "2505.23735",
+    "2606.06479",
+    "2611.40596"
+   ],
+   "seconds": {},
+   "reranker": 8.1484375
+  },
+  {
+   "qid": "answerable-2504.06468",
+   "type": "answerable",
+   "gold": "2504.06468",
+   "flagged": false,
+   "question": "What is the purpose of the Python-based tool known as Agent-Arena?",
+   "abstained": false,
+   "cited": [
+    "2504.06468"
+   ],
+   "seconds": {},
+   "reranker": 6.90625
+  },
+  {
+   "qid": "answerable-2508.18312",
+   "type": "answerable",
+   "gold": "2508.18312",
+   "flagged": false,
+   "question": "Which aspect of preference data has the most significant influence on the effectiveness of Direct Preference Optimization?",
+   "abstained": false,
+   "cited": [
+    "2508.18312",
+    "2506.04272"
+   ],
+   "seconds": {},
+   "reranker": 6.53125
+  },
+  {
+   "qid": "answerable-2505.17645",
+   "type": "answerable",
+   "gold": "2505.17645",
+   "flagged": false,
+   "question": "What specific non-visual sensors does HoloLLM incorporate to improve human perception in challenging environments?",
+   "abstained": false,
+   "cited": [
+    "2505.17645"
+   ],
+   "seconds": {},
+   "reranker": 6.8203125
+  },
+  {
+   "qid": "answerable-2508.12683",
+   "type": "answerable",
+   "gold": "2508.12683",
+   "flagged": false,
+   "question": "What are the five categories used in the proposed classification system for hierarchical multi-agent systems?",
+   "abstained": false,
+   "cited": [
+    "2508.12683"
+   ],
+   "seconds": {},
+   "reranker": 6.640625
+  },
+  {
+   "qid": "answerable-2504.18673",
+   "type": "answerable",
+   "gold": "2504.18673",
+   "flagged": false,
+   "question": "How does the demographic background of human annotators affect their ability to identify the emotions of a text's author?",
+   "abstained": false,
+   "cited": [
+    "2504.18673"
+   ],
+   "seconds": {},
+   "reranker": 6.609375
+  },
+  {
+   "qid": "answerable-2604.06421",
+   "type": "answerable",
+   "gold": "2604.06421",
+   "flagged": false,
+   "question": "What architectural approach and training strategy allowed Arabic-DeepSeek-R1 to surpass GPT-5.1 on most of the Open Arabic LLM Leaderboard benchmarks?",
+   "abstained": false,
+   "cited": [
+    "2604.06421"
+   ],
+   "seconds": {},
+   "reranker": 7.125
+  },
+  {
+   "qid": "answerable-2502.12979",
+   "type": "answerable",
+   "gold": "2502.12979",
+   "flagged": false,
+   "question": "What advantage does the FlowER model provide over previous data-driven reaction prediction methods regarding the preservation of matter?",
+   "abstained": false,
+   "cited": [
+    "2502.12979",
+    "2610.08750"
+   ],
+   "seconds": {},
+   "reranker": 7.4375
+  },
+  {
+   "qid": "answerable-2611.00503",
+   "type": "answerable",
+   "gold": "2611.00503",
+   "flagged": false,
+   "question": "What geometric framework emerges when a Deep Linear Network is extended to have an infinite number of weight matrices?",
+   "abstained": false,
+   "cited": [
+    "2611.00503"
+   ],
+   "seconds": {},
+   "reranker": 7.1953125
+  },
+  {
+   "qid": "answerable-2612.17223",
+   "type": "answerable",
+   "gold": "2612.17223",
+   "flagged": false,
+   "question": "How does the inclusion of a time limit and a scoring system affect the frequency with which language models use shortcuts during simulated robotic tasks?",
+   "abstained": false,
+   "cited": [
+    "2612.17223"
+   ],
+   "seconds": {},
+   "reranker": 6.5625
+  },
+  {
+   "qid": "answerable-2508.00154",
+   "type": "answerable",
+   "gold": "2508.00154",
+   "flagged": false,
+   "question": "What distinguishes the proposed motion-planning method from conventional techniques regarding the need for system dynamics models?",
+   "abstained": true,
+   "cited": [
+    "2608.00625",
+    "2502.05526",
+    "2609.33030",
+    "2610.12249",
+    "2509.09074"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2606.22911",
+   "type": "answerable",
+   "gold": "2606.22911",
+   "flagged": false,
+   "question": "How does the ThermoLLM framework utilize building semantics and historical data to improve multi-zone HVAC management?",
+   "abstained": false,
+   "cited": [
+    "2606.22911"
+   ],
+   "seconds": {},
+   "reranker": 9.0
+  },
+  {
+   "qid": "answerable-2609.33061",
+   "type": "answerable",
+   "gold": "2609.33061",
+   "flagged": false,
+   "question": "What prevents large language models from effectively exploring new data in a Bayesian Optimization setting?",
+   "abstained": false,
+   "cited": [
+    "2509.21403"
+   ],
+   "seconds": {},
+   "reranker": 5.6796875
+  },
+  {
+   "qid": "answerable-2610.15766",
+   "type": "answerable",
+   "gold": "2610.15766",
+   "flagged": false,
+   "question": "What is the success rate of the SurgiCLAW system when performing brain-machine-interface implantation on a physical robot?",
+   "abstained": false,
+   "cited": [
+    "2610.15766"
+   ],
+   "seconds": {},
+   "reranker": 8.1640625
+  },
+  {
+   "qid": "answerable-2608.13571",
+   "type": "answerable",
+   "gold": "2608.13571",
+   "flagged": false,
+   "question": "What is the term used to describe the difference between the cost of a single model call and the actual total cost of an agentic workflow that includes retries?",
+   "abstained": false,
+   "cited": [
+    "2608.13571"
+   ],
+   "seconds": {},
+   "reranker": 6.6640625
+  },
+  {
+   "qid": "answerable-2611.01035",
+   "type": "answerable",
+   "gold": "2611.01035",
+   "flagged": false,
+   "question": "What is the primary advantage of the proposed self-normalized inference method compared to traditional Wald inference?",
+   "abstained": false,
+   "cited": [
+    "2611.01035"
+   ],
+   "seconds": {},
+   "reranker": 6.8359375
+  },
+  {
+   "qid": "answerable-2601.05392",
+   "type": "answerable",
+   "gold": "2601.05392",
+   "flagged": false,
+   "question": "What is the primary purpose of applying archetypoid analysis to nominal data from multiple-choice surveys?",
+   "abstained": false,
+   "cited": [
+    "2601.05392"
+   ],
+   "seconds": {},
+   "reranker": 8.15625
+  },
+  {
+   "qid": "answerable-2605.19931",
+   "type": "answerable",
+   "gold": "2605.19931",
+   "flagged": false,
+   "question": "What is the name of the proposed method designed to estimate forest aboveground biomass by integrating spaceborne lidar and ground-based plot data?",
+   "abstained": false,
+   "cited": [
+    "2608.11638",
+    "2607.27217",
+    "2603.04683"
+   ],
+   "seconds": {},
+   "reranker": 6.203125
+  },
+  {
+   "qid": "answerable-2607.24562",
+   "type": "answerable",
+   "gold": "2607.24562",
+   "flagged": false,
+   "question": "What is the primary purpose of the HG-CRC framework and how does it ensure risk guarantees across different user groups?",
+   "abstained": false,
+   "cited": [
+    "2607.24562"
+   ],
+   "seconds": {},
+   "reranker": 7.0703125
+  },
+  {
+   "qid": "answerable-2604.06200",
+   "type": "answerable",
+   "gold": "2604.06200",
+   "flagged": false,
+   "question": "How does the CoMAP system enhance the creative design process for teachers compared to using only conversational AI?",
+   "abstained": false,
+   "cited": [
+    "2604.06200"
+   ],
+   "seconds": {},
+   "reranker": 9.1640625
+  },
+  {
+   "qid": "answerable-2609.26502",
+   "type": "answerable",
+   "gold": "2609.26502",
+   "flagged": false,
+   "question": "How did the removal of specific stoichiometric prototype families from the training data affect the accuracy of the most successful generative crystal structure prediction model?",
+   "abstained": false,
+   "cited": [
+    "2609.26502"
+   ],
+   "seconds": {},
+   "reranker": 8.34375
+  },
+  {
+   "qid": "answerable-2504.09096",
+   "type": "answerable",
+   "gold": "2504.09096",
+   "flagged": false,
+   "question": "What is the time complexity required for the proposed strategy to achieve a specific level of calibration accuracy?",
+   "abstained": false,
+   "cited": [
+    "2504.09096"
+   ],
+   "seconds": {},
+   "reranker": 7.046875
+  },
+  {
+   "qid": "answerable-2508.01302",
+   "type": "answerable",
+   "gold": "2508.01302",
+   "flagged": false,
+   "question": "What are the specific evaluation metrics used by the CRAFT dataset to test knowledge editing models?",
+   "abstained": false,
+   "cited": [
+    "2508.01302"
+   ],
+   "seconds": {},
+   "reranker": 7.8046875
+  },
+  {
+   "qid": "answerable-2611.04714",
+   "type": "answerable",
+   "gold": "2611.04714",
+   "flagged": false,
+   "question": "How does the use of a source-disjoint evaluation protocol affect the reported accuracy compared to a random split when analyzing the DroneAudioDataset?",
+   "abstained": false,
+   "cited": [
+    "2611.04714"
+   ],
+   "seconds": {},
+   "reranker": 7.3125
+  },
+  {
+   "qid": "answerable-2510.21210",
+   "type": "answerable",
+   "gold": "2510.21210",
+   "flagged": false,
+   "question": "How does the proposed framework improve the interpretability of intermediate steps in flow-matching generative models?",
+   "abstained": false,
+   "cited": [
+    "2510.21210"
+   ],
+   "seconds": {},
+   "reranker": 7.2734375
+  },
+  {
+   "qid": "answerable-2509.17034",
+   "type": "answerable",
+   "gold": "2509.17034",
+   "flagged": false,
+   "question": "What are the two primary mechanisms used by the Refined Separate Class Learning method to enhance the detection of out-of-distribution samples?",
+   "abstained": false,
+   "cited": [
+    "2509.17034"
+   ],
+   "seconds": {},
+   "reranker": 7.203125
+  },
+  {
+   "qid": "answerable-2605.27937",
+   "type": "answerable",
+   "gold": "2605.27937",
+   "flagged": false,
+   "question": "How does the researchers' deep learning approach improve the analysis of radiation detector signals compared to traditional methods?",
+   "abstained": false,
+   "cited": [
+    "2506.16522",
+    "2605.27937",
+    "2511.17312",
+    "2508.02750"
+   ],
+   "seconds": {},
+   "reranker": 6.4765625
+  },
+  {
+   "qid": "answerable-2612.00530",
+   "type": "answerable",
+   "gold": "2612.00530",
+   "flagged": false,
+   "question": "Under what conditions can frozen transformer models utilize hidden states from independently trained models without needing a learned alignment process?",
+   "abstained": false,
+   "cited": [
+    "2612.00530",
+    "2603.18908"
+   ],
+   "seconds": {},
+   "reranker": 7.2890625
+  },
+  {
+   "qid": "answerable-2509.07813",
+   "type": "answerable",
+   "gold": "2509.07813",
+   "flagged": false,
+   "question": "Which predictive models demonstrated the most reliable results when estimating the loss of Russian military hardware?",
+   "abstained": false,
+   "cited": [
+    "2509.07813"
+   ],
+   "seconds": {},
+   "reranker": 6.5078125
+  },
+  {
+   "qid": "answerable-2604.02198",
+   "type": "answerable",
+   "gold": "2604.02198",
+   "flagged": false,
+   "question": "What approach does this research propose to help AI systems in aviation meet EASA's requirements for complete ODD coverage?",
+   "abstained": false,
+   "cited": [
+    "2604.02198",
+    "2608.20864"
+   ],
+   "seconds": {},
+   "reranker": 8.1015625
+  },
+  {
+   "qid": "answerable-2602.08040",
+   "type": "answerable",
+   "gold": "2602.08040",
+   "flagged": false,
+   "question": "What metrics does the FIRE method utilize to measure the balance between retaining previous information and the ability to learn new tasks?",
+   "abstained": false,
+   "cited": [
+    "2602.08040"
+   ],
+   "seconds": {},
+   "reranker": 8.3984375
+  },
+  {
+   "qid": "answerable-2506.18251",
+   "type": "answerable",
+   "gold": "2506.18251",
+   "flagged": false,
+   "question": "How does the Morse framework utilize the Dash and Dot models to increase the speed of diffusion model generation without losing quality?",
+   "abstained": false,
+   "cited": [
+    "2506.18251"
+   ],
+   "seconds": {},
+   "reranker": 8.59375
+  },
+  {
+   "qid": "answerable-2501.02652",
+   "type": "answerable",
+   "gold": "2501.02652",
+   "flagged": false,
+   "question": "What are the theoretical advantages of interpreting the certainty-equivalence method as an implementation of the trajectory tree method?",
+   "abstained": false,
+   "cited": [
+    "2501.02652"
+   ],
+   "seconds": {},
+   "reranker": 7.796875
+  },
+  {
+   "qid": "answerable-2604.03498",
+   "type": "answerable",
+   "gold": "2604.03498",
+   "flagged": false,
+   "question": "Which specific model demonstrated the most effective performance in predicting next-day discharge for elective spine surgery patients?",
+   "abstained": false,
+   "cited": [
+    "2604.03498"
+   ],
+   "seconds": {},
+   "reranker": 7.671875
+  },
+  {
+   "qid": "answerable-2609.09628",
+   "type": "answerable",
+   "gold": "2609.09628",
+   "flagged": false,
+   "question": "What are the two specific multi-agent interaction strategies developed to determine the relationships between speakers without requiring additional training?",
+   "abstained": false,
+   "cited": [
+    "2609.09628"
+   ],
+   "seconds": {},
+   "reranker": 7.6484375
+  },
+  {
+   "qid": "answerable-2606.22349",
+   "type": "answerable",
+   "gold": "2606.22349",
+   "flagged": false,
+   "question": "What was the impact of curiosity-based linguistic strategies on the amount of interaction between students and the CURIOBOT system?",
+   "abstained": false,
+   "cited": [
+    "2606.22349"
+   ],
+   "seconds": {},
+   "reranker": 7.7265625
+  },
+  {
+   "qid": "answerable-2510.19771",
+   "type": "answerable",
+   "gold": "2510.19771",
+   "flagged": false,
+   "question": "Which specific AI models achieved the highest overall success rate when tested using the PROBE benchmark?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2503.17469",
+   "type": "answerable",
+   "gold": "2503.17469",
+   "flagged": false,
+   "question": "How does the OmniLearn framework improve the efficiency and precision of distributed neural network training on diverse computing hardware?",
+   "abstained": false,
+   "cited": [
+    "2503.17469"
+   ],
+   "seconds": {},
+   "reranker": 9.8515625
+  },
+  {
+   "qid": "answerable-2601.01897",
+   "type": "answerable",
+   "gold": "2601.01897",
+   "flagged": false,
+   "question": "What are the performance metrics and efficiency gains achieved by the proposed multi-stage pipeline for extracting information from claims documents?",
+   "abstained": false,
+   "cited": [
+    "2601.01897"
+   ],
+   "seconds": {},
+   "reranker": 6.609375
+  },
+  {
+   "qid": "answerable-2605.15777",
+   "type": "answerable",
+   "gold": "2605.15777",
+   "flagged": false,
+   "question": "What are the primary weaknesses of current LLM-based agents when tested on the SaaS-Bench benchmark?",
+   "abstained": false,
+   "cited": [
+    "2605.15777"
+   ],
+   "seconds": {},
+   "reranker": 7.8359375
+  },
+  {
+   "qid": "answerable-2605.28888",
+   "type": "answerable",
+   "gold": "2605.28888",
+   "flagged": false,
+   "question": "What are the two primary components of the GPlan framework used to overcome the limitations of deploying large language models for spatiotemporal intent sequence recommendation?",
+   "abstained": false,
+   "cited": [
+    "2605.28888"
+   ],
+   "seconds": {},
+   "reranker": 8.8125
+  },
+  {
+   "qid": "answerable-2601.11850",
+   "type": "answerable",
+   "gold": "2601.11850",
+   "flagged": false,
+   "question": "What role did the ITA-GPT tool play in the qualitative analysis process, and who maintained the final decision-making power over the interpretations?",
+   "abstained": false,
+   "cited": [
+    "2601.11850"
+   ],
+   "seconds": {},
+   "reranker": 6.3125
+  },
+  {
+   "qid": "answerable-2512.13149",
+   "type": "answerable",
+   "gold": "2512.13149",
+   "flagged": false,
+   "question": "What specific condition must be present among node features for conditional shift to occur in unsupervised graph domain adaptation?",
+   "abstained": false,
+   "cited": [
+    "2512.13149"
+   ],
+   "seconds": {},
+   "reranker": 8.03125
+  },
+  {
+   "qid": "answerable-2510.19495",
+   "type": "answerable",
+   "gold": "2510.19495",
+   "flagged": false,
+   "question": "How does the integration of offline reinforcement learning with imitation learning affect a robot's ability to handle various starting positions in manipulation tasks?",
+   "abstained": false,
+   "cited": [
+    "2510.19495"
+   ],
+   "seconds": {},
+   "reranker": 6.171875
+  },
+  {
+   "qid": "answerable-2510.24919",
+   "type": "answerable",
+   "gold": "2510.24919",
+   "flagged": false,
+   "question": "What are the three primary stages involved in the M-SAM optimization process?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2611.31051",
+   "type": "answerable",
+   "gold": "2611.31051",
+   "flagged": false,
+   "question": "What are the primary reasons why manually categorizing job descriptions to identify workplace hazards is inefficient and inconsistent?",
+   "abstained": false,
+   "cited": [
+    "2611.31051"
+   ],
+   "seconds": {},
+   "reranker": 4.390625
+  },
+  {
+   "qid": "answerable-2512.17585",
+   "type": "answerable",
+   "gold": "2512.17585",
+   "flagged": false,
+   "question": "Which generative model architecture had a more significant impact on image quality and diagnostic usefulness than the complexity of the preprocessing steps?",
+   "abstained": false,
+   "cited": [
+    "2512.17585"
+   ],
+   "seconds": {},
+   "reranker": 7.703125
+  },
+  {
+   "qid": "answerable-2506.08936",
+   "type": "answerable",
+   "gold": "2506.08936",
+   "flagged": false,
+   "question": "What are the three different methods used by BioLangFusion to combine embeddings from various molecular language models?",
+   "abstained": false,
+   "cited": [
+    "2506.08936"
+   ],
+   "seconds": {},
+   "reranker": 8.78125
+  },
+  {
+   "qid": "answerable-2501.18470",
+   "type": "answerable",
+   "gold": "2501.18470",
+   "flagged": false,
+   "question": "What specific combination of filters was found to be an efficient alternative for achieving sample rate independence in neural network-based audio effects?",
+   "abstained": false,
+   "cited": [
+    "2501.18470"
+   ],
+   "seconds": {},
+   "reranker": 7.484375
+  },
+  {
+   "qid": "answerable-2610.27518",
+   "type": "answerable",
+   "gold": "2610.27518",
+   "flagged": false,
+   "question": "What was the result of testing 27 advanced models on their ability to provide cautious responses when a user's self-diagnosis might overlook a critical medical emergency?",
+   "abstained": false,
+   "cited": [
+    "2610.27518"
+   ],
+   "seconds": {},
+   "reranker": 8.828125
+  },
+  {
+   "qid": "answerable-2511.13936",
+   "type": "answerable",
+   "gold": "2511.13936",
+   "flagged": false,
+   "question": "What shift in focus occurred in audio preference learning research after 2021?",
+   "abstained": false,
+   "cited": [
+    "2511.13936"
+   ],
+   "seconds": {},
+   "reranker": 6.03125
+  },
+  {
+   "qid": "answerable-2606.17005",
+   "type": "answerable",
+   "gold": "2606.17005",
+   "flagged": false,
+   "question": "What method is used to rebuild the history of public evaluations to verify timing limits and disprove unfounded assertions about frontier models?",
+   "abstained": false,
+   "cited": [
+    "2606.17005"
+   ],
+   "seconds": {},
+   "reranker": 7.765625
+  },
+  {
+   "qid": "answerable-2611.13941",
+   "type": "answerable",
+   "gold": "2611.13941",
+   "flagged": false,
+   "question": "What specific types of data were used to train the PARDIG artificial intelligence framework?",
+   "abstained": false,
+   "cited": [
+    "2611.13941"
+   ],
+   "seconds": {},
+   "reranker": 4.9921875
+  },
+  {
+   "qid": "answerable-2504.00906",
+   "type": "answerable",
+   "gold": "2504.00906",
+   "flagged": false,
+   "question": "What specific methods does Agent S2 employ to improve the accuracy of GUI element localization and the flexibility of its task planning?",
+   "abstained": false,
+   "cited": [
+    "2504.00906"
+   ],
+   "seconds": {},
+   "reranker": 8.046875
+  },
+  {
+   "qid": "answerable-2611.27401",
+   "type": "answerable",
+   "gold": "2611.27401",
+   "flagged": false,
+   "question": "What is the purpose of the linear decodability supervision (LDS) training objective in world action models?",
+   "abstained": false,
+   "cited": [
+    "2611.27401"
+   ],
+   "seconds": {},
+   "reranker": 8.4921875
+  },
+  {
+   "qid": "answerable-2607.08182",
+   "type": "answerable",
+   "gold": "2607.08182",
+   "flagged": false,
+   "question": "What are the two primary components of the LEEVLA framework designed to improve robot action mapping in complex environments?",
+   "abstained": false,
+   "cited": [
+    "2607.08182"
+   ],
+   "seconds": {},
+   "reranker": 7.1796875
+  },
+  {
+   "qid": "answerable-2610.15669",
+   "type": "answerable",
+   "gold": "2610.15669",
+   "flagged": false,
+   "question": "What is the purpose of the ProtoPur method in the context of analyzing whole-slide pathology images?",
+   "abstained": false,
+   "cited": [
+    "2610.15669"
+   ],
+   "seconds": {},
+   "reranker": 7.5078125
+  },
+  {
+   "qid": "answerable-2602.06283",
+   "type": "answerable",
+   "gold": "2602.06283",
+   "flagged": false,
+   "question": "How does the SOCKET method improve upon traditional Locality-Sensitive Hashing to reduce memory usage while maintaining token ranking accuracy?",
+   "abstained": false,
+   "cited": [
+    "2602.06283"
+   ],
+   "seconds": {},
+   "reranker": 6.625
+  },
+  {
+   "qid": "answerable-2508.16402",
+   "type": "answerable",
+   "gold": "2508.16402",
+   "flagged": false,
+   "question": "What are the two primary reasons the authors believe current benchmarks inaccurately represent the coding skills of large language models?",
+   "abstained": false,
+   "cited": [
+    "2501.10711",
+    "2506.12286"
+   ],
+   "seconds": {},
+   "reranker": 4.5078125
+  },
+  {
+   "qid": "answerable-2508.05554",
+   "type": "answerable",
+   "gold": "2508.05554",
+   "flagged": false,
+   "question": "What is the primary purpose and content of the SPGISpeech 2.0 dataset?",
+   "abstained": false,
+   "cited": [
+    "2508.05554"
+   ],
+   "seconds": {},
+   "reranker": 7.4453125
+  },
+  {
+   "qid": "answerable-2511.19495",
+   "type": "answerable",
+   "gold": "2511.19495",
+   "flagged": false,
+   "question": "Which specific sequence of compression methods provides the most effective balance between model size reduction and performance for the Qwen2.5 3B model?",
+   "abstained": false,
+   "cited": [
+    "2511.19495"
+   ],
+   "seconds": {},
+   "reranker": 7.4453125
+  },
+  {
+   "qid": "answerable-2512.15119",
+   "type": "answerable",
+   "gold": "2512.15119",
+   "flagged": false,
+   "question": "What approach does this study use to manage UAV mobility within a space-air-ground integrated network to optimize trajectories and link selection?",
+   "abstained": false,
+   "cited": [
+    "2512.15119"
+   ],
+   "seconds": {},
+   "reranker": 8.546875
+  },
+  {
+   "qid": "answerable-2505.17162",
+   "type": "answerable",
+   "gold": "2505.17162",
+   "flagged": false,
+   "question": "What is the purpose of the DailyQA dataset in relation to the performance of large language models?",
+   "abstained": false,
+   "cited": [
+    "2505.17162"
+   ],
+   "seconds": {},
+   "reranker": 8.640625
+  },
+  {
+   "qid": "answerable-2503.23631",
+   "type": "answerable",
+   "gold": "2503.23631",
+   "flagged": false,
+   "question": "Which intrinsic motivation objectives showed a consistent positive relationship with the progress humans made while exploring?",
+   "abstained": false,
+   "cited": [
+    "2503.23631"
+   ],
+   "seconds": {},
+   "reranker": 9.5546875
+  },
+  {
+   "qid": "answerable-2508.02988",
+   "type": "answerable",
+   "gold": "2508.02988",
+   "flagged": false,
+   "question": "What are the three primary contributions of the Grounded Adaptive Curriculum Learning framework?",
+   "abstained": false,
+   "cited": [
+    "2508.02988"
+   ],
+   "seconds": {},
+   "reranker": 6.8125
+  },
+  {
+   "qid": "answerable-2610.36449",
+   "type": "answerable",
+   "gold": "2610.36449",
+   "flagged": false,
+   "question": "How does the way vision-language models interpret visual symbols differ from how those symbols actually affect their performance on unrelated tasks?",
+   "abstained": false,
+   "cited": [
+    "2610.36449"
+   ],
+   "seconds": {},
+   "reranker": 6.65625
+  },
+  {
+   "qid": "answerable-2607.11078",
+   "type": "answerable",
+   "gold": "2607.11078",
+   "flagged": false,
+   "question": "What did the researchers discover regarding the ability of open-source Video-LLMs to distinguish between individuals of the same gender when tracking characters?",
+   "abstained": false,
+   "cited": [
+    "2607.11078"
+   ],
+   "seconds": {},
+   "reranker": 7.4296875
+  },
+  {
+   "qid": "answerable-2605.20145",
+   "type": "answerable",
+   "gold": "2605.20145",
+   "flagged": false,
+   "question": "What is the name of the post-hoc technique introduced to integrate two types of calibration for Gaussian process predictive distributions under a specific low threshold?",
+   "abstained": false,
+   "cited": [
+    "2605.20145"
+   ],
+   "seconds": {},
+   "reranker": 9.0859375
+  },
+  {
+   "qid": "answerable-2606.28674",
+   "type": "answerable",
+   "gold": "2606.28674",
+   "flagged": false,
+   "question": "What is the purpose of the Constrained Tabular Diffusion for Finance (CTDF) framework?",
+   "abstained": false,
+   "cited": [
+    "2606.28674"
+   ],
+   "seconds": {},
+   "reranker": 8.0703125
+  },
+  {
+   "qid": "answerable-2501.10526",
+   "type": "answerable",
+   "gold": "2501.10526",
+   "flagged": false,
+   "question": "Can the Intel Loihi 2 platform be used to execute the finite element method via neuromorphic hardware?",
+   "abstained": false,
+   "cited": [
+    "2501.10526"
+   ],
+   "seconds": {},
+   "reranker": 9.5078125
+  },
+  {
+   "qid": "answerable-2508.04037",
+   "type": "answerable",
+   "gold": "2508.04037",
+   "flagged": false,
+   "question": "What are the three primary technical advancements used to create the Self-Evolution Agent for autonomous computer operation?",
+   "abstained": false,
+   "cited": [
+    "2508.04037"
+   ],
+   "seconds": {},
+   "reranker": 7.234375
+  },
+  {
+   "qid": "answerable-2504.00623",
+   "type": "answerable",
+   "gold": "2504.00623",
+   "flagged": false,
+   "question": "How does the proposed progressive training technique impact the total computational expense compared to training each model in a family separately?",
+   "abstained": false,
+   "cited": [
+    "2504.00623",
+    "2511.04981"
+   ],
+   "seconds": {},
+   "reranker": 8.703125
+  },
+  {
+   "qid": "answerable-2609.12960",
+   "type": "answerable",
+   "gold": "2609.12960",
+   "flagged": false,
+   "question": "How does the token cost of Sanskrit compare to English when using standard, commercially deployed tokenizers for contemporary prose and the FLORES dataset?",
+   "abstained": false,
+   "cited": [
+    "2609.12960",
+    "2601.06142",
+    "2611.13058",
+    "2607.24276"
+   ],
+   "seconds": {},
+   "reranker": 8.25
+  },
+  {
+   "qid": "answerable-2608.00962",
+   "type": "answerable",
+   "gold": "2608.00962",
+   "flagged": false,
+   "question": "What are the primary drawbacks of current memory systems for LVLM agents that the proposed Prospective Multimodal Memory Compilation framework aims to address?",
+   "abstained": false,
+   "cited": [
+    "2608.00962"
+   ],
+   "seconds": {},
+   "reranker": 7.6953125
+  },
+  {
+   "qid": "answerable-2608.23766",
+   "type": "answerable",
+   "gold": "2608.23766",
+   "flagged": false,
+   "question": "How does the choice of representation and selection policy impact the specific items that ultimately reach psychometricians for review?",
+   "abstained": false,
+   "cited": [
+    "2608.23766"
+   ],
+   "seconds": {},
+   "reranker": 7.296875
+  },
+  {
+   "qid": "answerable-2610.32628",
+   "type": "answerable",
+   "gold": "2610.32628",
+   "flagged": false,
+   "question": "What is the primary advantage of the newly proposed acquisition function compared to the existing multi-start quasi-Newton method when operating within a unit cube?",
+   "abstained": false,
+   "cited": [
+    "2610.32628"
+   ],
+   "seconds": {},
+   "reranker": 9.2890625
+  },
+  {
+   "qid": "answerable-2611.40128",
+   "type": "answerable",
+   "gold": "2611.40128",
+   "flagged": false,
+   "question": "How does the CARE method handle the challenge of concept directions that vary across different environments?",
+   "abstained": false,
+   "cited": [
+    "2611.40128"
+   ],
+   "seconds": {},
+   "reranker": 9.9453125
+  },
+  {
+   "qid": "answerable-2605.21256",
+   "type": "answerable",
+   "gold": "2605.21256",
+   "flagged": false,
+   "question": "What method did the authors use to identify early HIV suspicion in Spanish medical records while managing prediction uncertainty?",
+   "abstained": false,
+   "cited": [
+    "2605.21256"
+   ],
+   "seconds": {},
+   "reranker": 8.21875
+  },
+  {
+   "qid": "answerable-2611.35092",
+   "type": "answerable",
+   "gold": "2611.35092",
+   "flagged": false,
+   "question": "What specific parameter in the Pythia simulation most significantly influences the collective behavior of the latent variances in these models?",
+   "abstained": false,
+   "cited": [
+    "2611.35092"
+   ],
+   "seconds": {},
+   "reranker": 5.390625
+  },
+  {
+   "qid": "answerable-2510.20800",
+   "type": "answerable",
+   "gold": "2510.20800",
+   "flagged": false,
+   "question": "How can the computational burden of the LASER method be decreased while still improving the performance of large language models on new tasks?",
+   "abstained": true,
+   "cited": [
+    "2510.03293"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2503.22585",
+   "type": "answerable",
+   "gold": "2503.22585",
+   "flagged": false,
+   "question": "What method was successfully used to resolve the issue of unbalanced classes and increase the amount of of high-quality labels in the dataset?",
+   "abstained": false,
+   "cited": [
+    "2603.10132"
+   ],
+   "seconds": {},
+   "reranker": 2.875
+  },
+  {
+   "qid": "answerable-2612.01939",
+   "type": "answerable",
+   "gold": "2612.01939",
+   "flagged": false,
+   "question": "What was the effect of using a constraint-gated hybrid approach on the safety and accuracy of lifestyle recommendations compared to knowledge-only or unconstrained ranking methods?",
+   "abstained": false,
+   "cited": [
+    "2612.01939"
+   ],
+   "seconds": {},
+   "reranker": 9.421875
+  },
+  {
+   "qid": "answerable-2603.09945",
+   "type": "answerable",
+   "gold": "2603.09945",
+   "flagged": false,
+   "question": "What is the primary objective of the k-MTR framework in relation to undersampled k-space data and diagnostic analysis?",
+   "abstained": false,
+   "cited": [
+    "2603.09945"
+   ],
+   "seconds": {},
+   "reranker": 8.3203125
+  },
+  {
+   "qid": "answerable-2611.23067",
+   "type": "answerable",
+   "gold": "2611.23067",
+   "flagged": false,
+   "question": "How do different categories of human values influence the performance and the types of solutions created by self-improving coding agents?",
+   "abstained": false,
+   "cited": [
+    "2611.23067"
+   ],
+   "seconds": {},
+   "reranker": 7.1875
+  },
+  {
+   "qid": "answerable-2506.01728",
+   "type": "answerable",
+   "gold": "2506.01728",
+   "flagged": false,
+   "question": "How does the proposed data augmentation and self-supervised learning strategy enhance the performance of graph neural networks used for quadratic programming?",
+   "abstained": false,
+   "cited": [
+    "2506.01728",
+    "2505.04037",
+    "2510.26061"
+   ],
+   "seconds": {},
+   "reranker": 7.9765625
+  },
+  {
+   "qid": "answerable-2601.20226",
+   "type": "answerable",
+   "gold": "2601.20226",
+   "flagged": false,
+   "question": "What are the two different techniques suggested for simulating combined demand and supply curves in the EPEX SPOT Day-Ahead market?",
+   "abstained": false,
+   "cited": [
+    "2601.20226"
+   ],
+   "seconds": {},
+   "reranker": 7.7265625
+  },
+  {
+   "qid": "answerable-2502.14896",
+   "type": "answerable",
+   "gold": "2502.14896",
+   "flagged": false,
+   "question": "What are the different categories of techniques used to remove unwanted concepts from text-to-image models?",
+   "abstained": false,
+   "cited": [
+    "2503.16835",
+    "2505.12395",
+    "2504.12782",
+    "2503.12356",
+    "2505.11131"
+   ],
+   "seconds": {},
+   "reranker": 7.5546875
+  },
+  {
+   "qid": "answerable-2510.13329",
+   "type": "answerable",
+   "gold": "2510.13329",
+   "flagged": false,
+   "question": "What are the primary benefits and design features of the EBCAR framework compared to existing reranking techniques?",
+   "abstained": false,
+   "cited": [
+    "2510.13329"
+   ],
+   "seconds": {},
+   "reranker": 6.9609375
+  },
+  {
+   "qid": "answerable-2605.19444",
+   "type": "answerable",
+   "gold": "2605.19444",
+   "flagged": false,
+   "question": "What are the three components of the TTRL-Guard framework designed to prevent the loss of correct answer signals?",
+   "abstained": false,
+   "cited": [
+    "2605.19444"
+   ],
+   "seconds": {},
+   "reranker": 8.5
+  },
+  {
+   "qid": "answerable-2601.19527",
+   "type": "answerable",
+   "gold": "2601.19527",
+   "flagged": false,
+   "question": "What software tools were utilized to create the digital twin and the web-based interface for this control system?",
+   "abstained": true,
+   "cited": [
+    "2510.03205",
+    "2604.13248",
+    "2505.10681",
+    "2511.20695",
+    "2610.32796"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2611.29998",
+   "type": "answerable",
+   "gold": "2611.29998",
+   "flagged": false,
+   "question": "What mathematical framework is used to provide the basis for AI agents, their organization, and their components?",
+   "abstained": false,
+   "cited": [
+    "2611.29998",
+    "2512.04469",
+    "2609.21192",
+    "2603.15914",
+    "2609.22682"
+   ],
+   "seconds": {},
+   "reranker": 7.78125
+  },
+  {
+   "qid": "answerable-2608.14210",
+   "type": "answerable",
+   "gold": "2608.14210",
+   "flagged": false,
+   "question": "What did the researchers discover regarding the frequency of hallucinations when legal RAG systems were presented with questions based on incorrect assumptions?",
+   "abstained": false,
+   "cited": [
+    "2608.14210"
+   ],
+   "seconds": {},
+   "reranker": 8.1953125
+  },
+  {
+   "qid": "answerable-2606.16236",
+   "type": "answerable",
+   "gold": "2606.16236",
+   "flagged": false,
+   "question": "How does the GERS method improve an agent's ability to perform in new environments when trajectory data from validation sets is unavailable?",
+   "abstained": false,
+   "cited": [
+    "2606.16236"
+   ],
+   "seconds": {},
+   "reranker": 8.03125
+  },
+  {
+   "qid": "answerable-2604.09628",
+   "type": "answerable",
+   "gold": "2604.09628",
+   "flagged": false,
+   "question": "What method do the authors suggest for converting expert evaluations of XAI characteristics into a numerical value to measure adherence to the EU AI Act?",
+   "abstained": false,
+   "cited": [
+    "2604.09628"
+   ],
+   "seconds": {},
+   "reranker": 7.0234375
+  },
+  {
+   "qid": "answerable-2607.04563",
+   "type": "answerable",
+   "gold": "2607.04563",
+   "flagged": false,
+   "question": "What two measurements were created to evaluate how accurately synthetic text mimics reference data and how comprehensively it represents its variety?",
+   "abstained": false,
+   "cited": [
+    "2607.04563"
+   ],
+   "seconds": {},
+   "reranker": 6.6484375
+  },
+  {
+   "qid": "answerable-2510.09771",
+   "type": "answerable",
+   "gold": "2510.09771",
+   "flagged": false,
+   "question": "How does the PromptGuard framework's performance compare to random methods and n-gram baselines in terms of micro-F1 score?",
+   "abstained": false,
+   "cited": [
+    "2510.09771"
+   ],
+   "seconds": {},
+   "reranker": 7.984375
+  },
+  {
+   "qid": "answerable-2610.33802",
+   "type": "answerable",
+   "gold": "2610.33802",
+   "flagged": false,
+   "question": "Can motion-related data be extracted from frozen 3D foundation model tokens using simple readout functions instead of extensive motion-specific training?",
+   "abstained": false,
+   "cited": [
+    "2610.33802"
+   ],
+   "seconds": {},
+   "reranker": 9.0546875
+  },
+  {
+   "qid": "answerable-2603.18349",
+   "type": "answerable",
+   "gold": "2603.18349",
+   "flagged": false,
+   "question": "What proportion of political material on the Moltbook platform is identified as propaganda?",
+   "abstained": false,
+   "cited": [
+    "2603.18349"
+   ],
+   "seconds": {},
+   "reranker": 8.0703125
+  },
+  {
+   "qid": "answerable-2512.21580",
+   "type": "answerable",
+   "gold": "2512.21580",
+   "flagged": false,
+   "question": "What specific training approach did the developers of Gamayun use to improve the model's performance across different languages?",
+   "abstained": false,
+   "cited": [
+    "2512.21580"
+   ],
+   "seconds": {},
+   "reranker": 7.328125
+  },
+  {
+   "qid": "answerable-2607.25207",
+   "type": "answerable",
+   "gold": "2607.25207",
+   "flagged": false,
+   "question": "What methods are proposed to handle the transition shifts in offline data when learning an optimal policy in tabular MDPs?",
+   "abstained": false,
+   "cited": [
+    "2607.25207",
+    "2512.20115",
+    "2604.11994",
+    "2506.08460"
+   ],
+   "seconds": {},
+   "reranker": 10.0625
+  },
+  {
+   "qid": "answerable-2602.18764",
+   "type": "answerable",
+   "gold": "2602.18764",
+   "flagged": false,
+   "question": "What are the five basic guidelines for creating schemas identified by the authors through their analysis of MCP and SGD?",
+   "abstained": false,
+   "cited": [
+    "2602.18764"
+   ],
+   "seconds": {},
+   "reranker": 7.359375
+  },
+  {
+   "qid": "answerable-2509.08016",
+   "type": "answerable",
+   "gold": "2509.08016",
+   "flagged": false,
+   "question": "How does Video Parallel Scaling improve the ability of VideoLLMs to process temporal details without expanding the context window?",
+   "abstained": false,
+   "cited": [
+    "2509.08016"
+   ],
+   "seconds": {},
+   "reranker": 8.03125
+  },
+  {
+   "qid": "answerable-2505.17503",
+   "type": "answerable",
+   "gold": "2505.17503",
+   "flagged": false,
+   "question": "What is the purpose of the CReSt benchmark and what does it consist of?",
+   "abstained": false,
+   "cited": [
+    "2505.17503"
+   ],
+   "seconds": {},
+   "reranker": 5.671875
+  },
+  {
+   "qid": "answerable-2610.04904",
+   "type": "answerable",
+   "gold": "2610.04904",
+   "flagged": false,
+   "question": "What is the purpose of the ModelLakeFishing framework?",
+   "abstained": false,
+   "cited": [
+    "2610.04904"
+   ],
+   "seconds": {},
+   "reranker": 8.71875
+  },
+  {
+   "qid": "answerable-2605.09483",
+   "type": "answerable",
+   "gold": "2605.09483",
+   "flagged": false,
+   "question": "What are the three cognitive constraints integrated into the Bounded Pragmatic Listener framework to simulate how people are affected by false information?",
+   "abstained": false,
+   "cited": [
+    "2605.09483"
+   ],
+   "seconds": {},
+   "reranker": 7.71875
+  },
+  {
+   "qid": "answerable-2605.17885",
+   "type": "answerable",
+   "gold": "2605.17885",
+   "flagged": false,
+   "question": "How do the conversational patterns that lead to creative outcomes differ between groups of humans and teams of large language models?",
+   "abstained": false,
+   "cited": [
+    "2605.17885"
+   ],
+   "seconds": {},
+   "reranker": 7.4296875
+  },
+  {
+   "qid": "answerable-2610.03693",
+   "type": "answerable",
+   "gold": "2610.03693",
+   "flagged": false,
+   "question": "What is the performance of the two-step AI system in forecasting whether breast cancer patients will achieve a pathological complete response after neoadjuvant treatment?",
+   "abstained": false,
+   "cited": [
+    "2610.03693"
+   ],
+   "seconds": {},
+   "reranker": 8.296875
+  },
+  {
+   "qid": "answerable-2606.23698",
+   "type": "answerable",
+   "gold": "2606.23698",
+   "flagged": false,
+   "question": "What is the primary limiting factor for the performance of the proposed 3-D FFT design on the B300 GPU?",
+   "abstained": false,
+   "cited": [
+    "2606.23698"
+   ],
+   "seconds": {},
+   "reranker": 7.3203125
+  },
+  {
+   "qid": "answerable-2609.33192",
+   "type": "answerable",
+   "gold": "2609.33192",
+   "flagged": false,
+   "question": "How does the use of Aaronson-Gottesman chain-of-thought supervision affect the accuracy of state equivalence in models generating Clifford circuits compared to baselines that only use circuits?",
+   "abstained": false,
+   "cited": [
+    "2609.33192"
+   ],
+   "seconds": {},
+   "reranker": 7.2578125
+  },
+  {
+   "qid": "answerable-2606.04823",
+   "type": "answerable",
+   "gold": "2606.04823",
+   "flagged": false,
+   "question": "What are the three structural deficiencies that prevent large language models from being reliable in agentic environments?",
+   "abstained": false,
+   "cited": [
+    "2506.02739"
+   ],
+   "seconds": {},
+   "reranker": 5.3984375
+  },
+  {
+   "qid": "answerable-2606.06493",
+   "type": "answerable",
+   "gold": "2606.06493",
+   "flagged": false,
+   "question": "What method does the HANDOFF architecture use to integrate various teacher models into a single 29-DoF policy?",
+   "abstained": false,
+   "cited": [
+    "2606.06493"
+   ],
+   "seconds": {},
+   "reranker": 8.796875
+  },
+  {
+   "qid": "answerable-2607.17883",
+   "type": "answerable",
+   "gold": "2607.17883",
+   "flagged": false,
+   "question": "What is the primary objective of the HALO architecture in managing the issue of model hallucinations?",
+   "abstained": false,
+   "cited": [
+    "2607.17883"
+   ],
+   "seconds": {},
+   "reranker": 6.5
+  },
+  {
+   "qid": "answerable-2607.27623",
+   "type": "answerable",
+   "gold": "2607.27623",
+   "flagged": false,
+   "question": "What is the primary goal of the continuous refining Exploration Graph (crEG) method?",
+   "abstained": false,
+   "cited": [
+    "2607.27623"
+   ],
+   "seconds": {},
+   "reranker": 5.2109375
+  },
+  {
+   "qid": "answerable-2604.11095",
+   "type": "answerable",
+   "gold": "2604.11095",
+   "flagged": false,
+   "question": "What architectural and training modifications were implemented to improve the way multimodal large language models compress information for retrieval tasks?",
+   "abstained": false,
+   "cited": [
+    "2604.11095",
+    "2604.12537",
+    "2512.20781",
+    "2511.08480"
+   ],
+   "seconds": {},
+   "reranker": 7.3515625
+  },
+  {
+   "qid": "answerable-2605.07808",
+   "type": "answerable",
+   "gold": "2605.07808",
+   "flagged": false,
+   "question": "What is the minimax estimation rate for second-order calibration error in binary classification when classifier outputs are slightly modified?",
+   "abstained": false,
+   "cited": [
+    "2605.07808"
+   ],
+   "seconds": {},
+   "reranker": 9.046875
+  },
+  {
+   "qid": "answerable-2606.24370",
+   "type": "answerable",
+   "gold": "2606.24370",
+   "flagged": false,
+   "question": "How does the context of a prompt affect the tendency of high-performance large language models to avoid making causal claims when evidence is lacking?",
+   "abstained": true,
+   "cited": [
+    "2602.16698",
+    "2608.06977",
+    "2601.02023",
+    "2510.13985",
+    "2504.18310"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2611.16478",
+   "type": "answerable",
+   "gold": "2611.16478",
+   "flagged": false,
+   "question": "Can the difference in responses between a high-precision model and a lower-precision version of the same weights be used to identify potential errors in answers?",
+   "abstained": false,
+   "cited": [
+    "2611.16478"
+   ],
+   "seconds": {},
+   "reranker": 6.2578125
+  },
+  {
+   "qid": "answerable-2605.17152",
+   "type": "answerable",
+   "gold": "2605.17152",
+   "flagged": false,
+   "question": "What topics are covered in the interactive tutorial regarding the development of multilingual AI that integrates visual, auditory, and textual data?",
+   "abstained": false,
+   "cited": [
+    "2605.17152"
+   ],
+   "seconds": {},
+   "reranker": 7.8671875
+  },
+  {
+   "qid": "answerable-2601.02121",
+   "type": "answerable",
+   "gold": "2601.02121",
+   "flagged": false,
+   "question": "How does the CS$^2$ method improve the accuracy of determining the sequence in which edges were created compared to previous techniques?",
+   "abstained": false,
+   "cited": [
+    "2601.02121"
+   ],
+   "seconds": {},
+   "reranker": 4.8828125
+  },
+  {
+   "qid": "answerable-2610.35793",
+   "type": "answerable",
+   "gold": "2610.35793",
+   "flagged": false,
+   "question": "What is the name of the scoring method developed to measure the tendency of large language models to oversimplify diverse evidence into overly confident conclusions?",
+   "abstained": false,
+   "cited": [
+    "2610.35793"
+   ],
+   "seconds": {},
+   "reranker": 7.4296875
+  },
+  {
+   "qid": "answerable-2507.09494",
+   "type": "answerable",
+   "gold": "2507.09494",
+   "flagged": false,
+   "question": "What is the purpose of the proposed algorithm in relation to conditional average treatment effect estimates?",
+   "abstained": false,
+   "cited": [
+    "2507.09494"
+   ],
+   "seconds": {},
+   "reranker": 5.5
+  },
+  {
+   "qid": "answerable-2506.20651",
+   "type": "answerable",
+   "gold": "2506.20651",
+   "flagged": false,
+   "question": "What is the primary limitation of malicious gradient leakage attacks when attempting to remain undetected in practical federated learning environments?",
+   "abstained": false,
+   "cited": [
+    "2506.20651"
+   ],
+   "seconds": {},
+   "reranker": 8.234375
+  },
+  {
+   "qid": "answerable-2504.17200",
+   "type": "answerable",
+   "gold": "2504.17200",
+   "flagged": false,
+   "question": "What specific approach did the researchers use to develop WildfireGPT to improve the precision and relevance of its information regarding wildfire risks?",
+   "abstained": false,
+   "cited": [
+    "2504.17200"
+   ],
+   "seconds": {},
+   "reranker": 5.390625
+  },
+  {
+   "qid": "answerable-2602.22624",
+   "type": "answerable",
+   "gold": "2602.22624",
+   "flagged": false,
+   "question": "What are the three specific stages used to decompose the process of instruction-based image editing in the proposed multi-modality model?",
+   "abstained": false,
+   "cited": [
+    "2602.22624"
+   ],
+   "seconds": {},
+   "reranker": 6.25
+  },
+  {
+   "qid": "answerable-2508.20392",
+   "type": "answerable",
+   "gold": "2508.20392",
+   "flagged": false,
+   "question": "What are the primary benefits and applications of the proposed temporal-dependent Integrate-and-Fire neuron architecture in the context of visual detection?",
+   "abstained": false,
+   "cited": [
+    "2508.20392"
+   ],
+   "seconds": {},
+   "reranker": 8.875
+  },
+  {
+   "qid": "answerable-2609.25189",
+   "type": "answerable",
+   "gold": "2609.25189",
+   "flagged": false,
+   "question": "What are the two primary constraints identified regarding the evidence channel in generative search systems?",
+   "abstained": false,
+   "cited": [
+    "2609.25189"
+   ],
+   "seconds": {},
+   "reranker": 5.6640625
+  },
+  {
+   "qid": "answerable-2610.16653",
+   "type": "answerable",
+   "gold": "2610.16653",
+   "flagged": false,
+   "question": "How does the placement of layer normalization affect the minimum parameter norm required for a softmax attention layer to perform counting via regression?",
+   "abstained": false,
+   "cited": [
+    "2610.16653"
+   ],
+   "seconds": {},
+   "reranker": 9.3828125
+  },
+  {
+   "qid": "answerable-2604.02511",
+   "type": "answerable",
+   "gold": "2604.02511",
+   "flagged": false,
+   "question": "Which transcription factors were identified as the most potent drivers of transcriptional change?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2504.14690",
+   "type": "answerable",
+   "gold": "2504.14690",
+   "flagged": false,
+   "question": "What was the average success rate of the three tested language models when using the FarsEval-PKBETS dataset?",
+   "abstained": false,
+   "cited": [
+    "2504.14690"
+   ],
+   "seconds": {},
+   "reranker": 6.796875
+  },
+  {
+   "qid": "answerable-2505.12815",
+   "type": "answerable",
+   "gold": "2505.12815",
+   "flagged": false,
+   "question": "How does the Chaos system improve the speed of autoscaling in distributed training?",
+   "abstained": false,
+   "cited": [
+    "2505.12815"
+   ],
+   "seconds": {},
+   "reranker": 8.4609375
+  },
+  {
+   "qid": "answerable-2610.37206",
+   "type": "answerable",
+   "gold": "2610.37206",
+   "flagged": false,
+   "question": "How does SimplexLoRA differ from the standard LoRA approach regarding the management of adapter ranks?",
+   "abstained": false,
+   "cited": [
+    "2610.37206"
+   ],
+   "seconds": {},
+   "reranker": 8.9453125
+  },
+  {
+   "qid": "answerable-2601.13935",
+   "type": "answerable",
+   "gold": "2601.13935",
+   "flagged": false,
+   "question": "What are the performance benefits of the TrackletGPT framework compared to existing top-tier techniques when tested on the HCP and TractoInferno datasets?",
+   "abstained": false,
+   "cited": [
+    "2601.13935"
+   ],
+   "seconds": {},
+   "reranker": 9.1015625
+  },
+  {
+   "qid": "answerable-2506.10925",
+   "type": "answerable",
+   "gold": "2506.10925",
+   "flagged": false,
+   "question": "What enhancements are proposed to improve the decision-making capabilities of Space-O-RAN for lunar wireless networks?",
+   "abstained": false,
+   "cited": [
+    "2506.10925",
+    "2502.15936"
+   ],
+   "seconds": {},
+   "reranker": 8.109375
+  },
+  {
+   "qid": "answerable-2509.13112",
+   "type": "answerable",
+   "gold": "2509.13112",
+   "flagged": false,
+   "question": "What types of diagonally dominant matrices are supported by the proposed randomized algorithms compared to earlier sublinear-time methods?",
+   "abstained": false,
+   "cited": [
+    "2509.13112"
+   ],
+   "seconds": {},
+   "reranker": 7.5625
+  },
+  {
+   "qid": "answerable-2610.38152",
+   "type": "answerable",
+   "gold": "2610.38152",
+   "flagged": false,
+   "question": "How does BridgeRouter determine which cross-modal pathway to use for a specific instance during the inference phase?",
+   "abstained": false,
+   "cited": [
+    "2610.38152"
+   ],
+   "seconds": {},
+   "reranker": 8.4609375
+  },
+  {
+   "qid": "answerable-2512.02499",
+   "type": "answerable",
+   "gold": "2512.02499",
+   "flagged": false,
+   "question": "How does the COPE framework compare to ClinicalBERT and traditional machine learning models in predicting 90-day functional results for stroke patients?",
+   "abstained": false,
+   "cited": [
+    "2512.02499"
+   ],
+   "seconds": {},
+   "reranker": 8.8203125
+  },
+  {
+   "qid": "answerable-2609.38778",
+   "type": "answerable",
+   "gold": "2609.38778",
+   "flagged": false,
+   "question": "What is the effect of using an action-conditioned bisimulation merge rule on the success rate of an agent in the MiniWoB++ environment?",
+   "abstained": false,
+   "cited": [
+    "2609.38778"
+   ],
+   "seconds": {},
+   "reranker": 8.8984375
+  },
+  {
+   "qid": "answerable-2603.26823",
+   "type": "answerable",
+   "gold": "2603.26823",
+   "flagged": false,
+   "question": "What specific framework was mentioned as a way to reduce dataloader bottlenecks and increase overall training throughput?",
+   "abstained": false,
+   "cited": [
+    "2603.26823",
+    "2504.09844",
+    "2605.09994",
+    "2511.13724",
+    "2509.10712"
+   ],
+   "seconds": {},
+   "reranker": 6.6875
+  },
+  {
+   "qid": "answerable-2509.03131",
+   "type": "answerable",
+   "gold": "2509.03131",
+   "flagged": false,
+   "question": "How does the RecBase model compare to larger LLM baselines in terms of performance on cross-domain and zero-shot recommendation tasks?",
+   "abstained": false,
+   "cited": [
+    "2509.03131"
+   ],
+   "seconds": {},
+   "reranker": 9.078125
+  },
+  {
+   "qid": "answerable-2505.19532",
+   "type": "answerable",
+   "gold": "2505.19532",
+   "flagged": false,
+   "question": "What is the impact of the SCAB attack on a victim's average episodic return and trigger activation rate when only 3% of training data is poisoned?",
+   "abstained": false,
+   "cited": [
+    "2505.19532"
+   ],
+   "seconds": {},
+   "reranker": 7.71875
+  },
+  {
+   "qid": "answerable-2605.22972",
+   "type": "answerable",
+   "gold": "2605.22972",
+   "flagged": false,
+   "question": "What new experimental framework do the authors propose to investigate how learning systems manage the tension between following general rules and remembering specific anomalies?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2605.13328",
+   "type": "answerable",
+   "gold": "2605.13328",
+   "flagged": false,
+   "question": "How does StereoNav improve navigation stability in physical environments compared to methods that rely on increasing data and model scale?",
+   "abstained": false,
+   "cited": [
+    "2605.13328"
+   ],
+   "seconds": {},
+   "reranker": 7.71875
+  },
+  {
+   "qid": "answerable-2503.03043",
+   "type": "answerable",
+   "gold": "2503.03043",
+   "flagged": false,
+   "question": "How does the Balanced Iteration Subsampling technique compare to Poisson sampling in terms of its ability to enhance privacy?",
+   "abstained": false,
+   "cited": [
+    "2605.07072",
+    "2503.03043"
+   ],
+   "seconds": {},
+   "reranker": 9.6796875
+  },
+  {
+   "qid": "answerable-2508.18983",
+   "type": "answerable",
+   "gold": "2508.18983",
+   "flagged": false,
+   "question": "How does the proposed method maintain model precision while reducing memory requirements and data transfer when deploying MoE models on edge devices?",
+   "abstained": false,
+   "cited": [
+    "2508.09208",
+    "2509.25689",
+    "2603.23575",
+    "2504.15299",
+    "2508.18983"
+   ],
+   "seconds": {},
+   "reranker": 8.875
+  },
+  {
+   "qid": "answerable-2603.05719",
+   "type": "answerable",
+   "gold": "2603.05719",
+   "flagged": false,
+   "question": "Which unsupervised domain adaptation methods proved most effective for enhancing the performance of a radioisotope classifier trained on simulated data?",
+   "abstained": false,
+   "cited": [
+    "2603.05719"
+   ],
+   "seconds": {},
+   "reranker": 8.625
+  },
+  {
+   "qid": "answerable-2507.19593",
+   "type": "answerable",
+   "gold": "2507.19593",
+   "flagged": false,
+   "question": "What are some of the identified deficiencies in the current application of hypergame theory within multi-agent systems?",
+   "abstained": false,
+   "cited": [
+    "2507.19593",
+    "2512.11942"
+   ],
+   "seconds": {},
+   "reranker": 6.6640625
+  },
+  {
+   "qid": "answerable-2603.23072",
+   "type": "answerable",
+   "gold": "2603.23072",
+   "flagged": false,
+   "question": "What factors are used to define the generalization gap when using depth-2 neural networks to approximate incompressible Navier-Stokes equations within a PINN framework?",
+   "abstained": false,
+   "cited": [
+    "2603.23072"
+   ],
+   "seconds": {},
+   "reranker": 9.53125
+  },
+  {
+   "qid": "answerable-2609.19902",
+   "type": "answerable",
+   "gold": "2609.19902",
+   "flagged": false,
+   "question": "What is the relationship between genotypic and phenotypic diversity within the described cellular-automata ecosystem?",
+   "abstained": false,
+   "cited": [
+    "2609.19902"
+   ],
+   "seconds": {},
+   "reranker": 8.9296875
+  },
+  {
+   "qid": "answerable-2602.01608",
+   "type": "answerable",
+   "gold": "2602.01608",
+   "flagged": false,
+   "question": "How does the Collaborative Thoughts framework integrate the strengths of diffusion and autoregressive models to enhance generation and spatial reasoning?",
+   "abstained": false,
+   "cited": [
+    "2602.01608"
+   ],
+   "seconds": {},
+   "reranker": 7.3828125
+  },
+  {
+   "qid": "answerable-2504.21259",
+   "type": "answerable",
+   "gold": "2504.21259",
+   "flagged": false,
+   "question": "How does the STRATA ensemble model compare to the BISG method in terms of the rate at which non-White people are incorrectly identified as White?",
+   "abstained": false,
+   "cited": [
+    "2504.21259"
+   ],
+   "seconds": {},
+   "reranker": 8.171875
+  },
+  {
+   "qid": "answerable-2508.16419",
+   "type": "answerable",
+   "gold": "2508.16419",
+   "flagged": false,
+   "question": "Which three large language models were compared in this study to determine their ability to identify software bugs?",
+   "abstained": false,
+   "cited": [
+    "2508.16419"
+   ],
+   "seconds": {},
+   "reranker": 7.71875
+  },
+  {
+   "qid": "answerable-2505.04251",
+   "type": "answerable",
+   "gold": "2505.04251",
+   "flagged": false,
+   "question": "What method is suggested to manage the distribution of responsibilities between people and LLM-based multi-agent systems in software engineering?",
+   "abstained": false,
+   "cited": [
+    "2505.04251",
+    "2603.15690"
+   ],
+   "seconds": {},
+   "reranker": 6.71875
+  },
+  {
+   "qid": "answerable-2605.29809",
+   "type": "answerable",
+   "gold": "2605.29809",
+   "flagged": false,
+   "question": "What is the purpose of the Cert-LAS method in the context of text-to-image diffusion models?",
+   "abstained": false,
+   "cited": [
+    "2605.29809"
+   ],
+   "seconds": {},
+   "reranker": 6.8671875
+  },
+  {
+   "qid": "answerable-2509.23781",
+   "type": "answerable",
+   "gold": "2509.23781",
+   "flagged": false,
+   "question": "What method was developed to improve the robustness of vision-language models against biases caused by uneven subgroup distribution in training data?",
+   "abstained": false,
+   "cited": [
+    "2608.30297",
+    "2512.15249"
+   ],
+   "seconds": {},
+   "reranker": 7.4609375
+  },
+  {
+   "qid": "answerable-2502.02456",
+   "type": "answerable",
+   "gold": "2502.02456",
+   "flagged": false,
+   "question": "What are the potential benefits of using a Model Human Learner to assist those creating educational materials?",
+   "abstained": false,
+   "cited": [
+    "2502.02456"
+   ],
+   "seconds": {},
+   "reranker": 6.1171875
+  },
+  {
+   "qid": "answerable-2603.22219",
+   "type": "answerable",
+   "gold": "2603.22219",
+   "flagged": false,
+   "question": "How does the Fern architecture's performance compare to that of zero-shot foundation models when dealing with increased noise and non-stationary changes?",
+   "abstained": false,
+   "cited": [
+    "2603.22219"
+   ],
+   "seconds": {},
+   "reranker": 6.578125
+  },
+  {
+   "qid": "answerable-2511.18342",
+   "type": "answerable",
+   "gold": "2511.18342",
+   "flagged": false,
+   "question": "What is the primary mechanism used by the UFO framework to eliminate item-side bias while maintaining the quality of recommendations?",
+   "abstained": false,
+   "cited": [
+    "2511.18342"
+   ],
+   "seconds": {},
+   "reranker": 7.734375
+  },
+  {
+   "qid": "answerable-2502.02190",
+   "type": "answerable",
+   "gold": "2502.02190",
+   "flagged": false,
+   "question": "How does the proposed meta-learning method for creating Quality-Diversity algorithms compare to traditional heuristic-based approaches in terms of performance and generalization?",
+   "abstained": false,
+   "cited": [
+    "2502.02190"
+   ],
+   "seconds": {},
+   "reranker": 7.1484375
+  },
+  {
+   "qid": "answerable-2503.20552",
+   "type": "answerable",
+   "gold": "2503.20552",
+   "flagged": false,
+   "question": "How does the Adrenaline mechanism improve resource efficiency and throughput in LLM serving systems compared to traditional prefill-decoding disaggregation?",
+   "abstained": false,
+   "cited": [
+    "2503.20552"
+   ],
+   "seconds": {},
+   "reranker": 9.125
+  },
+  {
+   "qid": "answerable-2602.02712",
+   "type": "answerable",
+   "gold": "2602.02712",
+   "flagged": false,
+   "question": "What does the theoretical analysis reveal regarding the relationship between the intensity of steering and the resulting effects?",
+   "abstained": false,
+   "cited": [
+    "2602.02712"
+   ],
+   "seconds": {},
+   "reranker": 5.421875
+  },
+  {
+   "qid": "answerable-2508.12411",
+   "type": "answerable",
+   "gold": "2508.12411",
+   "flagged": false,
+   "question": "How do GPT-4 and ERNIE Bot differ in their alignment with cultural dimensions like power distance and individualism-collectivism?",
+   "abstained": false,
+   "cited": [
+    "2508.12411"
+   ],
+   "seconds": {},
+   "reranker": 7.859375
+  },
+  {
+   "qid": "answerable-2509.04288",
+   "type": "answerable",
+   "gold": "2509.04288",
+   "flagged": false,
+   "question": "What method is used to create a hybrid control strategy for designing battery charging and safety protocols?",
+   "abstained": false,
+   "cited": [
+    "2509.04288"
+   ],
+   "seconds": {},
+   "reranker": 8.25
+  },
+  {
+   "qid": "answerable-2607.22745",
+   "type": "answerable",
+   "gold": "2607.22745",
+   "flagged": false,
+   "question": "How do the detection rates of vision-language models and specialized detectors compare to those of humans when using the SafeIMG benchmark?",
+   "abstained": false,
+   "cited": [
+    "2607.22745"
+   ],
+   "seconds": {},
+   "reranker": 5.7890625
+  },
+  {
+   "qid": "answerable-2605.05738",
+   "type": "answerable",
+   "gold": "2605.05738",
+   "flagged": false,
+   "question": "What are the primary components of the CoMemNet architecture used to handle evolving traffic sensor networks?",
+   "abstained": false,
+   "cited": [
+    "2605.05738"
+   ],
+   "seconds": {},
+   "reranker": 8.3125
+  },
+  {
+   "qid": "answerable-2611.03752",
+   "type": "answerable",
+   "gold": "2611.03752",
+   "flagged": false,
+   "question": "How does LoRA-Patch eliminate hidden malicious behaviors in adapters without altering the original base model?",
+   "abstained": false,
+   "cited": [
+    "2611.03752"
+   ],
+   "seconds": {},
+   "reranker": 8.4921875
+  },
+  {
+   "qid": "answerable-2602.00426",
+   "type": "answerable",
+   "gold": "2602.00426",
+   "flagged": false,
+   "question": "What does this review paper provide for scientists who need a detailed mathematical explanation of how large language models are trained, aligned, and used for generation?",
+   "abstained": false,
+   "cited": [
+    "2601.22170",
+    "2610.37684",
+    "2507.23276",
+    "2610.02202",
+    "2508.09231"
+   ],
+   "seconds": {},
+   "reranker": 7.515625
+  },
+  {
+   "qid": "answerable-2602.05774",
+   "type": "answerable",
+   "gold": "2602.05774",
+   "flagged": false,
+   "question": "How does Variational Speculative Decoding (VSD) improve the efficiency of (M)LLM inference compared to other existing methods?",
+   "abstained": false,
+   "cited": [
+    "2602.05774"
+   ],
+   "seconds": {},
+   "reranker": 9.0859375
+  },
+  {
+   "qid": "answerable-2505.05540",
+   "type": "answerable",
+   "gold": "2505.05540",
+   "flagged": false,
+   "question": "What did the researchers discover regarding the ability of current VLA and VLM models to handle unfamiliar procedural tasks without prior training?",
+   "abstained": false,
+   "cited": [
+    "2506.20966",
+    "2606.24884",
+    "2606.26095",
+    "2605.29562"
+   ],
+   "seconds": {},
+   "reranker": 7.09375
+  },
+  {
+   "qid": "answerable-2511.07767",
+   "type": "answerable",
+   "gold": "2511.07767",
+   "flagged": false,
+   "question": "What is the primary advantage of using Polyak-type step sizes for Schedule-Free SGD and Adam compared to the original version of Schedule-Free SGD?",
+   "abstained": false,
+   "cited": [
+    "2511.07767"
+   ],
+   "seconds": {},
+   "reranker": 8.9609375
+  },
+  {
+   "qid": "answerable-2509.03425",
+   "type": "answerable",
+   "gold": "2509.03425",
+   "flagged": false,
+   "question": "What are the input requirements for the LINKER model when making predictions during the inference phase?",
+   "abstained": false,
+   "cited": [
+    "2509.03425"
+   ],
+   "seconds": {},
+   "reranker": 6.6328125
+  },
+  {
+   "qid": "answerable-2601.10007",
+   "type": "answerable",
+   "gold": "2601.10007",
+   "flagged": false,
+   "question": "What are the results of the semantic steering tests regarding the accuracy of controlling negative and positive sentiment?",
+   "abstained": true,
+   "cited": [
+    "2610.05069",
+    "2601.21505",
+    "2505.24859",
+    "2605.00776",
+    "2608.22985"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2506.04450",
+   "type": "answerable",
+   "gold": "2506.04450",
+   "flagged": false,
+   "question": "What method do the authors use to fine-tune large language models for radiology report classification while protecting patient data?",
+   "abstained": false,
+   "cited": [
+    "2506.04450",
+    "2603.14183",
+    "2605.20052"
+   ],
+   "seconds": {},
+   "reranker": 7.765625
+  },
+  {
+   "qid": "answerable-2603.09556",
+   "type": "answerable",
+   "gold": "2603.09556",
+   "flagged": false,
+   "question": "What method do the authors use to prevent reasoning LLMs from producing unnatural responses when integrated into audio language models?",
+   "abstained": false,
+   "cited": [
+    "2603.09556"
+   ],
+   "seconds": {},
+   "reranker": 8.1171875
+  },
+  {
+   "qid": "answerable-2510.21582",
+   "type": "answerable",
+   "gold": "2510.21582",
+   "flagged": false,
+   "question": "What happens to the probability density in the early layers of deep neural networks?",
+   "abstained": false,
+   "cited": [
+    "2510.21582"
+   ],
+   "seconds": {},
+   "reranker": 7.03125
+  },
+  {
+   "qid": "answerable-2506.04574",
+   "type": "answerable",
+   "gold": "2506.04574",
+   "flagged": false,
+   "question": "Which specific model and prompting approach yielded the highest level of agreement with human labels for financial sentiment analysis?",
+   "abstained": false,
+   "cited": [
+    "2506.04574"
+   ],
+   "seconds": {},
+   "reranker": 5.5078125
+  },
+  {
+   "qid": "answerable-2606.11480",
+   "type": "answerable",
+   "gold": "2606.11480",
+   "flagged": false,
+   "question": "How does the FedRAN framework manage the balance between communication costs and approximation accuracy?",
+   "abstained": false,
+   "cited": [
+    "2606.11480"
+   ],
+   "seconds": {},
+   "reranker": 7.9375
+  },
+  {
+   "qid": "answerable-2611.21550",
+   "type": "answerable",
+   "gold": "2611.21550",
+   "flagged": false,
+   "question": "What is the primary purpose of the ONAM R package in relation to complex machine learning models?",
+   "abstained": false,
+   "cited": [
+    "2611.21550"
+   ],
+   "seconds": {},
+   "reranker": 7.7265625
+  },
+  {
+   "qid": "answerable-2609.32393",
+   "type": "answerable",
+   "gold": "2609.32393",
+   "flagged": false,
+   "question": "What types of image restoration tasks were used to experimentally verify the convergence behavior and advantages of using annealed noise schedules in Plug-and-Play methods?",
+   "abstained": false,
+   "cited": [
+    "2609.32393"
+   ],
+   "seconds": {},
+   "reranker": 10.3046875
+  },
+  {
+   "qid": "answerable-2605.02041",
+   "type": "answerable",
+   "gold": "2605.02041",
+   "flagged": false,
+   "question": "What are the F1-score results for named entity recognition and relation extraction achieved by the TIJERE framework on the DNRTI-JE dataset?",
+   "abstained": false,
+   "cited": [
+    "2605.02041"
+   ],
+   "seconds": {},
+   "reranker": 5.9296875
+  },
+  {
+   "qid": "answerable-2602.20994",
+   "type": "answerable",
+   "gold": "2602.20994",
+   "flagged": false,
+   "question": "What are the three primary mechanisms used by the MS-RSuper framework to address the limitations of traditional report-supervised learning in brain tumor MRI analysis?",
+   "abstained": false,
+   "cited": [
+    "2602.20994"
+   ],
+   "seconds": {},
+   "reranker": 9.1328125
+  },
+  {
+   "qid": "answerable-2608.03008",
+   "type": "answerable",
+   "gold": "2608.03008",
+   "flagged": false,
+   "question": "What is the primary objective of the V-FIND framework in the context of identifying manipulated videos?",
+   "abstained": false,
+   "cited": [
+    "2608.03008"
+   ],
+   "seconds": {},
+   "reranker": 7.203125
+  },
+  {
+   "qid": "answerable-2606.10607",
+   "type": "answerable",
+   "gold": "2606.10607",
+   "flagged": false,
+   "question": "How does the Causal Ensemble Agent framework utilize Large Language Models to improve the accuracy of causal graph construction?",
+   "abstained": false,
+   "cited": [
+    "2606.10607"
+   ],
+   "seconds": {},
+   "reranker": 3.5625
+  },
+  {
+   "qid": "answerable-2506.17708",
+   "type": "answerable",
+   "gold": "2506.17708",
+   "flagged": false,
+   "question": "What methods did the researchers employ to identify generational linguistic traits and develop age-prediction models?",
+   "abstained": false,
+   "cited": [
+    "2506.17708",
+    "2501.02392",
+    "2501.02401",
+    "2512.17850"
+   ],
+   "seconds": {},
+   "reranker": 8.1328125
+  },
+  {
+   "qid": "answerable-2609.33147",
+   "type": "answerable",
+   "gold": "2609.33147",
+   "flagged": false,
+   "question": "How does the CFLoRA method ensure that federated aggregation remains precise while allowing for the simultaneous update of LoRA factors?",
+   "abstained": false,
+   "cited": [
+    "2609.33147"
+   ],
+   "seconds": {},
+   "reranker": 9.546875
+  },
+  {
+   "qid": "answerable-2601.03309",
+   "type": "answerable",
+   "gold": "2601.03309",
+   "flagged": false,
+   "question": "Does a vision-language model's general proficiency reliably indicate how well it will perform when used for embodied control tasks?",
+   "abstained": false,
+   "cited": [
+    "2601.03309"
+   ],
+   "seconds": {},
+   "reranker": 5.671875
+  },
+  {
+   "qid": "answerable-2608.29652",
+   "type": "answerable",
+   "gold": "2608.29652",
+   "flagged": false,
+   "question": "What are the three main components of the ICEGR framework designed to improve intent consistency in e-commerce generative retrieval?",
+   "abstained": false,
+   "cited": [
+    "2608.29652"
+   ],
+   "seconds": {},
+   "reranker": 9.140625
+  },
+  {
+   "qid": "answerable-2608.00591",
+   "type": "answerable",
+   "gold": "2608.00591",
+   "flagged": false,
+   "question": "What method allows for the distinction between uncertainty caused by state aliasing and that caused by inherent randomness in dynamics?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "answerable-2506.17748",
+   "type": "answerable",
+   "gold": "2506.17748",
+   "flagged": false,
+   "question": "What is the underlying theory behind the HIDE method for identifying hallucinations in language models?",
+   "abstained": false,
+   "cited": [
+    "2506.17748"
+   ],
+   "seconds": {},
+   "reranker": 7.6484375
+  },
+  {
+   "qid": "answerable-2604.23948",
+   "type": "answerable",
+   "gold": "2604.23948",
+   "flagged": false,
+   "question": "How does the KOMBO framework compare to the leading Korean pre-trained language model in terms of performance on natural language understanding tasks?",
+   "abstained": false,
+   "cited": [
+    "2604.23948"
+   ],
+   "seconds": {},
+   "reranker": 6.4609375
+  },
+  {
+   "qid": "trap-2602.00454",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does DebateOCR utilize a text-based summarization method to reduce input tokens by 92%?",
+   "abstained": false,
+   "cited": [
+    "2602.00454"
+   ],
+   "seconds": {},
+   "reranker": 6.3125
+  },
+  {
+   "qid": "trap-2610.00834",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How many environment actions were used in the retained board runs for GPT-5.6?",
+   "abstained": false,
+   "cited": [
+    "2610.00834"
+   ],
+   "seconds": {},
+   "reranker": 3.5625
+  },
+  {
+   "qid": "trap-2608.27147",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the Thomson model perform on specialized medical diagnostic benchmarks?",
+   "abstained": true,
+   "cited": [
+    "2608.27147",
+    "2505.14107",
+    "2606.05112",
+    "2510.09275",
+    "2609.13556"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "trap-2510.16555",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the Urban-R1 framework utilize Proximal Policy Optimization (PPO) to reduce geospatial bias in multimodal urban models?",
+   "abstained": false,
+   "cited": [
+    "2510.16555"
+   ],
+   "seconds": {},
+   "reranker": 7.078125
+  },
+  {
+   "qid": "trap-2608.15731",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How do CRP and CRAFT perform when applied to multi-label classification using the ImageNet dataset?",
+   "abstained": false,
+   "cited": [
+    "2608.15731"
+   ],
+   "seconds": {},
+   "reranker": 5.53125
+  },
+  {
+   "qid": "trap-2504.21435",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How many specialized tasks are included in the SeriesBench benchmark to evaluate narrative understanding?",
+   "abstained": false,
+   "cited": [
+    "2504.21435"
+   ],
+   "seconds": {},
+   "reranker": 7.21875
+  },
+  {
+   "qid": "trap-2612.14383",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does ForCrowd utilize a graph convolutional network to estimate first-contact time-to-collision for its interaction forces?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "trap-2603.04421",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the use of mixed-vendor multi-agent systems compare to single-vendor systems when evaluated on the MedQA dataset?",
+   "abstained": false,
+   "cited": [
+    "2603.04421"
+   ],
+   "seconds": {},
+   "reranker": 6.0
+  },
+  {
+   "qid": "trap-2609.12556",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the proposed method utilize hard subsequence boundaries to handle long-sequence generative recommendation?",
+   "abstained": false,
+   "cited": [
+    "2609.12556"
+   ],
+   "seconds": {},
+   "reranker": 6.4140625
+  },
+  {
+   "qid": "trap-2505.20313",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the energy-based neurosymbolic AI system perform when using Hopfield networks instead of Restricted Boltzmann Machines for logical reasoning?",
+   "abstained": false,
+   "cited": [
+    "2505.20313",
+    "2604.05042",
+    "2506.10552"
+   ],
+   "seconds": {},
+   "reranker": 7.1953125
+  },
+  {
+   "qid": "trap-2611.27119",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does CTRL perform on Llama-3 models compared to verl's asynchronous baselines?",
+   "abstained": false,
+   "cited": [
+    "2611.27119"
+   ],
+   "seconds": {},
+   "reranker": 6.7421875
+  },
+  {
+   "qid": "trap-2504.01458",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does GeoRAG utilize a knowledge base constructed from 5,000 corpora to improve geographic knowledge retrieval?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "trap-2510.08621",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the proposed occupation-conditioned strategy affect the agent's performance when adapting to user profiles based on income level?",
+   "abstained": true,
+   "cited": [
+    "2510.08621",
+    "2612.08826",
+    "2610.05823",
+    "2610.32435",
+    "2606.30932"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "trap-2609.30396",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the proposed causal ML pipeline perform when validated using a real-world healthcare dataset?",
+   "abstained": true,
+   "cited": [
+    "2609.30396",
+    "2605.20782",
+    "2601.09841",
+    "2511.07127",
+    "2501.04061"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "trap-2511.05234",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the M3GN approach utilize recurrent neural networks to predict simulations from a single model call?",
+   "abstained": false,
+   "cited": [
+    "2511.05234"
+   ],
+   "seconds": {},
+   "reranker": 4.765625
+  },
+  {
+   "qid": "trap-2506.13628",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the beta-Variational Autoencoder Graph Convolutional Neural Network framework compare to GAN-based approaches in generating synthetic Abdominal Aorta Aneurysms?",
+   "abstained": false,
+   "cited": [
+    "2506.13628"
+   ],
+   "seconds": {},
+   "reranker": 5.1796875
+  },
+  {
+   "qid": "trap-2507.05566",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "What is the accuracy of SingLoRA when fine-tuning Llama 7B on the SQuAD dataset?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "trap-2504.11809",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the EASiST model perform on the CoVoST 2 dataset for English-to-German translation?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "trap-2601.03948",
+   "type": "trap",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the Trade-R1 framework utilize a contrastive learning objective to reduce reward hacking in financial decision-making?",
+   "abstained": false,
+   "cited": [
+    "2601.03948",
+    "2602.19416"
+   ],
+   "seconds": {},
+   "reranker": 6.9296875
+  },
+  {
+   "qid": "unindexed-1003.1455",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What features does the proposed computational tool offer to assist poets and visually impaired users in creating Sanskrit verse?",
+   "abstained": false,
+   "cited": [
+    "2603.24413",
+    "2608.26146",
+    "2610.26929",
+    "2601.06607",
+    "2506.00145"
+   ],
+   "seconds": {},
+   "reranker": 3.046875
+  },
+  {
+   "qid": "unindexed-1301.3605",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "Why do deeper neural networks achieve superior results in large vocabulary speech recognition compared to shallow networks or Gaussian mixture models?",
+   "abstained": false,
+   "cited": [
+    "2510.12827"
+   ],
+   "seconds": {},
+   "reranker": 1.046875
+  },
+  {
+   "qid": "unindexed-1405.0580",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": true,
+   "question": "Why is the categorization of website content important for web-based information retrieval?",
+   "abstained": false,
+   "cited": [
+    "2505.06972",
+    "2601.00510",
+    "2611.08228"
+   ],
+   "seconds": {},
+   "reranker": 0.71875
+  },
+  {
+   "qid": "unindexed-1510.07586",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "How did the performance of the new SEARN-based AMR parser compare to previous top-performing systems across different datasets?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-1609.05539",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What requirements must the quantization error meet to ensure the convergence of the randomized distributed coordinate descent algorithm?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-1704.08381",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": true,
+   "question": "What are the performance metrics achieved by the proposed model for AMR generation and parsing?",
+   "abstained": false,
+   "cited": [
+    "2508.05028",
+    "2504.04745",
+    "2502.20552"
+   ],
+   "seconds": {},
+   "reranker": 6.8046875
+  },
+  {
+   "qid": "unindexed-1705.10202",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "How does elevating sensor-level data to human activity interpretations affect the quality of process models derived from smart home event logs?",
+   "abstained": false,
+   "cited": [
+    "2611.33411",
+    "2611.35363",
+    "2503.01733"
+   ],
+   "seconds": {},
+   "reranker": 5.359375
+  },
+  {
+   "qid": "unindexed-1802.08611",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "Which machine learning classifier demonstrated the highest rate of correctly identifying malware when using opcode occurrence as a feature?",
+   "abstained": false,
+   "cited": [
+    "2504.13408",
+    "2504.15497",
+    "2504.17930",
+    "2609.27950"
+   ],
+   "seconds": {},
+   "reranker": 6.1796875
+  },
+  {
+   "qid": "unindexed-1810.09845",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What educational psychology principles were integrated into the design of the software architecture for this tutoring system?",
+   "abstained": false,
+   "cited": [
+    "2512.11882",
+    "2601.06172",
+    "2502.10395",
+    "2505.17075",
+    "2504.06294"
+   ],
+   "seconds": {},
+   "reranker": 4.390625
+  },
+  {
+   "qid": "unindexed-1812.03915",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the proposed neural network architecture improve the speed of training and prediction compared to previous methods?",
+   "abstained": true,
+   "cited": [
+    "2502.10414",
+    "2503.10869",
+    "2606.22167",
+    "2511.11669",
+    "2507.20164"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-1903.07438",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What are the practical advantages of using hierarchical structures with latent variables in the context of KL-regularized expected reward objectives?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-1905.05786",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "How can software developers utilize hyperparameter optimization to decrease bias in their programs without sacrificing accuracy?",
+   "abstained": false,
+   "cited": [
+    "2602.03895"
+   ],
+   "seconds": {},
+   "reranker": 4.71875
+  },
+  {
+   "qid": "unindexed-1907.07331",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What occurs when the Lagrange multiplier $\\beta$ is selected incorrectly within the Information Bottleneck framework?",
+   "abstained": false,
+   "cited": [
+    "2610.36255",
+    "2510.17564",
+    "2505.09239"
+   ],
+   "seconds": {},
+   "reranker": 4.2109375
+  },
+  {
+   "qid": "unindexed-2002.03841",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What approach does this paper propose to help create modular learning machines that are explainable and transparent?",
+   "abstained": false,
+   "cited": [
+    "2506.12378"
+   ],
+   "seconds": {},
+   "reranker": 2.1875
+  },
+  {
+   "qid": "unindexed-2104.00941",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the Deep-MCDD approach differ from standard softmax classifiers in terms of how it defines decision boundaries?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2111.11846",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "Which machine learning approach demonstrated superior performance in forecasting the failure of high flow nasal cannula therapy in pediatric patients?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2203.06728",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What is the size and source of the SciNLI dataset?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2205.15819",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "How do wav2vec 2.0 and HuBERT differ from CPC in terms of whether their internal representations are influenced by a specific native language?",
+   "abstained": true,
+   "cited": [
+    "2601.00100",
+    "2506.00981",
+    "2511.21704",
+    "2508.08110",
+    "2609.10434"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2209.02850",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What are the primary goals and performance benefits of the three newly developed algorithms for analyzing simulated gravity data?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2209.11748",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the GLSO framework address the difficulties associated with the expansive and intricate search spaces found in automated robot design?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2210.16544",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": true,
+   "question": "What method is introduced to improve the precision of lightweight feedback networks in FDD MIMO systems without increasing inference expenses?",
+   "abstained": false,
+   "cited": [
+    "2610.00596"
+   ],
+   "seconds": {},
+   "reranker": 3.875
+  },
+  {
+   "qid": "unindexed-2212.11776",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": true,
+   "question": "How does the FBOAL approach improve the precision and efficiency of Physics-Informed Neural Networks compared to using static collocation points?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2302.06697",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What is the primary benefit of the adaptive simplification method introduced for probabilistically constrained environments?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2303.01464",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What are the primary requirements for the OMG-CMDP! algorithm to function for regret minimization in adversarial Contextual MDPs?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2306.02866",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What is the primary method used to make a standard base model, such as a transformer, equivariant to a specific group?",
+   "abstained": false,
+   "cited": [
+    "2510.03511",
+    "2603.19486",
+    "2606.27864"
+   ],
+   "seconds": {},
+   "reranker": 5.84375
+  },
+  {
+   "qid": "unindexed-2310.14408",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": true,
+   "question": "What alternative approach to selecting few-shot examples do the authors suggest instead of using semantic similarity?",
+   "abstained": false,
+   "cited": [
+    "2601.20803",
+    "2507.23211",
+    "2605.10025",
+    "2509.13196",
+    "2510.27675"
+   ],
+   "seconds": {},
+   "reranker": 6.8046875
+  },
+  {
+   "qid": "unindexed-2311.06699",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What did the researchers discover regarding the influence of sequence context on APOBEC3-mediated G-to-A mutations in the HBV genome?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2311.10517",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What are the three categories of pre-existing maps that the MapEX framework utilizes to improve HDMap estimation?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2311.18746",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What does the proposed method provide to help data scientists choose the best feature subset from a many-objective feature selection process?",
+   "abstained": false,
+   "cited": [
+    "2501.14310"
+   ],
+   "seconds": {},
+   "reranker": 3.453125
+  },
+  {
+   "qid": "unindexed-2401.01168",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the FedQV aggregation method improve the resilience of federated learning against poisoning attacks compared to traditional voting-based approaches?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2402.02658",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the Model-induced Process Supervision technique determine the quality of an intermediate reasoning step?",
+   "abstained": true,
+   "cited": [
+    "2609.36641",
+    "2605.12519",
+    "2605.05226",
+    "2502.10581",
+    "2603.00306"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2402.14369",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": true,
+   "question": "What is the name of the scalable method developed to manage the balance between accuracy and exposure fairness in large-scale recommendation systems?",
+   "abstained": false,
+   "cited": [
+    "2605.01524"
+   ],
+   "seconds": {},
+   "reranker": 5.421875
+  },
+  {
+   "qid": "unindexed-2403.08204",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": true,
+   "question": "How does the AutoDFP technique manage to prune and reconstruct networks without the need for fine-tuning?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2404.04268",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "How does the nature of tasks performed by users of Bing Copilot differ from those using Bing Search?",
+   "abstained": true,
+   "cited": [
+    "2605.29018",
+    "2605.23958",
+    "2502.18685",
+    "2503.17661",
+    "2504.15549"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2405.03986",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What are the primary factors that motivate people to adopt text-to-video technology according to this research?",
+   "abstained": true,
+   "cited": [
+    "2510.04999",
+    "2602.05474",
+    "2604.27346",
+    "2503.16557",
+    "2508.04725"
+   ],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2405.16671",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What are the primary benefits of using modular language models like TensorPoly compared to dense models in multi-task learning scenarios?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2406.17763",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What is the primary advantage of DiffusionPDE when dealing with incomplete data or coefficients compared to traditional PDE solvers?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2406.19172",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What was the average increase in F-scores when comparing models trained on the original OntoNotes 5.0 corpus versus the corrected version?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  },
+  {
+   "qid": "unindexed-2407.20207",
+   "type": "unindexed",
+   "gold": null,
+   "flagged": false,
+   "question": "What is the purpose of the QAEA-DR framework in the context of dense retrieval?",
+   "abstained": true,
+   "cited": [],
+   "seconds": {}
+  }
+ ],
+ "grades": {
+  "reranker": {
+   "warned_different": [
+    10,
+    23
+   ],
+   "warned_right": [
+    2,
+    213
+   ],
+   "warned_other": [
+    3,
+    17
+   ],
+   "cut": 4.75,
+   "p": 0.03857421875,
+   "passes": false
+  }
+ },
+ "show_warning": false
+}

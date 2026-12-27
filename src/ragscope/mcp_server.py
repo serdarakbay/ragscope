@@ -23,6 +23,7 @@ ANSWER_FIELDS = (
     "citations",
     "invalid_citations",
     "uncited",
+    "truncated",
     "evidence_score",
 )
 READ_ONLY = ToolAnnotations(read_only_hint=True)
@@ -59,8 +60,8 @@ def build_server(base_url: str = DEFAULT_URL) -> MCPServer:
     def ask_papers(question: str, k_context: int = 5) -> dict[str, Any]:
         """Answer a question from the top `k_context` (1-10) papers. `[n]` in the answer refers
         to `citations`; `uncited` true or a number in `invalid_citations` means a claim has no
-        source behind it. `abstained` true means the corpus does not hold enough evidence: do not
-        treat that as an answer."""
+        source behind it; `truncated` true: the end may be missing. `abstained` true means the
+        corpus does not hold enough evidence: do not treat that as an answer."""
         body = call("/ask", {"query": question, "k_context": k_context, "trace_depth": 0})
         return {f: body[f] for f in ANSWER_FIELDS}
 

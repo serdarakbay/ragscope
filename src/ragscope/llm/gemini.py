@@ -8,8 +8,8 @@ from pathlib import Path
 
 from ragscope.config import LLMConfig
 from ragscope.llm.base import LLMBadResponse, LLMResult
-from ragscope.llm.budget import TokenLedger
-from ragscope.llm.http import LLMHTTPError, LLMUnavailable, post_json
+from ragscope.llm.budget import BudgetExceeded, BudgetFileError, TokenLedger
+from ragscope.llm.http import LLMHTTPError, LLMTimeout, LLMUnavailable, post_json
 
 # Verified against Google AI Studio limits on 2026-12-15: (requests/min, tokens/min).
 GEMINI_LIMITS: dict[str, tuple[int, int]] = {
@@ -49,6 +49,7 @@ class GeminiClient:
         sleep: Callable[[float], None] = time.sleep,
         budget_file: Path | None = None,
         retry_waits: tuple[float, ...] = _RETRY_WAITS,
+        retry_timeouts: bool = True,
     ) -> None:
         self.cfg = cfg
         self.backend = "gemini"
@@ -62,6 +63,7 @@ class GeminiClient:
         self._window: deque[tuple[float, int]] = deque()
         self._lock = threading.Lock()  # one client is shared by worker threads: throttle window
         self._retry_waits = retry_waits
+        self._retry_timeouts = retry_timeouts
         self.budget_file = budget_file
         self._ledger = TokenLedger(budget_file)
         self.url = f"{_BASE_URL}/{self.model}:generateContent"
@@ -128,13 +130,13 @@ class GeminiClient:
             payload["systemInstruction"] = {"parts": [{"text": system}]}
 
         self._ledger.reserve(est_tokens, self.cfg.budget_tokens)
-        start = self._clock()
         try:
-            data = self._post(payload, est_tokens)
+            data, elapsed = self._post(payload, est_tokens)
+        except (LLMTimeout, BudgetExceeded, BudgetFileError):
+            raise  # the last attempt timed out: it stays charged
         except BaseException:
             self._ledger.adjust(-est_tokens)
             raise
-        elapsed = max(self._clock() - start, 0.0)
 
         usage = data.get("usageMetadata") or {}
         in_tok = int(usage.get("promptTokenCount") or 0)
@@ -154,14 +156,20 @@ class GeminiClient:
             cached=False,
         )
 
-    def _post(self, payload: dict, est_tokens: int) -> dict:
-        """POST with throttling and retries; the last error is raised when they run out."""
+    def _post(self, payload: dict, est_tokens: int) -> tuple[dict, float]:
+        """POST with throttling and retries; the last error is raised when they run out. Returns
+        the reply and the seconds of the request that got it, without waits and failed attempts.
+
+        The caller has reserved `est_tokens` for one attempt. An attempt that timed out may be
+        billed, so it keeps them and the next one needs its own."""
         headers = {"x-goog-api-key": self._api_key}
         for attempt in range(len(self._retry_waits) + 1):
             with self._lock:  # waits inside the lock: other threads must wait too
                 self._throttle(est_tokens)
+            start = self._clock()
             try:
-                return post_json(self.url, payload, headers, self.cfg.timeout)
+                data = post_json(self.url, payload, headers, self.cfg.timeout)
+                return data, max(self._clock() - start, 0.0)
             except LLMHTTPError as exc:
                 if exc.status == 429 and _is_daily_quota(exc.body):
                     raise QuotaExhausted(self.model) from exc
@@ -170,9 +178,12 @@ class GeminiClient:
                 if attempt >= len(self._retry_waits):
                     raise
                 self._sleep(self._retry_waits[attempt])
-            except LLMUnavailable:
+            except LLMUnavailable as exc:
                 # Dropped connection / timeout (e.g. RemoteDisconnected): same backoff as 5xx.
-                if attempt >= len(self._retry_waits):
+                timed_out = isinstance(exc, LLMTimeout)
+                if attempt >= len(self._retry_waits) or (timed_out and not self._retry_timeouts):
                     raise
+                if timed_out:
+                    self._ledger.reserve(est_tokens, self.cfg.budget_tokens)
                 self._sleep(self._retry_waits[attempt])
         raise AssertionError("unreachable")

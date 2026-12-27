@@ -6,11 +6,20 @@ import threading
 import time
 from pathlib import Path
 
+from ragscope.llm.http import LLMUnavailable
+
 LOCK_WAIT = 30.0  # seconds; an update takes milliseconds, so an older lock is a crashed process
 
 
 class BudgetExceeded(RuntimeError):
     """Raised before a call whose token estimate would exceed `budget_tokens`."""
+
+
+class BudgetFileError(LLMUnavailable):
+    """The spend cannot be read or updated, so no call may be made. The message says what to do."""
+
+    def __init__(self, message: str) -> None:
+        RuntimeError.__init__(self, message)
 
 
 class TokenLedger:
@@ -67,7 +76,7 @@ class TokenLedger:
                     raise
                 time.sleep(0.05)
             except (OSError, ValueError, KeyError, TypeError) as exc:
-                raise RuntimeError(
+                raise BudgetFileError(
                     f"Cannot read Gemini budget file {self.path}: {exc}. "
                     "Fix the file or delete it to reset the recorded spend."
                 ) from exc
@@ -102,7 +111,7 @@ class _FileLock:
                 return
             except (FileExistsError, PermissionError):  # PermissionError: being deleted (Windows)
                 if time.monotonic() > deadline:
-                    raise RuntimeError(
+                    raise BudgetFileError(
                         f"{self.path} is held for over {LOCK_WAIT:.0f} s. If no other run is "
                         "active, a crashed run left it behind: delete it."
                     ) from None

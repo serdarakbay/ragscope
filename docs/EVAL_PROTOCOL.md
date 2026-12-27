@@ -179,3 +179,169 @@ little is left to win: agent and no-LLM control ended 1 question apart. Test 3 c
 show a difference between the two, and "no difference found" is the expected outcome. What both gain
 over the single search is reported as well, together with its price: on the tuning questions both
 answered more of the questions they should refuse.
+
+## 8. Final set (written on 2026-12-25, before its questions were read)
+
+`configs/arxiv/final_set.yaml`: 1,000 answerable, 40 unindexed and 40 trap questions from papers of no
+other set. Two choices are tested on it, each once. The two primary p-values get a Holm correction; if
+the retriever test does not take place, there is only one. Both tests use fusion weight
+0.5, which `configs/arxiv/final_frozen.yaml` fixes for the search of test 2.
+
+**Rule for a new default (added on 2026-12-25, before any final question was read):** the 95% CI of the
+primary must be above 0 *and* its Holm-adjusted p below 0.05, next to the conditions named below. If only
+one of the tests runs, its raw p counts. The first version asked for the interval only, which is not
+corrected for two tests, so this makes the rule stricter. Each script reports its own part as "before
+Holm"; `scripts/final_decisions.py` reads both results and gives the two decisions.
+
+1. **Tuned retriever** against the untuned one, on all answerable questions. It takes place only if the
+   model passes the gates in `docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md`. Primary:
+   hit@5 of the hybrid, paired randomization test.
+   Added on 2026-12-25, before any result: it must also not lose more than 0.02 recall@5 on the
+   author-written LitSearch questions (`scripts/check_litsearch.py`, rule in the design doc).
+2. **Citation prompt** (`scripts/confirm_prompt.py`): `cite-check` against `m3-v1` on the local model,
+   served one request at a time, both with the same 5 sources from the untuned hybrid at weight 0.5.
+   Questions: the first 240 usable answerable ones in the order they were drawn, and all unindexed
+   and trap ones.
+   - *Primary:* faithfulness on the answerable questions that both prompts answer (Gemma judge, a claim
+     without a citation counts as unsupported), paired randomization test.
+   - *Must hold:* citation recall falls by no more than 0.03, and so does the share of unindexed
+     questions refused.
+   - *Reported next to it:* citation coverage, support of cited claims, abstention on answerable
+     questions, and the traps it falls for, as the judge counts them.
+   - `cite-check` stays the server's prompt if the rule above and both conditions hold. Otherwise the
+     server goes back to `m3-v1`.
+
+**Added on 2026-12-26, before any result of section 8 or of the SPECTER3 guard:**
+
+- *Which search becomes the default.* The tuned retriever only if it also gains on the author-written
+  LitSearch questions (95% CI of the hybrid above 0). It does not (-0.014 [-0.052, +0.024]), so test 1
+  is still run as announced and reported, for questions written by Gemma, but changes nothing in the
+  product. SPECTER3, if its guard and confirmation hold, becomes a search model the user can choose;
+  the default stays `bge-base`, because the answers were measured with it. SPECTER3 is not run on the
+  final questions: that would be a third test nobody planned.
+- *Second judges for test 2, reported next to it, never deciding:* MiniCheck on all claims with a
+  citation, and `gemini-3.8-flash` on 75 of them per prompt, drawn with seed 42
+  (`scripts/second_checker.py --final`, and `--paid-sample`).
+- *After a review of the test scripts, no rule changed:* a finished result cannot be overwritten by a
+  second run, and the summary counts claim lists and labels of the judge that could not be read. On
+  used questions about 2% of the answers had such a claim list; those are split into sentences, which
+  is a little harder on `m3-v1`. A claim whose Gemma label could not be read is left out for the second
+  judges too, so that both are compared on the same claims (added the same day, before the judge's result).
+
+**Result of test 1 (2026-12-26).** On 997 new questions written by Gemma, the hybrid with the tuned model finds
+the right paper in the first 5 for 0.942, with the untuned model for 0.929: +0.013 [+0.004, +0.023],
+p = 0.0105. Only the tuned one finds it for 18 questions, only the untuned one for 5. With the p of
+test 2 (below) the Holm-adjusted p is 0.0105 too. On the BEIR test splits nothing loses more than the allowed 0.02; the
+largest losses are on FiQA, -0.013 [-0.021, -0.006] for the hybrid and -0.017 [-0.026, -0.007] for dense
+search alone. The default stays the untuned `bge-base`, because the hybrid shows no gain on the LitSearch
+questions written by researchers (-0.014 [-0.052, +0.024]).
+
+**Where the judge of test 2 runs (written on 2026-12-26, 21:40, before any verdict was seen).** The free API
+was overloaded: after 5.5 hours it had split 401 of 466 answers into claims and judged none of about 1,640 cited
+claims. So the judge is moved to a rented GPU: the same published weights (`google/gemma-4-31B-it`, revision
+842da37, the original BF16, no quantization) on vLLM, with the same prompts character by character, temperature 0
+and thinking off (`scripts/colab/judge_final.py`).
+
+- It first judges the 1,688 stored claims of the 200 used questions again. It is accepted if it gives the
+  same verdict as the API for at least 95% of the claims with a citation, and if the difference between the two
+  prompts is within 0.02 of the API's (+0.195). Because 98.7% of those claims are supported, a judge that always
+  says yes would pass; so it must also reject at least 90 of the 100 planted errors of `judge_probe.json`, of
+  which the API rejected 95.
+- If it is accepted, all claim lists and all verdicts of test 2 come from it, for both prompts, and the replies of the
+  API are not used. If not, or if no GPU with 80 GB is free, the API goes on and its verdicts count.
+- Whichever judge counts is decided by these three conditions only, not by its result on test 2.
+
+**Which judge counted.** No GPU with 80 GB was free, so by the rule above the API went on and its verdicts count. It
+finished on 2026-12-27: 1,872 claims with a citation, no unreadable verdict. 15 of the 466 claim lists could not be read
+(6 for `m3-v1`, 9 for `cite-check`) and were split into sentences.
+
+**Result of test 2 (2026-12-27): `cite-check` stays the server's prompt.** Faithfulness on the 232 answerable questions that
+both prompts answer is 0.955 against 0.758 with `m3-v1`: +0.197 [+0.161, +0.235], p = 0.0001, Holm-adjusted
+0.0002. Both conditions hold: citation recall is 0.925 with both prompts, and so is the share of unindexed questions
+refused, 0.774. The second condition rests on only 31 questions, so its interval is wide (-0.129 to +0.129).
+
+- *The gain is citations, not better facts.* 37 of 1,064 claims have no citation, against 257 of 1,102. Claims that do
+  cite a source are supported equally often: 0.988 against 0.991, -0.003 [-0.013, +0.006].
+- *Abstention on answerable questions:* 6 of 240 against 8.
+- *Traps (39):* `cite-check` refuses 15, corrects the false premise in 18 and falls for 6; `m3-v1` refuses 28,
+  corrects 6 and falls for 5. So it answers more traps with a correction instead of a refusal. The set is too
+  small to say whether it falls for more of them.
+- *Second judge, MiniCheck, on the same claims:* 0.893 against 0.685, +0.207 [+0.165, +0.249]. It is stricter than
+  Gemma (it accepts 89.5% and 88.4% of the claims with a citation, Gemma 98.3% and 99.1%), but the difference between the
+  prompts is about the same. The sample for the paid `gemini-3.8-flash` has not been run.
+
+Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
+questions; its limits are in the README.
+
+## 9. The search of the public demo (written on 2026-12-26, before any result)
+
+The demo searches with `bge-small` and RRF, because its vectors fit a free Qdrant tier. RRF was the best
+setting for that model on the 139 choice questions and was never checked on others. Two checks against
+the server's default (`bge-base`, weighted fusion at 0.5), exact search, only questions used before:
+
+- 351 LitSearch questions written by GPT-4 (`scripts/check_demo_search.py litsearch`): recall@5 on the 231
+  that ask for a specific paper; the 120 broad ones (recall@20) are only reported;
+- the 439 answerable arXiv questions outside those 139 (hit@5).
+
+**Rule:** the demo keeps `bge-small` if it loses at most 0.03 on both. Otherwise it is tested whether
+`bge-base` fits the demo's memory and the free vector store. Whatever comes out is shown on the page and
+in the README next to the demo; it is no new test of any system.
+
+**arXiv half (2026-12-26): not good enough.** The demo's search finds the right paper in the first 5 for 0.854
+of the 439 questions, the server's default for 0.907: -0.052 [-0.075, -0.032]. BM25 alone finds 0.884.
+Looked at afterwards on the same questions: both changes cost something, and how much depends on the order.
+Changing the fusion first costs 0.025 and then the model 0.027; the model first costs 0.016 and then the
+fusion 0.037. `bge-small` with
+the server's weighted fusion at 0.5 finds 0.891. RRF had been the best for this model on the 139 choice
+questions (0.928), which did not hold.
+
+**LitSearch half (2026-12-26, finished after the decision below):** also over the limit, by a hair. On the 231 questions
+for a specific paper recall@5 is 0.541 against 0.571: -0.030 [-0.069, +0.009], 7 questions, where 0.03 was allowed.
+On the 120 broad ones recall@20 is 0.579 against 0.573.
+
+**Another way for the demo (written on 2026-12-26, before the container test).** The rule's next step was to test
+`bge-base` in the demo's memory and the free vector store. That store turned out to be unfit for any
+model: Qdrant suspends a free cluster after one week without use. So the demo keeps the corpus vectors
+inside its own container and searches them exactly, with the server's default settings (`bge-base`,
+weighted fusion at 0.5). It is accepted if, in a container with 1 CPU and 4 GB:
+
+- memory never goes above 3.2 GB and nothing is killed;
+- it answers within 60 s of its start;
+- the 95th percentile of a search is at most 1 s, with and without a filter, one user at a time;
+- the hybrid finds the right paper for 0.907 of the 439 questions, as measured above.
+
+If it does not fit, the same is done with `bge-small` and weighted fusion at 0.5, which then first has to
+lose at most 0.03 against `bge-base` on the LitSearch questions and on the final arXiv questions, whose
+retriever test is over. No other weight is tried.
+
+**Result (2026-12-26): accepted.** Container on the laptop, 1 CPU, 4 GB. The process needs at most 2.5 GiB. The rule did
+not say whether the file cache counts: with it, a cold start fills the 4 GB, but that part is given back and
+nothing was killed. Ready after 10 s with the files in the disk cache and 13 to 15 s without; one start took 88 s,
+right after the image was built and the disk still busy, over the 60 s. 95th percentile of a search 129 ms without a
+filter and 195 ms with one, 0.907 on the 439 questions. On 30 questions with a topic filter it returns the same
+100 papers as Qdrant's exact search. The first run took 804 ms per search, because the libraries started more
+threads than the container has CPUs; the image now sets one.
+
+## 10. How the server searches the vectors (written on 2026-12-26, before the measurement)
+
+The comparisons of the retrievers used exact search; the server searches through Qdrant's HNSW index. On
+139 used questions dense search alone found 0.777 through the index and 0.813 exactly.
+`scripts/search_modes.py` measures what the server loses, with `bge-base` and weighted fusion at 0.5.
+
+- **Settings, in this order:** the index as it is (Qdrant's default), `hnsw_ef` 256, `hnsw_ef` 512, exact.
+- **Questions:** the 378 used arXiv questions of the SPECTER3 guard for quality, the 200 latency queries for
+  time. No final question.
+- **Rule:** the server takes the first setting for which (1) hit@5 of the hybrid is at most 0.005 below
+  exact search, (2) on average at least 98% of the exact hybrid's first 5 papers are among its own first
+  5, and (3) the 95th percentile of the whole search is at most 150 ms with one user. If only exact search
+  meets 1 and 2 but is too slow, the setting with the highest overlap that is fast enough is taken.
+- **SPECTER3** is then measured with the chosen setting. It is offered as an option if hit@5 of its hybrid is
+  at most 0.01 below its own exact search, the 95th percentile is at most 150 ms, and the whole GPU stays
+  under 7.7 GB with vLLM running. The default stays `bge-base` (section 8).
+
+**Result (2026-12-26):** the server keeps Qdrant's default setting. The hybrid finds the right paper in the
+first 5 for 0.910 with every setting, and 98.1% of its first 5 papers are those of exact search; dense
+search alone loses 2 points (0.775 against 0.796). SPECTER3 meets its conditions: 0.929 against 0.931 with
+its own exact search, 65 ms at the 95th percentile. The rule did not say which models the server has loaded
+for the memory check. With all of them next to vLLM the GPU reached 7948 MiB, over the limit; with `bge-base` and
+SPECTER3 alone 6744 MiB. So SPECTER3 is never loaded by default, only by name (`--also`).

@@ -708,6 +708,7 @@ LitSearch, 211 questions for a specific paper, recall@5 of the hybrid, each agai
 | `bge-base` (default) | 0.725 | | |
 | `bge-base`, tuned | 0.711 | -0.014 [-0.052, +0.024] | 0.645 |
 | SPECTER3 | 0.815 | +0.090 [+0.043, +0.137] | <0.001 |
+| `bge-base` + bge-reranker-base | 0.725 | +0.000 [-0.057, +0.057] | 1.000 |
 
 Dense weight on the same questions: 0.725 with weight 0.5 and 0.706 with 0.7: +0.019 [-0.014, +0.052], p = 0.387. No difference is shown.
 

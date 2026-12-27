@@ -387,3 +387,7 @@ above is on questions an LLM wrote, and such a gain has misled once (the tuned m
 over the first 50 is also run on LitSearch, against the default hybrid: recall@5 on the 211 specific questions by researchers,
 paired, 95% CI. Whatever comes out is reported next to the result above, and the reranker stays optional: it had lowered BEIR scores
 by more than the 0.02 allowed for a new default. The final questions are not used for it.
+
+**Result (2026-12-27).** No gain on questions by researchers: recall@5 is 0.725 with and without it, +0.000 [-0.057, +0.057].
+The other groups go both ways and none is significant (+0.086 on 35 broad questions by researchers, -0.032 and -0.040 on
+the questions by an LLM). As with the tuned model, a gain on our LLM-written questions did not appear on questions by people.

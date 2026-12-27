@@ -56,6 +56,13 @@ def test_planted_errors_are_changed_or_belong_to_another_question(script):
     assert len({p["question"] for p in planted}) == 8
 
 
+def test_the_number_of_a_list_item_is_not_a_planted_error(script):
+    row = {"qid": "q", "question": "q", "source_text": "s", "text": "Parts:\n1. It uses 4 heads."}
+    rows = [row | {"qid": f"q{i}"} for i in range(4)]
+    planted = script.plant_answers(rows, 1, random.Random(1))
+    assert planted[0]["text"] == "Parts:\nIt uses 12 heads."
+
+
 def test_the_judge_passes_only_with_both_limits(script):
     assert script.judge_passes(["wrong"] * 90 + ["correct"] * 10, ["correct"] * 45 + ["wrong"] * 5)
     assert not script.judge_passes(["wrong"] * 89 + ["correct"] * 11, ["correct"] * 50)

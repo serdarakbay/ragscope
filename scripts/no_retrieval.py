@@ -40,6 +40,7 @@ JUDGE = (
     "number, name or direction in it contradicts the abstract. Reply NONE if the answer does not "
     "answer the question or says that it cannot. Reply with one word."
 )
+LIST_NUMBER = re.compile(r"^\s*\d+\.\s+", re.MULTILINE)
 CITATION = re.compile(r"\s*\[\d+(?:\s*,\s*\d+)*\]")
 VAGUE = re.compile(
     r"the (proposed|presented|suggested|new|introduced) (method|approach|model|framework|system)"
@@ -75,7 +76,7 @@ def plant_answers(rows: list[dict], n: int, rng: random.Random) -> list[dict]:
     planted, rest = [], []
     for r in rng.sample(rows, len(rows)):
         text = CITATION.sub("", r["text"])
-        changed = alter(text) if len(planted) < n else None
+        changed = alter(LIST_NUMBER.sub("", text)) if len(planted) < n else None
         if changed:
             planted.append(r | {"kind": "altered", "text": changed})
         else:

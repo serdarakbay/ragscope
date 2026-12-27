@@ -44,6 +44,10 @@ On questions of the confirmation set, not on the 240:
 It passes with at least 90 of 100 and 45 of 50. If it fails, the experiment stops and **no score is published**, only
 the failure. The judge prompt may be changed before this check, on dev questions, and not after it.
 
+*Trial on 32 dev items (2026-12-27, before the check):* all 16 stored answers were judged `correct` and all 6 answers of another
+question were not. Of 10 changed answers 5 were called `correct`, but in 4 of them only the number of a list item had
+been changed ("1." to "3."), which is no error. The change now skips those numbers. The judge prompt stays as it was.
+
 ## Rule
 
 - **Primary:** share of `correct`, RAG minus no retrieval with the same model, over all 240 (`wrong`, `none` and unreadable

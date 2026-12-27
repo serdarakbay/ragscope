@@ -45,8 +45,13 @@ It passes with at least 90 of 100 and 45 of 50. If it fails, the experiment stop
 the failure. The judge prompt may be changed before this check, on dev questions, and not after it.
 
 *Trial on 32 dev items (2026-12-27, before the check):* all 16 stored answers were judged `correct` and all 6 answers of another
-question were not. Of 10 changed answers 5 were called `correct`, but in 4 of them only the number of a list item had
-been changed ("1." to "3."), which is no error. The change now skips those numbers. The judge prompt stays as it was.
+question were not. Of 10 changed answers 5 were called `correct`. In 3 of them only the number of a list item had been
+changed ("1." to "3."), which is no error; the change now skips those numbers. In the other 2 a side detail had been
+reversed, so the judge prompt now asks to compare every number, name and direction.
+
+*Second trial (all 36 usable dev answers, same day):* 22 of 24 changed answers were called `wrong`, and so were 5 of the 36 stored
+ones. So the sharper prompt is stricter with answers that mix in details of other papers, which only answers with
+retrieval can do: it errs against retrieval. It is kept, and nothing is changed from here on.
 
 ## Rule
 

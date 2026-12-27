@@ -36,8 +36,9 @@ JUDGE = (
     "You grade an answer to a question about a research paper. You get the paper's abstract, the "
     "question and the answer. Reply CORRECT if the answer gives the main fact that the abstract "
     "gives for this question and contradicts nothing in the abstract. Details that the abstract "
-    "does not mention do not matter. Reply WRONG if the answer gives something else, or if a "
-    "number, name or direction in it contradicts the abstract. Reply NONE if the answer does not "
+    "does not mention do not matter. Reply WRONG if the answer gives something else. Compare every "
+    "number, name and direction in the answer with the abstract: one that contradicts it makes the "
+    "answer WRONG, even in a side detail. Reply NONE if the answer does not "
     "answer the question or says that it cannot. Reply with one word."
 )
 LIST_NUMBER = re.compile(r"^\s*\d+\.\s+", re.MULTILINE)

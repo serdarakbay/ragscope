@@ -356,6 +356,27 @@ SPECTER3 alone 6744 MiB. So SPECTER3 is never loaded by default, only by name (`
 Does the model answer better with the papers than without them? Arms, prompts, the check of the judge and the rule are in
 `docs/superpowers/specs/2026-12-27-no-retrieval-baseline-design.md`. Exploratory: the 240 questions were used before.
 
+**Check of the judge (2026-12-27): passed.** It rejected 95 of 100 planted errors (45 of 50 changed answers, 50 of 50 answers to
+another question) and accepted 50 of 50 right ones.
+
+**Result (2026-12-27, run once): retrieval helps.** The local model is right for 0.808 of the 240 questions with the papers and for
+0.067 without: +0.742 [+0.683, +0.796], p = 0.0001.
+
+| Answers | Right | Wrong | No answer |
+|---|---|---|---|
+| Local model, with the papers | 194 | 40 | 6 |
+| Local model, without | 16 | 153 | 71 |
+| Gemini Flash Lite, without | 9 | 68 | 163 |
+
+- *A larger model does not replace the search.* Flash Lite knows more often that it does not know, but is not right more often.
+- *Without the right paper there is no right answer.* For the 18 questions whose paper search had missed, 12 answers with other
+  papers were wrong and 6 were refused.
+- *The 40 wrong answers are partly the strictness of the judge.* In the dev trial it had already rejected 5 of 36 stored
+  answers. Such answers add details from other papers, which an answer without papers cannot do, so this lowers the first row only.
+- *Limits.* The questions were used before and were written from the abstracts by the LLM that also judges. The papers are from
+  2025 and 2026, so the models may never have seen them. This holds for questions about specific papers in the index, not in general.
+  Only 8 questions matched the pattern for vague ones; leaving them out changes nothing.
+
 ## 12. Two gaps in the search numbers (written on 2026-12-27, before the measurement)
 
 Exploratory: all questions were used before. Neither result changes a default. `scripts/explore_search.py`.

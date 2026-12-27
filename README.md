@@ -25,6 +25,7 @@ The scores below were measured on all 200,000 papers and do not hold for the sam
 
 | Idea | Measured effect | Decision |
 |---|---|---|
+| Give the model the papers at all | Right answers: 81% with them, 7% without (same model, 240 questions about specific papers) | The point of the project |
 | Combine keyword and vector search | Better than BM25 on 3 of 3 public benchmarks, and slightly better than the best vector search alone | Used |
 | Take the benchmark's best setting | Right paper in the top 5 for 82% of 239 new arXiv questions, against 89% with an equal weight | Changed to equal weight |
 | Rerank the first 50 papers | Lower scores on the public benchmarks. On 378 arXiv questions used before, the larger reranker finds 93.7% instead of 91.0%, for 0.2 s more (p = 0.06 after correction). On 211 questions by researchers it changes nothing | Optional, off |
@@ -49,8 +50,10 @@ same LLM had written the training and the test questions, and on 211 questions w
 disappeared (-0.014 [-0.052, +0.024]). On those questions a ready-made model, SPECTER3, does find more: 81.5% against 72.5%.
 It can be chosen, but is not the default.
 
-**How good is it today?** With the local model, the right paper is cited for 92.5% of 240 new questions, and 77% of 31
-questions about papers that are not in the index are refused.
+**How good is it today?** With the local model, the right paper is cited for 92.5% of 240 new questions, 81% of the answers
+are right by a strict LLM judge, and 77% of 31 questions about papers that are not in the index are refused. Without the
+papers the same model is right for 7% and wrong for 64%; the larger Gemini Flash Lite is right for 4% and mostly says that
+it does not know. The questions ask about specific papers, so this does not say how much search helps in general.
 
 All questions and answers: [docs/FINDINGS.md](docs/FINDINGS.md). All tables: [docs/RESULTS.md](docs/RESULTS.md). What still
 goes wrong: [docs/FAILURES.md](docs/FAILURES.md).

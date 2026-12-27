@@ -952,11 +952,12 @@ def final_section(root: Path = RESULTS) -> list[str]:
         "explore_rerank",
         "explore_weight",
         "explore_rerank_litsearch",
+        "no_retrieval",
     )
     paths = [arxiv / f"{n}.json" for n in names]
     if not all(p.is_file() for p in paths):
         return []
-    prompt, tuned, litsearch, specter, guard, demo, rerank, weight, rerank2 = (
+    prompt, tuned, litsearch, specter, guard, demo, rerank, weight, rerank2, without = (
         json.loads(p.read_text(encoding="utf-8")) for p in paths
     )
 
@@ -992,6 +993,31 @@ def final_section(root: Path = RESULTS) -> list[str]:
             f"| `{name}` | {t['refused']} | {t['noticed']} | {t['fell']} |"
             for name, t in s["traps"].items()
         ),
+        "",
+        "## With and without the papers",
+        "",
+        f"Is the answer right? {len(without['rows'])} used questions, graded by the LLM judge "
+        "against the abstract each question was written from (`docs/EVAL_PROTOCOL.md`, "
+        "section 11). Exploratory, and the questions favour retrieval.",
+        "",
+        "| Answers | Right | Wrong | No answer | Share right |",
+        "|---|---|---|---|---|",
+    ]
+    labels = {
+        "rag": "Local model, with the papers",
+        "no_retrieval": "Local model, without",
+        "strong_no_retrieval": "Gemini Flash Lite, without",
+    }
+    for arm, label in labels.items():
+        c = without["summary"]["arms"][arm]
+        share = c["correct"] / sum(c.values())
+        lines.append(
+            f"| {label} | {c['correct']} | {c['wrong']} | {c['none']} | {100 * share:.1f}% |"
+        )
+    helps = without["summary"]["primary"]
+    lines += [
+        "",
+        f"Same model, with against without: {diff(helps['difference'])}, p {fmt_p(helps['p'])}.",
         "",
         "## Search models on questions written by researchers",
         "",

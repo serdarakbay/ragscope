@@ -699,6 +699,18 @@ Trap questions (a detail of the paper was changed), as the judge counts them:
 | `m3-v1` | 28 | 6 | 5 |
 | `cite-check` | 15 | 18 | 6 |
 
+## With and without the papers
+
+Is the answer right? 240 used questions, graded by the LLM judge against the abstract each question was written from (`docs/EVAL_PROTOCOL.md`, section 11). Exploratory, and the questions favour retrieval.
+
+| Answers | Right | Wrong | No answer | Share right |
+|---|---|---|---|---|
+| Local model, with the papers | 194 | 40 | 6 | 80.8% |
+| Local model, without | 16 | 153 | 71 | 6.7% |
+| Gemini Flash Lite, without | 9 | 68 | 163 | 3.8% |
+
+Same model, with against without: +0.742 [+0.683, +0.796], p <0.001.
+
 ## Search models on questions written by researchers
 
 LitSearch, 211 questions for a specific paper, recall@5 of the hybrid, each against the default `bge-base`. Another corpus than arXiv, and these questions had been used for other models before.

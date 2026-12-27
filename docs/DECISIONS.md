@@ -504,3 +504,6 @@ A short log of non-obvious choices and why. Newest last.
   LitSearch questions by researchers it changes nothing (0.725 both ways, [-0.057, +0.057]). The same
   day's check on LitSearch shows no difference between the dense weights 0.5 and 0.7 on questions by researchers
   (+0.019 [-0.014, +0.052]). Numbers: `docs/EVAL_PROTOCOL.md`, section 12.
+- **Retrieval was compared with no retrieval at last (2026-12-27).** Until then every number said whether an answer matched its
+  sources, none whether it was right. On 240 used questions the local model is right for 0.808 with the papers and 0.067
+  without. The judge had to pass a check with planted errors first. Numbers and limits: `docs/EVAL_PROTOCOL.md`, section 11.

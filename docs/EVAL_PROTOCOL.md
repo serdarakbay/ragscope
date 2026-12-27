@@ -381,3 +381,9 @@ Exploratory: all questions were used before. Neither result changes a default. `
   p = 0.39. The other groups are between 0.000 and +0.011. So the README says that the advantage of 0.5 was shown on
   LLM-written questions only.
 - No default changes, as written above. A test of `bge-reranker-base` as default would need new questions and new answers.
+
+**The larger reranker on questions by researchers (written on 2026-12-27, after the result above and before this run).** The gain
+above is on questions an LLM wrote, and such a gain has misled once (the tuned model of section 8). So `bge-reranker-base`
+over the first 50 is also run on LitSearch, against the default hybrid: recall@5 on the 211 specific questions by researchers,
+paired, 95% CI. Whatever comes out is reported next to the result above, and the reranker stays optional: it had lowered BEIR scores
+by more than the 0.02 allowed for a new default. The final questions are not used for it.

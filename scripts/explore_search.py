@@ -2,6 +2,7 @@
 
 python scripts/explore_search.py rerank    # the two rerankers of the page on arXiv; Qdrant, GPU
 python scripts/explore_search.py weight    # dense weight 0.5 against 0.7 on LitSearch; GPU
+python scripts/explore_search.py rerank-litsearch    # the larger reranker there; GPU
 """
 
 import argparse
@@ -76,7 +77,8 @@ def rerank(config: Path) -> dict:
     return {"n": len(items), "systems": rerank_result(places), "added_ms_p50": ms, "ranks": places}
 
 
-def weight(data: Path) -> dict:
+def litsearch(data: Path):
+    """Its searcher and its questions."""
     from try_models import Searcher
 
     from ragscope.data.dataset import Doc
@@ -85,32 +87,56 @@ def weight(data: Path) -> dict:
         str(p["corpusid"]): Doc(str(p["corpusid"]), p["title"] or "", p["abstract"] or "")
         for p in read(data / "corpus.jsonl")
     }
-    rows = read(data / "queries.jsonl")
-    search, questions = Searcher(docs, "litsearch"), [r["query"] for r in rows]
-    values = {}
-    for w in (NEW, OLD):
-        runs = search.first_stage("today", questions, w)
-        values[w] = [
+    return Searcher(docs, "litsearch"), read(data / "queries.jsonl")
+
+
+def by_group(rows: list[dict], new: list[dict], old: list[dict]) -> dict:
+    """Recall@5 (one paper wanted) or @20 (broad) of two lists of rankings, per question group."""
+
+    def values(runs: list[dict]) -> list[float]:
+        return [
             recall([str(g) for g in r["corpusids"]], run, 5 if r["specificity"] else 20)
             for r, run in zip(rows, runs, strict=True)
         ]
-    groups = {}
+
+    a, b, groups = values(new), values(old), {}
     for name in ("author_specific", "author_broad", "llm_specific", "llm_broad"):
         at = [n for n, r in enumerate(rows) if group(r) == name]
-        groups[name] = paired([values[NEW][n] for n in at], [values[OLD][n] for n in at])
-    return {"new_weight": NEW, "old_weight": OLD, "groups": groups}
+        groups[name] = paired([a[n] for n in at], [b[n] for n in at])
+    return groups
+
+
+def weight(data: Path) -> dict:
+    search, rows = litsearch(data)
+    new, old = (search.first_stage("today", [r["query"] for r in rows], w) for w in (NEW, OLD))
+    return {"new_weight": NEW, "old_weight": OLD, "groups": by_group(rows, new, old)}
+
+
+def rerank_litsearch(data: Path) -> dict:
+    from ragscope.rerank.cross_encoder import CrossEncoderReranker
+
+    search, rows = litsearch(data)
+    runs = search.first_stage("today", [r["query"] for r in rows])
+    model = CrossEncoderReranker("BAAI/bge-reranker-base")
+    new = [
+        model.rerank(r["query"], run, search.docs, TOP_N) for r, run in zip(rows, runs, strict=True)
+    ]
+    return {"reranker": model.name, "top_n": TOP_N, "groups": by_group(rows, new, runs)}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("step", choices=("rerank", "weight"))
+    parser.add_argument("step", choices=("rerank", "weight", "rerank-litsearch"))
     parser.add_argument("--config", type=Path, default=Path("configs/arxiv/final_frozen.yaml"))
     parser.add_argument("--data", type=Path, default=Path("data/raw/litsearch"))
     parser.add_argument("--results-dir", type=Path, default=Path("results"))
     args = parser.parse_args()
-    result = rerank(args.config) if args.step == "rerank" else weight(args.data)
+    if args.step == "rerank":
+        result = rerank(args.config)
+    else:
+        result = {"weight": weight, "rerank-litsearch": rerank_litsearch}[args.step](args.data)
     print(json.dumps({k: v for k, v in result.items() if k != "ranks"}, indent=1))
-    out = args.results_dir / "arxiv" / f"explore_{args.step}.json"
+    out = args.results_dir / "arxiv" / f"explore_{args.step.replace('-', '_')}.json"
     out.write_text(json.dumps(result, indent=1), encoding="utf-8", newline="\n")
 
 

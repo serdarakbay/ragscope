@@ -5,6 +5,10 @@ step. Most RAG demos are built once and never measured. Here each retrieval comp
 public benchmarks with paired bootstrap confidence intervals, randomization tests and Holm
 correction, and results that came out negative are reported as such.
 
+![A question, the cited answer, the sentence behind a citation and the retrieval trace](docs/figures/demo.gif)
+
+The page in a container with 1 CPU. The answer comes from Gemini Flash Lite here; a local model works too.
+
 ## What was measured
 
 | Question | Result |

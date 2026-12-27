@@ -14,7 +14,8 @@ correction, and results that came out negative are reported as such.
 | Does query rewriting help? (pre-registered) | No. It never beats the best system without it, and it hurts on FiQA |
 | How good are the cited answers? (247 questions) | The right paper is among the 5 sources for 82% of the answerable questions; citation precision is 0.85 with the local 4B model and 0.94 with Gemini Flash Lite |
 | Do the sources support the answers? (LLM judge) | On average per answer, 95% of the claims with Gemini and 72% with the local model. Almost all of the gap is claims the local model leaves without a citation: 28% of its claims against 4% |
-| Can a better prompt close that gap? | Most of it, it seems: asked to cite in every sentence, the local model goes from 76% to 95% supported claims (on average per answer) on 200 questions used before. The test on new questions is next |
+| Can a better prompt close that gap? | Most of it. Asked to cite in every sentence, the local model goes from 76% to 96% claims with a supporting citation (LLM judge, on average per answer) on 232 new questions. The gain is more citations, not better facts: claims that do cite a source are supported equally often (99%). In exchange it refuses fewer trap questions (15 of 39 instead of 28) and mostly corrects their false premise instead |
+| Does fine-tuning the dense model (LoRA) help? | Not enough to use it. On 997 new LLM-written questions the right paper is in the top 5 for 94.2% instead of 92.9% (p = 0.0105), but on questions written by researchers (LitSearch) there is no gain |
 | Does an agent that searches again help? | A little, but so does searching again without an LLM. On 239 new questions the right paper is cited for 88% with one search, 90% with a no-LLM retry and 90% with the agent; agent against retry is not significant (p = 0.62) |
 | Does an evidence gate before the LLM help? | Not as first calibrated: it refused 92.5% of the answerable questions. Recalibrated, it removes wrong answers better than chance on new questions (p = 0.0004) but refuses 30% of the answerable ones (14% without the gate), so it stays off by default |
 | Is temperature 0 reproducible? | One request at a time: 3 identical runs. At concurrency 8: the text differs on 35% of the questions |
@@ -28,10 +29,8 @@ correction, and results that came out negative are reported as such.
 | FiQA-2018 | 0.251 | hybrid_weighted | 0.422 | +0.171 [+0.150, +0.192] |
 <!-- RESULTS:END -->
 
-> **Status:** the parts below are built and tested. In progress: a LoRA fine-tune of the dense
-> retriever ([design and results so far](docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md)),
-> the final test on 1,080 new questions, and a public demo. A LoRA that teaches the local model to cite
-> was planned first; a change to the prompt did most of that work. Every number comes from a run whose output file is in
+> **Status:** the parts below are built and tested, and the final test on 1,080 new questions is done
+> ([protocol and results](docs/EVAL_PROTOCOL.md), section 8). Every number comes from a run whose output file is in
 > `results/`. Full tables: [docs/RESULTS.md](docs/RESULTS.md). Why things are the way they are:
 > [docs/DECISIONS.md](docs/DECISIONS.md). How the answers are scored:
 > [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md).
@@ -100,9 +99,11 @@ Qdrant must be running before `index`, `eval-retrieval` and `serve`.
 docker compose up -d qdrant
 uv run ragscope ingest --dataset arxiv
 Get-ChildItem configs\arxiv\bm25.yaml,configs\arxiv\dense_*.yaml | ForEach-Object { uv run ragscope index -c $_.FullName }
-Get-ChildItem configs\arxiv\*.yaml -Exclude base.yaml,serve.yaml | ForEach-Object { uv run ragscope eval-retrieval -c $_.FullName }
+$configs = Get-ChildItem configs\arxiv\bm25.yaml,configs\arxiv\dense_*.yaml,configs\arxiv\hybrid_*.yaml
+Remove-Item -Recurse results\arxiv\test,results\arxiv\cold  # the committed results, written again below
+$configs | ForEach-Object { uv run ragscope eval-retrieval -c $_.FullName }
 Move-Item results\arxiv\test results\arxiv\cold
-Get-ChildItem configs\arxiv\*.yaml -Exclude base.yaml,serve.yaml | ForEach-Object { uv run ragscope eval-retrieval -c $_.FullName }
+$configs | ForEach-Object { uv run ragscope eval-retrieval -c $_.FullName }
 uv run python scripts/make_report.py
 uv run ragscope serve -c configs\arxiv\serve.yaml
 ```
@@ -125,7 +126,7 @@ per-stage milliseconds and the settings actually used. `GET /health` and `GET /c
 server. A model the server did not load gets a 422 that lists the allowed values.
 
 M3 query rewriting and cited answers. Needs a Gemini API key in `.env` (`GEMINI_API_KEY`, free tier) for the answer
-set and the judge. The measured rewrite and answer runs use `qwen3.5-4b-awq` on vLLM in WSL2
+set and the judge. Only `cross-check` needs a paid key (`GEMINI_PAID_API_KEY`). The measured rewrite and answer runs use `qwen3.5-4b-awq` on vLLM in WSL2
 (settings in `docs/DECISIONS.md`); [Ollama](https://ollama.com) with `qwen3.5:4b` also works for
 development. How the answer set is built and scored:
 [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md).
@@ -204,6 +205,7 @@ Agent. It needs a local generator that can call tools: Ollama, or vLLM started w
 ```powershell
 $body = '{"query": "How does HyDE change dense retrieval?", "agent": true}'
 Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/ask -ContentType 'application/json' -Body $body
+uv run ragscope build-answer-set -c configs\arxiv\confirm_set.yaml
 uv run python scripts/eval_agent.py --split confirm
 ```
 

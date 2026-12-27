@@ -2,13 +2,18 @@ name: CI
 
 on:
   push:
+    branches: ["**"]  # not tags: their commit was already checked on its branch
   pull_request:
   workflow_dispatch:
+
+concurrency:  # a newer push to the same branch replaces the run of the older one
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   lint-and-test:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     services:
       qdrant:  # same version as docker-compose.yml, so Qdrant tests run in CI too
         image: qdrant/qdrant:v1.20.3
@@ -31,6 +36,10 @@ jobs:
           exit 1
       - name: Tests (everything except GPU and model-download tests)
         run: uv run pytest -m "not gpu and not models" -v
+      - name: Reports match the committed results
+        run: |
+          uv run python scripts/make_report.py
+          git diff --exit-code -- README.md docs/RESULTS.md
 
   retrieval-quality:
     runs-on: ubuntu-latest

@@ -432,7 +432,7 @@ A short log of non-obvious choices and why. Newest last.
   which was not tried with the new prompt. One side effect: the model answers some trap questions with a correction instead
   of the fixed refusal, so the abstention rate understates it there.
 - **A second claim checker that is not Gemma confirms the comparisons (2026-12-26).** Gemma writes the
-  questions and judges the claims, so MiniCheck (MIT, 0.8B, chosen by an exam with planted errors,
+  questions and judges the claims, so MiniCheck (MIT, 0.8B, chosen by an exam with planted errors; it failed the first one as written and passed a second with one part dropped,
   `docs/superpowers/specs/2026-12-25-claim-checker-exam-design.md`) judged the same stored claims again
   (`scripts/second_checker.py`). The differences between systems do not depend on the judge: Gemini
   against the local model +0.224 with Gemma and +0.225 with MiniCheck; the citation prompt against the
@@ -481,7 +481,8 @@ A short log of non-obvious choices and why. Newest last.
   need the vectors in the memory of the API.
 - **The tuned retriever is not used (2026-12-26).** On 997 new questions written by Gemma it finds the right paper
   for 0.942 instead of 0.929 (+0.013 [+0.004, +0.023], p = 0.0105), but it shows no gain on questions written by
-  researchers, which the rule asked for. Numbers: `docs/EVAL_PROTOCOL.md`, section 8.
+  researchers, which the rule asked for. That condition was written before this test, but when the LitSearch
+  result was already known; the first rule only asked for no loss there, which holds. Numbers: `docs/EVAL_PROTOCOL.md`, section 8.
 - **What a review of the whole code changed (2026-12-26).** An API key with a line break was printed in an error; a
   broken reply of Gemini was asked for again without being counted; an error of the agent lost the first answer;
   `/ask` called the LLM without a single paper; the time of a filter was missing from the timings. All fixed, each

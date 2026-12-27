@@ -407,7 +407,7 @@ def test_ask_gemini_hidden_without_key(tmp_path, monkeypatch):
     c, _ = llm_app(tmp_path, monkeypatch, answer_reply)
     assert c.get("/config").json()["options"]["generator"] == ["ollama:local-m"]
     r = c.post("/ask", json={"query": "fusion", "generator": "gemini:flash-lite"})
-    assert r.status_code == 422
+    assert r.status_code == 503  # configured, but down
     c, _ = llm_app(tmp_path, monkeypatch, answer_reply, gemini_key=True)
     assert "gemini:flash-lite" in c.get("/config").json()["options"]["generator"]
 
@@ -472,7 +472,7 @@ def test_probe_with_non_json_body_is_unreachable_not_500(tmp_path, monkeypatch):
     monkeypatch.setattr("ragscope.api.app.get_json", bad_json)
     assert c.get("/config").json()["options"]["generator"] == []
     r = c.post("/ask", json={"query": "fusion", "generator": "ollama:local-m"})
-    assert r.status_code == 422
+    assert r.status_code == 503  # configured, but down
 
 
 def test_ask_and_search_hold_run_lock(tmp_path, monkeypatch):

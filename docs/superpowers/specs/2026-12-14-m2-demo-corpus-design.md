@@ -8,8 +8,7 @@ Build the corpus that the demo and milestones M3–M5 run on: about 200k recent 
 cs.CL, cs.LG, cs.AI and cs.IR. Index them with BM25 and all three dense models from M1. Serve a
 `POST /search` endpoint that returns ranked papers with a full retrieval trace: each stage's
 candidates and scores, and how fusion and reranking changed the order. Report indexing time and
-per-stage query latency with real numbers. The demo has to be good enough to show live in an
-interview, and Serdar must be able to explain every part.
+per-stage query latency with real numbers. The demo has to be good enough to show live.
 
 ## Goals
 
@@ -22,7 +21,7 @@ interview, and Serdar must be able to explain every part.
 - Latency eval for the arXiv configs, written to `results/arxiv/` and rendered into
   `docs/RESULTS.md` by `scripts/make_report.py`.
 - Tests that run on CPU in CI without downloads, Qdrant or a GPU.
-- DECISIONS.md, README status and reproduce steps, and the Turkish M2 section of OGRENME_NOTLARI.md.
+- DECISIONS.md, README status and reproduce steps.
 
 ## Non-goals (later milestones)
 
@@ -42,7 +41,7 @@ interview, and Serdar must be able to explain every part.
 ## Constraints
 
 - RTX 4060 Laptop, 8 GB VRAM. fp16 for encoders and rerankers.
-- Ask Serdar before any GPU job over about 20 minutes, with an estimate first. Encoding 200k
+- Ask the owner before any GPU job over about 20 minutes, with an estimate first. Encoding 200k
   abstracts with three models is estimated at 20–35 minutes in total (not measured). Before the full
   run, time each model on a 5,000-doc sample, extrapolate, and ask.
 - New dependencies, approved on 2026-12-14: `fastapi` and `uvicorn` (runtime), `httpx` (dev, for
@@ -168,7 +167,6 @@ server defaults: hybrid weighted, bge-base, w=0.7, no reranker (reranking hurt i
 - Three Qdrant collections hold 200,000 points each, with metadata payloads.
 - `results/arxiv/` has a latency file for each of the eight configs, rendered in RESULTS.md.
 - The server answers `/search` with every toggle combination listed in `/config`, checked by hand on
-  a few real queries; the output of those checks is shown to Serdar.
+  a few real queries; the output of those checks is shown to the owner.
 - The re-run M1 dev config reproduces its metrics exactly.
-- DECISIONS.md, README, OGRENME_NOTLARI.md (Turkish M2 section) are updated, followed by a Turkish
-  milestone summary.
+- DECISIONS.md and README are updated.

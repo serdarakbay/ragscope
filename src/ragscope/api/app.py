@@ -282,10 +282,11 @@ def create_app(
             return clients[name]
 
     def default_generator() -> str:
-        available = available_generators()
-        if not available:
-            raise BadRequest("no generator is available")
-        return available[0]
+        # The first that answers: asking every backend costs a second for each one that is down.
+        for name, cfg in llm_configs.items():
+            if _usable(cfg):
+                return name
+        raise Unavailable("no generator is available")
 
     @contextmanager
     def llm_errors(what: str, cfg: LLMConfig) -> Iterator[None]:
@@ -416,7 +417,8 @@ def create_app(
         if req.generator is not None and (
             req.generator not in llm_configs or not _usable(llm_configs[req.generator])
         ):
-            raise BadRequest(f"generator {req.generator!r} is not available")
+            error = Unavailable if req.generator in llm_configs else BadRequest
+            raise error(f"generator {req.generator!r} is not available")
         if req.agent and gate_scorer is None:
             raise BadRequest("agent requested but the server has no cross-encoder")
 

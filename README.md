@@ -26,7 +26,7 @@ The scores below were measured on all 200,000 papers and do not hold for the sam
 | Idea | Measured effect | Decision |
 |---|---|---|
 | Give the model the papers at all | Right answers: 81% with them, 7% without (same model, 240 used questions about specific papers, graded by an LLM) | The point of the project |
-| Combine keyword and vector search | Better than BM25 on 3 of 3 public benchmarks, and slightly better than the best vector search alone | Used |
+| Combine keyword and vector search | Better than BM25 on 3 of 3 public benchmarks, and slightly better than the best vector search alone, with settings tuned for them | Used |
 | Take the benchmark's best setting | Right paper in the top 5 for 82% of 239 new arXiv questions, against 89% with an equal weight | Changed to equal weight |
 | Rerank the first 50 papers | Lower scores on the public benchmarks. On 378 arXiv questions used before, the larger reranker finds 93.7% instead of 91.0%, for 0.2 s more (p = 0.06 after correction). On 211 questions by researchers no difference is shown | Optional, off |
 | Rewrite the question first | Never beats the best system without it, hurts on one benchmark | Not used |
@@ -37,8 +37,8 @@ The scores below were measured on all 200,000 papers and do not hold for the sam
 Three results worth a closer look:
 
 **Settings from benchmarks did not transfer.** On the public BEIR sets the vector search deserved a weight of
-0.7. On new questions about arXiv papers 0.5 found the right paper more often: +0.075 [+0.038, +0.113]. An LLM wrote
-those questions; on 211 questions by researchers the difference is not shown (+0.019 [-0.014, +0.052]).
+0.7. On 239 new questions about arXiv papers 0.5 found the right paper more often: +0.075 [+0.038, +0.113], or +0.042
+[+0.013, +0.075] when both search exactly instead of through Qdrant's approximate index. An LLM wrote those questions; on 211 questions by researchers the difference is not shown (+0.019 [-0.014, +0.052]).
 
 **A better score was not a better answer.** The citation prompt of the local 4B model raised the share of supported claims by 0.197
 [+0.161, +0.235]. Nearly all of it is citations that were missing before: 257 of 1,102 claims had none, now 37 of
@@ -57,6 +57,10 @@ it does not know. The questions ask about specific papers, so this does not say 
 
 All questions and answers: [docs/FINDINGS.md](docs/FINDINGS.md). All tables: [docs/RESULTS.md](docs/RESULTS.md). What still
 goes wrong: [docs/FAILURES.md](docs/FAILURES.md).
+
+The public benchmarks below (nDCG@10 scores the first ten results; 1 is perfect) use the settings tuned for them: weight 0.7,
+and another vector model (`e5-base`) on FiQA. The search that ships, tuned for arXiv, gets 0.747, 0.380 and 0.387 there; on
+FiQA that is below vector search alone (0.407).
 
 <!-- RESULTS:START -->
 | Dataset | BM25 nDCG@10 | Best config | Best nDCG@10 | Δ vs BM25 (95% CI) |

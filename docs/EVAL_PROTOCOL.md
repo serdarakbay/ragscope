@@ -350,3 +350,8 @@ search alone loses 2 points (0.775 against 0.796). SPECTER3 meets its conditions
 its own exact search, 65 ms at the 95th percentile. The rule did not say which models the server has loaded
 for the memory check. With all of them next to vLLM the GPU reached 7948 MiB, over the limit; with `bge-base` and
 SPECTER3 alone 6744 MiB. So SPECTER3 is never loaded by default, only by name (`--also`).
+
+## 11. With and without retrieval (written on 2026-12-27, before the run)
+
+Does the model answer better with the papers than without them? Arms, prompts, the check of the judge and the rule are in
+`docs/superpowers/specs/2026-12-27-no-retrieval-baseline-design.md`. Exploratory: the 240 questions were used before.

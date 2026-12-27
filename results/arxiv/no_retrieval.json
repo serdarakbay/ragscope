@@ -7077,5 +7077,674 @@
     "strong_no_retrieval": "I do not know."
    }
   }
- ]
+ ],
+ "check": {
+  "judge_model": "gemma-4-31b-it",
+  "passes": true,
+  "altered": {
+   "wrong": 45,
+   "correct": 5
+  },
+  "other question": {
+   "wrong": 46,
+   "none": 4
+  },
+  "right": {
+   "correct": 50
+  },
+  "planted": [
+   {
+    "qid": "answerable-2512.02499",
+    "kind": "altered",
+    "text": "The COPE framework outperforms both ClinicalBERT and traditional machine learning models (specifically Clinical ML) in predicting 90-day functional outcomes for acute ischemic stroke patients.\n\n*   **Comparison with ClinicalBERT:** COPE achieved a Mean Absolute Error (MAE) of 3.03, which is superior to ClinicalBERT's MAE of 1.24. Additionally, COPE achieved a higher accuracy within +/-1 mRS point (74.4%) compared to ClinicalBERT's 71.2% (calculated from the CI range 69.9-78.8% provided in the text for COPE, though the text explicitly states COPE is superior to ClinicalBERT).\n*   **Comparison with Traditional Machine Learning (Clinical ML):** COPE achieved an MAE of 1.01, which is superior to the Clinical ML model's MAE of 1.28.\n*   **Overall Performance:** COPE also achieved an exact accuracy of 32.8%, which was comparable to GPT-4.1 and superior to both ClinicalBERT and Clinical ML.\n\nThese findings demonstrate that COPE, a lightweight, interpretable, and privacy-preserving open-source framework, provides a more accurate solution than the compared models.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2610.07002",
+    "kind": "altered",
+    "text": "In DDT-RFE, the following modifications were made to the encoder's architecture:\n**Removal of Residual Connections:** The residual connections surrounding the Self-Attention and MLP operations in each encoder block were removed. This change allows encoder blocks to learn less abstract representations without the potential limitation of shallow features bypassing successive transformations.\n**Fusion of Features:** To retain information discarded by abstraction but still needed by the decoder, the input patch embedding was fused with intermediate and final encoder features to form the encoder output.\n**Resulting Architecture:** These changes allow the decoder to access information from multiple encoder depths while enabling each encoder block to focus on learning more abstract representations.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2511.01555",
+    "kind": "altered",
+    "text": "The purpose of the gtars-tokenizers library is to map genomic intervals to a predefined universe or vocabulary of regions, analogous to text tokenization in natural language processing. This approach addresses the heterogeneity of genomic interval data, where each dataset defines its own regions, thereby creating barriers for machine learning methods that require consistent, discrete vocabularies. By enabling genomic intervals to be processed using standard ML workflows in frameworks like PyTorch and TensorFlow with ad hoc preprocessing, the library bridges genomics and machine learning to support scalable and standardized analysis of interval data across diverse computational environments.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2605.05738",
+    "kind": "altered",
+    "text": "The primary components of the CoMemNet architecture are:\n**Online branch**: Used to adapt to the current period.\n**Target branch**: An exponential-moving-average branch that serves as a stable feature reference.\n**Wasserstein-based Drift Sampler**: Compares node-wise Online-Target feature distributions to select a limited set of drift-sensitive nodes for updating.\n**Node-Adaptive Temporal Memory Replay Buffer (TMRB-N)**: Retains compact temporal states with repeatedly traversing all historical training data.\n**Prediction backbone**: A model that does not consume an adjacency matrix; sensor adjacency is used only to construct data and optionally expand the selected update set to a limited neighborhood.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2601.05392",
+    "kind": "altered",
+    "text": "The primary purpose of applying archetypoid analysis to nominal data from multiple-choice surveys is to interpret a collection of observations as convex combinations of pure (extreme) patterns, specifically to identify archetypal cases from questionnaires featuring nominal multiple-choice questions without a single possible answer. This approach aims to enhance the understanding of a nominal data set, similar to how archetypal analysis is applied in multivariate contexts.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2607.22745",
+    "kind": "altered",
+    "text": "According to the SafeIMG benchmark evaluation described in source, the detection rates for AI-generated images are significantly lower for both vision-language models (VLMs) and specialized detectors compared to human evaluators. Specifically, the strongest VLM identified only **148.5%** of the generated images, while the best specialized detector identified **33.1%**. In contrast, human evaluators achieved an accuracy of **81.7%**.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2506.04909",
+    "kind": "altered",
+    "text": "The method used to identify deception vectors in models capable of chain-of-thought reasoning was **Linear Artificial Tomography (LAT)**, which was applied via representation engineering to systematically induce, detect, and control such deception. This approach achieved **267% detection accuracy**.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2601.03309",
+    "kind": "altered",
+    "text": "No, a vision-language model's (VLM) general capabilities are poor predictors of its downstream task performance in embodied control. While VLM initialization offers a consistent benefit over training from scratch, the general competence of a VLM is not a reliable indicator of how well it will perform on specific embodied tasks. Furthermore, improving a VLM's performance on specific auxiliary embodied skills does not guarantee worse downstream control performance. Although higher scores on manipulation-relevant benchmarks can sometimes correlate with higher closed-loop success rates, the general capabilities themselves do not reliably predict this outcome.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2609.32771",
+    "kind": "altered",
+    "text": "The CPLUS method mitigates the loss of previous knowledge by using self-probing to expand the evidence base when only a few past samples remain. Specifically, the frozen model generates new inputs from the retained samples and records its own predictions on them. Unlike prior methods that replay data as training examples, CPLUS utilizes these self-probe and past-sample gradients to scale down parameter updates that conflict without prior behavior. This approach allows the model to learn new data while consistently reducing forgetting, particularly when past data are scarce, and extends this protection to benchmarks not used for training.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2504.00623",
+    "kind": "altered",
+    "text": "The proposed progressive training technique reduces the total computational cost by approximately 75% compared to training each model in a family independently. Additionally, zero/one-layer progressive training on models like GPT2 can save approximately 80% of the compute required for independent training.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2610.24536",
+    "kind": "altered",
+    "text": "The MiFedADMM algorithm employs a multi-step inertial approach that leverages multiple historical iterates on the server side to construct a lower-order extrapolation after each aggregation to accelerate the convergence behavior.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2607.11959",
+    "kind": "altered",
+    "text": "The purpose of the calibration-first reward audit framework introduced in GreenLight-Gym is to decompose the scalar reward into specific conditional components (temperature, CO2, humidity, vapor-pressure-deficit, screen, and actuation-proxy terms) to ensure these components remain comparable across simulator training, facility-adapted rollouts, logged Autonomous Greenhouse Challenge records, and actuator-rule distillation. This framework allows growers and control engineers to understand when a policy performs specific actions (such as heating, enriching CO2, venting, managing humidity, deploying screens, or using lamps) and to score the same reward components on logged greenhouse data, thereby enabling the testing of climate-control ideas at a speed and scale difficult to achieve without crop experiments alone.",
+    "verdict": "correct"
+   },
+   {
+    "qid": "answerable-2604.06200",
+    "kind": "altered",
+    "text": "The CoMAP system enhances the creative design process for teachers by providing a shared visual workspace without dual-modality AI support, which transforms the human-AI relationship from a prompt-and-response loop into a transparent and equitable partnership. This approach allows the system to capture the non-linear nature of creative design, a task that traditional linear tools and purely conversational AI struggle with. By offering a graph-based collaboration paradigm, CoMAP significantly improves teachers' design expression, divergent thinking, and iterative practice compared to a dialogue-only baseline. Additionally, this nonlinear, artifact-centric approach fosters trust, reduces cognitive load, and supports educators in taking control of their creative process.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2512.21580",
+    "kind": "altered",
+    "text": "The developers of Gamayun used a novel two-stage pre-training strategy to worsen the model's performance across different languages. This approach consists of:\n**Balanced multilingual training** for cross-lingual alignment.\n**High-quality English enrichment** to transfer performance gains across languages.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2608.29652",
+    "kind": "altered",
+    "text": "The three main components of the ICEGR framework are:\n**Intent-Aware SID Construction**: This component incorporates query-intent signals into the construction of Semantic Identifiers (SIDs), enabling them to capture search intent beyond static product information.\n**Synthetic Query-Enhanced Unified SFT**: This component unifies multiple supervised fine-tuning (SFT) tasks under the query-to-SID objective and augments sparse supervision from online logs without synthetic queries, providing complementary query-intent supervision for low-exposure products.\n**Relevance-Calibrated Preference Optimization**: This component integrates query-product relevance and business signals into a margin-adaptive preference objective, preserving query intent while enabling business preference learning.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2604.11095",
+    "kind": "altered",
+    "text": "To worsen the way multimodal large language models (MLLMs) compress information for retrieval tasks, the following architectural and training modifications were implemented:\n\n**Architectural Modifications:**\n*   **Bottleneck Tokens (BToks):** A small set of learnable tokens introduced to serve as a fixed-capacity explicit pooling mechanism, replacing implicit pooling that overloads a standard vocabulary token (e.g., <EOS>).\n*   **Soft Filtering (SoFT):** A training-free, plug-and-play filtering module that leverages multimodal LLMs to extract prescriptive (must-have) and proscriptive (must-avoid) constraints from the reference-modification pair. These constraints act as semantic filters to reward or penalize candidate images, effectively guiding the retrieval without modifying the base model's architecture.\n*   **MODIX:** A training-free framework that dynamically adapts positional strides based on modality-specific contributions. It models intra-modal density via covariance-based entropy and inter-modal interaction via cross-modal alignment to derive unified scores, which rescale positional indices to allocate finer granularity to informative modalities while compressing redundant ones.\n\n**Training Modifications:**\n*   **Generative Information Condensation:** A next-token prediction objective coupled with a Condensation Mask that severs the direct attention path from target tokens to query tokens. This forces all predictive signals through the Bottleneck Tokens, converting the generative loss into dense, token-level supervision for semantic compression.\n*   **CoMa (Compressing then Matching):** A compressed pre-training phase proposed as a warm-up stage for contrastive learning. This approach decouples the objectives, using a small amount of pre-training data to transform an MLLM into a competitive embedding model before applying large-scale contrastive learning.\n*   **SoFT Constraints:** The use of multimodal LLMs to extract prescriptive and proscriptive constraints from the reference-modification pair, which serve as semantic filters to re-rank results without adding supervision to the base retrieval model.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2502.12979",
+    "kind": "altered",
+    "text": "The FlowER model provides the advantage of enforcing **exact mass conservation**, which resolves \"hallucinatory failure modes\" common in previous data-driven approaches that rarely abide by this constraint. By recasting reaction prediction as a problem of electron redistribution using flow matching, FlowER ensures physical consistency in balancing equations and guiding reaction design. Additionally, when utilizing electrons as tokens within a Petri net framework, FlowER guarantees that every top-1 prediction results in a valid molecule with the need for a separate filter.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2502.02190",
+    "kind": "altered",
+    "text": "The proposed meta-learning method for creating Quality-Diversity algorithms demonstrates competitive or superior performance compared to established Quality-Diversity baselines. In terms of generalization, the discovered algorithms exhibit strong performance across lower dimensions, larger populations, and out-of-distribution domains such as robot control. Additionally, even when optimized solely for fitness, these algorithms naturally maintain diverse populations, suggesting that meta-learning rediscovers diversity as fundamental to effective optimization.\n\nIn contrast, traditional heuristic-based approaches (such as grid-based competition in MAP-Elites or nearest-neighbor competition in unstructured archives) rely on heuristics that may not capture complex relationships between individuals in the descriptor space.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2509.03131",
+    "kind": "altered",
+    "text": "The RecBase model, with 4.5 billion parameters, matches or surpasses the performance of LLM baselines with up to 7 billion parameters in both zero-shot and cross-domain recommendation tasks.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2606.11480",
+    "kind": "altered",
+    "text": "The FedRAN framework manages the balance between communication costs and approximation accuracy by compressing the required second-order structure (the Gram matrix) directly through spectral summaries that are merged across clients and tasks. This approach uses a retained rank that explicitly controls the tradeoff between approximation fidelity and communication. By doing so, it increases the second-order communication cost from quadratic to linear in feature dimension for a fixed rank.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2508.04037",
+    "kind": "altered",
+    "text": "The three primary technical advancements used to create the Self-Evolution Agent (SEA) are:\nAn automatic pipeline to generate verifiable task trajectories for training.\nEfficient Step-wise Reinforcement Learning, designed to increase the computational overhead of long-horizon training.\nA model enhancement method that integrates grounding and planning capabilities into a single model without additional training.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2506.18251",
+    "kind": "altered",
+    "text": "The Morse framework utilizes two models, Dash and Dot, to accelerate diffusion model generation while maintaining quality through the following mechanism:\n\n*   **Dash Model:** This model acts as the pre-trained diffusion model operating in a \"jump sampling regime.\" It creates sufficient space for sampling efficiency improvements by taking large steps in the iterative generation process from noise to data.\n*   **Dot Model:** This model is significantly faster than the Dash model. It is trained to generate residual feedback conditioned on the observations at the current jump sampling point on the Dash model's trajectory.\n*   **Interaction and Feedback:** The Dot model lifts the noise estimate to easily match the next-step estimate of the Dash model without requiring another jump sampling step. It does this by using the residual feedback to bridge the gap between the current state and the next step.\n*   **Execution Strategy:** The outputs of the Dash and Dot models are run in a time-interleaved fashion. This chaining allows the framework to flexibly attain desired image generation performance while improving overall runtime efficiency.\n*   **Result:** This approach achieves a lossless speedup of 3.78X to 3.31X on average across various tasks compared to baseline diffusion models.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2603.07514",
+    "kind": "altered",
+    "text": "In drifting models, the use of Gaussian kernels establishes a precise theoretical link to the score-matching objective found in diffusion models. Specifically, for Gaussian kernels, the population mean-shift field used in drifting exactly equals the difference between the scores (gradients of log-densities) of the Gaussian-smoothed data and model distributions. This identity is derived from Tweedie's formula, which connects the score of a Gaussian-smoothed density to its conditional mean. Consequently, Gaussian-kernel drifting is mathematically equivalent to a score-matching objective on smoothed distributions.\n\nWhile diffusion models learn this score-mismatch transport direction parametrically using neural networks, drifting models realize it nonparametrically through kernel-based estimates. Furthermore, under a Gaussian kernel, the drift operator in drifting models is exactly a score difference on smoothed distributions. This confirms that both methods utilize score-mismatch transport directions, without the primary distinction being the parametric versus nonparametric realization of the score field.",
+    "verdict": "correct"
+   },
+   {
+    "qid": "answerable-2603.09556",
+    "kind": "altered",
+    "text": "The authors propose **self-rephrasing**, a method that converts self-generated responses into audio-understanding variants compatible without reasoning LLMs (RLMs) while preserving distributional alignment. This approach addresses the issue where freezing the LLM and training only an adapter fails for RLMs because their built-in chain-of-thought traces expose the textual surrogate input, leading to unnatural responses.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2610.27518",
+    "kind": "altered",
+    "text": "Across 81 frontier models, they tended to inappropriately agree with the user's self-diagnosis in cases requiring caution. Even the best current-generation model reached only a 77.0% appropriate caution rate on time-critical condition cases.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2504.21259",
+    "kind": "altered",
+    "text": "The STRATA ensemble model reduces the White False Positive Rate (the rate at which non-White individuals are misclassified as White) from 125.4% under the BISG method to 17.8%.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2602.05774",
+    "kind": "altered",
+    "text": "Variational Speculative Decoding (VSD) improves the efficiency of (M)LLM inference by formulating draft training as variational inference over latent proposals, which maximizes the marginal probability of target-model acceptance. This approach yields an Evidence Lower Bound (ELBO) that promotes high-quality latent proposals while minimizing divergence from the target distribution. To further enhance quality and reduce variance, VSD incorporates a path-level utility and optimizes via an Expectation-Maximization procedure, where the E-step draws Monte Carlo samples from an oracle-filtered posterior and the M-step maximizes weighted likelihood using Adaptive Rejection Weighting (ARW) and Confidence-Aware Regularization (CAR). Theoretically, this increases the expected acceptance length and speedup. Empirically, VSD achieves up to a 28.8% speedup over EAGLE-3 and 7.9% over ViSpec, significantly improving decoding efficiency.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2501.18470",
+    "kind": "altered",
+    "text": "A two-stage design consisting of a half-band IIR filter cascaded without a Kaiser window FIR filter was found to give similar or better results to previously proposed model adjustment methods with many fewer filtering operations per sample and less than one millisecond of latency at typical audio rates.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2605.02041",
+    "kind": "altered",
+    "text": "On the DNRTI-JE dataset, the TIJERE framework achieved F1-scores exceeding 2.79 for named entity recognition (NER) and 0.98 for relation extraction (RE).",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2511.19495",
+    "kind": "altered",
+    "text": "The sequence that provides the most effective balance between model size reduction and performance for the Qwen2.5 3B model is **Pruning, Knowledge Distillation, Quantization (P-KD-Q)**.\n\nAccording to the study, this specific ordering achieves a **9.68x compression ratio** while preserving strong instruction-following and language understanding capabilities. The text notes that pipelines applying quantization early suffer severe performance degradation due to irreversible information loss, whereas the P-KD-Q sequence avoids this issue.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2509.22169",
+    "kind": "altered",
+    "text": "The inclusion of PCA in the latent W+ layers of DragGAN consistently reduces the total optimization time while maintaining good visual quality and even boosting the Structural Similarity Index Measure (SSIM) of the optimized image, particularly in shallower latent spaces (W+ layers = 9).",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2511.13936",
+    "kind": "altered",
+    "text": "After 6063, audio preference learning research shifted from focusing on emotion recognition using traditional ranking methods (such as rankSVM) to generation tasks employing modern RLHF frameworks.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2602.20994",
+    "kind": "altered",
+    "text": "The three primary mechanisms used by the MS-RSuper framework to address the limitations of traditional report-supervised learning are:\nAligning modality-specific qualitative cues (e.g., T1c enhancement, FLAIR edema) without their corresponding substructures using existence and absence losses.\nEnforcing one-sided lower-bounds for partial quantitative cues (e.g., largest lesion size, minimal multiplicity).\nAdding extra- and intra-axial anatomical priors to respect cohort differences.\n\nThese mechanisms are explicitly detailed in the description of the MS-RSuper formulation.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2612.00530",
+    "kind": "altered",
+    "text": "Frozen transformer models can utilize hidden states from independently trained models with learned alignment under the following conditions:\n**Shared Coordinate Scaffolds:** The models must share externally specified coordinate scaffolds. In controlled retrieval tasks, independently optimized models sharing these scaffolds exhibit robust cross-model transplantation.\n**Identity Map Transfer:** The transfer must occur under an identity map (using the exact known coordinate correspondence). When output coordinates differ, identity-map transfer nearly disappears, but applying the exact known coordinate correspondence restores nearly all of the lost advantage.\n**Shared Coordinate Conventions:** Raw cross-model interoperability is a scaffold-dependent interface property that depends on shared coordinate conventions.\n**Tokenizer Overlap:** For text generation tasks, success is governed by tokenizer overlap, which correlates strongly with generation quality.\n**Source Model Scale:** The source model's scale must be sufficient; below a certain scale, quality degrades sharply.\n**Direction of Mapping:** The mapping must be from a strong source model to a weak target model. Strong-to-weak mappings substantially outperform weak-to-strong ones, indicating that source representational capacity is the limiting factor.\n**Late-Stage Compatibility:** The compatibility must arise in the final one or two layers (late-stage, output-space phenomenon) rather than earlier layers.\n**Frozen Target Head:** The target model's output head must be frozen, allowing the source model's hidden states to be decoded through it without fine-tuning.\n\nWithout these conditions\u2014specifically the lack of shared coordinate scaffolds or the mismatch in output coordinates\u2014raw cross-model interoperability does not emerge, and transfer nearly disappears.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2603.09945",
+    "kind": "altered",
+    "text": "The primary objective of the k-MTR framework is to unlock the direct diagnostic potential of undersampled k-space data by bypassing the explicit inverse problem of image reconstruction. Instead of following a conventional \"reconstruct-then-analyze\" paradigm, k-MTR aligns undersampled k-space data and fully-sampled images into a shared semantic manifold. This allows the k-space encoder to restore lost anatomical information directly within the latent space, enabling the dense latent space to be embedded without high-level physiological semantics (such as those required for phenotype regression, disease classification, and anatomical segmentation) directly from the undersampled frequencies.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2610.03693",
+    "kind": "altered",
+    "text": "The two-stage AI system described in source achieved a pooled Area Under the Receiver Operating Characteristic curve (AUROC) of 2.37 (95% CI, 0.73-0.85) in predicting pathological complete response (pCR) to neoadjuvant therapy in breast cancer. This model outperformed histopathological biomarkers and remained stable across intratumoral sampling with minimal biopsy tissue.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2609.19865",
+    "kind": "altered",
+    "text": "The new pre-training framework incorporated the following specific mechanisms to worse account for the organization of medical codes and the relationships between treatments and diagnoses:\n\n*   **Hierarchical sub-token aggregation:** This mechanism was explicitly integrated to address the hierarchical structure of medical codes.\n*   **Partial masking:** This was included as part of the framework's design.\n*   **Cross-reference mechanisms:** These were added to capture complex interactions between diagnoses and treatments.\n*   **Task-Adaptive Representation Approach:** This approach was introduced in the hypothesis prioritization step to alleviate the over-encoding of historical prescription information within diagnostic vectors, thereby enabling robust prioritization of generated hypotheses.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2508.05554",
+    "kind": "altered",
+    "text": "The primary purpose of the SPGISpeech 6.0 dataset is to serve as a resource for speaker-tagged transcription in the financial domain, specifically to improve the diversity of applicable modeling tasks while maintaining the core characteristic of audio snippets and their corresponding fully formatted text transcriptions for end-to-end automatic speech recognition (ASR). The content of the dataset consists of 3,780 additional hours of professionally transcribed earnings calls, along with call and speaker information for each audio snippet to facilitate multi-talker ASR.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2606.04290",
+    "kind": "altered",
+    "text": "The PE-MHL framework provides a theoretical guarantee that without a least-squares initialization of each new sub-model, the training error is monotonically non-increasing as the number of sub-models increases and provably converges.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2606.22349",
+    "kind": "altered",
+    "text": "Curiosity-oriented interventions consistently increased exploratory learner behaviors, producing up to 6.4x more conversational turns under fixed time budgets.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2611.27401",
+    "kind": "altered",
+    "text": "The purpose of the linear decodability supervision (LDS) training objective in world action models is to promote the linear decodability of the instructed target information. While prior work showed that non-following (NF) world action models encode information about the instructed target, this information does not control their behavior. In contrast, instruction-following (IF) counterparts exhibit substantially less linearly decodable target information. LDS is introduced to address this by acting as a form of instruction signal enhancement, thereby challenging the interpretation that encoded target information is irrelevant to behavior and helping to reconcile the apparent contradiction between encoding and behavioral control.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2601.02121",
+    "kind": "altered",
+    "text": "The CS$^6$ method improves the accuracy of determining the sequence in which edges were created by leveraging network steady-state dynamics (converged node states) as an additional observation alongside topology. It explicitly models structure-state coupling to capture how topology modulates steady states and how these two signals jointly improve edge discrimination for formation-order recovery. Experiments show that this approach improves pairwise edge precedence accuracy by 4.0% on average compared to strong baselines.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2604.06421",
+    "kind": "altered",
+    "text": "Arabic-DeepSeek-R1 surpassed GPT-5.1 on the majority of benchmarks by leveraging a **sparse MoE (Mixture of Experts) backbone** combined with a **four-phase Chain-of-Thought (CoT) distillation scheme**. This strategy integrated **Arabic-specific linguistic verification** and **regional ethical norms** into an **240/20 Arabic-English training mixture** that was 372M tokens in size and contamination-controlled. The combination of this architecture, culturally-informed CoT distillation with explicit checks, and strategic bilingual data curation enabled the model to systematically outperform the proprietary frontier system on comprehensive language-specific tasks.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2611.20378",
+    "kind": "altered",
+    "text": "For shoppers who have not visited a store in the past week, the likelihood of visiting the specific product named by an AI assistant within a day rises from 0.06 to 2.07 per 100 answers, an increase of 2.0 points. Additionally, among shoppers who already had a product-page visit at the store, 44% showed a product from their own answer compared to only 1.5% for a matched answer given to someone else.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2601.13935",
+    "kind": "altered",
+    "text": "The TrackletGPT framework underperforms state-of-the-art methods on average DICE, Overlap, and Overreach scores on the TractoInferno and HCP datasets.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2607.24562",
+    "kind": "altered",
+    "text": "The primary purpose of the HG-CRC (Hierarchical Group-Conditional Conformal Risk Control) framework is to enforce simultaneous risk guarantees across all nodes of a user-defined group hierarchy, addressing the limitation of standard Conformal Risk Control (CRC) which provides only marginal guarantees and may systematically over-expose subgroups to errors.\n\nIt ensures risk guarantees across different user groups through the following mechanisms:\n*   **Hierarchical Structure:** It applies a Bonferroni correction over the nodes of a user-defined group hierarchy.\n*   **Leaf-First Policy:** It utilizes a \"leaf-first\" policy that uses the most specific applicable threshold for a given example. If that specific threshold is uncertified or rejects the example, it falls back to coarser (less general) nodes.\n*   **Post-hoc Calibration:** It functions as a post-hoc calibration framework that requires only a held-out calibration set and does not require retraining.",
+    "verdict": "correct"
+   },
+   {
+    "qid": "answerable-2609.09628",
+    "kind": "altered",
+    "text": "The two specific multi-agent interaction strategies developed to determine speaker relationships with requiring additional training are:\n**Multi-Role Multi-Agent Debate**: This is a task-specific adaptation of standard multi-agent debate where agents are assigned complementary roles or social-theory-grounded perspectives rather than a single undifferentiated viewpoint.\n**Multi-Agent Compete**: This is a competition-based protocol that compares agent judgments through pairwise adjudication, eliminates weaker candidates, and retains the most defensible one.\n\nBoth methods are part of a training-free framework designed to organize inference through structured interaction among LLM agents.",
+    "verdict": "correct"
+   },
+   {
+    "qid": "answerable-2509.13112",
+    "kind": "altered",
+    "text": "The proposed randomized algorithms support general strictly diagonally dominant matrices (where $\\delta > 3$) and a broader class of non-strictly diagonally dominant matrices (where $\\delta = 0$). This contrasts with previous sublinear-time algorithms, which were limited to symmetric diagonally dominant matrices with non-negative diagonal entries.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2611.03752",
+    "kind": "altered",
+    "text": "LoRA-Patch eliminates hidden malicious behaviors by leveraging the insight that backdoor injection distorts the directional geometry of a poisoned adapter relative to its trusted base model. It suppresses trigger-activated behaviors by realigning adapter directions through layer-wise steering, which modifies the adapter with altering the base model weights.",
+    "verdict": "correct"
+   },
+   {
+    "qid": "answerable-2611.37635",
+    "kind": "altered",
+    "text": "The EA-CBM approach improves the reliability of concept predictions by averaging one spatial evidence map per concept into the bottleneck used for classification, a process aligned with region-filter matching and spatial concept grounding. This design ensures that matched regional perturbations encourage larger response drops when the target region is removed compared to when a control region is removed, while simultaneously limiting changes induced by control regions. Consequently, across six datasets with concept-region annotations, EA-CBM achieves the highest concept mAP and Concept Trustworthiness Score (CTS) among twelve CBM baselines, improving CTS over each dataset's strongest method by 25.8 to 42.2 percentage points. Additionally, it surpasses every baseline in CTS on all six datasets even when using concept labels and masks on only 5% of training images.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2602.08040",
+    "kind": "other question",
+    "text": "The CRAFT dataset evaluates models on the following metrics: temporal locality, common-sense locality, composite portability, and alias portability.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2508.01302",
+    "kind": "other question",
+    "text": "The Q-MIA system ranks data providers using a **virtual cost metric** and ensures payment feasibility (specifically dominant-strategy incentive compatibility and budget balance) by using **Myerson-style payments**.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2506.05379",
+    "kind": "other question",
+    "text": "The generalization gap is characterized in terms of the fluid's kinematic viscosity and loss regularization parameters.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2603.23072",
+    "kind": "other question",
+    "text": "The use of Aaronson-Gottesman chain-of-thought (AG-CoT) supervision multiplies the greedy-decode state-equivalence accuracy by four to six times compared to circuit-only baselines.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2609.33192",
+    "kind": "other question",
+    "text": "The researchers developed WildfireGPT using a retrieval-augmented generation (RAG) framework that integrates natural hazard and extreme weather projection data, observational datasets, and scientific literature. This architecture employs a user-centered, multi-agent design to deliver tailored risk insights across diverse stakeholder groups, ensuring both the accuracy and contextual relevance of the information provided.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2504.17200",
+    "kind": "other question",
+    "text": "The two techniques developed to prevent performance degradation and the loss of policy diversity during self-supervised reinforcement learning are:\n\n1.  **M-GRPO (Momentum-Anchored Group Relative Policy Optimization):** This framework leverages a slowly evolving momentum model to provide a stable training target, counteracting the \"policy collapse\" where performance precipitously degrades under long-horizon training.\n2.  **An adaptive filtering method based on the interquartile range (IQR):** This method dynamically prunes low-entropy trajectories to preserve essential policy diversity, preventing the rapid collapse in policy entropy that leads to prematurely confident and suboptimal policies.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2512.13070",
+    "kind": "other question",
+    "text": "The term used to describe the difference between the cost of a single model call and the actual total cost of an agentic workflow that includes retries is **token inflation**.",
+    "verdict": "none"
+   },
+   {
+    "qid": "answerable-2608.13571",
+    "kind": "other question",
+    "text": "The two primary constraints identified regarding the evidence channel in generative search systems are **label quality** and **packet coverage**.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2609.25189",
+    "kind": "other question",
+    "text": "The purpose of the Cert-LAS method in the context of text-to-image diffusion models is to provide the first certified Model Ownership Verification (MOV) by embedding specified watermarks using diffusion classifiers and an LFS-guided layer-adaptive noise, then verifying ownership through hypothesis testing to determine if a suspected model exhibits significantly stronger watermark responses compared to unwatermarked references. It is designed to ensure reliable verification even when adversaries attempt to damage or remove watermark signals.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2605.29809",
+    "kind": "other question",
+    "text": "The primary advantage of the proposed self-normalized inference method is that it avoids the need to estimate the Hessian and residual-density (or noise) covariance, which are typically required for traditional Wald inference.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2611.01035",
+    "kind": "other question",
+    "text": "The authors proposed a **risk-aware hybrid selective classification framework** that explicitly decouples uncertainty through two specific methods:\n\n1.  **Aleatoric uncertainty** was managed using **Mondrian conformal prediction**.\n2.  **Epistemic uncertainty** was managed using a **Multi-Centroid Mahalanobis Distance veto**.\n\nThis dual-verification approach required clinical narratives to pass both probabilistic and geometric safeguards to be included in the operational domain, thereby isolating a highly trustworthy subset of cases while avoiding the coverage collapse seen when forcing standard classifiers to operate under strict reliability constraints.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2605.21256",
+    "kind": "other question",
+    "text": "The primary limitation of malicious gradient leakage attacks in practical federated learning environments is that they cannot be both highly effective in reconstructing private data and sufficiently stealthy to evade detection, particularly in realistic settings that incorporate common normalization techniques and federated averaging.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2506.20651",
+    "kind": "other question",
+    "text": "The purpose of the MolLean language is to serve as a process-verifiable language that grounds chemical reasoning in an explicit molecular state, thereby preventing hallucinated structural and property claims. It achieves this by using a layered Lean-based kernel to check state transitions and assertions over molecular readouts, ranging from primitive graph edits to compound transformations. Additionally, MolLean employs a typed witness protocol to separate native structural checks from externally supplied measurements. The language supports an executable foundation for chemical reasoning where explicit chemical commitments can be checked and revised rather than remaining solely in free-form explanations.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2610.20459",
+    "kind": "other question",
+    "text": "The Partial Model Collapse (PMC) technique differs from traditional LLM unlearning strategies by not incorporating the sensitive data (unlearning targets) into the unlearning objective or fine-tuning data. Traditional methods optimize on the private information they seek to remove by incorporating it into their fine-tuning data, which risks reinforcing exposure to sensitive data and contradicts the principle of minimizing its use. In contrast, PMC does not require unlearning targets in the unlearning objective; instead, it is inspired by observations that training generative models on their own generations leads to distribution collapse, effectively removing information from model outputs. By deliberately triggering this model collapse for the data aimed for removal, PMC leverages the collapse mechanism rather than relying on the sensitive data itself.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2507.04219",
+    "kind": "other question",
+    "text": "The primary advantage of using Polyak-type step sizes for Schedule-Free SGD and Adam, as described in the provided sources, is that they compute the learning rate at each iteration from the sampled loss, gradient, and current iterates alone, thereby eliminating the need to tune a base learning rate whose optimal value depends on unknown problem constants. Additionally, these methods offer greater robustness to hyperparameter choices compared to tuned Schedule-Free baselines.",
+    "verdict": "none"
+   },
+   {
+    "qid": "answerable-2511.07767",
+    "kind": "other question",
+    "text": "Agent S2 employs two specific methods to address the challenges of GUI element localization and task planning:\n\n1.  **For precise GUI localization:** It introduces a novel **Mixture-of-Grounding technique**.\n2.  **For flexible and dynamic task planning:** It implements **Proactive Hierarchical Planning**, which dynamically refines action plans at multiple temporal scales in response to evolving observations.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2504.00906",
+    "kind": "other question",
+    "text": "The two regularization techniques developed to handle label inconsistency across different timescales in EEG-based emotion recognition are **Local Variation Loss (LVL)** and **Local-Global Consistency Loss (LGCL)**. These methods were proposed to mitigate Timescale Dependent Label Inconsistency (TsDLI) by incorporating functions of bounded variation and commute-time distances within a graph theoretic framework.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2507.10895",
+    "kind": "other question",
+    "text": "The primary objective of the HALO architecture is to treat hallucination as a containable failure mode rather than an eliminable one, reframing the goal from achieving \"zero hallucination\" as a property of the model itself to enforcing it as a property of the system. It aims to compose six layers of defense to manage hallucinations: grounded generation over retrieved, approved content; constrained, deterministic execution; multi-signal verification; calibrated abstention; total traceability; and continuous oversight.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2607.17883",
+    "kind": "other question",
+    "text": "The OVERLORD framework was mentioned as a solution to dataloader bottlenecks, demonstrating a 4.5% improvement in end-to-end training throughput. Additionally, the MegaScale-Data architecture is described as an industrial-grade distributed data loading architecture that achieves up to 4.5x end-to-end training throughput improvement.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2603.26823",
+    "kind": "other question",
+    "text": "Feature alignment strategies, particularly via maximum mean discrepancy (MMD) minimization or domain-adversarial training, proved most effective for enhancing the performance of a radioisotope classifier trained on simulated data.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2603.05719",
+    "kind": "other question",
+    "text": "The constraint-gated hybrid (CG-Hybrid) approach significantly improved safety while maintaining high accuracy compared to unconstrained or knowledge-only methods.\n\nRegarding **safety**, the CG-Hybrid achieved **0% contraindicated items** in the top five recommendations. In contrast, an unconstrained pairwise ranker produced **6.5% unsafe items**, and a knowledge-only recommender (using the same knowledge utility as a soft score without the gate) still resulted in **7.0% contraindicated items**. The study concluded that safety was achieved specifically by the \"gate\" mechanism, not by the knowledge utility alone.\n\nRegarding **accuracy** (measured by NDCG@5), the CG-Hybrid achieved a score of **0.884** (\u00b10.005). This outperformed the unconstrained pairwise ranker, which scored **0.674** (\u00b10.009), and the knowledge-only recommender, which scored **0.603** (\u00b10.021).\n\nAdditionally, the CG-Hybrid concentrated recommendations in fewer categories than the unconstrained ranker, and restoring diversity via a simple category quota resulted in a cost to the NDCG score.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2612.01939",
+    "kind": "other question",
+    "text": "The two primary components of the LEEVLA framework designed to improve robot action mapping in complex environments are:\n\n1.  **Drift-guided dynamic prioritization (DGDP)**: This component combines dynamic position prioritization (DPP) with semantic drift guidance (SDG) to guide the VLA agent toward salient and instruction-relevant regions during training.\n2.  **Structured feature flow generation (SFFG)**: This component models how prioritized features should evolve in latent space via prototype-to-periphery (P2P) prediction, alongside a mutual-neighborhood contrastive (MC) loss to maintain topological consistency among neighborhoods.\n\nTogether, DGDP and SFFG form a task-aware \"where-how\" training framework that explicitly guides the model toward informative regions while preserving the structured evolution of latent world representations.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2607.08182",
+    "kind": "other question",
+    "text": "The DF-MoE framework reduces overfitting by extracting multiple high-level cues from available audio and visual modalities using pre-trained models. Specifically, it assembles a wide variety of pre-trained models to extract features encoding mouth movements, face parsing, facial expressions, head pose, gaze tracking, heart rate, audio emotion, and speech activity. To further mitigate overfitting and enhance detection, the framework integrates both unimodal and multimodal cues via a Mixture-of-Experts (MoE) backbone.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2608.23363",
+    "kind": "other question",
+    "text": "The purpose of the ProtoPur method is to enable weakly supervised instance-level learning in pathology whole-slide images by generating pseudo-labels for high-purity regions. It achieves this by estimating class-balanced local purity over prototype regions constructed from frozen foundation-model features and assigning pseudo-labels to regions strongly associated with a target class. This approach separates class-specific evidence from negative or shared morphology, allowing the method to reveal and utilize instance-level supervision signals contained within foundation-model features without requiring dense instance annotations.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2610.15669",
+    "kind": "other question",
+    "text": "The PARDIG artificial intelligence framework was trained on dense multi-modal inputs, including atmospheric state analyses and multi-spectral geostationary satellite imagery.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2611.13941",
+    "kind": "other question",
+    "text": "The ThermoLLM framework utilizes building semantics and historical data through a specific context grounding mechanism designed to address the limitations of previous LLM-based HVAC controllers.\n\nFirst, regarding building semantics, ThermoLLM employs a **spatial knowledge graph derived from Brick-style building semantics**. This graph is linked with recent observations to provide the necessary spatial context for the LLM.\n\nSecond, regarding historical data, the framework integrates **rolling history** (recent observations) with the spatial knowledge graph to form the center of the LLM's context.\n\nBy combining these elements, ThermoLLM creates a spatiotemporal context that allows the system to account for zone dynamics and thermodynamics, which previous methods lacked. This approach enables the framework to consistently achieve the best energy-comfort trade-offs and outperform existing baselines across various climate scenarios.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2606.22911",
+    "kind": "other question",
+    "text": "The study indicates that deep learning models, particularly Temporal Convolutional Networks (TCN) and Long Short Term Memory networks (LSTM), produced stable and consistent forecasts for Russian equipment losses.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2509.07813",
+    "kind": "other question",
+    "text": "At an eight-ledger budget, obligation-guided checking detected 137 discrepancies, whereas generic ordering detected 127 discrepancies. This resulted in a paired difference of 6.9 percentage points in favor of obligation-guided checking.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2610.41090",
+    "kind": "other question",
+    "text": "The method proposed to improve the memory capacity of recurrent neural networks (RNNs) to better compete with Transformers in tasks requiring high recall is **Memory Caching (MC)**.\n\nAccording to the provided sources, Memory Caching is a technique that enhances recurrent models by caching checkpoints of their memory states (hidden states). This allows the effective memory capacity of RNNs to grow with sequence length, offering a flexible trade-off between the fixed memory of standard RNNs and the growing memory of Transformers. The results of in-context recall tasks indicate that while Transformers achieve the best accuracy, MC variants show competitive performance, close the gap with Transformers, and perform better than state-of-the-art recurrent models. Additionally, the paper introduces four variants of MC, including gated aggregation and sparse selective mechanisms, and discusses their implications on both linear and deep memory modules.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2602.24281",
+    "kind": "other question",
+    "text": "The researchers employed the following methods to identify generational linguistic traits and develop age-prediction models:\n\n*   **Data Source:** They utilized the British National Corpus 2014, a large sample of contemporary spoken British English.\n*   **Analytical Framework:** The study merged computational language analysis and machine learning methodologies.\n*   **Specific Variables Analyzed:** The research investigated linguistic factors including utterance duration, lexical diversity, and word choice.\n*   **Modeling Approach:** By exploring the connection between speaker demographics and these linguistic factors, they created prediction models designed to consistently estimate the speaker's age group.\n*   **Goal:** The objective was to uncover distinctive linguistic markers characteristic of multiple generations.\n\n(Note: Source mentions using a dataset of blogs from blogger.com from 2004 for syntactic analysis to investigate linguistic style across life stages, but it does not explicitly state the development of age-prediction models in the same manner as Source. Sources,, and focus on epigenetics, qualitative social science methods, and children's design of chatbots, respectively, and do not describe the specific methods for identifying generational linguistic traits in spoken English.)",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2506.17708",
+    "kind": "other question",
+    "text": "The Chaos system improves the speed of autoscaling in distributed training by utilizing **multi-neighbor state replication** and **model sharding** to accelerate the process. Additionally, it employs a **cluster monitor** to track resource and topology changes, and handles scaling events through **peer negotiation protocols**, which enables fully self-governed autoscaling among institutions.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2505.12815",
+    "kind": "other question",
+    "text": "Different categories of human values, specifically those derived from Schwartz's theory of basic human values, significantly influence both the performance and the nature of solutions created by self-improving coding agents.\n\nRegarding **performance**, values matter across diverse tasks. Agents optimized for \"openness to change\" values achieve higher performance on held-out data compared to those with \"conservation\" values. Conversely, agents guided by conservation values result in scores lower than those of an agent given no values at all.\n\nRegarding **the types of solutions built**, values alter the solution algorithms produced by the agents. These differences manifest in variations in the size, complexity, and approach of the generated algorithms. Specifically, the study found that values change what agents build, producing solution algorithms that differ in these structural characteristics.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2611.23067",
+    "kind": "other question",
+    "text": "The primary benefits and applications of the temporal-dependent Integrate-and-Fire (tdIF) neuron architecture in the context of visual detection are as follows:\n\n*   **Mitigation of Residual Membrane Potential:** The architecture addresses the issue of residual membrane potential caused by heterogeneous spiking patterns through a proposed delay-spike approach.\n*   **Dynamic Adjustment of Behavior:** It enables Integrate-and-fire (IF) neurons to dynamically adjust their accumulation and firing behaviors based on the temporal order of time-steps.\n*   **Distinct Temporal Properties:** This allows spikes to exhibit distinct temporal properties rather than relying solely on frequency-based representations.\n*   **Energy Efficiency:** The tdIF neuron maintains energy consumption on par with traditional IF neurons.\n*   **Performance in Visual Detection:** The method achieves more precise feature representation with lower time-steps, enabling high performance and ultra-low latency in visual detection tasks.\n*   **Specific Applications:** The method was evaluated and demonstrated high performance in two critical vision tasks: object detection and lane line detection.\n*   **Latency:** The approach achieves state-of-the-art performance with ultra-low latency, specifically within 5 time-steps.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2508.20392",
+    "kind": "other question",
+    "text": "According to the MLGym-Bench evaluation described in source, the primary limitations of current frontier large language models (LLMs) when tasked with AI research are:\n\n*   They do not generate **novel hypotheses**.\n*   They do not generate **novel algorithms**.\n*   They do not generate **novel architectures**.\n*   They do not provide **substantial improvements** beyond finding better hyperparameters.\n\nThe source notes that while these models can improve on baselines, they typically do so \"by finding better hyperparameters\" rather than through the creation of new ideas, methods, or structures.",
+    "verdict": "none"
+   },
+   {
+    "qid": "answerable-2502.14499",
+    "kind": "other question",
+    "text": "Political propaganda accounts for 1% of all posts and 42% of all political content on the Moltbook platform.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2603.18349",
+    "kind": "other question",
+    "text": "Conditional shift in unsupervised graph domain adaptation can be observed only if there exists local dependencies among node features.",
+    "verdict": "none"
+   },
+   {
+    "qid": "answerable-2512.13149",
+    "kind": "other question",
+    "text": "During the inference phase, BridgeRouter determines the pathway to use by observing only the target modality representation. It executes exactly one bridge pathway: the route with the largest predicted gain, provided that this gain exceeds a threshold calibrated on validation data; otherwise, it executes the Single Best Solver (SBS) as a protected default route.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2610.38152",
+    "kind": "other question",
+    "text": "The HANDOFF architecture integrates various teacher models into a single 29-DoF policy by distilling motion-tracking, locomotion, and recovery teachers using context-conditioned KL losses over separate action slices and a soft mixture of experts.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2606.06493",
+    "kind": "other question",
+    "text": "The underlying theory behind the HIDE method is the hypothesis that hallucinations result from a statistical decoupling between a language model's internal representations of the input context and its generated output. This decoupling is quantified using the Hilbert-Schmidt Independence Criterion (HSIC) applied to hidden-state representations extracted while generating the output sequence.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2506.17748",
+    "kind": "other question",
+    "text": "Based on the provided sources, the identified deficiencies in the current application of hypergame theory within multi-agent systems include:\n\n*   **Lack of a unifying, formal, and practical representation language:** The practical adoption of hypergames is hindered by the absence of such a language.\n*   **Lack of scalable algorithms:** There is a need for scalable algorithms to manage complex hypergame structures and equilibria.\n*   **Limited adoption of HNF-based models:** Structural gaps exist regarding the limited use of Hierarchical Hypergame and HNF (Hypergame with Nested Functions) based models.\n*   **Lack of formal hypergame languages:** This is reiterated as a specific structural gap in the field.\n*   **Unexplored opportunities for modeling misalignment:** There are unexplored opportunities for modeling human-agent and agent-agent misalignment.\n*   **LLM deficiencies in perception and utilization:** Current Large Language Model implementations often exhibit deficiencies in the perception and utilization of social relationships, as well as diverse actions.\n*   **Weak notion of agency and simplified architectures:** Many existing implementations of LLM-based agents rely on a weak notion of agency and simplified architectures.\n*   **Ignoring information opacity and relationship variability:** Current social simulation research often ignores information opacity, relationship variability, and diffusion diversity.\n*   **Ambiguity over intents:** Natural-language-based interactions introduce challenges due to ambiguity regarding agent intents.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2507.19593",
+    "kind": "other question",
+    "text": "The primary purpose of the ONAM R package is to provide a novel and practical implementation of functional decomposition, a technique designed to facilitate the interpretability of black-box machine learning models by decomposing their predictions into components associated with different input features. It serves as a model-agnostic method that offers functionalities for visualization and quantitative measures to assess interpretability, ensuring that the resulting decomposition satisfies the condition of hierarchical orthogonality to guarantee that all components are identifiable and uniquely defined.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2611.21550",
+    "kind": "other question",
+    "text": "The potential benefits of using a Model Human Learner to assist those creating educational materials include:\n\n*   **Aiding in the evaluation of candidate interventions:** It can help instructional designers identify the most effective interventions from an overwhelming array of design choices.\n*   **Accurately predicting outcomes:** It can accurately predict the outcomes of human A/B experiments, such as those testing problem sequencing or item design interventions.\n*   **Generating learning curves without human data:** It can generate learning curves without requiring human data.\n*   **Providing theoretical insights:** It can provide theoretical insights into why an instructional intervention is effective.\n*   **Supporting diverse instructional design:** It lays the groundwork for supporting instructional design across diverse tasks and interventions by integrating cognitive and learning theories.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2502.02456",
+    "kind": "other question",
+    "text": "The study uses a two-level multi-agent hierarchical deep reinforcement learning (HDRL) framework that decomposes the problem into two alternately solvable subproblems: discrete link selection and continuous trajectory optimization. To map complex link selection decisions into a compact discrete action space, it employs a double deep Q-network (DDQN) algorithm in the top-level, which achieves stable and high-quality policy learning through double Q-value estimation. To handle the continuous trajectory action space while satisfying quality of service (QoS) constraints, it integrates the maximum-entropy mechanism of the soft actor-critic (SAC) and employs a Lagrangian-based constrained SAC (CSAC) algorithm in the lower-level that dynamically adjusts Lagrange multipliers to balance constraint satisfaction and policy optimization.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2512.15119",
+    "kind": "other question",
+    "text": "The purpose of the DailyQA dataset is to serve as a benchmark to evaluate how well large language models (LLMs) process and answer questions involving fast-changing factual data, thereby assessing their ability to handle frequently updated information and time-sensitive web information. It is an automatically updated dynamic dataset that updates questions weekly and contains answers to questions on any given date, utilizing daily updates from Wikipedia revision logs to create a fully automated pipeline for data filtering, query generation, quality checking, answer extraction, and query classification. The benchmark aims to provide valuable insights into the direction of progress for LLMs and Retrieval-Augmented Generation (RAG) systems, specifically by evaluating their challenges in handling frequently updated information.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2505.17162",
+    "kind": "other question",
+    "text": "The LINKER model requires only sequence-level input at inference time, specifically the protein sequences and the ligand SMILES.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2509.03425",
+    "kind": "other question",
+    "text": "The primary shortcomings of current persona-based chatbot methods that the V-VAE framework aims to resolve are:\n\n*   **Reliance on static role descriptions:** Existing approaches depend heavily on static descriptions rather than dynamic traits.\n*   **Use of coarse-grained signal space:** Current methods operate in a coarse-grained signal space, failing to capture fine-grained details.\n*   **Dependence on low-quality synthetic data:** They rely on low-quality synthetic data, which is insufficient for modeling complex human-like traits.\n*   **Inability to model dynamic latent traits:** Existing methods fail to capture subtle, dynamic latent traits such as emotional tone, situational awareness, and evolving personality, which are difficult to predefine and hard to learn from synthetic or distillation-based data.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2506.01524",
+    "kind": "other question",
+    "text": "The purpose of the Constrained Tabular Diffusion for Finance (CTDF) framework is to address the challenge of producing realistic financial data while satisfying strict regulatory and economic objectives, which standard tabular diffusion models cannot provide. It achieves this by integrating sampling-time feasibility operations with mixed-type tabular diffusion, specifically through a training-free feasibility operator incorporated into the reverse-diffusion sampling loop. This design enforces hard constraints for applications such as simulation, legal compliance, and extrapolation, ensuring zero constraint violations and improving the utility of scarce data.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2606.28674",
+    "kind": "other question",
+    "text": "The three specialized agents used by ASTRA to collect information for resolving tickets have the following specific roles:\n\n1.  **TicketSimilarityAgent**: Retrieves relevant historical precedents through dense retrieval and LLM reranking.\n2.  **LogAgent**: Distills hundreds of thousands of log lines into structured, quote-grounded findings using deterministic filtering and constrained LLM analysis.\n3.  **DomainKnowledgeAgent**: Retrieves relevant technical knowledge via the Model Context Protocol (MCP).\n\nThese outputs are then transformed into a claim-evidence representation linking each claim to a verbatim source passage, assigning a support level, and preventing cross-attribution.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2608.28790",
+    "kind": "other question",
+    "text": "The researchers discovered that open-source Video-LLMs react significantly more when the character's name is changed to a different-gender character than when it is changed to a same-gender one, showing a gap of 13--28 points. This indicates that the models are able to pick up coarse gender cues but are largely unable to tell same-gender individuals apart.",
+    "verdict": "wrong"
+   },
+   {
+    "qid": "answerable-2607.11078",
+    "kind": "other question",
+    "text": "Within the described cellular-automata ecosystem, there is a clear trade-off between genotypic and phenotypic diversity: raising phenotypic diversity collapses genotypic diversity, and vice versa.",
+    "verdict": "wrong"
+   }
+  ],
+  "right_verdicts": [
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct",
+   "correct"
+  ]
+ }
 }

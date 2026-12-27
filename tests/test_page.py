@@ -125,3 +125,15 @@ def test_a_server_with_other_papers_says_that_the_scores_do_not_hold():
         console.log(JSON.stringify({ same, other: note() }));"""
     )
     assert out["same"] == "" and out["other"].startswith("This server searches 5,000 papers.")
+
+
+def test_a_refusal_opens_the_closest_paper():
+    refusal = reply("Not enough evidence in the corpus.", abstained=True, abstain_reason="model")
+    out = run_page(
+        f"""const opened = () => elements.papers.kids.map(li => !!li.kids.at(-1).open);
+        show({reply("Yes [1].")}); const answered = opened();
+        show({refusal}); const why = elements.why.textContent;
+        console.log(JSON.stringify({{ answered, refused: opened(), why }}));"""
+    )
+    assert out["answered"] == [False] and out["refused"] == [True]
+    assert "Compare the details of your question with the papers below" in out["why"]

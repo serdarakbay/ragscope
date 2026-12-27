@@ -284,7 +284,7 @@ function showAnswer(body) {
     return part.split(/(\d+)/).map(t => valid.has(+t) && /^\d+$/.test(t) ? cite(body, here, +t) : document.createTextNode(t));
   }));
   const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;
-  const who = { gate: "The evidence gate stopped this question before the model was asked.", model: "The model found the sources not sufficient.", no_papers: "No paper shares a word with the question." }[body.abstain_reason] ?? "";
+  const who = { gate: "The evidence gate stopped this question before the model was asked.", model: "The model found the sources not sufficient. Compare the details of your question with the papers below; they may not cover it.", no_papers: "No paper shares a word with the question." }[body.abstain_reason] ?? "";
   if (!body.answer) $("answer").textContent = "The model returned no answer. Try asking in other words.";
   const bad = !body.answer ? "" : body.uncited ? " This answer cites no source." : body.invalid_citations.length ? ` It cites sources that do not exist: ${body.invalid_citations.join(", ")}.` : "";
   const cut = body.truncated ? " The answer reached the length limit, so its end may be missing." : "";
@@ -302,10 +302,10 @@ function showAnswer(body) {
 
 function showPapers(body) {
   $("papers-title").textContent = body.abstained ? "Closest papers found" : "answer" in body ? "Sources" : "Papers";
-  $("papers").replaceChildren(...body.results.map(p => {
+  $("papers").replaceChildren(...body.results.map((p, i) => {
     titles[p.doc_id] = tidy(p.title);
     const li = el("li", "", { id: `paper-${p.rank}` });
-    const more = el("details"); more.append(el("summary", "Abstract"), el("p", tidy(p.abstract)));
+    const more = el("details", "", { open: i === 0 && body.abstained === true }); more.append(el("summary", "Abstract"), el("p", tidy(p.abstract)));
     li.append(link(titles[p.doc_id], p.url), el("div", [tidy(p.authors), p.date].filter(Boolean).join(" · "), { className: "muted" }), more);
     return li;
   }));

@@ -27,9 +27,9 @@ The scores below were measured on all 200,000 papers and do not hold for the sam
 |---|---|---|
 | Combine keyword and vector search | Better than BM25 on 3 of 3 public benchmarks, and slightly better than the best vector search alone | Used |
 | Take the benchmark's best setting | Right paper in the top 5 for 82% of 239 new arXiv questions, against 89% with an equal weight | Changed to equal weight |
-| Rerank the first 50 papers | Lower scores on the public benchmarks. On 378 arXiv questions used before, the larger reranker finds 93.7% instead of 91.0%, for 0.2 s more | Optional, off |
+| Rerank the first 50 papers | Lower scores on the public benchmarks. On 378 arXiv questions used before, the larger reranker finds 93.7% instead of 91.0%, for 0.2 s more; not significant after correction (p = 0.06) | Optional, off |
 | Rewrite the question first | Never beats the best system without it, hurts on one benchmark | Not used |
-| Ask the model to cite in every sentence | Claims with a supporting citation: 76% to 96% (232 new questions) | Used |
+| Ask the local model to cite in every sentence | Claims with a supporting citation: 76% to 96% (232 new questions) | Used |
 | Fine-tune the search model (LoRA) | 92.9% to 94.2% on 997 new questions, no gain shown on questions by researchers | Not used |
 | Let an agent search again | 90% of the right papers cited, the same as a retry without an LLM | Optional, off |
 
@@ -39,7 +39,7 @@ Three results worth a closer look:
 0.7. On new questions about arXiv papers 0.5 found the right paper more often: +0.075 [+0.038, +0.113]. An LLM wrote
 those questions; on 211 questions by researchers the difference is not shown (+0.019 [-0.014, +0.052]).
 
-**A better score was not a better answer.** The citation prompt raised the share of supported claims by 0.197
+**A better score was not a better answer.** The citation prompt of the local 4B model raised the share of supported claims by 0.197
 [+0.161, +0.235]. Nearly all of it is citations that were missing before: 257 of 1,102 claims had none, now 37 of
 1,045. Claims with a citation were supported just as often before. It also has a price: on trap questions
 the model now refuses less often, and often without saying why.
@@ -48,6 +48,9 @@ the model now refuses less often, and often without saying why.
 same LLM had written the training and the test questions, and on 211 questions written by researchers the gain
 disappeared (-0.014 [-0.052, +0.024]). On those questions a ready-made model, SPECTER3, does find more: 81.5% against 72.5%.
 It can be chosen, but is not the default.
+
+**How good is it today?** With the local model, the right paper is cited for 92.5% of 240 new questions, and 77% of 31
+questions about papers that are not in the index are refused.
 
 All questions and answers: [docs/FINDINGS.md](docs/FINDINGS.md). All tables: [docs/RESULTS.md](docs/RESULTS.md). What still
 goes wrong: [docs/FAILURES.md](docs/FAILURES.md).
@@ -91,15 +94,15 @@ flowchart LR
 - Rules and thresholds were written down before the final tests, and each final test ran once:
   [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md).
 - An LLM (Gemma) judges whether a source supports a claim. It was checked with planted errors (95 of 100
-  found), a stronger model and a second checker. The levels depend on the judge; the difference between the two
-  prompts does not (+0.197 and +0.207).
+  found), a stronger model and a second checker. The levels depend on the judge; on the difference between the two
+  prompts, two judges agree (+0.197 and +0.207).
 
 ## Limits
 
 - Only titles and abstracts are searched, not the full papers.
 - Most arXiv questions were written by an LLM, the same one that judges the claims. Each has one right paper.
-- The judge is lenient: a stricter one accepts 88 to 89% of the cited claims, not 99%.
-- When the right paper is not found, the model often answers from similar papers instead of refusing.
+- The judge is lenient: a stricter one accepts 88 to 90% of the cited claims, not 98 to 99%.
+- When the right paper is not found, the local model often answers from similar papers: it refused only 6 of 18 times.
 
 More: [docs/FINDINGS.md](docs/FINDINGS.md).
 

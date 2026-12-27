@@ -41,6 +41,14 @@ jobs:
           uv run python scripts/make_report.py
           git diff --exit-code -- README.md docs/RESULTS.md
 
+  docker-image:  # the API image only: the demo image needs the encoded corpus
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t ragscope-api .
+      - run: docker run --rm ragscope-api ragscope serve --help
+
   retrieval-quality:
     runs-on: ubuntu-latest
     timeout-minutes: 25

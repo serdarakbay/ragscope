@@ -82,8 +82,8 @@
   </details>
   <p class="muted" id="busy" hidden></p>
   <p id="error" role="alert" hidden></p>
-  <div id="out" aria-live="polite" hidden>
-    <section id="answer-box"><h2>Answer</h2><p id="based" hidden></p><div id="answer"></div><p class="muted" id="why"></p></section>
+  <div id="out" hidden>
+    <section id="answer-box" aria-live="polite"><h2>Answer</h2><p id="based" hidden></p><div id="answer"></div><p class="muted" id="why"></p></section>
     <h2 id="papers-title">Papers</h2><ol id="papers"></ol>
     <details><summary>Retrieval trace</summary>
       <p class="muted" id="timings"></p><ol id="steps"></ol><div id="queries"></div>
@@ -163,7 +163,7 @@ async function showExamples() {
 }
 
 function show(data) {
-  showAnswer(data); showPapers(data); showTrace(data); $("out").hidden = false;
+  showAnswer(data); showPapers(data); showTrace(data); $("out").hidden = false; $("out").scrollIntoView();
 }
 
 // The measured run with the same settings; settings a retriever does not use are ignored.
@@ -200,6 +200,18 @@ function showMeasured() {
   $("answers").replaceChildren(...(a.length ? [row(["Model", "Right paper among the sources", "Citations to the right paper", "Claims backed by a cited source (LLM judge)"], "th"), ...a.map(x => row([x.model, pct(x.hit_rate), pct(x.citation_precision), pct(x.faithfulness)]))] : []));
 }
 
+// arXiv stores names and titles as LaTeX (G\"und\"uz). Letters and simple commands become plain text for
+// display; maths between $ signs stays as it is.
+const ACCENTS = { '"': "\u0308", "'": "\u0301", "`": "\u0300", "^": "\u0302", "~": "\u0303", "=": "\u0304", ".": "\u0307",
+  u: "\u0306", v: "\u030c", H: "\u030b", c: "\u0327", k: "\u0328", r: "\u030a", d: "\u0323", b: "\u0331" };
+const LETTERS = { ss: "ß", o: "ø", O: "Ø", l: "ł", L: "Ł", ae: "æ", AE: "Æ", aa: "å", AA: "Å", oe: "œ", OE: "Œ", i: "ı", j: "ȷ" };
+const tidy = text => (text ?? "").split(/(\$[^$]*\$)/).map((part, i) => i % 2 ? part : part
+  .replace(/\\(["'`^~=.]|[uvHckrdb](?=[\s{\\]))\s*(?:\{\s*\\?([A-Za-z])\s*\}|\\?([A-Za-z]))/g, (_, a, x, y) => ((x ?? y) + ACCENTS[a]).normalize("NFC"))
+  .replace(/\{?\\(ss|ae|AE|aa|AA|oe|OE|[oOlLij])(?![A-Za-z])(?:\{\}|\s*\})?/g, (_, l) => LETTERS[l])
+  .replace(/\\(?:emph|textit|textbf|texttt|textsc|text)\{([^{}]*)\}/g, "$1")
+  .replace(/\\([%&_#])/g, "$1")
+  .replace(/\{(\p{L}{1,3})\}/gu, "$1")).join("");
+
 // Only http(s) links from the corpus become links.
 const link = (text, url) => /^https?:\/\//.test(url ?? "") ? el("a", text, { href: url, target: "_blank", rel: "noopener" }) : el("span", text);
 
@@ -219,8 +231,8 @@ function cite(body, at, n) {
     if (open) return;
     const paper = body.results.find(p => p.rank === n);
     const card = el("div", "", { className: "evidence" }), quote = el("p"), from = el("p", "", { className: "muted" });
-    quote.append(el("mark", [...paper.abstract].slice(found.start, found.end).join("")));
-    from.append("Most words in common, from source ", el("a", `${n}: ${paper.title}`, { href: `#paper-${n}` }));
+    quote.append(el("mark", tidy([...paper.abstract].slice(found.start, found.end).join(""))));
+    from.append("Most words in common, from source ", el("a", `${n}: ${tidy(paper.title)}`, { href: `#paper-${n}` }));
     card.append(quote, from);
     let next = button.nextSibling;  // below the whole bracket and its full stop
     while (next && !(next.nodeType === 3 && next.data.includes("]"))) next = next.nextSibling;
@@ -265,7 +277,8 @@ function showAnswer(body) {
   }));
   const score = body.evidence_score == null ? "" : ` Evidence score ${body.evidence_score.toFixed(2)}, threshold ${body.gate.threshold.toFixed(2)}.`;
   const who = { gate: "The evidence gate stopped this question before the model was asked.", model: "The model found the sources not sufficient.", no_papers: "No paper shares a word with the question." }[body.abstain_reason] ?? "";
-  const bad = body.uncited ? " This answer cites no source." : body.invalid_citations.length ? ` It cites sources that do not exist: ${body.invalid_citations.join(", ")}.` : "";
+  if (!body.answer) $("answer").textContent = "The model returned no answer. Try asking in other words.";
+  const bad = !body.answer ? "" : body.uncited ? " This answer cites no source." : body.invalid_citations.length ? ` It cites sources that do not exist: ${body.invalid_citations.join(", ")}.` : "";
   const cut = body.truncated ? " The answer reached the length limit, so its end may be missing." : "";
   const again = !body.agent?.used ? "" : body.agent.stop === "error"
     ? " The agent could not finish, so this is the first answer (its steps are in the trace)."
@@ -276,16 +289,16 @@ function showAnswer(body) {
   const papers = body.abstained ? [] : body.citations;
   $("based").hidden = !papers.length;
   $("based").replaceChildren(papers.length > 1 ? "This answer is based on these papers: " : "This answer is based on: ",
-    ...papers.flatMap((c, i) => [i ? "; " : "", el("a", c.title, { href: `#paper-${c.n}` }), ` [${c.n}]`]));
+    ...papers.flatMap((c, i) => [i ? "; " : "", el("a", tidy(c.title), { href: `#paper-${c.n}` }), ` [${c.n}]`]));
 }
 
 function showPapers(body) {
   $("papers-title").textContent = body.abstained ? "Closest papers found" : "answer" in body ? "Sources" : "Papers";
   $("papers").replaceChildren(...body.results.map(p => {
-    titles[p.doc_id] = p.title;
+    titles[p.doc_id] = tidy(p.title);
     const li = el("li", "", { id: `paper-${p.rank}` });
-    const more = el("details"); more.append(el("summary", "Abstract"), el("p", p.abstract));
-    li.append(link(p.title, p.url), el("div", [p.authors, p.date].filter(Boolean).join(" · "), { className: "muted" }), more);
+    const more = el("details"); more.append(el("summary", "Abstract"), el("p", tidy(p.abstract)));
+    li.append(link(titles[p.doc_id], p.url), el("div", [tidy(p.authors), p.date].filter(Boolean).join(" · "), { className: "muted" }), more);
     return li;
   }));
 }
@@ -327,7 +340,7 @@ $("form").addEventListener("submit", async event => {
   buttons.forEach(b => b.disabled = true); $("error").hidden = true; $("out").hidden = true;
   const began = Date.now();
   const tick = () => { $("busy").textContent = `${ask ? "Searching the papers and writing an answer" : "Searching the papers"}… ${Math.round((Date.now() - began) / 1000)} s`; };
-  tick(); $("busy").hidden = false;
+  tick(); $("busy").hidden = false; $("busy").scrollIntoView({ block: "nearest" });
   const timer = setInterval(tick, 1000);
   try {
     const data = await api(ask ? "/ask" : "/search", body);

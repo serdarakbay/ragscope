@@ -24,6 +24,7 @@ The page in a container with 1 CPU. The answer comes from Gemini Flash Lite here
 | Does an agent that searches again help? | Not shown. On 239 new questions the right paper is cited for 88% with one search, 90% with a no-LLM retry and 90% with the agent (5 more questions than one search, p = 0.06; agent against retry p = 0.62). Both retries also answer slightly more questions they should refuse |
 | Does an evidence gate before the LLM help? | Not as first calibrated: it refused 92.5% of the answerable questions. Recalibrated, it removes answers without the right source better than chance on new questions with the same mix of question types (p = 0.0004) but refuses 30% of the answerable ones (14% without the gate), so it stays off by default |
 | Is temperature 0 reproducible? | One request at a time: 3 identical runs. At concurrency 8: the text differs on 35% of the questions |
+| What does an answer cost? | About $0.0006 with Gemini Flash Lite: on average 1,444 tokens in and 53 out over the 247 test questions, at $0.30 and $2.50 per million (December 2026). The local model needs no API |
 | vLLM or Ollama? (8 requests at once) | vLLM 310 tokens/s; Ollama 48 as installed and 172 with 8 parallel slots. One request at a time they are close (63 and 56). They run different 4-bit builds of the model |
 
 <!-- RESULTS:START -->

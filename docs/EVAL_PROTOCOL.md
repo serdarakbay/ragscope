@@ -230,11 +230,45 @@ Holm"; `scripts/final_decisions.py` reads both results and gives the two decisio
 
 **Result of test 1 (2026-12-26).** On 997 new questions written by Gemma, the hybrid with the tuned model finds
 the right paper in the first 5 for 0.942, with the untuned model for 0.929: +0.013 [+0.004, +0.023],
-p = 0.0105. Only the tuned one finds it for 18 questions, only the untuned one for 5. Whatever test 2 gives,
-the Holm-adjusted p is at most 0.021. On the BEIR test splits nothing loses more than the allowed 0.02; the
+p = 0.0105. Only the tuned one finds it for 18 questions, only the untuned one for 5. With the p of
+test 2 (below) the Holm-adjusted p is 0.0105 too. On the BEIR test splits nothing loses more than the allowed 0.02; the
 largest losses are on FiQA, -0.013 [-0.021, -0.006] for the hybrid and -0.017 [-0.026, -0.007] for dense
 search alone. The default stays the untuned `bge-base`, because the hybrid shows no gain on the LitSearch
 questions written by researchers (-0.014 [-0.052, +0.024]).
+
+**Where the judge of test 2 runs (written on 2026-12-26, 21:40, before any verdict was seen).** The free API
+was overloaded: after 5.5 hours it had split 401 of 466 answers into claims and judged none of about 1,640 cited
+claims. So the judge is moved to a rented GPU: the same published weights (`google/gemma-4-31B-it`, revision
+842da37, the original BF16, no quantization) on vLLM, with the same prompts character by character, temperature 0
+and thinking off (`scripts/colab/judge_final.py`).
+
+- It first judges the 1,688 stored claims of the 200 used questions again. It is accepted if it gives the
+  same verdict as the API for at least 95% of the claims with a citation, and if the difference between the two
+  prompts is within 0.02 of the API's (+0.195). Because 98.7% of those claims are supported, a judge that always
+  says yes would pass; so it must also reject at least 90 of the 100 planted errors of `judge_probe.json`, of
+  which the API rejected 95.
+- If it is accepted, all claim lists and all verdicts of test 2 come from it, for both prompts, and the replies of the
+  API are not used. If not, or if no GPU with 80 GB is free, the API goes on and its verdicts count.
+- Whichever judge counts is decided by these three conditions only, not by its result on test 2.
+
+**Which judge counted.** No GPU with 80 GB was free, so by the rule above the API went on and its verdicts count. It
+finished on 2026-12-27: 1,872 claims with a citation, no unreadable verdict. 15 of the 466 claim lists could not be read
+(6 for `m3-v1`, 9 for `cite-check`) and were split into sentences.
+
+**Result of test 2 (2026-12-27): `cite-check` stays the server's prompt.** Faithfulness on the 232 answerable questions that
+both prompts answer is 0.955 against 0.758 with `m3-v1`: +0.197 [+0.161, +0.235], p = 0.0001, Holm-adjusted
+0.0002. Both conditions hold: citation recall is 0.925 with both prompts, and so is the share of unindexed questions
+refused, 0.774. The second condition rests on only 31 questions, so its interval is wide (-0.129 to +0.129).
+
+- *The gain is citations, not better facts.* 37 of 1,064 claims have no citation, against 257 of 1,102. Claims that do
+  cite a source are supported equally often: 0.988 against 0.991, -0.003 [-0.013, +0.006].
+- *Abstention on answerable questions:* 6 of 240 against 8.
+- *Traps (39):* `cite-check` refuses 15, corrects the false premise in 18 and falls for 6; `m3-v1` refuses 28,
+  corrects 6 and falls for 5. So it answers more traps with a correction instead of a refusal. The set is too
+  small to say whether it falls for more of them.
+- *Second judge, MiniCheck, on the same claims:* 0.893 against 0.685, +0.207 [+0.165, +0.249]. It is stricter than
+  Gemma (it accepts 89.5% and 88.4% of the claims with a citation, Gemma 98.3% and 99.1%), but the difference between the
+  prompts is about the same. The sample for the paid `gemini-3.8-flash` has not been run.
 
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
 questions; its limits are in the README.

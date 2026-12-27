@@ -427,9 +427,9 @@ A short log of non-obvious choices and why. Newest last.
   questions used before, by a rule written before the check (`scripts/judge_prompts.py`, LLM judge):
   faithfulness 0.952 against 0.756 with `m3-v1`, +0.195 [+0.158, +0.234]. The gain is citations, not
   better facts: claims that cite a source are supported equally often (0.994 and 0.990), but only 34
-  of 818 claims have no citation, against 233 of 870. The test on new questions comes with the LoRA
-  comparison. The evals already reported keep `m3-v1`, and so does Gemini, which was not tried with
-  the new prompt. One side effect: the model answers some trap questions with a correction instead
+  of 818 claims have no citation, against 233 of 870. The test on new questions
+  confirmed it (entry of 2026-12-27 below). The evals already reported keep `m3-v1`, and so does Gemini,
+  which was not tried with the new prompt. One side effect: the model answers some trap questions with a correction instead
   of the fixed refusal, so the abstention rate understates it there.
 - **A second claim checker that is not Gemma confirms the comparisons (2026-12-26).** Gemma writes the
   questions and judges the claims, so MiniCheck (MIT, 0.8B, chosen by an exam with planted errors,
@@ -486,3 +486,9 @@ A short log of non-obvious choices and why. Newest last.
   broken reply of Gemini was asked for again without being counted; an error of the agent lost the first answer;
   `/ask` called the LLM without a single paper; the time of a filter was missing from the timings. All fixed, each
   with a test. No measured number changed.
+- **`cite-check` stays the server's prompt after the test on new questions (2026-12-27).** Run once, by the rule written
+  before: faithfulness 0.955 against 0.758 with `m3-v1` on 232 new questions, +0.197 [+0.161, +0.235],
+  Holm-adjusted p = 0.0002, with citation recall and the refusal of unindexed questions unchanged. MiniCheck, a judge
+  that is not Gemma, gives +0.207. As on the used questions, the gain is citations, not better facts (0.988 and
+  0.991 of the claims with a citation are supported). The price is on trap questions: it refuses 15 of 39 instead of
+  28 and mostly corrects the false premise instead. Numbers: `docs/EVAL_PROTOCOL.md`, section 8.

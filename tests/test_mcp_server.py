@@ -17,7 +17,8 @@ from ragscope.config import LLMConfig, PipelineConfig
 from ragscope.data.dataset import load_beir_dir
 from ragscope.generate.answer import ABSTAIN_PHRASE
 from ragscope.llm import FakeLLM, LLMUnavailable
-from ragscope.mcp_server import build_server
+from ragscope.llm.http import post_json
+from ragscope.mcp_server import PAPER_FIELDS, build_server
 from ragscope.pipeline import Pipeline
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
@@ -82,6 +83,13 @@ def test_search_returns_ranked_papers(api_url):
     papers = r.structured_content["papers"]
     assert not r.is_error and len(papers) == 2
     assert papers[0]["doc_id"] == "d07" and papers[0]["title"] and papers[0]["abstract"]
+
+
+def test_search_gives_the_same_papers_as_the_api(api_url):
+    question = {"query": "how do dense and sparse search work together?", "k": 5}
+    papers = _call(build_server(api_url), "search_papers", question).structured_content["papers"]
+    direct = post_json(f"{api_url}/search", question, {}, 10)["results"]
+    assert len(papers) == 5 and papers == [{f: d[f] for f in PAPER_FIELDS} for d in direct]
 
 
 def test_ask_returns_answer_with_citations(api_url):

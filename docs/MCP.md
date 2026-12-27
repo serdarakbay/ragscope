@@ -26,3 +26,7 @@ error that says why.
 ```
 
 `--url` points it at another address (default `http://127.0.0.1:8000`).
+
+Tried on 2026-12-27 with the client of the MCP Python SDK over stdio, not with Claude Desktop itself: both tools are
+listed, papers and cited answers come back, a question outside the corpus gives `abstained: true`, a wrong `k` and a
+stopped API give a clear error, and calls work again once the API is back.

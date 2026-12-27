@@ -5,8 +5,8 @@
    everywhere after Holm correction; bge-small is not on SciFact or NFCorpus.
 2. **Weighted hybrid fusion is the best configuration on all three datasets** (dense weight 0.7,
    picked on dev). RRF gives equal weight to both lists, so on FiQA, where BM25 is far weaker than
-   dense, RRF (0.378) ends up below dense alone (0.40). We did not run a significance test of hybrid
-   against the best dense model; the comparisons below are against BM25.
+   dense, RRF (0.378) ends up below dense alone (0.40). Against the best dense model alone the gain is
+   small (+0.008 to +0.021) but holds on all three, in a test done afterwards (table below).
 3. **Negative result: cross-encoder reranking hurt.** Reranking the top 50 of hybrid RRF lowered
    nDCG@10 on every dataset with both models. Significant after Holm: MiniLM-L6 on SciFact
    (−0.045), bge-reranker-base on NFCorpus (−0.042) and FiQA (−0.030); the other three drops are

@@ -201,7 +201,7 @@ A short log of non-obvious choices and why. Newest last.
   items gives 0.1799; it drops 3 of the 250 test items (1 trap, 2 unindexed), no answerable one.
 - **Test answers, local vs Gemini (2026-12-21, 247 questions, the same 5 sources for both).** From
   `docs/RESULTS.md`: citation recall is the same (0.815), and so is abstention on answerable
-  (0.145) and trap (0.875) questions. The local 4B model cites less precisely (0.850 vs 0.940) and
+  (0.145) and trap (0.875) questions. The local 4B model cites less precisely (0.850 vs 0.940; 0.910 without its 12 refusals that also cite) and
   abstains less often on unindexed questions (0.80 vs 1.00). No confidence interval is given here;
   the paired CIs come with the faithfulness table.
 - **The BEIR fusion weight does not carry over to arXiv; the server now uses 0.5 (2026-12-24).**
@@ -432,7 +432,7 @@ A short log of non-obvious choices and why. Newest last.
   which was not tried with the new prompt. One side effect: the model answers some trap questions with a correction instead
   of the fixed refusal, so the abstention rate understates it there.
 - **A second claim checker that is not Gemma confirms the comparisons (2026-12-26).** Gemma writes the
-  questions and judges the claims, so MiniCheck (MIT, 0.8B, chosen by an exam with planted errors,
+  questions and judges the claims, so MiniCheck (MIT, 0.8B, chosen by an exam with planted errors; it failed the first one as written and passed a second with one part dropped,
   `docs/superpowers/specs/2026-12-25-claim-checker-exam-design.md`) judged the same stored claims again
   (`scripts/second_checker.py`). The differences between systems do not depend on the judge: Gemini
   against the local model +0.224 with Gemma and +0.225 with MiniCheck; the citation prompt against the
@@ -481,7 +481,8 @@ A short log of non-obvious choices and why. Newest last.
   need the vectors in the memory of the API.
 - **The tuned retriever is not used (2026-12-26).** On 997 new questions written by Gemma it finds the right paper
   for 0.942 instead of 0.929 (+0.013 [+0.004, +0.023], p = 0.0105), but it shows no gain on questions written by
-  researchers, which the rule asked for. Numbers: `docs/EVAL_PROTOCOL.md`, section 8.
+  researchers, which the rule asked for. That condition was written before this test, but when the LitSearch
+  result was already known; the first rule only asked for no loss there, which holds. Numbers: `docs/EVAL_PROTOCOL.md`, section 8.
 - **What a review of the whole code changed (2026-12-26).** An API key with a line break was printed in an error; a
   broken reply of Gemini was asked for again without being counted; an error of the agent lost the first answer;
   `/ask` called the LLM without a single paper; the time of a filter was missing from the timings. All fixed, each
@@ -490,5 +491,19 @@ A short log of non-obvious choices and why. Newest last.
   before: faithfulness 0.955 against 0.758 with `m3-v1` on 232 new questions, +0.197 [+0.161, +0.235],
   Holm-adjusted p = 0.0002, with citation recall and the refusal of unindexed questions unchanged. MiniCheck, a judge
   that is not Gemma, gives +0.207. As on the used questions, the gain is citations, not better facts (0.988 and
-  0.991 of the claims with a citation are supported). The price is on trap questions: it refuses 15 of 39 instead of
-  28 and mostly corrects the false premise instead. Numbers: `docs/EVAL_PROTOCOL.md`, section 8.
+  0.991 of the claims with a citation are supported). The price is on trap questions: `m3-v1`
+  refuses 28 of 39 and says why in 26 of them, `cite-check` refuses 15 and gives no reason in 10. Probable cause: the
+  prompt says "reply exactly". Not changed, because the measured numbers would then describe another prompt. Numbers: `docs/EVAL_PROTOCOL.md`, section 8.
+- **Planned and done differently, or not done (2026-12-27).** Questions that need two papers were planned for the agent
+  and not done: every test question has one right paper. Prompts are versioned constants in the code, not files in
+  `prompts/`. The agent calls its tools in the process, not over MCP. Rewriting and the agent were run once, not three
+  times. CI was meant to stay under 2 minutes; its tests take about 7 and the search check about 13.
+- **Reranker stays optional, although it helped on used arXiv questions (2026-12-27).** `bge-reranker-base` puts the right paper in
+  the top 5 for 0.937 instead of 0.910 (+0.026 [+0.005, +0.048], Holm-adjusted p = 0.061), against its result on BEIR. The
+  questions were used before, the rule said that no default changes, and the answers were measured without it. On the 211
+  LitSearch questions by researchers no difference is shown (0.725 both ways, [-0.057, +0.057]). The same
+  day's check on LitSearch shows no difference between the dense weights 0.5 and 0.7 on questions by researchers
+  (+0.019 [-0.014, +0.052]). Numbers: `docs/EVAL_PROTOCOL.md`, section 12.
+- **Retrieval was compared with no retrieval at last (2026-12-27).** Until then every number said whether an answer matched its
+  sources, none whether it was right. On 240 used questions the local model is right for 0.808 with the papers and 0.067
+  without. The judge had to pass a check with planted errors first. Numbers and limits: `docs/EVAL_PROTOCOL.md`, section 11.

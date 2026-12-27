@@ -1,6 +1,6 @@
 # M3 answer evaluation protocol
 
-How the arXiv answer set is built, and how answers are scored. Every number written as **TBD** is filled from `results/` once the runs finish.
+How the arXiv answer set is built, and how answers are scored.
 Prompts carry a version string (`m3-v1`); changing a prompt means a new version.
 
 ## 1. Answer set (`ragscope build-answer-set`)
@@ -260,18 +260,23 @@ both prompts answer is 0.955 against 0.758 with `m3-v1`: +0.197 [+0.161, +0.235]
 0.0002. Both conditions hold: citation recall is 0.925 with both prompts, and so is the share of unindexed questions
 refused, 0.774. The second condition rests on only 31 questions, so its interval is wide (-0.129 to +0.129).
 
-- *The gain is citations, not better facts.* 37 of 1,064 claims have no citation, against 257 of 1,102. Claims that do
+- *The gain is citations, not better facts.* 37 of 1,045 claims have no citation, against 257 of 1,102. Claims that do
   cite a source are supported equally often: 0.988 against 0.991, -0.003 [-0.013, +0.006].
 - *Abstention on answerable questions:* 6 of 240 against 8.
-- *Traps (39):* `cite-check` refuses 15, corrects the false premise in 18 and falls for 6; `m3-v1` refuses 28,
-  corrects 6 and falls for 5. So it answers more traps with a correction instead of a refusal. The set is too
-  small to say whether it falls for more of them.
+- *Traps (39):* the judge counts 15 refused, 18 noticed and 6 fallen for with `cite-check`, and 28, 6 and 5 with
+  `m3-v1`. The refusals differ too (counted afterwards): 26 of the 28 of `m3-v1` also say what does not match, 10 of the 15
+  of `cite-check` are only the fixed sentence. "Noticed" also includes answers that give the correct detail
+  without saying that the question had it wrong. The set is too small to say whether `cite-check` falls for more.
 - *Second judge, MiniCheck, on the same claims:* 0.893 against 0.685, +0.207 [+0.165, +0.249]. It is stricter than
   Gemma (it accepts 89.5% and 88.4% of the claims with a citation, Gemma 98.3% and 99.1%), but the difference between the
-  prompts is about the same. The sample for the paid `gemini-3.8-flash` has not been run.
+  prompts is about the same.
+- *Third judge, `gemini-3.8-flash`, on 75 claims with a citation per prompt:* it accepts 69 of the `cite-check` claims and
+  63 of the `m3-v1` claims, Gemma 74 of each. So Gemma is lenient here too, and the true support of cited claims is
+  probably lower than 0.99. The sample is too small to compare the two prompts
+  (`results/arxiv/second_checker_paid.json`).
 
 Flagged unindexed questions are reported apart, as before. The judge is the same LLM that wrote the
-questions; its limits are in the README.
+questions; its limits are in `docs/FINDINGS.md`.
 
 ## 9. The search of the public demo (written on 2026-12-26, before any result)
 
@@ -319,7 +324,7 @@ not say whether the file cache counts: with it, a cold start fills the 4 GB, but
 nothing was killed. Ready after 10 s with the files in the disk cache and 13 to 15 s without; one start took 88 s,
 right after the image was built and the disk still busy, over the 60 s. 95th percentile of a search 129 ms without a
 filter and 195 ms with one, 0.907 on the 439 questions. On 30 questions with a topic filter it returns the same
-100 papers as Qdrant's exact search. The first run took 804 ms per search, because the libraries started more
+100 papers as Qdrant's exact search. The first run took 804 ms per search at the 95th percentile, because the libraries started more
 threads than the container has CPUs; the image now sets one.
 
 ## 10. How the server searches the vectors (written on 2026-12-26, before the measurement)
@@ -345,3 +350,68 @@ search alone loses 2 points (0.775 against 0.796). SPECTER3 meets its conditions
 its own exact search, 65 ms at the 95th percentile. The rule did not say which models the server has loaded
 for the memory check. With all of them next to vLLM the GPU reached 7948 MiB, over the limit; with `bge-base` and
 SPECTER3 alone 6744 MiB. So SPECTER3 is never loaded by default, only by name (`--also`).
+
+## 11. With and without retrieval (written on 2026-12-27, before the run)
+
+Does the model answer better with the papers than without them? Arms, prompts, the check of the judge and the rule are in
+`docs/superpowers/specs/2026-12-27-no-retrieval-baseline-design.md`. Exploratory: the 240 questions were used before.
+
+**Check of the judge (2026-12-27): passed.** It rejected 95 of 100 planted errors (45 of 50 changed answers, 50 of 50 answers to
+another question) and accepted 50 of 50 right ones.
+
+**Result (2026-12-27, run once): retrieval helps.** The local model is right for 0.808 of the 240 questions with the papers and for
+0.067 without: +0.742 [+0.683, +0.796], p = 0.0001.
+
+| Answers | Right | Wrong | No answer |
+|---|---|---|---|
+| Local model, with the papers | 194 | 40 | 6 |
+| Local model, without | 16 | 153 | 71 |
+| Gemini Flash Lite, without | 9 | 68 | 163 |
+
+- *A larger model does not replace the search.* Flash Lite knows more often that it does not know, but is not right more often.
+- *When search missed the paper, no answer with papers was right:* of 18, 12 were wrong and 6 were refused.
+- *The 40 wrong answers are partly the strictness of the judge.* In the dev trial it had already rejected 5 of 36 stored
+  answers, and 28 of the 40 had the right paper among the sources. It can also be too lenient: a review by another LLM found
+  4 of the 16 right answers without papers doubtful, and 6 of 9 sampled wrong ones with papers too strict. That was not
+  used to change any number.
+- *What the check covered.* Fixed refusals were counted without asking the judge. The 50 right answers of the check belong to
+  questions that also got a planted error, so it covers 100 questions, not 150.
+- *Limits.* The questions were used before and were written from the abstracts by the LLM that also judges. The papers are from
+  2025 and 2026, so the models may never have seen them. This holds for questions about specific papers in the index, not in general.
+  Only 8 questions matched the pattern for vague ones; leaving them out changes nothing.
+
+## 12. Two gaps in the search numbers (written on 2026-12-27, before the measurement)
+
+Exploratory: all questions were used before. Neither result changes a default. `scripts/explore_search.py`.
+
+- **Rerankers on arXiv.** The page offers two rerankers whose quality was only measured on BEIR. Default hybrid (weight 0.5)
+  against the same with each reranker over its first 50 papers, on the 378 used arXiv questions. Primary: hit@5, paired, 95% CI
+  and randomization test, Holm over the two. Also MRR@10 and the time per question. A reranker "helps on these questions" only
+  if its CI is above 0, "hurts" only if it is below; otherwise no difference is shown. 378 questions can only show a
+  difference of about 3 points or more.
+- **Dense weight 0.5 against 0.7 on questions by researchers.** That 0.5 is better was shown on questions an LLM wrote from the
+  abstracts, which may favour BM25. The same comparison with `bge-base` on LitSearch, exact search. Primary: recall@5 on the 211
+  questions researchers wrote for a specific paper. CI above 0: the finding also holds there. CI around 0: the README says
+  that it was shown on LLM-written questions only. CI below 0: the README says that researchers' questions prefer 0.7.
+  The other question groups are reported next to it.
+
+**Result (2026-12-27).**
+
+- *Rerankers.* `bge-reranker-base` helps on these questions by the rule: hit@5 0.937 against 0.910, +0.026 [+0.005, +0.048]. The
+  evidence is thin: p = 0.030, Holm-adjusted 0.061. MRR@10 rises more clearly, 0.895 against 0.837, +0.058 [+0.032, +0.085],
+  p = 0.0001. It adds 217 ms per question (median). MiniLM shows no difference: 0.918, +0.008 [-0.016, +0.034]. On BEIR both had
+  lowered the scores, so that result did not carry over for the larger one either.
+- *Dense weight on LitSearch.* No difference is shown: recall@5 0.725 with 0.5 and 0.706 with 0.7, +0.019 [-0.014, +0.052],
+  p = 0.39. The other groups are between 0.000 and +0.011. So the README says that the advantage of 0.5 was shown on
+  LLM-written questions only.
+- No default changes, as written above. A test of `bge-reranker-base` as default would need new questions and new answers.
+
+**The larger reranker on questions by researchers (written on 2026-12-27, after the result above and before this run).** The gain
+above is on questions an LLM wrote, and such a gain has misled once (the tuned model of section 8). So `bge-reranker-base`
+over the first 50 is also run on LitSearch, against the default hybrid: recall@5 on the 211 specific questions by researchers,
+paired, 95% CI. Whatever comes out is reported next to the result above, and the reranker stays optional: it had lowered BEIR scores
+by more than the 0.02 allowed for a new default. The final questions are not used for it.
+
+**Result (2026-12-27).** No gain on questions by researchers: recall@5 is 0.725 with and without it, +0.000 [-0.057, +0.057].
+The other groups go both ways and none is significant (+0.086 on 35 broad questions by researchers, -0.032 and -0.040 on
+the questions by an LLM). As with the tuned model, a gain on our LLM-written questions did not appear on questions by people.

@@ -13,7 +13,7 @@ services:
       timeout: 3s
       retries: 12
 
-  # The API and web page on http://localhost:8000. Needs the arXiv corpus and index (README, M2).
+  # The API and web page on http://localhost:8000. Needs the arXiv corpus and index (docs/REPRODUCE.md).
   api:
     build: .
     depends_on:
@@ -37,6 +37,23 @@ services:
       timeout: 5s
       retries: 3
       start_period: 15m # loads (the first time, downloads) the models before it listens
+
+  # To try it without the 200k papers: 5,000 of them from sample/, no Qdrant, no GPU.
+  # docker compose up --build sample
+  sample:
+    build: .
+    profiles: [sample] # starts only when named
+    command: ["ragscope", "serve", "--config", "configs/demo/serve.yaml", "--no-all-models", "--host", "0.0.0.0", "--llm-config", "configs/docker/ollama.yaml", "--generator-config", "configs/llm/gemini-flash-lite.yaml", "--generator-config", "configs/docker/ollama.yaml"]
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-} # only for new answers
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - ./sample/corpus:/app/data/processed/arxiv:ro
+      - ./sample/vectors:/app/cache/embeddings/arxiv:ro
+      - hf_cache:/home/app/.cache/huggingface
 
 volumes:
   qdrant_storage:

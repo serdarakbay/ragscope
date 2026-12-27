@@ -37,7 +37,7 @@ def load(dataset: str, split: str) -> dict[str, dict]:
     # `<cfg>__<mode>.json` are rewrite runs; they get their own section, not a baseline row.
     runs = {
         p.stem: json.loads(p.read_text(encoding="utf-8"))
-        for p in folder.glob("*.json")
+        for p in sorted(folder.glob("*.json"))
         if "__" not in p.stem
     }
     return {name: runs[name] for name in CONFIG_ORDER if name in runs} | {
@@ -143,7 +143,9 @@ def seconds(index_seconds: dict, prefix: str) -> str:
 
 def runs_in_order(folder: Path) -> dict[str, dict]:
     """Result files in a folder, in CONFIG_ORDER."""
-    runs = {p.stem: json.loads(p.read_text(encoding="utf-8")) for p in folder.glob("*.json")}
+    runs = {
+        p.stem: json.loads(p.read_text(encoding="utf-8")) for p in sorted(folder.glob("*.json"))
+    }
     return {name: runs[name] for name in CONFIG_ORDER if name in runs}
 
 
@@ -318,7 +320,7 @@ def _ordered_generators(folder: Path, suffix: str) -> dict[str, dict]:
         return {}
     found = {
         p.stem[: -len(suffix)]: json.loads(p.read_text(encoding="utf-8"))
-        for p in folder.glob(f"*{suffix}.json")
+        for p in sorted(folder.glob(f"*{suffix}.json"))
         if "__" not in p.stem[: -len(suffix)]
     }
     ordered = {k: found[k] for k in GENERATOR_ORDER if k in found}
@@ -605,7 +607,7 @@ def _gate_tests(root: Path) -> dict[str, dict]:
         return {}
     found = {
         p.stem.removeprefix("test__"): json.loads(p.read_text(encoding="utf-8"))
-        for p in folder.glob("test__*.json")
+        for p in sorted(folder.glob("test__*.json"))
     }
     ordered = {k: found[k] for k in GENERATOR_ORDER if k in found}
     return ordered | {k: found[k] for k in sorted(found) if k not in ordered}
@@ -906,6 +908,166 @@ def confirmation_section(root: Path = RESULTS) -> list[str]:
     return lines
 
 
+def hybrid_vs_dense_section() -> list[str]:
+    """Weighted hybrid against the best dense model alone, from the stored scores per query."""
+    pairs = []
+    for dataset, title in DATASETS.items():
+        runs = load(dataset, "test")
+        dense = max(
+            (n for n in runs if n.startswith("dense")), key=lambda n: runs[n]["metrics"][PRIMARY]
+        )
+        a, b = (runs[n]["per_query"][PRIMARY] for n in ("hybrid_weighted", dense))
+        x, y = [a[q] for q in sorted(b)], [b[q] for q in sorted(b)]
+        ci = paired_bootstrap_ci(x, y, N_RESAMPLES, SEED)
+        pairs.append((title, dense, ci, paired_randomization_test(x, y, N_RESAMPLES, SEED)))
+    lines = [
+        "## Weighted hybrid against the best dense model",
+        "",
+        "A post hoc test: done on 2026-12-27 from the stored scores, not planned before the runs. "
+        "p is Holm-corrected over the three datasets.",
+        "",
+        "| Dataset | Best dense model | Δ nDCG@10 | 95% CI | p (raw) | p (Holm) |",
+        "|---|---|---|---|---|---|",
+    ]
+    adjusted = holm([p for *_, p in pairs])
+    for (title, dense, (mean, low, high), p), q in zip(pairs, adjusted, strict=True):
+        lines.append(
+            f"| {title} | {dense} | {mean:+.3f} | [{low:+.3f}, {high:+.3f}] | "
+            f"{fmt_p(p)} | {fmt_p(q)} |"
+        )
+    return [*lines, ""]
+
+
+def final_section(root: Path = RESULTS) -> list[str]:
+    """The two tests on the final set (docs/EVAL_PROTOCOL.md, section 8) and the searches measured
+    next to them; [] until all of these results exist."""
+    arxiv = root / "arxiv"
+    names = (
+        "prompt_final",
+        "retriever_final",
+        "retriever_litsearch",
+        "models_confirm",
+        "models_guard",
+        "demo_search_arxiv",
+        "explore_rerank",
+        "explore_weight",
+        "explore_rerank_litsearch",
+        "no_retrieval",
+    )
+    paths = [arxiv / f"{n}.json" for n in names]
+    if not all(p.is_file() for p in paths):
+        return []
+    prompt, tuned, litsearch, specter, guard, demo, rerank, weight, rerank2, without = (
+        json.loads(p.read_text(encoding="utf-8")) for p in paths
+    )
+
+    def diff(d: dict) -> str:
+        return f"{d['mean']:+.3f} [{d['ci_low']:+.3f}, {d['ci_high']:+.3f}]"
+
+    s = prompt["summary"]
+    faith, hits = s["faithfulness"], tuned["hybrid_hit@5"]
+    p_prompt, p_tuned = holm([faith["p"], hits["p"]])
+    new, old = (tuned["systems"][f"hybrid_{n}"]["hit@5"] for n in ("tuned", "untuned"))
+    lines = [
+        "# Final tests on new questions",
+        "",
+        "Each run once, by rules written before (`docs/EVAL_PROTOCOL.md`, section 8). An LLM wrote "
+        "the questions and the same LLM judged the claims. p is Holm-corrected over the two.",
+        "",
+        "| Test | Questions | New vs old | Difference | p (raw) | p (Holm) |",
+        "|---|---|---|---|---|---|",
+        f"| Citation prompt: faithfulness of `cite-check` vs `m3-v1` | {faith['n']} | "
+        f"{faith['new']:.3f} vs {faith['old']:.3f} | {diff(faith['difference'])} | "
+        f"{fmt_p(faith['p'])} | {fmt_p(p_prompt)} |",
+        f"| Tuned search model: right paper in the top 5 | {tuned['n']} | {new:.3f} vs {old:.3f} | "
+        f"{diff(hits['difference'])} | {fmt_p(hits['p'])} | {fmt_p(p_tuned)} |",
+        "",
+        "Decisions of 2026-12-27 (`docs/DECISIONS.md`): the prompt is used; the tuned model is "
+        "not, because no gain was shown on questions written by researchers (below).",
+        "",
+        "Trap questions (a detail of the paper was changed), as the judge counts them:",
+        "",
+        "| Prompt | Refused | Noticed | Fell for it |",
+        "|---|---|---|---|",
+        *(
+            f"| `{name}` | {t['refused']} | {t['noticed']} | {t['fell']} |"
+            for name, t in s["traps"].items()
+        ),
+        "",
+        "## With and without the papers",
+        "",
+        f"Is the answer right? {len(without['rows'])} used questions, graded by the LLM judge "
+        "against the abstract each question was written from (`docs/EVAL_PROTOCOL.md`, "
+        "section 11). Exploratory, and the questions favour retrieval.",
+        "",
+        "| Answers | Right | Wrong | No answer | Share right |",
+        "|---|---|---|---|---|",
+    ]
+    labels = {
+        "rag": "Local model, with the papers",
+        "no_retrieval": "Local model, without",
+        "strong_no_retrieval": "Gemini Flash Lite, without",
+    }
+    for arm, label in labels.items():
+        c = without["summary"]["arms"][arm]
+        share = c["correct"] / sum(c.values())
+        lines.append(
+            f"| {label} | {c['correct']} | {c['wrong']} | {c['none']} | {100 * share:.1f}% |"
+        )
+    helps = without["summary"]["primary"]
+    lines += [
+        "",
+        f"Same model, with against without: {diff(helps['difference'])}, p {fmt_p(helps['p'])}.",
+        "",
+        "## Search models on questions written by researchers",
+        "",
+    ]
+    base = litsearch["groups"]["author_specific"]
+    other = specter["systems"]["specter3"]["author_specific"]
+    w, rr = (x["groups"]["author_specific"] for x in (weight, rerank2))
+    shown_none = w["difference"]["ci_low"] <= 0 <= w["difference"]["ci_high"]
+    lines += [
+        f"LitSearch, {base['n']} questions for a specific paper, recall@5 of the hybrid, each "
+        "against the default `bge-base`. Another corpus than arXiv, and these questions had been "
+        "used for other models before.",
+        "",
+        "| Search model | Recall@5 | Against `bge-base` | p |",
+        "|---|---|---|---|",
+        f"| `bge-base` (default) | {base['hybrid']['untuned']:.3f} | | |",
+        f"| `bge-base`, tuned | {base['hybrid']['tuned']:.3f} | "
+        f"{diff(base['hybrid']['difference'])} | {fmt_p(base['hybrid']['p'])} |",
+        f"| SPECTER3 | {other['tuned']:.3f} | {diff(other['difference'])} | {fmt_p(other['p'])} |",
+        f"| `bge-base` + bge-reranker-base | {rr['new']:.3f} | {diff(rr['difference'])} | "
+        f"{fmt_p(rr['p'])} |",
+        "",
+        f"Dense weight on the same questions: {w['new']:.3f} with weight 0.5 and {w['old']:.3f} "
+        f"with 0.7: {diff(w['difference'])}, p = {fmt_p(w['p'])}. "
+        + ("No difference is shown." if shown_none else "The interval excludes 0."),
+        "",
+        "## Other searches on used arXiv questions",
+        "",
+        "Exploratory; p is raw unless marked.",
+        "",
+        "| Search | Questions | Right paper in the top 5 | Default search | Difference | p |",
+        "|---|---|---|---|---|---|",
+    ]
+    a, d = guard["arxiv"], demo["hit@5"]
+    lines += [
+        f"| SPECTER3 hybrid | {a['n']} | {a['tuned']:.3f} | {a['untuned']:.3f} | "
+        f"{diff(a['difference'])} | {fmt_p(a['p'])} |",
+        f"| Demo search first planned (`bge-small`, RRF; not used) | {d['n']} | {d['demo']:.3f} | "
+        f"{d['today']:.3f} | {diff(d['difference'])} | {fmt_p(d['p'])} |",
+    ]
+    for name, r in rerank["systems"].items():
+        h = r["hit@5"]
+        lines.append(
+            f"| Default + {name.split('/')[-1]} | {h['n']} | {h['new']:.3f} | {h['old']:.3f} | "
+            f"{diff(h['difference'])} | {fmt_p(h['p'])} (Holm {fmt_p(h['p_holm'])}) |"
+        )
+    lines.append("")
+    return lines
+
+
 def web_measurements(root: Path = RESULTS) -> dict:
     """What the web page shows next to its toggles: nDCG@10 of every measured setting on the BEIR
     test splits, and the answer metrics."""
@@ -939,7 +1101,13 @@ def web_measurements(root: Path = RESULTS) -> dict:
         )
     order = {n: i for i, n in enumerate(CONFIG_ORDER)}
     ordered = sorted(runs.values(), key=lambda r: (order.get(r["name"], len(order)), r["name"]))
-    return {"datasets": DATASETS, "runs": ordered, "answers": answers}
+    ingest = json.loads((root / "arxiv" / "ingest.json").read_text(encoding="utf-8"))
+    return {
+        "n_docs": ingest["n_kept"],  # of the corpus the answers were measured on
+        "datasets": DATASETS,
+        "runs": ordered,
+        "answers": answers,
+    }
 
 
 def main() -> None:
@@ -991,6 +1159,7 @@ def main() -> None:
         "",
         *notes,
         *sections,
+        *hybrid_vs_dense_section(),
         "## Tuning on dev splits (used to pick the hybrid dense model and fusion weight)",
         "",
         *dev,
@@ -1004,6 +1173,7 @@ def main() -> None:
     out += answers_section()
     out += gate_section()
     out += confirmation_section()
+    out += final_section()
     risk_coverage_figure()
     WEB_JSON.write_text(json.dumps(web_measurements(), indent=1), encoding="utf-8", newline="\n")
     (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")

@@ -698,3 +698,281 @@ def test_the_order_of_files_on_disk_does_not_matter(monkeypatch):
     glob = Path.glob
     monkeypatch.setattr(Path, "glob", lambda self, pattern: reversed(sorted(glob(self, pattern))))
     assert report.dev_section("scifact") == before
+
+
+def test_model_comparison_section_absent_and_present(tmp_path):
+    assert report.model_comparison_section(tmp_path) == []
+
+    def arm_summary(other_rate: float, only_gold: int, p50: float, server: str) -> dict:
+        return {
+            "gold_in_sources": {
+                "n": 222,
+                "other_paper_rate": other_rate,
+                "gold_plus_other": round(other_rate * 222),
+                "only_wrong": 0,
+                "only_gold": only_gold,
+                "only_gold_rate": only_gold / 222,
+                "abstained": 0,
+                "unnecessary_abstention_rate": 0.0,
+            },
+            "answerable": {
+                "n": 240,
+                "citation_recall": 0.925,
+                "gold_cited_given_hit": 1.0,
+            },
+            "gold_missing": {"n": 18, "abstained": 6, "abstention_rate": 6 / 18},
+            "uncited_sentences": {"macro": 0.027, "micro": 0.036, "invalid_citations": 0},
+            "unindexed": {"n": 31, "abstained": 24, "abstention_rate": 24 / 31},
+            "unindexed_flagged": {"n": 8, "abstained": 1, "abstention_rate": 1 / 8},
+            "trap": {"n": 39, "abstained": 15, "exact_refusal_rate": 15 / 39},
+            "latency_ms": {"p50": p50, "p95": p50 * 2, "server_label": server},
+        }
+
+    broad = [
+        {
+            "qid": f"broad-{i:02d}",
+            "category": "cs.LG",
+            "question": f"Broad question {i}?",
+            "sources": [{"doc_id": f"p{i}-{j}", "title": f"Paper {j}"} for j in range(1, 6)],
+            "answers": {
+                "arm1": {"text": "Ans1 [1] [2].", "cited": [f"p{i}-1", f"p{i}-2"]},
+                "arm2": {"text": "Ans2 [1].", "cited": [f"p{i}-1"]},
+            },
+        }
+        for i in range(1, 13)
+    ]
+    data = {
+        "arms": {
+            "arm1": {"label": "qwen3.5-4b-awq (cite-check)", "status": "completed"},
+            "arm2": {"label": "qwen3.5-4b-awq (cite-check-scope)", "status": "completed"},
+            "arm3": {
+                "label": "qwen3.5:9b (cite-check)",
+                "status": "skipped",
+                "skipped_reason": "did not fit in 8 GB VRAM",
+            },
+            "arm4": {"label": "gemini-3.5-flash-lite (m3-v1)", "status": "completed"},
+        },
+        "broad": broad,
+        "summary": {
+            "active_candidates": ["arm2", "arm4"],
+            "holm_family_size": 2,
+            "per_arm": {
+                "arm1": arm_summary(30 / 222, 192, 1836.0, "vLLM WSL2"),
+                "arm2": arm_summary(15 / 222, 207, 1900.0, "vLLM WSL2"),
+                "arm4": arm_summary(6 / 222, 216, 1050.0, "Gemini free API"),
+            },
+            "vs_arm1": {
+                "arm2": {
+                    "primary": {
+                        "difference": {"mean": -0.068, "ci_low": -0.11, "ci_high": -0.03},
+                        "p": 0.002,
+                        "p_holm": 0.002,
+                    },
+                    "citation_recall_222": {"difference": {"mean": 0.0}},
+                    "citation_recall_240": {"difference": {"mean": 0.0}},
+                    "eligible": True,
+                    "eligibility_reasons": [],
+                },
+                "arm3": {
+                    "eligible": False,
+                    "eligibility_reasons": ["skipped: did not fit in 8 GB VRAM"],
+                },
+                "arm4": {
+                    "primary": {
+                        "difference": {"mean": -0.108, "ci_low": -0.16, "ci_high": -0.06},
+                        "p": 0.0002,
+                        "p_holm": 0.0004,
+                    },
+                    "citation_recall_222": {"difference": {"mean": 0.0}},
+                    "citation_recall_240": {"difference": {"mean": 0.0}},
+                    "eligible": True,
+                    "eligibility_reasons": [],
+                },
+            },
+        },
+    }
+    write(tmp_path / "arxiv" / "model_comparison.json", data)
+    text = "\n".join(report.model_comparison_section(tmp_path))
+    assert "exploratory" in text.lower()
+    assert "model + prompt" in text.lower()
+    assert "not comparable across prompts" in text.lower()
+    assert "vLLM WSL2" in text and "Gemini free API" in text
+    assert "did not fit in 8 GB VRAM" in text
+    assert "broad-01" in text and "broad-12" in text
+    assert "Holm" in text
+
+
+def test_model_comparison_section_with_post_hoc(tmp_path):
+    def arm_summary(other_rate: float, only_gold: int, p50: float, server: str) -> dict:
+        return {
+            "gold_in_sources": {
+                "n": 222,
+                "other_paper_rate": other_rate,
+                "gold_plus_other": round(other_rate * 222),
+                "only_wrong": 0,
+                "only_gold": only_gold,
+                "only_gold_rate": only_gold / 222,
+                "abstained": 0,
+                "unnecessary_abstention_rate": 0.0,
+            },
+            "answerable": {"n": 240, "citation_recall": 0.925, "gold_cited_given_hit": 1.0},
+            "gold_missing": {"n": 18, "abstained": 12, "abstention_rate": 12 / 18},
+            "uncited_sentences": {"macro": 0.005, "micro": 0.008, "invalid_citations": 0},
+            "unindexed": {"n": 31, "abstained": 29, "abstention_rate": 29 / 31},
+            "unindexed_flagged": {"n": 8, "abstained": 3, "abstention_rate": 3 / 8},
+            "trap": {"n": 39, "abstained": 34, "exact_refusal_rate": 34 / 39},
+            "latency_ms": {"p50": p50, "p95": p50 * 2, "server_label": server},
+        }
+
+    data = {
+        "arms": {
+            "arm1": {"label": "qwen3.5-4b-awq (cite-check)", "status": "completed"},
+            "arm4b": {"label": "gemini-3.5-flash-lite (cite-rule)", "status": "completed"},
+        },
+        "broad": [],
+        "summary": {
+            "active_candidates": [],
+            "holm_family_size": 0,
+            "per_arm": {
+                "arm1": arm_summary(30 / 222, 192, 1831.0, "vLLM WSL2"),
+                "arm4b": arm_summary(11 / 222, 211, 2500.0, "Gemini free API"),
+            },
+            "vs_arm1": {},
+            "post_hoc": {
+                "arm4b": {
+                    "primary": {
+                        "difference": {"mean": -0.086, "ci_low": -0.126, "ci_high": -0.050},
+                        "p": 0.0001,
+                    },
+                    "citation_recall_222": {"difference": {"mean": 0.0}},
+                    "citation_recall_240": {"difference": {"mean": 0.0}},
+                    "passes_guardrails": True,
+                    "guardrail_reasons": [],
+                }
+            },
+        },
+    }
+    write(tmp_path / "arxiv" / "model_comparison.json", data)
+    text = "\n".join(report.model_comparison_section(tmp_path))
+    assert "Post-hoc follow-up" in text
+    assert "outside Round 1 Holm" in text
+    assert "arm4b" in text
+    assert "<0.001" in text
+    assert "passed all guardrails" in text
+
+
+def test_round2_comparison_section_absent_and_present(tmp_path):
+    assert report.round2_comparison_section(tmp_path) == []
+
+    data = {
+        "arms": {
+            "arm1": {"label": "qwen3.5-4b-awq (cite-check)", "server_label": "vLLM WSL2"},
+            "arm4b": {"label": "gemini-3.5-flash-lite (cite-rule)", "server_label": "Gemini paid"},
+        },
+        "check": {
+            "judge_model": "gemma-4-31b-it",
+            "passes": True,
+            "planted_rejected": 132,
+            "planted_total": 140,
+            "right_accepted": 76,
+            "right_total": 80,
+            "strata": {
+                "altered": {"ok": 49, "n": 50},
+                "other_question": {"ok": 49, "n": 50},
+                "cross_paper_splice": {"ok": 34, "n": 40},
+                "right_single": {"ok": 49, "n": 50},
+                "right_attributed_contrast": {"ok": 27, "n": 30},
+            },
+        },
+        "cross_check": {
+            "judge_model": "gemini-3.8-flash",
+            "n_items": 60,
+            "n_llm_judged": 53,
+            "agreement_with_gemma": 0.90,
+            "agreement_llm_judged": 0.887,
+            "matched_disagreements": {
+                "n_qids": 18,
+                "arm1_correct": 4,
+                "arm4b_correct": 15,
+                "agreement_all": 0.833,
+                "n_llm_judged": 30,
+                "agreement_llm_judged": 0.800,
+            },
+            "arm1_correct": 20,
+            "arm4b_correct": 26,
+            "n_per_arm": 30,
+        },
+        "summary": {
+            "primary": {
+                "old": 0.80,
+                "new": 0.90,
+                "difference": {"mean": 0.10, "ci_low": 0.05, "ci_high": 0.15},
+                "n": 240,
+                "p": 0.0002,
+            },
+            "guardrails": {
+                "citation_recall_222_diff": -0.009,
+                "citation_recall_222_ok": True,
+                "gold_cited_given_hit_diff": -0.009,
+                "gold_cited_given_hit_ok": True,
+                "uncited_macro_diff": -0.012,
+                "uncited_macro_ok": True,
+            },
+            "per_arm": {
+                "arm1": {
+                    "verdicts": {"correct": 192, "wrong": 40, "none": 8, "unreadable": 0},
+                    "gold_plus_other": 30,
+                    "only_wrong": 0,
+                    "other_paper_rate": 0.133,
+                    "only_gold": 195,
+                    "n_gold_in": 225,
+                    "citation_recall_240": 0.925,
+                    "gold_cited_given_hit": 1.0,
+                    "uncited_macro": 0.027,
+                    "gold_missing_abs": 6,
+                    "n_gold_missing": 15,
+                    "unnecessary_abs": 0,
+                    "p50_ms": 1800.0,
+                    "p95_ms": 3600.0,
+                    "server_label": "vLLM WSL2",
+                },
+                "arm4b": {
+                    "verdicts": {"correct": 216, "wrong": 10, "none": 14, "unreadable": 0},
+                    "gold_plus_other": 10,
+                    "only_wrong": 0,
+                    "other_paper_rate": 0.044,
+                    "only_gold": 215,
+                    "n_gold_in": 225,
+                    "citation_recall_240": 0.917,
+                    "gold_cited_given_hit": 0.991,
+                    "uncited_macro": 0.015,
+                    "gold_missing_abs": 12,
+                    "n_gold_missing": 15,
+                    "unnecessary_abs": 1,
+                    "p50_ms": 800.0,
+                    "p95_ms": 1200.0,
+                    "server_label": "Gemini paid",
+                },
+            },
+            "confirmed_high_quality_option": True,
+        },
+    }
+    write(tmp_path / "arxiv" / "model_comparison_round2.json", data)
+    text = "\n".join(report.round2_comparison_section(tmp_path))
+    assert "# M6 — Round 2" in text
+    assert "Recall (240 / 225)" in text
+    assert "222" not in text
+    assert "1800 / 3600" in text
+    assert "800 / 1200" in text
+    assert "30 / 0" in text
+    assert "n = 53" in text
+    assert "Matched disagreements (`n = 18`" in text
+    assert "cross_paper_splice" in text
+    assert "right_attributed_contrast" in text
+    assert "ranking only" in text.lower()
+    assert "same family" in text.lower()
+    assert "confirmed" in text.lower()
+
+    data["check"]["passes"] = False
+    write(tmp_path / "arxiv" / "model_comparison_round2.json", data)
+    assert report.round2_comparison_section(tmp_path) == []

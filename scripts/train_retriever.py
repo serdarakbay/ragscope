@@ -1,4 +1,4 @@
-"""LoRA on the dense retriever (docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md).
+"""LoRA on the dense retriever (see docs/LORA_TRAINING.md and docs/EVAL_PROTOCOL.md section 8).
 
     python scripts/train_retriever.py --out cache/models/bge-base-lora-pilot
 

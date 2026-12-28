@@ -4,8 +4,7 @@
     python scripts/no_retrieval.py check     # is the judge good enough? planted errors first
     python scripts/no_retrieval.py judge     # only if it is; run once
 
-The answers with retrieval are the stored `cite-check` answers of prompt_final.json. Arms, prompts,
-rule: docs/superpowers/specs/2026-12-27-no-retrieval-baseline-design.md.
+The answers with retrieval are the stored `cite-check` answers of prompt_final.json.
 """
 
 import argparse

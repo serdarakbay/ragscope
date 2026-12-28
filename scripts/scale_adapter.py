@@ -2,7 +2,7 @@
 
     python scripts/scale_adapter.py --model cache/models/bge-base-lora-pilot-merged
 
-Rule in docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md. Every weight is set between
+Scale a LoRA adapter's weights between 0 and 1. Every weight is set between
 the base model (strength 0) and the tuned one (1). Strengths are tried from the top on the BEIR dev
 splits; the first that passes is saved to <model>-chosen. The others are not tried.
 """

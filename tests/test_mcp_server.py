@@ -12,6 +12,7 @@ import uvicorn
 from mcp import StdioServerParameters
 from mcp.client import Client
 
+from ragscope import __version__
 from ragscope.api import app as api
 from ragscope.config import LLMConfig, PipelineConfig
 from ragscope.data.dataset import load_beir_dir
@@ -71,9 +72,10 @@ def _call(target, tool: str, args: dict):
 def test_lists_two_read_only_tools(api_url):
     async def run():
         async with Client(build_server(api_url)) as client:
-            return (await client.list_tools()).tools
+            return client.server_info.version, (await client.list_tools()).tools
 
-    tools = asyncio.run(run())
+    version, tools = asyncio.run(run())
+    assert version == __version__
     assert sorted(t.name for t in tools) == ["ask_papers", "search_papers"]
     assert all(t.annotations.read_only_hint and t.description for t in tools)
 

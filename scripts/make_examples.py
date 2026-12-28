@@ -31,7 +31,9 @@ def main() -> None:
         reply = post_json(f"{args.url}/ask", {"query": q, "trace_depth": 5} | only, {}, 180)
         examples.append({"question": q, "filter": only, "reply": reply})
         print(reply["abstained"], reply["answer"][:100])
-    OUT.write_text(json.dumps(examples, indent=1, ensure_ascii=False), encoding="utf-8")
+    OUT.write_text(
+        json.dumps(examples, indent=1, ensure_ascii=False), encoding="utf-8", newline="\n"
+    )
 
 
 if __name__ == "__main__":

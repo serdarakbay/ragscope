@@ -6,7 +6,7 @@
   "seed": 42,
   "k": 100,
   "qdrant_url": "http://127.0.0.1:6333",
-  "results_dir": "C:\\Users\\Serdar\\AppData\\Local\\Temp\\claude\\s\\935155263657\\scratchpad\\ci",
+  "results_dir": "results",
   "cache_dir": "cache",
   "retrieval": {
    "method": "hybrid",

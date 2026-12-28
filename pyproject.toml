@@ -1,6 +1,6 @@
 [project]
 name = "ragscope"
-version = "0.1.0"
+version = "1.0.0"
 description = "A modular RAG pipeline that measures every component and abstains on weak evidence."
 readme = "README.md"
 license = "MIT"

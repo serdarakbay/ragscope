@@ -16,11 +16,13 @@ from ragscope.config import load_llm_config
 from ragscope.eval.coverage import citation_coverage, sentences
 from ragscope.eval.faithfulness import nli_entailment
 from ragscope.eval.sampling import NLI_THRESHOLD
-from ragscope.generate.answer import SYSTEMS, answer_question, parse_citations
+from ragscope.generate.answer import answer_question, parse_citations
 from ragscope.llm import make_client
 
 NLI_MODEL = "MoritzLaurer/DeBERTa-v3-large-mnli-fever-anli-ling-wanli"
 N_SOURCES = 5
+# Keep M5 prompt tuning fixed so later experimental prompts in SYSTEMS are not auto-run.
+VERSIONS = ("m3-v1", "cite-rule", "cite-example", "cite-check")
 
 
 def mean(values: list[float]) -> float | None:
@@ -78,7 +80,7 @@ def main() -> None:
         return keep | {"text": a.text, "cited": a.cited_doc_ids, "abstained": a.abstained}
 
     result = {"n_questions": len(questions), "prompts": {}, "answers": {}}
-    for version in SYSTEMS:
+    for version in VERSIONS:
         with ThreadPoolExecutor(8) as pool:
             rows = list(pool.map(lambda r, v=version: answer(v, r), questions))
         summary = summarize(rows)

@@ -76,7 +76,7 @@
     </details>
   </form>
   <details id="measurements"><summary>All measurements</summary>
-    <p class="muted">Search quality on public benchmarks (BEIR test splits), nDCG@10, higher is better. These are other corpora than the papers searched here.</p>
+    <p class="muted">Search quality on public benchmarks (BEIR test splits), nDCG@10, higher is better. These are other corpora than the papers searched here. Hybrid rows use bge-base on SciFact and NFCorpus, and e5-base on FiQA.</p>
     <div class="scroll"><table id="beir"></table></div>
     <p class="muted" id="answers-note"></p>
     <div class="scroll"><table id="answers"></table></div>
@@ -196,6 +196,9 @@ function showMeasured() {
     ? "These settings, measured on BEIR (nDCG@10): " + sets.map(([k, name]) => `${name} ${run.ndcg[k].toFixed(3)}` + (run === bm25 ? "" : ` (BM25 ${bm25.ndcg[k].toFixed(3)})`)).join(" · ")
     : "These settings were not measured on BEIR.";
   const s = run?.settings;
+  if (s?.retriever === "hybrid") {
+    $("measured").textContent += " (FiQA hybrid used e5-base)";
+  }
   if (s?.fusion === "weighted" && s.retriever === "hybrid" && s.dense_weight !== denseWeight) {
     $("measured").textContent += `. Measured there with dense weight ${s.dense_weight}; this server uses ${denseWeight}, chosen on questions about these papers.`;
   }

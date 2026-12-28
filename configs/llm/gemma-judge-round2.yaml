@@ -1,0 +1,5 @@
+backend: gemini
+model: gemma-4-31b-it
+# Round 2 attribution-aware judge (EVAL_PROTOCOL.md section 15): free tier (16,000 TPM).
+# One-word verdicts use 1-2 output tokens; max_tokens: 64 avoids reserving 512 phantom tokens.
+max_tokens: 64

@@ -432,8 +432,7 @@ A short log of non-obvious choices and why. Newest last.
   which was not tried with the new prompt. One side effect: the model answers some trap questions with a correction instead
   of the fixed refusal, so the abstention rate understates it there.
 - **A second claim checker that is not Gemma confirms the comparisons (2026-12-26).** Gemma writes the
-  questions and judges the claims, so MiniCheck (MIT, 0.8B, chosen by an exam with planted errors; it failed the first one as written and passed a second with one part dropped,
-  `docs/superpowers/specs/2026-12-25-claim-checker-exam-design.md`) judged the same stored claims again
+  questions and judges the claims, so MiniCheck (MIT, 0.8B, chosen by an exam with planted errors; it failed the first one as written and passed a second with one part dropped) judged the same stored claims again
   (`scripts/second_checker.py`). The differences between systems do not depend on the judge: Gemini
   against the local model +0.224 with Gemma and +0.225 with MiniCheck; the citation prompt against the
   first one +0.195 and +0.197 (used questions). The levels do: MiniCheck is stricter and puts Gemini at 0.879 instead of
@@ -456,8 +455,7 @@ A short log of non-obvious choices and why. Newest last.
   with shared words. The rule written before the run replaces the dense model unless it is at least as good.
   The two verdicts differ for only 8 claims (6 against 2, p = 0.29), so shared words are not shown to be
   better; they are simpler, need no model and do not hold up other searches. The minimum of 0.3 was chosen on
-  the same claims and no accuracy is claimed for it. Details:
-  `docs/superpowers/specs/2026-12-25-m5-evidence-sentence-design.md`.
+  the same claims and no accuracy is claimed for it.
 - **SPECTER3 can be chosen, `bge-base` stays the default (2026-12-26).** On the 211 LitSearch questions that
   researchers wrote, asked once after a choice on other questions, the hybrid with SPECTER3 has recall@5 0.815
   against 0.725 with `bge-base`: +0.090 [+0.043, +0.137], p = 0.0008. On 378 used arXiv questions it is 0.931
@@ -498,13 +496,13 @@ A short log of non-obvious choices and why. Newest last.
   and not done: every test question has one right paper. Prompts are versioned constants in the code, not files in
   `prompts/`. The agent calls its tools in the process, not over MCP. Rewriting and the agent were run once, not three
   times. CI was meant to stay under 2 minutes; its tests take about 7 and the search check about 13.
-- **Reranker stays optional, although it helped on used arXiv questions (2026-12-27).** `bge-reranker-base` puts the right paper in
+- **Reranker stays optional, although it helped on used arXiv questions (2026-12-27, exploratory).** `bge-reranker-base` puts the right paper in
   the top 5 for 0.937 instead of 0.910 (+0.026 [+0.005, +0.048], Holm-adjusted p = 0.061), against its result on BEIR. The
   questions were used before, the rule said that no default changes, and the answers were measured without it. On the 211
   LitSearch questions by researchers no difference is shown (0.725 both ways, [-0.057, +0.057]). The same
   day's check on LitSearch shows no difference between the dense weights 0.5 and 0.7 on questions by researchers
   (+0.019 [-0.014, +0.052]). Numbers: `docs/EVAL_PROTOCOL.md`, section 12.
-- **Retrieval was compared with no retrieval at last (2026-12-27).** Until then every number said whether an answer matched its
+- **Retrieval was compared with no retrieval at last (2026-12-27, exploratory).** Until then every number said whether an answer matched its
   sources, none whether it was right. On 240 used questions the local model is right for 0.808 with the papers and 0.067
   without. The judge had to pass a check with planted errors first. Numbers and limits: `docs/EVAL_PROTOCOL.md`, section 11.
 - **BM25 reads LaTeX names as they are typed (2026-12-27).** "C3LLM" did not find C$^3$LLM, and "Rényi" found nothing. For titles that start
@@ -512,3 +510,35 @@ A short log of non-obvious choices and why. Newest last.
   index is built again on the next start. Rule and numbers: `docs/EVAL_PROTOCOL.md`, section 13.
 - **The agent rarely gets its third search (2026-12-27).** A round is a search, a rerank and a check, and its limit is 6 steps: 34 of 54
   runs stopped there. In only 1 of the affected answerable questions was the paper still missing, so the result stands.
+- **M6 round 1 exploratory model and prompt comparison (2026-12-27).** Run on `prompt_final.json`'s 318 questions and frozen 5 sources
+  without a judge (`docs/EVAL_PROTOCOL.md`, section 14; Holm family `m = 3`: arms 2, 3, 4). Adding `_SCOPE` to the local 4B model
+  (`cite-check-scope`) did not clear the bar (`28/222` vs `30/222`, Holm `p = 0.631`). `gemini-3.5-flash-lite` (`m3-v1`, model + prompt
+  comparison) cut other-paper citations to `11/222` (Holm `p = 0.0003`) but failed the uncited-sentence guardrail (`0.095` macro vs
+  `0.027`). `qwen3.5:9b` (`cite-check`, Ollama Windows, `OLLAMA_CONTEXT_LENGTH=4096`, `OLLAMA_VULKAN=0`, `100% GPU`, CUDA) passed all
+  round 1 eligibility rules (`18/222`, Holm `p = 0.0056`, `only_gold` `199/222`, uncited `0.003` macro, unindexed `31/31`, 5 unnecessary
+  abstentions). Defaults (`qwen3.5-4b-awq` + `cite-check`) stay unchanged: round 1 is exploratory, and `qwen3.5:9b` still cannot share
+  8 GB VRAM with the server's preloaded retrieval models (`DECISIONS.md`, M3), so live serving on an 8 GB laptop would require CPU
+  retrieval or >8 GB VRAM. Round 2 (unseen questions + calibrated judge) and optional Arm 5 wait for approval.
+- **M6 post-hoc Arm 4b (`gemini-3.5-flash-lite` + `cite-rule`, 2026-12-27).** Because Arm 4's 94 uncited sentences under `m3-v1` were
+  all formatting/placement artifacts (85 colon-ending headers/intros), Arm 4b ran the same model with `cite-rule` (175 free + 143 paid
+  calls; `221,565` raw tokens added to the paid ledger) outside Round 1's frozen Holm family (`m = 3`). It kept `11/222` other-paper
+  citations (`-0.086 [-0.122, -0.050]`, raw `p = 0.0001`), reached `207/222` `only_gold` (`1` unnecessary abstention, `3` uncited
+  answers), `12/18` gold-missing, `29/31` unindexed, and dropped uncited sentences to `0.015` macro / `0.016` micro (`6/366`), passing
+  all four guardrails. Defaults remain unchanged pending Round 2 or wrap-up approval.
+- **M6 round 2 confirmatory comparison and Gemini prompt promotion (2026-12-28).** Tested Arm 4b (`gemini-3.5-flash-lite` +
+  `cite-rule`, paid API) against Arm 1 (`qwen3.5-4b-awq` + `cite-check`, vLLM WSL2) on 240 unseen answerable questions
+  (`usable[240:480]`, previously used for ranking only; `docs/EVAL_PROTOCOL.md`, section 15). The upgraded attribution-aware Gemma 4 31B
+  judge passed its 220-item zero-leakage exam (`130/140` planted errors rejected incl. `38/40` `cross_paper_splice`, `80/80` right
+  accepted). Primary correctness (`m = 1`, `n = 240`): `223/240 (0.929)` vs `214/240 (0.892)`, diff `+0.0375 [+0.0083, +0.0708]`,
+  `p = 0.0399` (`12` vs `3` discordant pairs); both guardrails passed (`gold_cited_given_hit` `-0.004`, `uncited_macro` `-0.034`).
+  Wrong answers dropped `17 -> 2` (`11 -> 0` when gold was retrieved), extra-paper citations dropped `32/225 (14.2%) -> 6/225 (2.7%)`,
+  `only_gold` rose `191 -> 216`, `gold_missing` abstention rose `9/15 -> 12/15`, and cross-server median latency was `719 ms` vs
+  `2,185 ms` (`p95`: `986` vs `4,373 ms`), with `3/225` unnecessary abstentions on Arm 4b (vs `0`). Sensitivity disclosed: binary
+  primary scored missing-gold abstentions as `0` and included one `gold_missing` judge FP (`answerable-2609.26460`); on
+  `gold_in_sources` (`n = 225`) it is `11` vs `3` (`p = 0.0558`, CI `> 0`), and under task-aligned scoring (`correct` on gold-in,
+  `none` on gold-missing) Arm 4b wins `234/240 (0.975)` vs `223/240 (0.929)` (`p = 0.0144`, `14` vs `3`). Non-deciding same-family
+  `gemini-3.8-flash` cross-check (`n = 60`, `53` LLM-judged, `63,744` tokens -> `333,990 / 394,000`): `84.9%` LLM-judged agreement
+  with Gemma (`86.7%` overall); Arm 4b led `11` vs `5` on the `18` matched disagreements (and flipped `answerable-2609.26460` to
+  `wrong`). **Decision:** keep local `qwen3.5-4b-awq` + `cite-check` as the zero-key local default, promote `GEMINI_VERSION =
+  "cite-rule"` for `cfg.backend == "gemini"` in `src/ragscope/api/app.py`, keep `PROMPT_VERSION = "m3-v1"` frozen for historical
+  evals, and refresh `src/ragscope/api/static/examples.json`.

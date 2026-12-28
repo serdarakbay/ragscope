@@ -1068,6 +1068,304 @@ def final_section(root: Path = RESULTS) -> list[str]:
     return lines
 
 
+def model_comparison_section(root: Path = RESULTS) -> list[str]:
+    """M6 round 1 exploratory model and prompt comparison. [] if absent."""
+    path = root / "arxiv" / "model_comparison.json"
+    if not path.is_file():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    summary = data.get("summary")
+    if not summary:
+        return []
+    arms = data["arms"]
+    per_arm = summary["per_arm"]
+    vs = summary["vs_arm1"]
+    m_size = summary["holm_family_size"]
+
+    lines = [
+        "",
+        "# M6 — Round 1 model and prompt comparison (exploratory)",
+        "",
+        "Exploratory comparison on the 318 questions and frozen 5 sources of "
+        "`results/arxiv/prompt_final.json` (no judge in round 1; no default changes). "
+        "Arm 4 changes both model and prompt (`m3-v1`), so this is a **model + prompt** "
+        "comparison, not a pure model ablation. Exact-phrase trap refusal is **not comparable "
+        "across prompts** because `cite-check` often corrects traps with citations instead of "
+        "using the fixed refusal phrase.",
+        "",
+        "Latencies (p50 / p95 ms) include each backend's serving setup and are not a same-server "
+        "speed comparison. Abstentions count as non-citing in other-paper citation rate; "
+        "`only_gold` and citation recall guard against that.",
+        "",
+        "| Arm | Label | Status | Other-paper (222) | g+o / only wrong | Only gold (222) | "
+        "Recall (240 / 222) | Gold-missing abs (18) | Uncited sent (macro / micro) | "
+        "Unidx abs (31 / 8 flag) | Trap exact ref (39)* | p50 / p95 ms (server) |",
+        "|---|---|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for arm_id in ("arm1", "arm2", "arm3", "arm4"):
+        meta = arms.get(arm_id)
+        if not meta:
+            continue
+        if meta.get("status") == "skipped":
+            reason = meta.get("skipped_reason") or "skipped"
+            lines.append(
+                f"| {arm_id} | {meta.get('label', arm_id)} | skipped ({reason}) | "
+                "– | – | – | – | – | – | – | – | – |"
+            )
+            continue
+        if arm_id not in per_arm:
+            continue
+        m = per_arm[arm_id]
+        gi = m["gold_in_sources"]
+        ans = m["answerable"]
+        gm = m["gold_missing"]
+        us = m["uncited_sentences"]
+        uni = m["unindexed"]
+        uf = m["unindexed_flagged"]
+        tr = m["trap"]
+        lat = m["latency_ms"]
+        p50 = f"{lat['p50']:.0f}" if lat.get("p50") is not None else "–"
+        p95 = f"{lat['p95']:.0f}" if lat.get("p95") is not None else "–"
+        lines.append(
+            f"| {arm_id} | {meta.get('label', arm_id)} | completed | "
+            f"{gi['other_paper_rate']:.3f} | {gi['gold_plus_other']} / {gi['only_wrong']} | "
+            f"{gi['only_gold']}/{gi['n']} ({gi['only_gold_rate']:.3f}) | "
+            f"{ans['citation_recall']:.3f} / {ans['gold_cited_given_hit']:.3f} | "
+            f"{gm['abstained']}/{gm['n']} ({gm['abstention_rate']:.3f}) | "
+            f"{_num(us['macro'])} / {_num(us['micro'])} | "
+            f"{uni['abstained']}/{uni['n']} / {uf['abstained']}/{uf['n']} | "
+            f"{tr['abstained']}/{tr['n']} | {p50} / {p95} ({lat.get('server_label', '')}) |"
+        )
+
+    lines += [
+        "",
+        f"Paired differences vs Arm 1 (`arm_x - arm_1`), 95% bootstrap CI (10,000 resamples), "
+        f"Holm-corrected across {m_size} active candidate arm(s):",
+        "",
+        "| Arm | Other-paper diff [95% CI] | p | Holm p | Recall diff (222 / 240) | "
+        "Eligible for round 2 | Notes |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for arm_id in ("arm2", "arm3", "arm4"):
+        entry = vs.get(arm_id)
+        if not entry:
+            continue
+        notes = "; ".join(entry.get("eligibility_reasons") or []) or "passed all rules"
+        elig = "yes" if entry.get("eligible") else "no"
+        if "primary" not in entry:
+            lines.append(f"| {arm_id} | – | – | – | – | {elig} | {notes} |")
+            continue
+        pr = entry["primary"]
+        d = pr["difference"]
+        r222 = entry["citation_recall_222"]["difference"]["mean"]
+        r240 = entry["citation_recall_240"]["difference"]["mean"]
+        p_raw = "<0.001" if pr["p"] < 0.001 else f"{pr['p']:.4f}"
+        p_holm = "<0.001" if pr["p_holm"] < 0.001 else f"{pr['p_holm']:.4f}"
+        lines.append(
+            f"| {arm_id} | {d['mean']:+.3f} [{d['ci_low']:+.3f}, {d['ci_high']:+.3f}] | "
+            f"{p_raw} | {p_holm} | {r222:+.3f} / {r240:+.3f} | {elig} | {notes} |"
+        )
+
+    post_hoc = summary.get("post_hoc") or {}
+    if post_hoc:
+        lines += [
+            "",
+            "## Post-hoc follow-up (outside Round 1 Holm family)",
+            "",
+            "Added after inspecting Round 1 results; reported separately with raw paired "
+            "randomization `p` so Round 1's Holm family remains unchanged.",
+            "",
+            "| Arm | Label | Other-paper (222) | Only gold (222) | Recall (240 / 222) | "
+            "Gold-missing abs (18) | Uncited sent (macro / micro) | Unidx abs (31 / 8 flag) | "
+            "Trap exact ref (39)* | p50 / p95 ms (server) |",
+            "|---|---|---|---|---|---|---|---|---|---|",
+        ]
+        for arm_id in post_hoc:
+            meta = arms.get(arm_id) or {}
+            m = per_arm[arm_id]
+            gi = m["gold_in_sources"]
+            ans = m["answerable"]
+            gm = m["gold_missing"]
+            us = m["uncited_sentences"]
+            uni = m["unindexed"]
+            uf = m["unindexed_flagged"]
+            tr = m["trap"]
+            lat = m["latency_ms"]
+            p50 = f"{lat['p50']:.0f}" if lat.get("p50") is not None else "–"
+            p95 = f"{lat['p95']:.0f}" if lat.get("p95") is not None else "–"
+            lines.append(
+                f"| {arm_id} | {meta.get('label', arm_id)} | "
+                f"{gi['other_paper_rate']:.3f} ({gi['gold_plus_other']}/{gi['only_wrong']}) | "
+                f"{gi['only_gold']}/{gi['n']} ({gi['only_gold_rate']:.3f}) | "
+                f"{ans['citation_recall']:.3f} / {ans['gold_cited_given_hit']:.3f} | "
+                f"{gm['abstained']}/{gm['n']} ({gm['abstention_rate']:.3f}) | "
+                f"{_num(us['macro'])} / {_num(us['micro'])} | "
+                f"{uni['abstained']}/{uni['n']} / {uf['abstained']}/{uf['n']} | "
+                f"{tr['abstained']}/{tr['n']} | {p50} / {p95} ({lat.get('server_label', '')}) |"
+            )
+        lines += [
+            "",
+            "| Arm | Other-paper diff vs Arm 1 [95% CI] | Raw p | Recall diff (222 / 240) | "
+            "Guardrails | Notes |",
+            "|---|---|---|---|---|---|",
+        ]
+        for arm_id, ph in post_hoc.items():
+            pr = ph["primary"]
+            d = pr["difference"]
+            r222 = ph["citation_recall_222"]["difference"]["mean"]
+            r240 = ph["citation_recall_240"]["difference"]["mean"]
+            p_raw = "<0.001" if pr["p"] < 0.001 else f"{pr['p']:.4f}"
+            passed = "yes" if ph.get("passes_guardrails") else "no"
+            notes = "; ".join(ph.get("guardrail_reasons") or []) or "passed all guardrails"
+            lines.append(
+                f"| {arm_id} | {d['mean']:+.3f} [{d['ci_low']:+.3f}, {d['ci_high']:+.3f}] | "
+                f"{p_raw} | {r222:+.3f} / {r240:+.3f} | {passed} | {notes} |"
+            )
+
+    broad = data.get("broad") or []
+    if broad:
+        lines += [
+            "",
+            "## 12 pre-committed broad questions (qualitative check, not a metric)",
+            "",
+            "Same 5 retrieved sources (`final_frozen.yaml`, `k_context = 5`), Arm 1 (`cite-check`) "
+            "vs Arm 2 (`cite-check-scope`), all 12 shown in full.",
+            "",
+            "| ID | Category | Question | Arm 1 cited (#) | Arm 2 cited (#) "
+            "| Arm 1 answer | Arm 2 answer |",
+            "|---|---|---|---|---|---|---|",
+        ]
+
+        def _cell_text(s: str) -> str:
+            return s.replace("|", "\\|").replace("\n", " ").strip()
+
+        for item in broad:
+            a1 = (item.get("answers") or {}).get("arm1") or {}
+            a2 = (item.get("answers") or {}).get("arm2") or {}
+            c1 = len(a1.get("cited") or [])
+            c2 = len(a2.get("cited") or [])
+            lines.append(
+                f"| {item['qid']} | {item.get('category', '')} | "
+                f"{_cell_text(item['question'])} | {c1} | {c2} | "
+                f"{_cell_text(a1.get('text') or '–')} | {_cell_text(a2.get('text') or '–')} |"
+            )
+
+    return lines + [""]
+
+
+def round2_comparison_section(root: Path = RESULTS) -> list[str]:
+    """M6 round 2 confirmatory comparison on 240 unseen questions. [] if absent."""
+    path = root / "arxiv" / "model_comparison_round2.json"
+    if not path.is_file():
+        return []
+    data = json.loads(path.read_text(encoding="utf-8"))
+    summary = data.get("summary")
+    if not summary:
+        return []
+    check = data.get("check") or {}
+    if check and not check.get("passes"):
+        return []
+    cc = data.get("cross_check")
+    pr = summary["primary"]
+    d = pr["difference"]
+    gr = summary["guardrails"]
+    n_gi = summary["per_arm"]["arm1"]["n_gold_in"]
+    p_str = "<0.001" if pr["p"] < 0.001 else f"{pr['p']:.4f}"
+    status = "confirmed" if summary.get("confirmed_high_quality_option") else "not confirmed"
+    rec_diff = gr.get("gold_cited_given_hit_diff", gr["citation_recall_222_diff"])
+    rec_ok = gr.get("gold_cited_given_hit_ok", gr["citation_recall_222_ok"])
+
+    lines = [
+        "",
+        "# M6 — Round 2 confirmatory comparison on 240 unseen questions (`m = 1`)",
+        "",
+        "Unseen slice `usable[240:480]` from `final_set.jsonl` (0 overlap with round 1 or earlier "
+        "sets). Disclosure: section 8's retriever test evaluated these questions for **ranking "
+        "only**, never answers, prompts, or judging. Local `qwen3.5-4b-awq` (`cite-check`) stays "
+        "the local default; `gemini-3.5-flash-lite` (`cite-rule`) status: "
+        f"**{status}** as the high-quality remote option.",
+        "",
+        f"**Primary (correctness, `n = {pr['n']}`):** Arm 4b `{pr['new']:.3f}` vs Arm 1 "
+        f"`{pr['old']:.3f}`, diff `{d['mean']:+.4f} [{d['ci_low']:+.4f}, {d['ci_high']:+.4f}]`, "
+        f"`p = {p_str}`.",
+        "",
+        f"**Guardrails:** `gold_cited_given_hit` diff `{rec_diff:+.3f}` "
+        f"(`{'ok' if rec_ok else 'fail'}`), macro uncited sentence diff "
+        f"`{gr['uncited_macro_diff']:+.3f}` (`{'ok' if gr['uncited_macro_ok'] else 'fail'}`).",
+        "",
+        "| Arm | Label | Correct / Wrong / None / Unread | Other-paper (g+o / wrong) | Only gold | "
+        f"Recall ({pr['n']} / {n_gi}) | Uncited macro | Gold-missing abs | Unnec. abs | "
+        "p50 / p95 ms (server) |",
+        "|---|---|---|---|---|---|---|---|---|---|",
+    ]
+    for arm_id in ("arm1", "arm4b"):
+        meta = (data.get("arms") or {}).get(arm_id) or {}
+        m = summary["per_arm"][arm_id]
+        v = m["verdicts"]
+        if m.get("gold_plus_other") is not None and m.get("only_wrong") is not None:
+            other_cell = (
+                f"{_num(m.get('other_paper_rate'))} ({m['gold_plus_other']} / {m['only_wrong']})"
+            )
+        else:
+            other_cell = _num(m.get("other_paper_rate"))
+        p50 = f"{m['p50_ms']:.0f}" if m.get("p50_ms") is not None else "–"
+        p95 = f"{m['p95_ms']:.0f}" if m.get("p95_ms") is not None else None
+        lat = f"{p50} / {p95}" if p95 is not None else p50
+        lines.append(
+            f"| {arm_id} | {meta.get('label', arm_id)} | "
+            f"{v['correct']} / {v['wrong']} / {v['none']} / {v['unreadable']} | "
+            f"{other_cell} | {m['only_gold']}/{m['n_gold_in']} | "
+            f"{_num(m.get('citation_recall_240'))} / {_num(m.get('gold_cited_given_hit'))} | "
+            f"{_num(m.get('uncited_macro'))} | {m['gold_missing_abs']}/{m['n_gold_missing']} | "
+            f"{m['unnecessary_abs']} | {lat} ({m.get('server_label', '')}) |"
+        )
+
+    if check:
+        lines += [
+            "",
+            f"Judge calibration (`{check.get('judge_model', '')}`, "
+            f"passes={check.get('passes')}): planted errors rejected "
+            f"`{check.get('planted_rejected')}/{check.get('planted_total')}`, right answers "
+            f"accepted `{check.get('right_accepted')}/{check.get('right_total')}`.",
+            "",
+            "| Exam stratum | Passed / N |",
+            "|---|---|",
+        ]
+        for st, val in (check.get("strata") or {}).items():
+            lines.append(f"| `{st}` | {val['ok']} / {val['n']} |")
+
+    if cc:
+        parts = [
+            f"Second-judge cross-check (`{cc.get('judge_model', '')}`, non-deciding audit, "
+            f"**same family** as Arm 4b): `n = {cc.get('n_items')}`, agreement with Gemma "
+            f"`{_num(cc.get('agreement_with_gemma'))}`"
+        ]
+        if cc.get("n_llm_judged") is not None:
+            parts.append(
+                f" (LLM-judged only, excluding local abstention short-circuits: "
+                f"`n = {cc.get('n_llm_judged')}`, agreement "
+                f"`{_num(cc.get('agreement_llm_judged'))}`)"
+            )
+        mq = cc.get("matched_disagreements")
+        if mq:
+            parts.append(
+                f". Matched disagreements (`n = {mq.get('n_qids')}` questions): "
+                f"Arm 4b `{mq.get('arm4b_correct')}/{mq.get('n_qids')}` vs Arm 1 "
+                f"`{mq.get('arm1_correct')}/{mq.get('n_qids')}` correct "
+                f"(agreement `{_num(mq.get('agreement_all'))}` overall, "
+                f"`{_num(mq.get('agreement_llm_judged'))}` on `n = {mq.get('n_llm_judged')}` "
+                "LLM-judged)"
+            )
+        parts.append(
+            f". Per-arm sample counts (non-disagreement strata are sampled per arm, not paired): "
+            f"Arm 4b `{cc.get('arm4b_correct')}/{cc.get('n_per_arm')}` vs Arm 1 "
+            f"`{cc.get('arm1_correct')}/{cc.get('n_per_arm')}` correct."
+        )
+        lines += ["", "".join(parts)]
+
+    return lines + [""]
+
+
 def web_measurements(root: Path = RESULTS) -> dict:
     """What the web page shows next to its toggles: nDCG@10 of every measured setting on the BEIR
     test splits, and the answer metrics."""
@@ -1138,7 +1436,9 @@ def main() -> None:
             f"[{c['ci_low']:+.3f}, {c['ci_high']:+.3f}] |"
         )
 
-    (RESULTS / "comparisons.json").write_text(json.dumps(all_comps, indent=1), encoding="utf-8")
+    (RESULTS / "comparisons.json").write_text(
+        json.dumps(all_comps, indent=1), encoding="utf-8", newline="\n"
+    )
     fig = figure(all_comps)
     dev = [line for ds in DATASETS for line in dev_section(ds)]
     notes_path = DOCS / "RESULTS_NOTES.md"  # hand-written interpretation, included verbatim
@@ -1174,6 +1474,8 @@ def main() -> None:
     out += gate_section()
     out += confirmation_section()
     out += final_section()
+    out += model_comparison_section()
+    out += round2_comparison_section()
     risk_coverage_figure()
     WEB_JSON.write_text(json.dumps(web_measurements(), indent=1), encoding="utf-8", newline="\n")
     (DOCS / "RESULTS.md").write_text("\n".join(out), encoding="utf-8", newline="\n")

@@ -1,8 +1,7 @@
 # LoRA training
 
-Steps 2 and 3 of `docs/superpowers/specs/2026-12-24-m5-lora-design.md`. That LoRA, for the
-model that writes the answers, was never trained: a change to the prompt did most of its work (`docs/DECISIONS.md`, M5). The LoRA that was trained
-and tested is the one of the search model (`docs/superpowers/specs/2026-12-25-m5-retriever-lora-design.md`).
+The answer-generator LoRA was never trained: a change to the prompt did most of its work (`docs/DECISIONS.md`, M5). The LoRA that was trained
+and tested is the one for the search model.
 
 ## 1. Make the data (own machine)
 

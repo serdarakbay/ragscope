@@ -10,6 +10,7 @@ from mcp.server import MCPServer
 from mcp.server.mcpserver.exceptions import ToolError
 from mcp.types import ToolAnnotations
 
+from ragscope import __version__
 from ragscope.llm import LLMHTTPError, LLMUnavailable
 from ragscope.llm.http import post_json
 
@@ -32,6 +33,7 @@ READ_ONLY = ToolAnnotations(read_only_hint=True)
 def build_server(base_url: str = DEFAULT_URL) -> MCPServer:
     server = MCPServer(
         "ragscope",
+        version=__version__,
         instructions="Search a fixed corpus of arXiv papers and get answers that cite them.",
         log_level="WARNING",
     )

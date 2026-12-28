@@ -47,6 +47,7 @@ from pydantic import (
     model_validator,
 )
 
+from ragscope import __version__
 from ragscope.agent import AgentConfig, AgentResult, run_agent
 from ragscope.api.body import BodyLimit
 from ragscope.api.limits import Limiter, LimitReached, LimitsConfig, NotInDemo
@@ -60,8 +61,8 @@ from ragscope.gate.gate import GateConfig
 from ragscope.gate.signals import K_AGREE
 from ragscope.generate.answer import (
     ABSTAIN_PHRASE,
+    GEMINI_VERSION,
     LOCAL_VERSION,
-    PROMPT_VERSION,
     Answer,
     answer_question,
 )
@@ -207,7 +208,7 @@ def create_app(
     `gate_config` lets /ask requests turn the evidence gate on; `gate_scorer(question, doc_ids)`
     returns the cross-encoder score of each context doc; the agent uses it too.
     `limits` makes it a public demo server (api/limits.py)."""
-    app = FastAPI(title="ragscope")
+    app = FastAPI(title="ragscope", version=__version__)
     app.add_middleware(BodyLimit)
     limiter = Limiter(limits) if limits else None
     service = SearchService(pipeline, defaults, gate_config, gate_scorer)
@@ -364,7 +365,7 @@ def create_app(
             {"doc_id": s["doc_id"], "title": s["title"], "text": s["abstract"]} for s in sources
         ]
         cfg = llm_configs[name]
-        version = PROMPT_VERSION if cfg.backend == "gemini" else LOCAL_VERSION
+        version = GEMINI_VERSION if cfg.backend == "gemini" else LOCAL_VERSION
         with llm_errors(f"generation with {name!r}", cfg):
             return answer_question(client_for(name, cfg), question, context, version)
 

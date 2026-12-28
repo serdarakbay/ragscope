@@ -1,0 +1,8 @@
+backend: gemini
+model: gemini-3.5-flash-lite
+api_key_env: GEMINI_PAID_API_KEY
+max_tokens: 512
+# Round 2 confirmatory run (EVAL_PROTOCOL.md section 15): 240 unseen answerable questions
+# (~376K raw tokens) on top of the existing 1,324,083 paid ledger -> ~1,700K cumulative.
+# Existing gemini-flash-lite-paid.yaml is left unchanged.
+budget_tokens: 1850000

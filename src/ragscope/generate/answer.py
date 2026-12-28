@@ -31,13 +31,23 @@ _CHECK = (
     "the sources. If a detail does not match them or is missing from them, do not answer a similar "
     f"question instead: reply exactly: {ABSTAIN_PHRASE}"
 )
-# What the server uses for the local model; the evals keep PROMPT_VERSION (docs/DECISIONS.md).
+# M6 round 1 exploratory rule (docs/EVAL_PROTOCOL.md section 14); defaults stay unchanged.
+_SCOPE = (
+    " If the question is about a specific paper, method, or study, answer using only the "
+    "matching source; ignore the other sources and do not summarize them or say what they omit. "
+    "Never combine facts from different sources as if they belonged to the same paper or method, "
+    "even if two papers share a similar name. Only cite multiple sources when the question asks "
+    "broadly across papers, and keep each paper's claims clearly separate."
+)
+# Server defaults by backend; historical evals keep PROMPT_VERSION (docs/DECISIONS.md).
 LOCAL_VERSION = "cite-check"
+GEMINI_VERSION = "cite-rule"
 SYSTEMS = {
     PROMPT_VERSION: _SYSTEM,
     "cite-rule": _SYSTEM + _RULE,
     "cite-example": _SYSTEM + _RULE + _EXAMPLE,
     "cite-check": _SYSTEM + _RULE + _CHECK,
+    "cite-check-scope": _SYSTEM + _RULE + _CHECK + _SCOPE,
 }
 
 # Matches [2], [1, 3]; adjacent groups like [1][2] are matched one after the other.

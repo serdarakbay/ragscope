@@ -14,7 +14,7 @@ zero when that instance restarts or goes idle, so they keep the demo usable but 
 The cost cap has to be at the provider. A free Gemini key may not serve users in the EEA, Switzerland
 or the UK, so a public demo needs a paid key, from a Google project of its own. Set a monthly spend cap
 on the Gemini API and one on Cloud Run. Spend is recorded up to 24 hours late, so a cap can be passed
-by about a day of use. `configs/demo/generator.yaml` stops the server itself after about 100 TL of
+by about a day of use. `configs/demo/generator.yaml` stops the server itself after about 100 TL (~$2 USD) of
 tokens, but that count also starts again with the instance.
 
 When Gemini fails, visitors get a general message; the reason is in the server log.
@@ -47,6 +47,6 @@ for it is in `docs/EVAL_PROTOCOL.md`, section 9.
    own. `trusted_proxies: 1` fits the direct `run.app` address; a load balancer in front adds one.
 4. Store the example answers: `uv run python scripts/make_examples.py --url <demo address>`, rebuild.
 
-The search is the project's default one; the answers come from Gemini, not from the measured local model, and
-the page says so. The stored examples come from this container (2026-12-27); repeat step 4 when the search, the prompt or
+The search is the project's default one; the answers come from Gemini (`cite-rule`, measured in Round 2), not from the local 4B model, and
+the page says so. The stored examples were refreshed on 2026-12-28 under `cite-rule`; repeat step 4 when the search, the prompt or
 the model changes.

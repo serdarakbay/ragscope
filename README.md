@@ -12,7 +12,7 @@ intervals and with rules written before the final tests, and the parts that did 
 
 A sample of 5,000 papers is in the repository. It needs Docker, but no GPU, no database and no key:
 
-```powershell
+```sh
 docker compose up --build sample
 ```
 
@@ -25,12 +25,13 @@ The scores below were measured on all 200,000 papers and do not hold for the sam
 
 | Idea | Measured effect | Decision |
 |---|---|---|
-| Give the model the papers at all | Right answers: 81% with them, 7% without (same model, 240 used questions about specific papers, graded by an LLM) | The point of the project |
+| Give the model the papers at all | Right answers: 81% with them, 7% without (same model, 240 used questions about specific papers, exploratory, graded by an LLM) | The point of the project |
 | Combine keyword and vector search | Better than BM25 on 3 of 3 public benchmarks, and slightly better than the best vector search alone, with settings tuned for them | Used |
 | Take the benchmark's best setting | Right paper in the top 5 for 82% of 239 new arXiv questions, against 89% with an equal weight | Changed to equal weight |
-| Rerank the first 50 papers | Lower scores on the public benchmarks. On 378 arXiv questions used before, the larger reranker finds 93.7% instead of 91.0%, for 0.2 s more (p = 0.06 after correction). On 211 questions by researchers no difference is shown | Optional, off |
+| Rerank the first 50 papers | Lower scores on the public benchmarks. On 378 arXiv questions used before (exploratory), the larger reranker finds 93.7% instead of 91.0%, for 0.2 s more (p = 0.06 after correction). On 211 questions by researchers no difference is shown | Optional, off |
 | Rewrite the question first | Never beats the best system without it, hurts on one benchmark | Not used |
 | Ask the local model to cite in every sentence | Claims with a supporting citation: 76% to 96% (232 new questions) | Used |
+| Compare Gemini Flash Lite with the local 4B model | 240 unseen questions: 92.9% vs 89.2% right (p = 0.0399), wrong answers 17 to 2, extra-paper citations 14.2% to 2.7%, lower API median latency than local GPU (3/225 unnecessary refusals) | Local 4B stays default; Gemini uses the stricter citation prompt |
 | Fine-tune the search model (LoRA) | 92.9% to 94.2% on 997 new questions, no gain shown on questions by researchers | Not used |
 | Let an agent search again | 90% of the right papers cited, no difference shown from a retry without an LLM (p = 0.62) | Optional, off |
 
@@ -38,7 +39,7 @@ Three results worth a closer look:
 
 **Settings from benchmarks did not transfer.** On the public BEIR sets the vector search deserved a weight of
 0.7. On 239 new questions about arXiv papers 0.5 found the right paper more often: +0.075 [+0.038, +0.113], or +0.042
-[+0.013, +0.075] when both search exactly instead of through Qdrant's approximate index. An LLM wrote those questions; on 211 questions by researchers the difference is not shown (+0.019 [-0.014, +0.052]).
+[+0.013, +0.075] when both search exactly instead of through Qdrant's approximate index (ad-hoc exact-scan check alongside `confirm_fusion.json`, not saved as a separate JSON file). An LLM wrote those questions; on 211 questions by researchers the difference is not shown (+0.019 [-0.014, +0.052]).
 
 **A better score was not a better answer.** The citation prompt of the local 4B model raised the share of supported claims by 0.197
 [+0.161, +0.235]. Nearly all of it is citations that were missing before: 257 of 1,102 claims had none, now 37 of
@@ -50,10 +51,13 @@ same LLM had written the training and the test questions, and on 211 questions w
 disappeared (-0.014 [-0.052, +0.024]). On those questions a ready-made model, SPECTER3, does find more: 81.5% against 72.5%.
 It can be chosen, but is not the default.
 
-**How good is it today?** With the local model, the right paper is cited for 92.5% of 240 new questions, and 77%
-of 31 questions about papers that are not in the index are refused. In a later, exploratory test on the same 240 questions
-an LLM judge called 81% of the answers right. Without the papers the same model is right for 7% and wrong for 64%; the larger Gemini Flash Lite is right for 4% and mostly says that
-it does not know. The questions ask about specific papers, so this does not say how much search helps in general.
+**How good is it today?** On 240 unseen answerable questions graded blind by a calibrated LLM judge (Round 2,
+different slice and attribution-aware judge than the earlier 81% exploratory check), the local 4B model answers **89.2%**
+right (17 wrong, 0/225 unnecessary refusals) and Gemini Flash Lite answers **92.9%** right (2 wrong, 0/225 when the paper was
+found, 3/225 unnecessary refusals; p = 0.0399, about $0.0006 per answer). On the earlier 240-question set, the local model
+cited the right paper for 92.5% and refused 77% of 31 unindexed questions; without retrieval the local model was right for 7%
+(wrong for 64%) and Gemini Flash Lite was right for 4% (mostly abstaining). The questions ask about specific papers, so this does
+not say how much search helps in general.
 
 All questions and answers: [docs/FINDINGS.md](docs/FINDINGS.md). All tables: [docs/RESULTS.md](docs/RESULTS.md). What still
 goes wrong: [docs/FAILURES.md](docs/FAILURES.md).
@@ -74,7 +78,7 @@ FiQA that is below vector search alone (0.407).
 
 - **Search and cited answers** over HTTP (FastAPI), with a trace of each stage in every reply.
 - **A web page** with clickable citations, and the measured score next to each setting.
-- **Three ways to write the answer:** vLLM, Ollama or the Gemini API (about $0.0006 per answer).
+- **Three ways to write the answer:** vLLM or Ollama locally (default, private, no API key), or the Gemini API (confirmed higher accuracy and lower API median latency than the local 4B GPU server, about $0.0006 per answer).
 - **A search agent** (LangGraph) and **an evidence gate** that can stop a weak question. Both are off by default.
 - **An MCP server**, so that an MCP client can use the search: [docs/MCP.md](docs/MCP.md).
 - **CI** that reruns the search on a benchmark and fails when a score drops.
@@ -109,13 +113,13 @@ flowchart LR
 - Only titles and abstracts are searched, not the full papers.
 - Most arXiv questions were written by an LLM, the same one that judges the claims. Each has one right paper.
 - The judge is lenient: a stricter one accepts 88 to 89% of the cited claims, not 98 to 99%.
-- When the right paper is not found, the local model often answers from similar papers: it refused only 6 of 18 times.
+- When the right paper is not found, the local model often answers from similar papers: it refused 6 of 18 times on the earlier set and 9 of 15 in Round 2 (Gemini: 12 of 15).
 
 More: [docs/FINDINGS.md](docs/FINDINGS.md).
 
 ## Run everything
 
-```powershell
+```sh
 uv sync
 docker compose up -d qdrant
 uv run pytest
@@ -123,10 +127,6 @@ uv run pytest
 
 Building the 200,000-paper index and repeating the main measurements: [docs/REPRODUCE.md](docs/REPRODUCE.md). The later
 tests are scripts named in [docs/EVAL_PROTOCOL.md](docs/EVAL_PROTOCOL.md). Why things are the way they are: [docs/DECISIONS.md](docs/DECISIONS.md).
-
-## How this was built
-
-Development was AI-assisted (Claude Code). The design, the experiments and the analysis are mine.
 
 ## License
 

@@ -10,6 +10,7 @@ import numpy as np
 import pytest
 from fastapi.testclient import TestClient
 
+from ragscope import __version__
 from ragscope.api.app import create_app
 from ragscope.config import LLMConfig, PipelineConfig, RerankConfig, RetrievalConfig
 from ragscope.data.dataset import load_beir_dir
@@ -382,7 +383,7 @@ def test_ask_points_at_the_sentence_with_the_most_shared_words(tmp_path, monkeyp
     assert "evidence" in body["timings_ms"]
 
 
-def test_ask_uses_the_checked_prompt_for_the_local_model_only(tmp_path, monkeypatch):
+def test_ask_uses_each_backends_measured_prompt(tmp_path, monkeypatch):
     systems = []
 
     def reply(prompt, system):
@@ -392,7 +393,7 @@ def test_ask_uses_the_checked_prompt_for_the_local_model_only(tmp_path, monkeypa
     c, _ = llm_app(tmp_path, monkeypatch, reply, gemini_key=True)
     for generator in ("ollama:local-m", "gemini:flash-lite"):
         c.post("/ask", json={"query": "reciprocal rank fusion", "generator": generator})
-    assert systems == [SYSTEMS["cite-check"], SYSTEMS["m3-v1"]]
+    assert systems == [SYSTEMS["cite-check"], SYSTEMS["cite-rule"]]
 
 
 def test_ask_unknown_generator_422_lists_options(tmp_path, monkeypatch):
@@ -956,3 +957,7 @@ def test_stored_examples_have_the_shape_the_page_needs(client):
     assert examples and any(e["reply"]["abstained"] for e in examples)  # one shows a refusal
     for e in examples:
         assert e["question"] and {"answer", "results", "citations", "trace"} <= set(e["reply"])
+
+
+def test_openapi_reports_package_version(client):
+    assert client.get("/openapi.json").json()["info"]["version"] == __version__

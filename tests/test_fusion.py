@@ -41,6 +41,11 @@ def test_weighted_rejects_wrong_weight_count():
         weighted([{"a": 1.0}, {"b": 1.0}], weights=[1.0])
 
 
+def test_weighted_skips_zero_weight_ranking():
+    fused = weighted([{"hi": 10.0, "lo": 1.0}, {"a_zero": 0.9, "b_zero": 0.5}], weights=[1.0, 0.0])
+    assert list(fused) == ["hi", "lo"]
+
+
 def test_ties_broken_by_doc_id():
     fused = rrf([{"z": 1.0}, {"a": 1.0}])  # both rank 1 in one list
     assert list(fused) == ["a", "z"]

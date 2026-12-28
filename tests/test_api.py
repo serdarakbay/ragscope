@@ -836,8 +836,10 @@ def test_a_hanging_qdrant_is_asked_once_not_by_every_health_call(tmp_path, monke
     monkeypatch.setattr("ragscope.api.app.HEALTH_SECONDS", 0)  # the result is old: ask again
     with ThreadPoolExecutor(1) as pool:
         slow = pool.submit(c.get, "/health")
-        while len(calls) < 2:
+        deadline = time.monotonic() + 5
+        while len(calls) < 2 and time.monotonic() < deadline:
             time.sleep(0.01)
+        assert len(calls) == 2
         assert c.get("/health").status_code == 200 and len(calls) == 2  # did not wait
         hang.set()
         assert slow.result().status_code == 200
@@ -961,3 +963,53 @@ def test_stored_examples_have_the_shape_the_page_needs(client):
 
 def test_openapi_reports_package_version(client):
     assert client.get("/openapi.json").json()["info"]["version"] == __version__
+
+
+def test_ask_gate_with_k_one_uses_true_margin(tmp_path, monkeypatch):
+    c, _ = gate_app(tmp_path, monkeypatch, threshold=0.9, signal="margin")
+    body = c.post(
+        "/ask", json={"query": "reciprocal rank fusion", "k": 1, "k_context": 1, "gate": True}
+    ).json()
+    full = c.post(
+        "/ask", json={"query": "reciprocal rank fusion", "k": 10, "k_context": 1, "gate": True}
+    ).json()
+    assert body["evidence_score"] == pytest.approx(full["evidence_score"])
+    assert body["evidence_score"] < 1.0
+
+
+def test_ask_gate_rejects_bm25_before_rewrite(tmp_path, monkeypatch):
+    c, llms = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    r = c.post(
+        "/ask",
+        json={"query": "fusion", "retriever": "bm25", "rewrite": "rewrite", "gate": True},
+    )
+    assert r.status_code == 422 and "hybrid" in r.json()["detail"]["message"]
+    assert llms == {}
+
+
+def test_config_hides_agent_on_gemini_only_and_gate_on_bm25_only(tmp_path, monkeypatch):
+    # Gemini-only server with a gate_scorer must not advertise agent: true.
+    g_dir = tmp_path / "g"
+    g_dir.mkdir()
+    c_gem, _ = llm_app(g_dir, monkeypatch, answer_reply, gemini_key=True)
+    monkeypatch.setattr("ragscope.api.app._usable", lambda cfg: cfg.backend == "gemini")
+    cfg = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path / "g2", k=10)
+    app_gem = create_app(
+        Pipeline(cfg, load_beir_dir(FIXTURE, name="tiny")),
+        cfg,
+        llm_configs={"gemini:flash-lite": GEMINI},
+        gate_scorer=lambda q, ds: [0.5] * len(ds),
+    )
+    assert TestClient(app_gem).get("/config").json()["agent"] is False
+
+    # BM25-only server with a gate_config must not advertise gate: true.
+    cfg_b = PipelineConfig(name="api", dataset=str(FIXTURE), cache_dir=tmp_path / "b", k=10)
+    from ragscope.gate.gate import GateConfig
+
+    app_b = create_app(
+        Pipeline(cfg_b, load_beir_dir(FIXTURE, name="tiny")),
+        cfg_b,
+        gate_config=GateConfig(signal="margin", threshold=0.1, target_met=True, calib_sha256="x"),
+    )
+    assert TestClient(app_b).get("/config").json()["gate"] is False
+    assert c_gem.get("/config").json()["agent"] is False

@@ -13,6 +13,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 
 from pydantic import ValidationError
+from qdrant_client.common.client_exceptions import ResourceExhaustedResponse
 from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
 from ragscope.config import PipelineConfig, RerankConfig, RetrievalConfig
@@ -136,7 +137,7 @@ class SearchService:
             )
         except NoMatch as exc:
             raise BadRequest(str(exc)) from exc
-        except (ResponseHandlingException, UnexpectedResponse) as exc:
+        except (ResponseHandlingException, UnexpectedResponse, ResourceExhaustedResponse) as exc:
             raise Unavailable(f"Qdrant does not answer: {exc}") from exc
 
     def score(self, text: str, doc_ids: list[str]) -> list[float]:
@@ -180,6 +181,7 @@ class SearchService:
         rewritten: bool = False,
     ) -> GateResult:
         """Score the evidence of the context docs `doc_ids` of one search (traced to K_AGREE)."""
+        self.check_gate_ready()
         if retrieval.method != "hybrid":
             raise BadRequest(
                 "the gate needs hybrid retrieval (BM25 and dense stages); "
@@ -189,7 +191,7 @@ class SearchService:
         with RUN_LOCK:
             if "bm25" not in res.stages or "dense" not in res.stages:
                 # multi_query traces no per-text first stage: run the original query once more
-                res = self._run(query, retrieval, rerank, len(res.ranking), K_AGREE)
+                res = self._run(query, retrieval, rerank, max(len(res.ranking), 2), K_AGREE)
             try:
                 scorer = self.gate_scorer if self.gate.signal in SCORER_SIGNALS else None
                 scores = scorer(query, doc_ids) if scorer else None

@@ -20,9 +20,20 @@ def _order(conf: Sequence[float], ids: Sequence[str]) -> np.ndarray:
 def risk_coverage(
     conf: Sequence[float], error: Sequence[bool], ids: Sequence[str]
 ) -> tuple[np.ndarray, np.ndarray]:
-    """Coverage and risk at each prefix of the confidence-sorted items."""
+    """Coverage and risk at each prefix of the confidence-sorted items (tie-group averaged)."""
     n = len(conf)
-    err = np.asarray(error, dtype=float)[_order(conf, ids)]
+    order = _order(conf, ids)
+    err = np.asarray(error, dtype=float)[order]
+    sorted_conf = np.asarray(conf, dtype=float)[order]
+    # Average error within each confidence tie group so arbitrary id ordering cannot bias AURC.
+    start = 0
+    while start < n:
+        end = start + 1
+        while end < n and sorted_conf[end] == sorted_conf[start]:
+            end += 1
+        if end - start > 1:
+            err[start:end] = err[start:end].mean()
+        start = end
     count = np.arange(1, n + 1)
     return count / n, np.cumsum(err) / count
 

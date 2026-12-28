@@ -26,6 +26,12 @@ def test_ties_break_by_id():
     assert a == b
 
 
+def test_constant_signal_aurc_equals_base_error_rate():
+    ids = ["answerable-1", "answerable-2", "trap-1", "unindexed-1"]
+    error = [False, False, True, True]
+    assert aurc([0.5] * 4, error, ids) == np.mean(error)
+
+
 def test_threshold_widest_prefix_under_target():
     conf = [1.0 - 0.05 * i for i in range(10)]
     # errors at items 8, 9 -> risk at 7 prefix = 0, at 8 = 1/8 > .10 -> widest ok = 7

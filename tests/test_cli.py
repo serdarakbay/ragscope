@@ -180,6 +180,49 @@ def test_serve_margin_gate_loads_no_cross_encoder(tmp_path, monkeypatch):
     assert calls["gate_config"].signal == "margin"  # nothing was scored, so nothing loaded
 
 
+def test_serve_no_all_models_disables_unloaded_gate_scorer(tmp_path, monkeypatch):
+    import uvicorn
+
+    import ragscope.api.app
+    import ragscope.data.beir
+    import ragscope.pipeline
+
+    calls = {}
+
+    class StubPipeline:
+        rerankers = {}
+
+        def __init__(self, cfg, ds, *, preload_all=False, read_only=False, also=()):
+            pass
+
+        def warm_up(self):
+            pass
+
+    monkeypatch.setattr(ragscope.data.beir, "load_dataset", lambda name, split: "ds")
+    monkeypatch.setattr(ragscope.pipeline, "Pipeline", StubPipeline)
+    monkeypatch.setattr(
+        ragscope.api.app, "create_app", lambda pipeline, defaults, **kw: calls.update(kw)
+    )
+    monkeypatch.setattr(uvicorn, "run", lambda app, host, port: None)
+    gate = tmp_path / "gate.yaml"
+    gate.write_text(
+        "signal: logistic\nthreshold: 0.5\ntarget_met: false\ncalib_sha256: x\n", encoding="utf-8"
+    )
+    args = [
+        "serve",
+        "-c",
+        str(_fixture_config(tmp_path)),
+        "--gate-config",
+        str(gate),
+        "--no-all-models",
+        "--generator-config",
+        str(tmp_path / "none.yaml"),
+    ]
+    result = runner.invoke(app, args)
+    assert result.exit_code == 0, result.output
+    assert calls["gate_scorer"] is None
+
+
 def test_index_saves_times_and_keeps_them_on_reuse(tmp_path):
     cfg = _fixture_config(tmp_path)
     cfg.write_text(
@@ -211,6 +254,7 @@ def test_latency_stage_missing_in_some_queries():
 
 
 def _qdrant_errors():
+    from qdrant_client.common.client_exceptions import ResourceExhaustedResponse
     from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
     from ragscope.retrieve.dense import CollectionFailed
@@ -218,6 +262,7 @@ def _qdrant_errors():
     return [
         ResponseHandlingException(OSError("connection refused")),
         UnexpectedResponse(403, "Forbidden", b"no access", None),
+        ResourceExhaustedResponse("rate limited", retry_after_s=1),
         CollectionFailed("collection is red"),
         TimeoutError("not indexed after 1800 s"),
     ]

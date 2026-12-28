@@ -34,7 +34,7 @@ def weighted(rankings: list[dict[str, float]], weights: list[float]) -> dict[str
         raise ValueError(f"{len(rankings)} rankings but {len(weights)} weights")
     fused: dict[str, float] = {}
     for ranking, weight in zip(rankings, weights, strict=True):
-        if not ranking:
+        if not ranking or weight == 0:
             continue
         for doc_id, s in _min_max(ranking).items():
             fused[doc_id] = fused.get(doc_id, 0.0) + weight * s

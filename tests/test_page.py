@@ -121,10 +121,36 @@ def test_a_server_with_other_papers_says_that_the_scores_do_not_hold():
     out = run_page(
         """const note = () => elements["answers-note"]?.textContent ?? "";
         measured = { n_docs: 200000 }; papersHere = 200000; warnOtherPapers(); const same = note();
-        papersHere = 5000; warnOtherPapers();
-        console.log(JSON.stringify({ same, other: note() }));"""
+        papersHere = 5000; warnOtherPapers(); const other = note();
+        elements["answers-note"].textContent = "Measured with an earlier version.";
+        warnOtherPapers(); const kept = note();
+        warnOtherPapers(); const once = note();
+        console.log(JSON.stringify({ same, other, kept, once }));"""
     )
     assert out["same"] == "" and out["other"].startswith("This server searches 5,000 papers.")
+    assert out["kept"].startswith("This server searches 5,000 papers.")
+    assert "Measured with an earlier version." in out["kept"]
+    assert out["once"] == out["kept"]
+
+
+def test_filtered_example_does_not_leak_when_filters_are_hidden():
+    out = run_page(
+        """$("filters").hidden = true;
+        $("category").value = "";
+        $("busy").hidden = true;
+        api = async () => [{
+          question: "Q?", filter: { categories: ["cs.RO"], date_from: "2026-01-01" },
+          reply: """
+        + reply("Yes [1].")
+        + """
+        }];
+        showExamples().then(() => {
+          document.querySelector("#examples ul").kids[0].kids[0].on.click();
+          const cat = $("category").value, df = $("date_from").value;
+          console.log(JSON.stringify({ cat, df }));
+        });"""
+    )
+    assert out == {"cat": "", "df": ""}
 
 
 def test_a_refusal_opens_the_closest_paper():

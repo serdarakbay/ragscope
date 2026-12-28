@@ -81,7 +81,13 @@ from ragscope.llm.http import get_json
 from ragscope.pipeline import Pipeline
 from ragscope.retrieve.filters import PaperFilter
 from ragscope.rewrite import REWRITE_MODES, rewrite_query
-from ragscope.service import RUN_LOCK, BadRequest, SearchService, Unavailable
+from ragscope.service import (
+    RUN_LOCK,
+    SCORER_SIGNALS,
+    BadRequest,
+    SearchService,
+    Unavailable,
+)
 
 log = logging.getLogger(__name__)
 
@@ -408,13 +414,18 @@ def create_app(
 
     def check_ask(req: AskRequest) -> None:
         """Raise BadRequest for what this server cannot run."""
-        settings_of(req)
+        retrieval, _ = settings_of(req)
         if only := req.paper_filter():
             service.check_filter(only)
         if (req.gate or req.agent) and req.paper_filter():
             raise BadRequest("the gate and the agent cannot search with a filter")
         if req.gate:
             service.check_gate_ready()
+            if retrieval.method != "hybrid":
+                raise BadRequest(
+                    "the gate needs hybrid retrieval (BM25 and dense stages); "
+                    f"this request uses retriever {retrieval.method!r}"
+                )
         if req.generator is not None and (
             req.generator not in llm_configs or not _usable(llm_configs[req.generator])
         ):
@@ -425,7 +436,9 @@ def create_app(
 
     def run_ask(req: AskRequest) -> dict:
         res, retrieval, rerank, k = run_search(
-            req, min_k=req.k_context, min_trace=K_AGREE if req.gate else 0
+            req,
+            min_k=max(req.k_context, 2 if req.gate else 1),
+            min_trace=K_AGREE if req.gate else 0,
         )
         sources = service.documents(res.ranking, req.k_context)
         timings = {stage: round(s * 1000, 3) for stage, s in res.timings.items()}
@@ -583,8 +596,14 @@ def create_app(
         return {
             "defaults": _settings(defaults.retrieval, defaults.rerank, defaults.k, "none"),
             "options": current_options(),
-            "gate": gate_config is not None and limits is None,
-            "agent": gate_scorer is not None and limits is None,
+            "gate": gate_config is not None
+            and limits is None
+            and bm25
+            and dense
+            and (gate_scorer is not None or gate_config.signal not in SCORER_SIGNALS),
+            "agent": gate_scorer is not None
+            and limits is None
+            and any(c.backend != "gemini" for c in llm_configs.values()),
             "demo": limits is not None,
             "filters": filters,
         }

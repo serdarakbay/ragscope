@@ -2,7 +2,6 @@
 
 import json
 import threading
-import time
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -11,7 +10,7 @@ from ragscope.config import LLMConfig
 from ragscope.env import read_env_key
 from ragscope.llm import make_client
 from ragscope.llm.base import LLMBadResponse
-from ragscope.llm.budget import BudgetExceeded
+from ragscope.llm.budget import BudgetExceeded, BudgetFileError, TokenLedger
 from ragscope.llm.gemini import GeminiClient, QuotaExhausted
 from ragscope.llm.http import LLMHTTPError, LLMTimeout, LLMUnavailable
 
@@ -353,12 +352,15 @@ def test_two_clients_on_one_budget_file_add_up(monkeypatch, tmp_path):
 
 def test_calls_in_flight_count_against_the_budget(monkeypatch, tmp_path):
     """Eight calls start together with room for one: the others must be refused."""
-    gate = threading.Barrier(8)
+    gate = threading.Barrier(8, timeout=5)
+    started = threading.Event()
+    release = threading.Event()
     calls = []
 
     def slow_post(*a, **k):
         calls.append(1)
-        time.sleep(0.2)
+        started.set()
+        assert release.wait(5)
         return _usage(100)
 
     monkeypatch.setattr("ragscope.llm.gemini.post_json", slow_post)
@@ -372,9 +374,62 @@ def test_calls_in_flight_count_against_the_budget(monkeypatch, tmp_path):
             return None
 
     with ThreadPoolExecutor(8) as pool:
-        replies = list(pool.map(ask, range(8)))
+        futs = [pool.submit(ask, i) for i in range(8)]
+        assert started.wait(5)
+        release.set()
+        replies = [f.result(timeout=5) for f in futs]
     assert replies.count("ok") == 1 and len(calls) == 1
     assert client.tokens_used == 100
+
+
+def test_ledger_wraps_permission_errors_and_keeps_in_memory_state(monkeypatch, tmp_path):
+    path = tmp_path / "budget.json"
+    ledger = TokenLedger(path)
+    ledger.reserve(100, 1000)
+    assert ledger.used == 100
+
+    # Write failure wraps OSError in BudgetFileError and leaves in-memory count intact.
+    monkeypatch.setattr(
+        "ragscope.llm.budget._replace", lambda *a: (_ for _ in ()).throw(PermissionError("locked"))
+    )
+    with pytest.raises(BudgetFileError, match="Cannot write"):
+        ledger.reserve(50, 1000)
+    assert ledger._used == 100
+    assert json.loads(path.read_text(encoding="utf-8"))["tokens_used"] == 100
+
+    # Exhausted read PermissionError wraps in BudgetFileError (never raw PermissionError).
+    orig_read = __import__("pathlib").Path.read_text
+
+    def deny_budget(self, *a, **k):
+        if self == path:
+            raise PermissionError("busy")
+        return orig_read(self, *a, **k)
+
+    monkeypatch.setattr("pathlib.Path.read_text", deny_budget)
+    monkeypatch.setattr("ragscope.llm.budget.time.sleep", lambda _: None)
+    with pytest.raises(BudgetFileError, match="Cannot read"):
+        ledger.reserve(10, 1000)
+
+
+def test_timeout_followed_by_budget_file_error_keeps_charge(monkeypatch, tmp_path):
+    client = _budget_client(tmp_path / "g", budget=1000, retry_waits=(0,))
+    real_reserve = client._ledger.reserve
+    seen = {"n": 0}
+
+    def fail_second_reserve(tokens, cap):
+        seen["n"] += 1
+        if seen["n"] == 2:
+            raise BudgetFileError("disk locked")
+        return real_reserve(tokens, cap)
+
+    monkeypatch.setattr(client._ledger, "reserve", fail_second_reserve)
+    monkeypatch.setattr(
+        "ragscope.llm.gemini.post_json",
+        lambda *a, **k: (_ for _ in ()).throw(LLMTimeout("read timed out")),
+    )
+    with pytest.raises(BudgetFileError, match="disk locked"):
+        client.generate("hi")
+    assert client.tokens_used > 0
 
 
 def test_failed_call_gives_its_reservation_back(monkeypatch, tmp_path):

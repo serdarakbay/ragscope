@@ -522,6 +522,7 @@ def serve(
     from functools import cache
 
     import uvicorn
+    from qdrant_client.common.client_exceptions import ResourceExhaustedResponse
     from qdrant_client.http.exceptions import ResponseHandlingException, UnexpectedResponse
 
     from ragscope.agent import load_agent_config
@@ -544,6 +545,7 @@ def serve(
     except (
         ResponseHandlingException,
         UnexpectedResponse,
+        ResourceExhaustedResponse,
         CollectionFailed,
         TimeoutError,
     ) as exc:
@@ -563,12 +565,17 @@ def serve(
         typer.echo(f"Gate config {gate_config} not found; /ask runs without the gate")
     scorer_model = gate.rerank_model if gate else GateConfig.model_fields["rerank_model"].default
 
-    @cache  # the gate and the agent are opt-in: load the model on the first request for either
-    def scorer() -> CrossEncoderReranker:
-        return pipeline.rerankers.get(scorer_model) or CrossEncoderReranker(scorer_model)
+    if not all_models and scorer_model not in pipeline.rerankers:
+        # CPU/--no-all-models containers must not download a 1.1 GB reranker inside RUN_LOCK.
+        gate_scorer = None
+    else:
 
-    def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
-        return scorer().score(question, doc_ids, pipeline.docs)
+        @cache  # the gate and the agent are opt-in: load the model on the first request for either
+        def scorer() -> CrossEncoderReranker:
+            return pipeline.rerankers.get(scorer_model) or CrossEncoderReranker(scorer_model)
+
+        def gate_scorer(question: str, doc_ids: list[str]) -> list[float]:
+            return scorer().score(question, doc_ids, pipeline.docs)
 
     agent = load_agent_config(agent_config) if agent_config.is_file() else None
     app = create_app(

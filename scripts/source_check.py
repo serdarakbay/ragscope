@@ -15,7 +15,7 @@ import re
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-from scipy.stats import binomtest
+from scipy.stats import fisher_exact
 
 from ragscope.config import load_llm_config
 from ragscope.data.arxiv import ARXIV_DIR
@@ -77,7 +77,13 @@ def grade(rows: list[dict], signal: str, cut: float | None = None) -> dict:
         for k in ("different", "right", "other")
     }
     caught, false = sum(by["different"]), sum(by["right"])
-    p = binomtest(caught, caught + false, 0.5).pvalue if caught + false else 1.0
+    n_diff, n_right = len(by["different"]), len(by["right"])
+    if n_diff and n_right:
+        p = fisher_exact(
+            [[caught, n_diff - caught], [false, n_right - false]], alternative="greater"
+        ).pvalue
+    else:
+        p = 1.0
     return {
         "warned_different": [caught, len(by["different"])],
         "warned_right": [false, len(by["right"])],

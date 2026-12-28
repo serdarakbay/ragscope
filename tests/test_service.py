@@ -7,7 +7,7 @@ import pytest
 from ragscope.config import PipelineConfig
 from ragscope.data.dataset import load_beir_dir
 from ragscope.pipeline import Pipeline
-from ragscope.service import RUN_LOCK, BadRequest, SearchService
+from ragscope.service import RUN_LOCK, BadRequest, SearchService, Unavailable
 
 FIXTURE = Path(__file__).parent / "fixtures" / "tiny"
 
@@ -42,3 +42,22 @@ def test_impossible_settings_are_bad_requests(service, retrieval, rerank, messag
 def test_gate_without_a_config_is_a_bad_request(service):
     with pytest.raises(BadRequest, match="no gate config"):
         service.check_gate_ready()
+
+
+def test_run_gate_checks_ready_directly(service):
+    retrieval, rerank = service.settings()
+    res = service.search("reciprocal rank fusion", retrieval, rerank, k=3)
+    with pytest.raises(BadRequest, match="no gate config"):
+        service.run_gate("reciprocal rank fusion", res, retrieval, rerank, ["d07"], 1)
+
+
+def test_qdrant_429_maps_to_unavailable(service, monkeypatch):
+    from qdrant_client.common.client_exceptions import ResourceExhaustedResponse
+
+    def throttled(*args, **kwargs):
+        raise ResourceExhaustedResponse("rate limited", retry_after_s=1)
+
+    monkeypatch.setattr(service.pipeline, "run", throttled)
+    retrieval, rerank = service.settings()
+    with pytest.raises(Unavailable, match="Qdrant does not answer"):
+        service.search("fusion", retrieval, rerank, k=2)

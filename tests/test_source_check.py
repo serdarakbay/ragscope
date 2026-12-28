@@ -47,7 +47,17 @@ def test_rule_and_winner():
         "reranker": check.grade(right + different, "reranker", 0.5),
     }
     assert grades["check"]["warned_different"] == [5, 10] and grades["check"]["passes"]
+    assert grades["check"]["p"] < 0.05
     assert check.winner(grades) == "reranker"
     worse = [*right, row(reranker=1.0, check={"a": "no"})]
     assert not check.grade(worse + different, "check")["passes"]
     assert check.winner({"check": check.grade(worse + different, "check")}) is None
+
+
+def test_worse_than_random_signal_is_not_significant():
+    right = [row(details={"a": "x | Missing" if n < 80 else "ok"}) for n in range(100)]
+    different = [
+        row(cited=["b"], details={"b": "x | Missing" if n < 5 else "ok"}) for n in range(10)
+    ]
+    g = check.grade(right + different, "details")
+    assert g["p"] > 0.5

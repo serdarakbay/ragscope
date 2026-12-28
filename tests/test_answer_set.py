@@ -327,18 +327,28 @@ def test_cli_calib_set_is_disjoint_from_answer_set(tmp_path, monkeypatch):
     assert (processed / "answer_set.jsonl").read_text("utf-8").count("\n") == 4  # untouched
 
 
-def _slow_llm(peak):
+def _slow_llm(peak, overlap_barrier=None):
     """Replies after a short wait and records the most calls in flight at once."""
     import threading
     import time
 
     lock, live = threading.Lock(), [0]
+    first_pair = {"used": False}
 
     def fn(prompt, system):
         with lock:
             live[0] += 1
             peak[0] = max(peak[0], live[0])
-        time.sleep(0.02)
+            should_wait = overlap_barrier is not None and not first_pair["used"]
+            if should_wait and live[0] >= overlap_barrier.parties:
+                first_pair["used"] = True
+        if should_wait:
+            try:
+                overlap_barrier.wait()
+            except threading.BrokenBarrierError:
+                pass
+        else:
+            time.sleep(0.01)
         with lock:
             live[0] -= 1
         return f"Q about {prompt[-12:]}?"
@@ -347,9 +357,17 @@ def _slow_llm(peak):
 
 
 def test_parallel_build_matches_sequential_and_overlaps_calls():
+    import threading
+
     seq_peak, par_peak = [0], [0]
     seq = build_answer_set(_cfg(llm_workers=1), _dataset(), _unindexed(), _slow_llm(seq_peak), _no)
-    par = build_answer_set(_cfg(llm_workers=4), _dataset(), _unindexed(), _slow_llm(par_peak), _no)
+    par = build_answer_set(
+        _cfg(llm_workers=4),
+        _dataset(),
+        _unindexed(),
+        _slow_llm(par_peak, overlap_barrier=threading.Barrier(2, timeout=5)),
+        _no,
+    )
     assert par == seq  # same items, same order, same split
     assert seq_peak[0] == 1
     assert par_peak[0] > 1

@@ -520,6 +520,10 @@ def answers_section(root: Path = RESULTS) -> list[str]:
             )
         blocks += [
             "",
+            "Note: M3 `Citation P` above includes answerable refusals that still cited a source "
+            "(`12` for `local`, `0.8498`); the M4 gate table below evaluates answered-only items "
+            "(`0.9098`).",
+            "",
             "Generation latency is the time stored when each answer was generated; a cache hit "
             "returns it unchanged. The local model's includes about 2 s of connection delay per "
             "call (docs/DECISIONS.md, serving benchmark corrected). Gemini's includes the client's "

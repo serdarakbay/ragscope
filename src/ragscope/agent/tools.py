@@ -8,7 +8,7 @@ the model says about a paper can put it there.
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
-from ragscope.service import SearchService
+from ragscope.service import BadRequest, SearchService
 
 MODES = ("hybrid", "bm25", "dense")
 SHOWN = 5  # papers listed per tool reply
@@ -86,13 +86,46 @@ class Toolbox:
     queries: set[tuple[str, str]] = field(default_factory=set)
     used: set[str] = field(default_factory=set)  # look-only tools called since the last search
 
+    def _available_modes(self) -> list[str]:
+        p = self.service.pipeline
+        has_bm25 = p.bm25 is not None
+        dense_model = self.service.defaults.retrieval.dense_model
+        has_dense = dense_model is not None and dense_model in p.encoders
+        modes = []
+        if has_bm25 and has_dense:
+            modes.append("hybrid")
+        if has_bm25:
+            modes.append("bm25")
+        if has_dense:
+            modes.append("dense")
+        return modes
+
     def offered(self) -> list[dict]:
         """The tools that can still do something: no search without budget, and a look-only tool
         once per search. The model must call one of them, so the loop always moves on."""
         hidden = set(self.used)
-        if self.searches >= self.max_searches:
+        modes = self._available_modes()
+        if self.searches >= self.max_searches or not modes:
             hidden.add("search")
-        return [t for t in TOOLS if t["function"]["name"] not in hidden]
+        out = []
+        for t in TOOLS:
+            name = t["function"]["name"]
+            if name in hidden:
+                continue
+            if name == "search":
+                props = t["function"]["parameters"]["properties"]
+                t = {
+                    **t,
+                    "function": {
+                        **t["function"],
+                        "parameters": {
+                            **t["function"]["parameters"],
+                            "properties": {**props, "mode": {**props["mode"], "enum": modes}},
+                        },
+                    },
+                }
+            out.append(t)
+        return out
 
     def add(self, doc_ids: list[str]) -> list[str]:
         """Put unseen papers in the pool; returns them."""
@@ -137,7 +170,12 @@ class Toolbox:
             return "You already ran this search. Use other words or another mode, or call finish."
         self.queries.add(key)
         self.searches += 1
-        found = search_ids(self.service, query, mode, self.k)
+        try:
+            found = search_ids(self.service, query, mode, self.k)
+        except BadRequest as exc:
+            self.queries.discard(key)
+            self.searches -= 1
+            raise BadToolCall(f"search: {exc}") from exc
         self.last_new = len(self.add(found))
         left = self.max_searches - self.searches
         return f"{self.last_new} new papers, {left} searches left.\n" + self._listing(found[:SHOWN])

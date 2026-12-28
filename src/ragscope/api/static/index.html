@@ -154,10 +154,12 @@ async function showExamples() {
     b.addEventListener("click", () => {
       if (!$("busy").hidden) return;  // the running question would replace it
       $("q").value = x.question; $("error").hidden = true;
-      const topic = x.filter?.categories?.[0] ?? "";
-      if (![...$("category").options].some(o => o.value === topic)) $("category").append(el("option", topic || "any", { value: topic }));
-      $("category").value = topic;
-      for (const id of ["date_from", "date_to"]) $(id).value = x.filter?.[id] ?? "";
+      if (!$("filters").hidden) {
+        const topic = x.filter?.categories?.[0] ?? "";
+        if (![...$("category").options].some(o => o.value === topic)) $("category").append(el("option", topic || "any", { value: topic }));
+        $("category").value = topic;
+        for (const id of ["date_from", "date_to"]) $(id).value = x.filter?.[id] ?? "";
+      }
       show(x.reply);
       $("why").textContent = `Stored answer; the settings on this page were not used. ${$("why").textContent}`.trim();
     });
@@ -184,7 +186,9 @@ function row(cells, tag = "td") {
 // /health and /measurements arrive in any order; both call this.
 function warnOtherPapers() {
   if (!papersHere || !measured || papersHere === measured.n_docs) return;
-  $("answers-note").textContent = `This server searches ${papersHere.toLocaleString("en")} papers. The scores below were measured on ${measured.n_docs.toLocaleString("en")} and do not hold here.`;
+  const warn = `This server searches ${papersHere.toLocaleString("en")} papers. The scores below were measured on ${measured.n_docs.toLocaleString("en")} and do not hold here.`;
+  const cur = $("answers-note").textContent;
+  if (!cur.includes(warn)) $("answers-note").textContent = cur ? `${warn} ${cur}` : warn;
 }
 
 function showMeasured() {
@@ -351,8 +355,10 @@ $("form").addEventListener("submit", async event => {
   // Before /config has loaded the lists are empty: the server then uses its defaults.
   if ($("retriever").value) Object.assign(body, { retriever: $("retriever").value, fusion: $("fusion").value,
     dense_model: $("dense_model").value || null, rerank_model: $("rerank_model").value || null, rewrite: $("rewrite").value });
-  if ($("category").value) body.categories = [$("category").value];
-  for (const id of ["date_from", "date_to"]) if ($(id).value) body[id] = $(id).value;
+  if (!$("filters").hidden) {
+    if ($("category").value) body.categories = [$("category").value];
+    for (const id of ["date_from", "date_to"]) if ($(id).value) body[id] = $(id).value;
+  }
   if (ask) Object.assign(body, { gate: $("gate").checked, agent: $("agent").checked }, $("generator").value && { generator: $("generator").value });
   const buttons = document.querySelectorAll("button");
   buttons.forEach(b => b.disabled = true); $("error").hidden = true; $("out").hidden = true;

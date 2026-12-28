@@ -57,11 +57,18 @@ class TokenLedger:
             used = self._read()
             if check is not None:
                 check(used)
-            self._used = used + tokens
+            new_used = used + tokens
             if self.path is not None:
                 tmp = self.path.with_suffix(f".tmp.{os.getpid()}")
-                tmp.write_text(json.dumps({"tokens_used": self._used}), encoding="utf-8")
-                _replace(tmp, self.path)
+                try:
+                    tmp.write_text(json.dumps({"tokens_used": new_used}), encoding="utf-8")
+                    _replace(tmp, self.path)
+                except OSError as exc:
+                    tmp.unlink(missing_ok=True)
+                    raise BudgetFileError(
+                        f"Cannot write Gemini budget file {self.path}: {exc}"
+                    ) from exc
+            self._used = new_used
 
     def _read(self) -> int:
         if self.path is None:
@@ -71,9 +78,12 @@ class TokenLedger:
                 return int(json.loads(self.path.read_text(encoding="utf-8"))["tokens_used"])
             except FileNotFoundError:
                 return 0
-            except PermissionError:  # Windows: another process is replacing the file right now
+            except PermissionError as exc:  # Windows: another process is replacing the file
                 if attempt == 19:
-                    raise
+                    raise BudgetFileError(
+                        f"Cannot read Gemini budget file {self.path}: {exc}. "
+                        "Fix the file or delete it to reset the recorded spend."
+                    ) from exc
                 time.sleep(0.05)
             except (OSError, ValueError, KeyError, TypeError) as exc:
                 raise BudgetFileError(
@@ -103,7 +113,10 @@ class _FileLock:
     def __enter__(self) -> None:
         if self.path is None:
             return
-        self.path.parent.mkdir(parents=True, exist_ok=True)
+        try:
+            self.path.parent.mkdir(parents=True, exist_ok=True)
+        except OSError as exc:
+            raise BudgetFileError(f"Cannot create directory for {self.path}: {exc}") from exc
         deadline = time.monotonic() + LOCK_WAIT
         while True:
             try:
@@ -116,6 +129,8 @@ class _FileLock:
                         "active, a crashed run left it behind: delete it."
                     ) from None
                 time.sleep(0.01)
+            except OSError as exc:
+                raise BudgetFileError(f"Cannot lock {self.path}: {exc}") from exc
 
     def __exit__(self, *exc) -> None:
         if self.path is not None:

@@ -29,7 +29,7 @@ services:
       - "host.docker.internal:host-gateway" # built in on Docker Desktop, needed on Linux
     volumes:
       - ./data:/app/data:ro
-      - ./cache:/app/cache
+      - api_cache:/app/cache
       - hf_cache:/home/app/.cache/huggingface # models download on the first start
     healthcheck: # /health answers 503 when Qdrant is down, and urlopen raises on that
       test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://localhost:8000/health')"]
@@ -43,7 +43,7 @@ services:
   sample:
     build: .
     profiles: [sample] # starts only when named
-    command: ["ragscope", "serve", "--config", "configs/demo/serve.yaml", "--no-all-models", "--host", "0.0.0.0", "--llm-config", "configs/docker/ollama.yaml", "--generator-config", "configs/llm/gemini-flash-lite.yaml", "--generator-config", "configs/docker/ollama.yaml"]
+    command: ["ragscope", "serve", "--config", "configs/demo/serve.yaml", "--no-all-models", "--host", "0.0.0.0", "--llm-config", "configs/docker/ollama.yaml", "--generator-config", "configs/docker/ollama.yaml", "--generator-config", "configs/llm/gemini-flash-lite.yaml"]
     ports:
       - "127.0.0.1:8000:8000"
     environment:
@@ -57,4 +57,5 @@ services:
 
 volumes:
   qdrant_storage:
+  api_cache:
   hf_cache:

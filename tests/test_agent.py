@@ -201,3 +201,14 @@ def test_malformed_tool_call_is_a_bad_response(monkeypatch):
     monkeypatch.setattr("ragscope.llm.openai_compat.post_json", lambda *a: reply)
     with pytest.raises(LLMBadResponse, match="tool call"):
         OpenAICompatClient(LLMConfig(backend="vllm", model="m")).chat([], TOOLS)
+
+
+def test_agent_offers_only_available_modes_and_recovers_from_bad_mode(service):
+    from ragscope.agent.tools import BadToolCall, Toolbox
+
+    box = Toolbox(service, score, QUESTION, max_searches=2, k=5, bands=(0.0, 4.0))
+    [search_tool] = [t for t in box.offered() if t["function"]["name"] == "search"]
+    assert search_tool["function"]["parameters"]["properties"]["mode"]["enum"] == ["bm25"]
+    with pytest.raises(BadToolCall, match="dense"):
+        box.call("search", {"query": "fusion", "mode": "dense"})
+    assert box.searches == 0  # bad mode does not burn a search slot

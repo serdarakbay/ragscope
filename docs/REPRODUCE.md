@@ -76,7 +76,8 @@ uv run python scripts/make_report.py
 
 `/ask` takes the `/search` fields plus `rewrite`, `generator` and `k_context` (default 5), and
 answers from the top `k_context` papers with `[n]` citations, or replies "Not enough evidence in
-the corpus.":
+the corpus." Local models use `cite-check` and Gemini uses `cite-rule` (optional SPECTER3 dense
+model config: `configs/arxiv/optional/specter3.yaml`):
 
 ```powershell
 uv run ragscope serve -c configs\arxiv\serve.yaml  # keep this running; use a second terminal for the rest
@@ -117,12 +118,16 @@ With the gate on, the response adds `evidence_score` and a `gate` block (`signal
 `passed`, `calibrated`), and `abstain_reason` says whether the `gate` or the `model` abstained.
 `truncated` is true when the answer reached the length limit of the model, so its end may be missing.
 
-Docker. Once the arXiv corpus is ingested and indexed (M2 above), Qdrant and the API start together
-on http://localhost:8000:
+Docker. For a quick try without Qdrant, a GPU or an API key, run the 5,000-paper sample profile
+(`docker compose up --build sample`). Once the 200,000-paper arXiv corpus is ingested and indexed
+(M2 above), Qdrant and the API start together on http://localhost:8000:
 
 ```powershell
 docker compose up --build
 ```
+
+The self-contained public demo build is documented in [docs/DEMO.md](DEMO.md), and the MCP server
+(`ragscope mcp`) is documented in [docs/MCP.md](MCP.md).
 
 The container runs on the CPU and loads only the default dense model, without a reranker; use
 `ragscope serve` on the GPU for the others. It downloads that model on the first start and keeps it
@@ -140,9 +145,14 @@ uv run ragscope build-answer-set -c configs\arxiv\confirm_set.yaml
 uv run python scripts/eval_agent.py --split confirm
 ```
 
+M6 model and prompt comparison. Round 1 (exploratory, `docs/EVAL_PROTOCOL.md`, section 14) uses
+`scripts/compare_models.py`; Round 2 (confirmatory on 240 unseen answerable questions, section 15)
+uses `scripts/compare_models_round2.py`.
+
 ## Hardware
 
 Windows 11 laptop, NVIDIA RTX 4060 Laptop GPU (8 GB VRAM). Retrieval and `/ask` run locally; no paid API
 is needed for retrieval or `/ask` with the local model. The M3 answer evaluation uses the
 Gemini API (free tier) to write questions, judge claims and answer as a second generator; a
-small paid budget covers the judge cross-check and the repeated Gemini runs.
+small paid budget covers the judge cross-check, the repeated Gemini runs, M6 Arm 4b's paid
+remainder, and M6 Round 2 (Arm 4b + `gemini-3.8-flash` cross-check).

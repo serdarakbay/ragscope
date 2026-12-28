@@ -61,6 +61,8 @@ abstract describes Just-in-Time but never mentions HSC. The model joined two pap
 **Paper missing, refused** (`answerable-2510.03969`). *"What is the purpose of the C$^3$LLM framework in
 the context of evaluating large language models?"* The paper is in the index and its abstract contains
 the name, but it was not in the first 10 results. The refusal is right; the search is what failed.
+(Later fixed by LaTeX/accent normalization in BM25; see `docs/EVAL_PROTOCOL.md`, section 13, where
+hit@5 on LaTeX names rose from 0.482 to 0.917.)
 
 ## Causes the rules cannot see
 
@@ -106,3 +108,13 @@ reranker score passed and was tried once on 297 reused questions with its cut fr
 of 23 answers from a different paper and for 2 of 213 right ones. That is few false alarms, but less than
 the half the rule asks for, so **the page shows no warning**. Instead it names the papers an answer is
 based on, above the answer, so that a reader can see that it is about another paper.
+
+In M6, adding a scope rule (`cite-check-scope`) to the local 4B model showed no clear drop in
+extra-paper citations (`28/222` vs `30/222`, exploratory). A larger local model (`qwen3.5:9b`)
+helped (`18/222`), but cannot share 8 GB VRAM with preloaded retrieval models. On 240 unseen
+answerable questions in Round 2 (confirmatory), local 4B (`cite-check`) still had `17` wrong
+answers (`11/225` when the paper was retrieved, `32/225` extra-paper citations, `9/15`
+gold-missing refusals), while Gemini Flash Lite (`cite-rule`) cut wrong answers to `2` (`0/225`
+when retrieved), cut extra-paper citations to `6/225`, and refused `12/15` missing-gold
+questions (at the cost of `3/225` unnecessary refusals and an API key). Local 4B remains the
+default; Gemini now uses `cite-rule`.

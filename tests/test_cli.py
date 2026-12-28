@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from ragscope import __version__
 from ragscope.cli import app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +29,12 @@ def test_help_lists_commands():
     assert result.exit_code == 0
     for command in ["ingest", "index", "eval-retrieval", "eval-answers", "serve"]:
         assert command in result.output
+
+
+def test_version_flag():
+    result = runner.invoke(app, ["--version"])
+    assert result.exit_code == 0
+    assert result.output.strip() == f"ragscope {__version__}"
 
 
 def test_eval_retrieval_writes_result(tmp_path):

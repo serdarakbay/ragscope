@@ -194,7 +194,7 @@ corrected for two tests, so this makes the rule stricter. Each script reports it
 Holm"; `scripts/final_decisions.py` reads both results and gives the two decisions.
 
 1. **Tuned retriever** against the untuned one, on all answerable questions. It takes place only if the
-   model passes the pre-registered gates (see `scripts/train_retriever.py` and `docs/LORA_TRAINING.md`). Primary:
+   model passes the pre-registered gates (see `scripts/train_retriever.py` and `scripts/confirm_retriever.py`). Primary:
    hit@5 of the hybrid, paired randomization test.
    Added on 2026-12-25, before any result: it must also not lose more than 0.02 recall@5 on the
    author-written LitSearch questions (`scripts/check_litsearch.py`).
@@ -432,6 +432,8 @@ with the old text; the test above shows no loss, and they were not measured agai
 
 ## 14. Exploratory model and prompt comparison (written on 2026-12-27, before any run)
 
+Runner: `scripts/compare_models.py`.
+
 In section 11 (`no_retrieval.json`), the local model (`qwen3.5-4b-awq`, `cite-check`) answered 80.8% of the 240 answerable questions
 right; when the right paper was in the 5 sources, 191 of 192 answers citing only that paper were judged right, against 3 of 30 that also
 cited other papers. This round is **exploratory only**: it uses the 318 questions and frozen 5 sources from
@@ -556,6 +558,8 @@ p50 `782 ms` / p95 `4,580 ms` (API time excluding throttle waits). **Passes all 
 arms 2, 3, 4) remained unchanged. Exploratory only; no default changes pending Round 2 / approval.
 
 ## 15. Confirmatory model and prompt comparison on unseen questions (Round 2, written on 2026-12-27, before any run)
+
+Runner: `scripts/compare_models_round2.py`.
 
 Round 1 and the post-hoc Arm 4b screen were exploratory on previously inspected questions (`prompt_final.json`) with no judge. Round 2 is
 a **single pre-registered confirmatory test (`m = 1`)** on 240 unseen `answerable` questions, run once and never overwritten.

@@ -4,9 +4,31 @@ from pathlib import Path
 
 import typer
 
+from ragscope import __version__
 from ragscope.config import load_config
 
 app = typer.Typer(help="ragscope: a RAG system that measures itself.", no_args_is_help=True)
+
+
+def _version_callback(value: bool) -> None:
+    if value:
+        typer.echo(f"ragscope {__version__}")
+        raise typer.Exit()
+
+
+@app.callback()
+def _main(
+    version: bool = typer.Option(
+        False,
+        "--version",
+        "-V",
+        callback=_version_callback,
+        is_eager=True,
+        help="Show the package version and exit.",
+    ),
+) -> None:
+    pass
+
 
 ConfigOption = typer.Option(..., "--config", "-c", help="Pipeline YAML config.")
 SourceOption = typer.Option(Path("data/raw/archive.zip"), help="arxiv: Kaggle metadata zip.")

@@ -12,7 +12,7 @@ from mcp.types import ToolAnnotations
 
 from ragscope import __version__
 from ragscope.llm import LLMHTTPError, LLMUnavailable
-from ragscope.llm.http import post_json
+from ragscope.llm.http import LLMTimeout, post_json
 
 DEFAULT_URL = "http://127.0.0.1:8000"
 TIMEOUT = 180.0  # seconds; a local model may need tens of seconds for one answer
@@ -41,6 +41,11 @@ def build_server(base_url: str = DEFAULT_URL) -> MCPServer:
     def call(path: str, payload: dict) -> dict:
         try:
             return post_json(f"{base_url.rstrip('/')}{path}", payload, {}, TIMEOUT)
+        except LLMTimeout as exc:  # a subclass of LLMUnavailable, but the server is up
+            raise ToolError(
+                f"The ragscope API at {base_url} took the request but sent no complete reply "
+                f"(limit {TIMEOUT:.0f} s). It is running: try again later."
+            ) from exc
         except LLMUnavailable as exc:
             raise ToolError(
                 f"The ragscope API does not answer at {base_url}. Start it with "

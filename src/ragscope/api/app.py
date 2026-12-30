@@ -443,7 +443,7 @@ def create_app(
         sources = service.documents(res.ranking, req.k_context)
         timings = {stage: round(s * 1000, 3) for stage, s in res.timings.items()}
         gate = gate_out = None
-        if req.gate:
+        if req.gate and sources:  # no paper found: nothing to score, abstains below
             context_ids = [s["doc_id"] for s in sources]
             gate = service.run_gate(
                 req.query, res, retrieval, rerank, context_ids, req.k_context, req.rewrite != "none"
@@ -480,9 +480,11 @@ def create_app(
         name = req.generator or default_generator()  # a gate abstention never needs one
         answer = generate(name, req.query, sources) if sources else NO_PAPERS
         timings["generation"] = round(answer.seconds * 1000, 3)
-        if req.agent:
+        # With the gate on, no paper is no evidence: like a closed gate, it stops the agent too.
+        use_agent = req.agent and (bool(sources) or not req.gate)
+        if use_agent:
             base["agent"] = {"used": answer.abstained}
-        if req.agent and answer.abstained:
+        if use_agent and answer.abstained:
             steps: list[dict] = []
             started = time.perf_counter()
             try:

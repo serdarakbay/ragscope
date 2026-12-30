@@ -125,6 +125,17 @@ def test_api_down_is_a_clear_tool_error():
     assert r.is_error and "ragscope serve" in r.content[0].text
 
 
+def test_a_slow_api_is_not_called_down(monkeypatch):
+    monkeypatch.setattr("ragscope.mcp_server.TIMEOUT", 0.2)
+    with socket.socket() as s:  # accepts the request and never replies
+        s.bind(("127.0.0.1", 0))
+        s.listen()
+        url = f"http://127.0.0.1:{s.getsockname()[1]}"
+        r = _call(build_server(url), "search_papers", {"query": "fusion"})
+    text = r.content[0].text
+    assert r.is_error and "complete reply" in text and "ragscope serve" not in text
+
+
 def test_cli_speaks_mcp_over_stdio(api_url):
     params = StdioServerParameters(
         command=sys.executable,

@@ -601,6 +601,19 @@ def test_ask_gate_passes_calls_llm(tmp_path, monkeypatch):
     assert body["answer"] == "RRF merges ranked lists [1]." and llms["local-m"].calls == 1
 
 
+@pytest.mark.parametrize("agent", [False, True])
+def test_ask_gate_with_no_paper_found_abstains(tmp_path, monkeypatch, agent):
+    c, llms = gate_app(tmp_path, monkeypatch, threshold=0.1)
+    # dense weight 0: only BM25 counts, and no paper shares a word with the question
+    reply = c.post(
+        "/ask", json={"query": "zzzz qqqq", "dense_weight": 0, "gate": True, "agent": agent}
+    )
+    assert reply.status_code == 200
+    body = reply.json()
+    assert body["abstained"] and body["abstain_reason"] == "no_papers" and body["results"] == []
+    assert body["gate"] is None and llms == {}  # nothing to score; the agent cannot pass the gate
+
+
 def test_ask_gate_scores_only_context_docs(tmp_path, monkeypatch):
     calls = []
     c, _ = gate_app(tmp_path, monkeypatch, threshold=0.1, scorer_calls=calls)

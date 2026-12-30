@@ -87,3 +87,9 @@ def test_threshold_never_splits_tie_group():
 def test_standardizer_constant_non_dyadic_column():
     s = Standardizer.fit(np.column_stack([np.full(7, 0.7), np.arange(7.0)]))
     assert s.std[0] == 1.0
+
+
+def test_threshold_counts_a_tied_prefix_whose_risk_is_exactly_the_target():
+    conf = [1.0] + [0.5] * 9
+    error = [False] * 9 + [True]  # 1 error in 10 items: risk 0.1
+    assert threshold_for_risk(conf, error, list("abcdefghij"), 0.10) == (0.5, True)

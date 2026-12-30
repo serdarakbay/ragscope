@@ -118,11 +118,18 @@ class _FileLock:
         except OSError as exc:
             raise BudgetFileError(f"Cannot create directory for {self.path}: {exc}") from exc
         deadline = time.monotonic() + LOCK_WAIT
+        denied = 0  # in a row
         while True:
             try:
                 os.close(os.open(self.path, os.O_CREAT | os.O_EXCL))
                 return
-            except (FileExistsError, PermissionError):  # PermissionError: being deleted (Windows)
+            except PermissionError as exc:  # Windows: being deleted, over in milliseconds
+                denied += 1
+                if denied == 100:  # about a second: the folder cannot be written
+                    raise BudgetFileError(f"Cannot lock {self.path}: {exc}") from exc
+                time.sleep(0.01)
+            except FileExistsError:
+                denied = 0
                 if time.monotonic() > deadline:
                     raise BudgetFileError(
                         f"{self.path} is held for over {LOCK_WAIT:.0f} s. If no other run is "

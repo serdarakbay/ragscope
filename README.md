@@ -31,7 +31,7 @@ The scores below were measured on all 200,000 papers and do not hold for the sam
 | Rerank the first 50 papers | Lower scores on the public benchmarks. On 378 arXiv questions used before (exploratory), the larger reranker finds 93.7% instead of 91.0%, for 0.2 s more (p = 0.06 after correction). On 211 questions by researchers no difference is shown | Optional, off |
 | Rewrite the question first | Never beats the best system without it, hurts on one benchmark | Not used |
 | Ask the local model to cite in every sentence | Claims with a supporting citation: 76% to 96% (232 new questions) | Used |
-| Compare Gemini Flash Lite with the local 4B model | 240 unseen questions: 92.9% vs 89.2% right (p = 0.0399), wrong answers 17 to 2, extra-paper citations 14.2% to 2.7%, lower API median latency than local GPU (3/225 unnecessary refusals) | Local 4B stays default; Gemini uses the stricter citation prompt |
+| Compare Gemini Flash Lite with the local 4B model | 240 unseen questions: 92.9% vs 89.2% right (p = 0.0399; 0.0645 with one doubtful verdict corrected), wrong answers 17 to 2, extra-paper citations 14.2% to 2.7%, lower API median latency than local GPU (3/225 unnecessary refusals) | Local 4B stays default; Gemini uses the stricter citation prompt |
 | Fine-tune the search model (LoRA) | 92.9% to 94.2% on 997 new questions, no gain shown on questions by researchers | Not used |
 | Let an agent search again | 90% of the right papers cited, no difference shown from a retry without an LLM (p = 0.62) | Optional, off |
 
@@ -53,8 +53,10 @@ It can be chosen, but is not the default.
 
 **How good is it today?** On 240 unseen answerable questions graded blind by a calibrated LLM judge (Round 2,
 different slice and attribution-aware judge than the earlier 81% exploratory check), the local 4B model answers **89.2%**
-right (17 wrong, 0/225 unnecessary refusals) and Gemini Flash Lite answers **92.9%** right (2 wrong, 0/225 when the paper was
-found, 3/225 unnecessary refusals; p = 0.0399, about $0.0006 per answer). On the earlier 240-question set, the local model
+right (17 wrong, 0/225 unnecessary refusals) and Gemini Flash Lite answers **92.9%** right (2 wrong, none of them when the
+paper was found, 3/225 unnecessary refusals; about $0.0006 per answer). The difference has p = 0.0399, but it is borderline:
+the judge accepted one Gemini answer although the right paper was not among its sources, and with that verdict corrected
+p = 0.0645 (the 95% interval stays above 0; [details](docs/EVAL_PROTOCOL.md)). On the earlier 240-question set, the local model
 cited the right paper for 92.5% and refused 77% of 31 unindexed questions; without retrieval the local model was right for 7%
 (wrong for 64%) and Gemini Flash Lite was right for 4% (mostly abstaining). The questions ask about specific papers, so this does
 not say how much search helps in general.
@@ -78,7 +80,7 @@ FiQA that is below vector search alone (0.407).
 
 - **Search and cited answers** over HTTP (FastAPI), with a trace of each stage in every reply.
 - **A web page** with clickable citations, and the measured score next to each setting.
-- **Three ways to write the answer:** vLLM or Ollama locally (default, private, no API key), or the Gemini API (confirmed higher accuracy and lower API median latency than the local 4B GPU server, about $0.0006 per answer).
+- **Three ways to write the answer:** vLLM or Ollama locally (default, private, no API key), or the Gemini API (higher measured accuracy and lower API median latency than the local 4B GPU server, about $0.0006 per answer).
 - **A search agent** (LangGraph) and **an evidence gate** that can stop a weak question. Both are off by default.
 - **An MCP server**, so that an MCP client can use the search: [docs/MCP.md](docs/MCP.md).
 - **CI** that reruns the search on a benchmark and fails when a score drops.

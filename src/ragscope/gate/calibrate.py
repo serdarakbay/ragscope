@@ -55,8 +55,11 @@ def threshold_for_risk(
     lowest-risk prefix (widest on ties) and returns target_met False. Prefixes
     end only at tie-group boundaries.
     """
-    _, risk = risk_coverage(conf, error, ids)
-    sorted_conf = np.asarray(conf, dtype=float)[_order(conf, ids)]
+    order = _order(conf, ids)
+    sorted_conf = np.asarray(conf, dtype=float)[order]
+    # Whole error counts, not the tie averages of `risk_coverage`: their float error can push a
+    # prefix with exactly the target risk over it. At a tie-group boundary both are the same risk.
+    risk = np.cumsum(np.asarray(error, dtype=float)[order]) / np.arange(1, len(conf) + 1)
     # `score >= threshold` passes whole tie groups, so a prefix may only end
     # where the next confidence differs (or at the last item).
     valid = np.append(sorted_conf[:-1] != sorted_conf[1:], True)

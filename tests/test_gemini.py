@@ -537,6 +537,18 @@ def test_leftover_budget_lock_is_an_unavailable_backend(monkeypatch, tmp_path):
         client.generate("hi")
 
 
+def test_budget_folder_without_write_access_is_not_called_a_held_lock(monkeypatch, tmp_path):
+    client = _budget_client(tmp_path)
+    monkeypatch.setattr("ragscope.llm.budget.LOCK_WAIT", 3.0)
+
+    def denied(*a, **k):
+        raise PermissionError("access denied")
+
+    monkeypatch.setattr("ragscope.llm.budget.os.open", denied)
+    with pytest.raises(LLMUnavailable, match=r"^Cannot lock .*access denied"):
+        client.generate("hi")
+
+
 def test_a_server_does_not_repeat_a_question_that_timed_out(monkeypatch, tmp_path):
     calls = []
 
